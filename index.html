@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Number go up</title>
+<meta name="claude:search" content="A phone game that begins as one plain white button on black: tap it and the number goes up. The button gains detail, a shop opens, and new games, picked from a pretend phone home screen, feed the same number. It begins black and white, and as you buy things each game turns into a parody of its genre: neon rhythm game, old office computer, block digger, beige tile puzzle, glossy sweets. A deadpan financial statement charts the number. One of the games is go, played by punk rock stones. An incremental clicker, or idle game, that keeps changing genre.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="stylesheet" href="fonts.css"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png"><meta name="apple-mobile-web-app-title" content="Number go up">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="themes.css">
+<link rel="stylesheet" href="home.css">
+<link rel="stylesheet" href="web.css">
+</head>
+<body data-mode="tap">
+<header>
+  <button id="mute" hidden>sound on</button>
+  <button id="panic" aria-label="emergency: show the time" hidden><i></i></button>
+  <button id="zeros" title="how to get the next one" hidden></button>
+  <button id="doc" hidden>doctor idle</button>
+  <h1 id="num" title="see the statement"><span><b id="main">0</b><small id="tail"></small><i id="badge" hidden></i></span> <span id="unit"></span><em id="stars" hidden></em></h1>
+  <p id="line"></p>
+  <div id="perks" aria-label="what your upgrades are doing" hidden></div>
+</header>
+<div id="mid">
+<nav id="home" aria-label="games" hidden></nav>
+<main id="stage">
+  <button id="pad" aria-label="number go up"><i class="base"></i><b class="cap"><i class="shade"></i><i class="rim"></i><i class="dish"></i><i class="gloss"></i><canvas class="front" width="480" height="480"></canvas><span class="hats"></span></b></button>
+  <div id="crew" aria-hidden="true" hidden></div>
+  <div id="bit" hidden></div>
+  <canvas id="fx" aria-hidden="true"></canvas>
+  <i id="edge1" class="edge" aria-hidden="true" hidden></i><i id="edge2" class="edge" aria-hidden="true" hidden></i>
+  <p id="streak" hidden></p>
+  <p id="banner" role="status"></p>
+</main>
+<aside id="side" aria-label="second screen" hidden><canvas id="run" aria-hidden="true"></canvas><canvas id="tiny" aria-hidden="true" hidden></canvas><button id="sidehide">hide</button></aside>
+<div id="tint" aria-hidden="true"></div>
+</div>
+<div id="tape" aria-hidden="true" hidden><p><span></span><span></span></p></div>
+<footer>
+  <button id="apps" aria-label="home screen" aria-expanded="false" hidden><i></i><i></i><i></i><i></i></button>
+  <button id="open" hidden><span>shop</span><span id="purse"></span></button>
+  <button id="now" hidden><span></span><b></b></button>
+  <button id="next" aria-label="next" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l7-7 7 7M5 20l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2.4"/></svg></button>
+</footer>
+<div id="bw" aria-hidden="true" hidden></div>
+<section id="shop" aria-label="shop" hidden>
+  <div class="top"><button id="grab" aria-label="make the shop bigger or smaller"></button><h2>shop</h2><div id="tabs" hidden><button data-tab="mine">mine</button><button data-tab="">general</button><button data-tab="looks">cosmetics</button></div><p id="purse2"></p><button id="close">close</button>
+    <div id="tray" hidden><button id="token" aria-pressed="false" aria-label="a zero: drag it onto a price, or press it and then pick an item">0</button><p><b></b><small></small></p><button id="boost">×10 for 20 s</button></div>
+  </div>
+  <div id="sign"><h3></h3><small></small></div>
+  <div id="items"></div>
+  <button id="enough" hidden><span><b>enough</b><small></small></span><span class="price"></span></button>
+  <div id="copies"></div>
+  <button id="erase">start over from zero</button>
+  <p id="terms" aria-hidden="true"></p>
+</section>
+<section id="beyond" aria-label="the door" hidden></section>
+<section id="you" aria-label="you" hidden><button data-close>close</button><canvas class="big" width="720" height="820"></canvas><p class="note" role="status"></p>
+  <label hidden><span>closer</span><input type="range" min="1" max="4" step="0.01" value="1" aria-label="how close"></label>
+  <div class="which"><button data-which="all">everything</button><button data-which="mine">just yours</button></div><div class="rails"></div><button data-done hidden>that is me</button><button data-pick></button><div class="opts"><button data-bin>throw the picture away</button><button data-big aria-pressed="false"></button><button data-youhd></button><button data-shop></button></div>
+  <input type="file" accept="image/*" hidden></section>
+<section id="calc" aria-label="calculator" hidden><button id="c-close">close</button><p id="c-line"></p><output id="c-out">0</output><div id="c-keys"></div><small id="stamp" aria-hidden="true"></small></section>
+<section id="pass" aria-label="battle pass" hidden></section>
+<section id="loot" aria-label="loot crates" hidden></section>
+<section id="junk" aria-label="the junk drawer" hidden></section>
+<section id="shelf" aria-label="the trophy shelf" hidden></section>
+<section id="inbox" aria-label="inbox" hidden></section>
+<section id="ai" aria-label="Uppity" hidden></section>
+<section id="still" aria-label="enough" hidden><p>you have enough</p><button aria-label="number go up"></button></section>
+<button id="time" aria-label="the time" hidden><b></b><span></span></button>
+<section id="report" aria-label="statement" hidden>
+  <div class="bar"><span>Statement</span><span id="s-date"></span><button id="s-close">close</button></div>
+  <h2 id="s-head"></h2>
+  <p id="s-total"></p>
+  <p id="s-gain"></p>
+  <div class="tabs"><button data-range="session">This session</button><button data-range="all">All time</button></div>
+  <svg id="s-chart" role="img" aria-label="The number over time. It goes up."></svg>
+  <p class="axis"><span id="s-from"></span><span id="s-scale"></span><span>now</span></p>
+  <dl id="s-facts"></dl>
+  <h3>Where it came from</h3>
+  <table><thead><tr><th scope="col">Source</th><th scope="col">Earned</th><th scope="col">Share</th></tr></thead><tbody id="s-rows"></tbody></table>
+  <h3>Outlook</h3>
+  <p class="note">Up. We have considered the alternative and found no mechanism for it.</p>
+  <p class="note small">The value of the number can go up as well as up. Past performance guarantees future results. The number is not money and cannot be exchanged for the time you spent on it.</p>
+  <ol id="s-foot"></ol>
+</section>
+<script type="module" src="main.js"></script>
+<script type="module" src="web.js"></script>
+</body>
+</html>

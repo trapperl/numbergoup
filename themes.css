@@ -1,0 +1,155 @@
+/* Skins from the cosmetics shop: one style for every game. body[data-theme] is only there while one is worn.
+   --wall is around the game, --paper the wash laid over everything, --screen what sits on top of that. --z sizes the lettering. */
+:root body[data-theme] { --z: 1; background: var(--wall); color: var(--ink); font-family: var(--type); letter-spacing: 0; }
+:root body[data-theme] #mid { background: var(--bg); }
+:root body[data-theme]:is([data-skin=quiet], [data-skin=tap], [data-skin=beat]) #mid { background: var(--place, var(--bg)); }
+:root body[data-theme] header { color: var(--ink); background: none; text-shadow: var(--edge, none); }
+:root body[data-theme] h1 { font-family: var(--type); font-weight: var(--fat, 400); letter-spacing: -.01em; } :root body[data-theme] h1:not(.fit) { color: var(--num, var(--ink)); text-shadow: var(--shine, none); }
+:root body[data-theme] #unit { font-size: calc(17px * var(--z)); text-shadow: none; } :root body[data-theme] :is(#line, #streak) { font-size: calc(15px * var(--z)); }
+:root body[data-theme] :is(#mute, #doc, #zeros) { font-size: calc(14px * var(--z)); } :root body[data-theme] #perks button { opacity: .9; } :root body[data-theme] :is(#line, #perks) { text-shadow: none; }
+:root body[data-theme] #streak { color: #fff; text-shadow: 0 0 3px #000, 0 1px 2px #000, 0 0 6px #000; }
+:root body[data-theme] #tape { margin-top: 0; font-size: calc(14px * var(--z)); font-weight: 500; background: var(--hot); color: var(--on-hot, #000); }
+:root body[data-theme] footer { background: none; border: 0; }
+:root body[data-theme] :is(#open, #now, #apps, #next) { font-size: calc(16px * var(--z)); font-weight: var(--fat, 400); border-radius: 0; box-shadow: none; text-shadow: none; background: var(--btn); color: var(--btn-ink); border: var(--btn-line, 0); }
+:root body[data-theme] #open#open#open { background: var(--btn); color: var(--btn-ink); border: var(--btn-line, 0); } :root body[data-theme=biz] #open#open#open { border-color: #fff #5a5a5a #5a5a5a #fff; }
+:root body[data-theme] #purse { font-size: calc(14px * var(--z)); } :root body[data-theme] #apps i { background: currentColor; }
+@media (max-width: 370px) { :root body[data-theme] :is(#open, #now) { padding-inline: 10px; font-size: calc(14px * var(--z)); } :root body[data-theme] #purse { font-size: calc(12px * var(--z)); } }
+#tint::before, #tint::after { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+[data-theme] #tint::before { content: ""; background: var(--paper, none); mix-blend-mode: var(--how, color); opacity: var(--much, .6); }
+[data-theme] #tint::after { content: ""; background: var(--screen, none); }
+
+/* 8-bit: big pixels (the canvas really is that small), and a screen to see them on */
+[data-theme=bit] { --z: 1.3; --type: "Jersey 10", monospace; --wall: #1a1c2c; --ink: #f4f4f4; --hot: #ffcd75; --num: #ffcd75; --shine: 4px 4px 0 #b13e53; --place: repeating-conic-gradient(#29366f 0 25%, #1a1c2c 0 50%) 0 0 / 32px 32px; --btn: #38b764; --btn-ink: #fff; --btn-line: 4px solid #a7f070; --screen: repeating-linear-gradient(rgb(0 0 0 / .16) 0 2px, transparent 2px 4px); }
+:root [data-theme=bit] :is(#fx, #run, #tiny) { image-rendering: pixelated; } :root [data-theme=bit] :is(#open, #now, #apps, #next) { clip-path: polygon(0 4px, 4px 4px, 4px 0, calc(100% - 4px) 0, calc(100% - 4px) 4px, 100% 4px, 100% calc(100% - 4px), calc(100% - 4px) calc(100% - 4px), calc(100% - 4px) 100%, 4px 100%, 4px calc(100% - 4px), 0 calc(100% - 4px)); }
+
+/* study hall: a lamp, a window, rain */
+[data-theme=study] { --type: "Kavoon", Georgia, serif; --wall: linear-gradient(#2b2440, #4b3148 60%, #6b4038); --ink: #ffe9cf; --hot: #ffc67a; --on-hot: #3b2230; --num: #ffd9a0; --shine: 0 3px 0 #2b1c2e; --place: radial-gradient(circle at 50% 50%, #ffb86655, transparent 60%), linear-gradient(#352b52, #7a4a50); --btn: #ffe0b0; --btn-ink: #4b2b30; --paper: linear-gradient(#7b5aa6, #d9894f); --much: .5; --screen: radial-gradient(ellipse at 50% 45%, transparent 45%, rgb(30 12 30 / .5)), repeating-linear-gradient(104deg, transparent 0 26px, rgb(255 255 255 / .05) 26px 27px, transparent 27px 61px); }
+:root [data-theme=study] :is(#open, #now, #apps, #next) { border-radius: 16px; }
+
+/* business software */
+[data-theme=biz] { --type: Tahoma, "DejaVu Sans", Geneva, Arial, sans-serif; --fat: 700; --wall: #c3c3c3; --ink: #000; --hot: #ffffe1; --num: #000; --place: linear-gradient(#0a7a7a, #0a7a7a); --btn: #c3c3c3; --btn-ink: #000; --btn-line: 2px solid; --z: .93; --paper: #4a76a8; --much: .45; }
+:root body[data-theme=biz] header { padding-top: 36px; } :root body[data-theme=biz] header::before { content: "Number1.xls"; position: absolute; inset: 0 0 auto; height: 34px; background: linear-gradient(90deg, #000080, #1084d0); color: #fff; font: 700 14px/34px var(--type); text-align: center; }
+:root body[data-theme=biz]:has(#doc:not([hidden])) header::before { content: ""; } :root body[data-theme=biz] #line.event, :root body[data-theme=biz].boost :is(h1:not(.fit), #line) { color: #b00000; } :root [data-theme=biz] :is(#mute, #doc, #zeros, #panic) { color: #fff; }
+:root [data-theme=biz] h1 { margin: 0 -8px; background: #fff; box-shadow: inset 2px 2px #7b7b7b, inset -2px -2px #fff; position: relative; } :root [data-theme=biz] h1::before { content: "fx"; position: absolute; left: 10px; top: 6px; font: italic 700 15px/1 Georgia, serif; color: #1f6f43; }
+:root [data-theme=biz] #mid { margin: 0 6px; box-shadow: 0 0 0 2px #7b7b7b, 0 0 0 4px #fff; } :root body[data-theme=biz] :is(#open, #now, #apps, #next) { border-color: #fff #5a5a5a #5a5a5a #fff; } :root [data-theme=biz] #apps i:nth-child(1) { background: #d33; } :root [data-theme=biz] #apps i:nth-child(2) { background: #2a2; } :root [data-theme=biz] #apps i:nth-child(3) { background: #22d; } :root [data-theme=biz] #apps i:nth-child(4) { background: #dc0; }
+:root body[data-theme=biz] #tape { margin-top: 6px; } :root [data-theme=biz] #mid::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: repeating-linear-gradient(90deg, transparent 0 63px, rgb(255 255 255 / .17) 63px 64px), repeating-linear-gradient(transparent 0 23px, rgb(255 255 255 / .17) 23px 24px); }
+
+/* synthwave: the sun, the grid, and a tape that has been watched too often */
+[data-theme=synth] { --type: "Audiowide", Arial, sans-serif; --wall: linear-gradient(#0d0221, #2d0b59 60%, #12022e); --ink: #fff; --hot: #ff2fd0; --on-hot: #fff; --shine: 0 0 3px #ff2fd0, 0 0 16px #ff2fd0, 0 0 34px #8a1cff; --place: linear-gradient(transparent 69.7%, #ff2fd0 70%, #1c0440 70.4%), radial-gradient(circle at 50% 50%, #ffae3d 0, #ff3f94 24%, #5a0f86 44%, transparent 45%), linear-gradient(#0d0221, #4a0f7a 70%); --btn: #12022e; --btn-ink: #5ff4ff; --btn-line: 2px solid #ff2fd0; --paper: linear-gradient(#5a2bff, #ff2fb0 55%, #ff8a3d); --much: .62; --screen: radial-gradient(ellipse at 50% 50%, transparent 55%, rgb(20 0 50 / .55)), repeating-linear-gradient(rgb(10 0 40 / .2) 0 1px, transparent 1px 3px); }
+:root body[data-theme=synth] :is(#open, #now, #apps, #next) { box-shadow: 0 0 12px #ff2fd0aa; } :root [data-theme=synth] #mid { box-shadow: 0 0 0 1px #5ff4ff, 0 0 18px #5ff4ff88; }
+
+/* street race: a wet car park, one red light */
+[data-theme=drift] { --type: "Russo One", "Arial Black", Arial, sans-serif; --wall: linear-gradient(#0a0a0d, #1b1b22 70%, #2a0808); --ink: #fff; --hot: #ff2a1f; --on-hot: #fff; --num: #fff; --shine: 3px 3px 0 #ff2a1f; --place: radial-gradient(ellipse at 50% 100%, #ff2a1f66, transparent 60%), repeating-linear-gradient(100deg, #17171c 0 60px, #1d1d24 60px 120px); --btn: #ff2a1f; --btn-ink: #fff; --paper: linear-gradient(#5a6b8c, #a01818); --much: .72; --screen: radial-gradient(ellipse at 50% 45%, transparent 45%, rgb(0 0 0 / .62)); }
+:root [data-theme=drift] h1 { font-style: italic; } :root [data-theme=drift] :is(#open, #now, #apps, #next) { transform: skewX(-9deg); } :root [data-theme=drift] #tape { background: repeating-linear-gradient(-60deg, #ff2a1f 0 40px, #d31a10 40px 80px); }
+
+/* rave: the lights go round. Slowly: nobody should have to sit down */
+[data-theme=rave] { --type: "Titan One", "Lilita One", Arial, sans-serif; --wall: #0b0014; --ink: #fff; --hot: #c6ff00; --num: #c6ff00; --shine: 0 0 18px #c6ff0099; --place: radial-gradient(circle at 20% 0, #ff00c855, transparent 50%), radial-gradient(circle at 80% 0, #00e5ff55, transparent 50%), #0b0014; --btn: #c6ff00; --btn-ink: #14001f; --paper: conic-gradient(from 0deg at 50% 45%, #ff00c8, #00e5ff, #c6ff00, #ff6a00, #ff00c8); --much: .6; --screen: conic-gradient(from 160deg at 50% -8%, transparent 0 4deg, rgb(255 0 200 / .16) 4deg 9deg, transparent 9deg 17deg, rgb(0 229 255 / .16) 17deg 22deg, transparent 22deg 31deg, rgb(198 255 0 / .13) 31deg 36deg, transparent 36deg); }
+:root [data-theme=rave] :is(#open, #now, #apps, #next) { border-radius: 26px; } [data-theme=rave] #tint { position: absolute; inset: 0; pointer-events: none; overflow: hidden; } [data-theme=rave] #tint::after { inset: -10%; transform-origin: 50% 0; animation: beams 7s ease-in-out infinite alternate; } @keyframes beams { from { transform: rotate(-9deg); } to { transform: rotate(9deg); } }
+
+/* modern art: a white wall, a frame, a small card */
+[data-theme=art] { --type: "Jost", "Century Gothic", sans-serif; --wall: linear-gradient(#f4f2ee calc(100% - 118px), #d9d3c7 0); --ink: #1b1b1b; --hot: #1b1b1b; --on-hot: #f4f2ee; --num: #1b1b1b; --btn: #1b1b1b; --btn-ink: #fff; }
+:root [data-theme=art] #mid { margin: 22px 18px 46px; box-shadow: 0 0 0 7px #fff, 0 0 0 9px #cfcac0, 0 0 0 17px #1b1b1b, 0 14px 22px 14px rgb(60 50 30 / .35); }
+:root [data-theme=art] #mid::after { content: "Untitled (Up). Thumb on glass. Not for sale, sold"; position: absolute; top: calc(100% + 21px); left: 0; right: 0; font: 400 13px/20px var(--type); color: #1b1b1b; text-align: center; white-space: nowrap; }
+:root body[data-theme=art] #perks .lit { color: inherit; }
+
+/* number outfits with lettering of their own */
+.fit-neon { font-family: "Audiowide", Arial, sans-serif !important; color: #fff !important; text-shadow: 0 0 3px #ff2fd0, 0 0 12px #ff2fd0, 0 0 28px #ff2fd0 !important; }
+.fit-pixel { font-family: "Press Start 2P", monospace !important; letter-spacing: -.08em !important; color: #ffcd75 !important; text-shadow: .07em .07em 0 #b13e53 !important; } .pic .fit-pixel { font-size: 21px !important; }
+.fit-ledger { font-family: Tahoma, "DejaVu Sans", Geneva, Arial, sans-serif !important; font-weight: 700 !important; color: #0c7a35 !important; text-shadow: 0 0 2px #fff, 0 0 2px #fff, 0 0 5px #fff !important; }
+.b-oneup { background: #38b764; border-radius: 0; font-family: "Silkscreen", monospace; } .b-trial { background: #c3c3c3; color: #000; border: 2px solid; border-color: #fff #5a5a5a #5a5a5a #fff; border-radius: 0; }
+.w-synth u { background: linear-gradient(#5ff4ff, #ff2fd0); } .w-office u { width: 12px; height: 12px !important; border-radius: 2px; background: #d8d4c4; } .w-soft u { background: #ffc67a; width: 8px; border-radius: 8px; opacity: .8; } .w-vroom u { background: #ff2a1f; transform: skewX(-20deg); border-radius: 0; } .w-horn u { background: #c6ff00; } .w-horn u:nth-child(-n+3) { transform: scaleY(.4); }
+
+/* bundles, on their shelf. Each wears its own colours */
+.t-bit { --b: repeating-conic-gradient(#29366f 0 25%, #1a1c2c 0 50%) 0 0 / 24px 24px; --i: #ffcd75; --f: "Jersey 10", monospace; --s: 34px; } .t-study { --b: radial-gradient(circle at 82% 20%, #ffb866, transparent 42%), linear-gradient(120deg, #352b52, #7a4a50); --i: #ffe0b0; --f: "Kavoon", Georgia, serif; --s: 25px; }
+.t-biz { --b: linear-gradient(90deg, #000080, #1084d0) 0 0 / 100% 40px no-repeat, #c3c3c3; --i: #fff; --f: Tahoma, "DejaVu Sans", Geneva, Arial, sans-serif; --s: 18px; } .t-synth { --b: linear-gradient(transparent 78%, #ff2fd0 78.5% 79.5%, #1c0440 80%), radial-gradient(circle at 80% 78%, #ffe14d, #ff8a3d 14%, #ff3f94 30%, transparent 31%), linear-gradient(#0d0221, #4a0f7a); --i: #5ff4ff; --f: "Audiowide", Arial, sans-serif; --s: 24px; }
+.t-drift { --b: linear-gradient(100deg, transparent 72%, #ff2a1f 72.5% 77%, transparent 77.5% 80%, #ff2a1f 80.5% 82%, transparent 82.5%), #17171c; --i: #fff; --f: "Russo One", "Arial Black", Arial, sans-serif; --s: 24px; } .t-rave { --b: conic-gradient(from 150deg at 70% -10%, transparent 0 6deg, #ff00c8aa 6deg 14deg, transparent 14deg 24deg, #00e5ffaa 24deg 32deg, transparent 32deg 42deg, #c6ff00aa 42deg 50deg, transparent 50deg), #14001f; --i: #c6ff00; --f: "Titan One", "Lilita One", Arial, sans-serif; --s: 26px; }
+.t-art { --b: #f4f2ee; --i: #1b1b1b; --f: "Jost", "Century Gothic", sans-serif; --s: 24px; }
+#bundles { display: grid; gap: 12px; } #bundles button { padding: 14px; text-align: left; background: var(--b); color: #fff; } #bundles b { display: block; font: 400 var(--s)/1.1 var(--f); color: var(--i); } #wardrobe #bundles small { display: block; margin: 4px 0 10px; color: #fff; text-shadow: 0 1px 2px #000; }
+#bundles .in { display: flex; flex-wrap: wrap; gap: 5px; } #bundles .in i { padding: 3px 8px; font-style: normal; font-size: 13px; line-height: 1.35; background: rgb(0 0 0 / .72); color: #fff; } #bundles .in .have { color: #b9b9b9; } #bundles .have::before { content: "✓ "; }
+#bundles .price { display: block; } #wardrobe #bundles .price s { display: inline; margin-right: 6px; color: inherit; opacity: .6; font-weight: 400; } #wardrobe #bundles :disabled .price, #wardrobe #bundles button:disabled .price { background: rgb(0 0 0 / .72); color: #ddd; } #wardrobe #bundles .on .price { background: #ffd400; color: #000; }
+#wardrobe #bundles .t-art small { color: #1b1b1b; text-shadow: none; } #wardrobe #bundles .t-biz b { font-weight: 700; margin-top: -4px; } #wardrobe #bundles .t-biz small { color: #000; text-shadow: none; margin-top: 16px; }
+.scene { width: 100%; height: 100%; background: var(--b); }
+[data-theme][data-mode=go] #tint { opacity: .3; }
+/* Every game is made of the right stuff now. Only the videos still need the wash. */
+[data-theme]:not([data-mode=feed]) #tint::before { display: none; }     /* really made of it, so it needs no wash */
+@media (max-width: 370px) { :root body[data-theme] :is(#mute, #doc, #zeros) { font-size: calc(11.5px * var(--z)); } }
+
+/* The big one, made of the same stuff as everything else. */
+body[data-theme=study][data-skin=tap]:not([data-button=donut], [data-button=pizza], [data-button=egg], [data-button=record], [data-button=face]) #pad .cap { background-image: url(art/w_study_cookie.webp); }
+body[data-theme=bit][data-skin=tap]:not([data-button=donut], [data-button=pizza], [data-button=egg], [data-button=record], [data-button=face]) #pad .cap { background-image: url(art/w_bit_cookie.webp); }
+body[data-theme=biz][data-skin=tap]:not([data-button=donut], [data-button=pizza], [data-button=egg], [data-button=record], [data-button=face]) #pad .cap { background-image: url(art/w_biz_cookie.webp); }
+body[data-theme=synth][data-skin=tap]:not([data-button=donut], [data-button=pizza], [data-button=egg], [data-button=record], [data-button=face]) #pad .cap { background-image: url(art/w_synth_cookie.webp); }
+body[data-theme=drift][data-skin=tap]:not([data-button=donut], [data-button=pizza], [data-button=egg], [data-button=record], [data-button=face]) #pad .cap { background-image: url(art/w_drift_cookie.webp); }
+body[data-theme=rave][data-skin=tap]:not([data-button=donut], [data-button=pizza], [data-button=egg], [data-button=record], [data-button=face]) #pad .cap { background-image: url(art/w_rave_cookie.webp); }
+body[data-theme=art][data-skin=tap]:not([data-button=donut], [data-button=pizza], [data-button=egg], [data-button=record], [data-button=face]) #pad .cap { background-image: url(art/w_art_cookie.webp); }
+@media (max-width: 370px) { :root [data-theme=biz] h1::before { content: none; } }
+/* Everything ×5 flashes the whole page. Where the lettering is dark, in colors it can be read on. */
+@keyframes party-light { 0% { background: #ffd9ec; } 25% { background: #fff3a8; } 50% { background: #c9f7d4; } 75% { background: #cfe6ff; } }
+body[data-event=frenzy]:is([data-theme=art], [data-theme=biz], :not([data-theme]):is([data-skin=merge], [data-skin=snake], [data-skin=flap], [data-skin=mine])) { animation-name: party-light; }
+
+/* gone fishing: under the dock, looking up */
+[data-theme=fish] { --type: "Luckiest Guy", "Lilita One", Arial, sans-serif; --wall: linear-gradient(#0f5f82, #0a3a56); --ink: #fff; --hot: #ffd23f; --on-hot: #0b3245; --shine: 0 2px 0 #0b3245, 0 0 10px #0b324588; --place: linear-gradient(#46c3dc, #17608f); --btn: #8a5f38; --btn-ink: #fff6dc; --btn-line: 2px solid #4a2f18; --paper: linear-gradient(#7fe0f0, #17608f); --much: .5; }
+:root body[data-theme=fish] :is(#open, #now, #apps, #next) { background: repeating-linear-gradient(1deg, #0000 0 7px, #0002 7px 8px), #8a5f38; box-shadow: inset 0 2px #b98a5a, 0 3px 0 #2c1a0c; text-shadow: 0 1px 2px #2c1a0c; }
+.t-fish { --b: radial-gradient(circle at 84% 34%, #fff6 0 7px, transparent 8px), radial-gradient(circle at 78% 62%, #fff4 0 4px, transparent 5px), linear-gradient(#46c3dc, #17608f); --i: #fff; --f: "Luckiest Guy", "Lilita One", Arial, sans-serif; --s: 27px; }
+.w-bloop u { background: #7fe0f0; border-radius: 50%; width: 9px; height: 9px !important; } .w-bloop u:nth-child(even) { transform: translateY(-12px) scale(.7); } .w-bloop u:nth-child(3n) { transform: translateY(9px) scale(1.4); }
+body[data-theme=fish][data-skin=tap]:not([data-button=donut], [data-button=pizza], [data-button=egg], [data-button=record], [data-button=face]) #pad .cap { background-image: url(art/w_fish_cookie.webp); }
+
+/* the card on the wall, and the name of the file, are for whatever is on */
+:root [data-theme=art][data-mode=beat] #mid::after { content: "Ring, Landing. Light, patience"; }
+:root [data-theme=art][data-mode=catch] #mid::after { content: "Man With Tray. Falling objects"; }
+:root [data-theme=art][data-mode=mine] #mid::after { content: "Hole (Downward). Dirt, drill, ambition"; }
+:root [data-theme=art][data-mode=flap] #mid::after { content: "Bird, Again. The bird asked not to be named"; }
+:root [data-theme=art][data-mode=stack] #mid::after { content: "Leaning. Blocks, nerve"; }
+:root [data-theme=art][data-mode=slice] #mid::after { content: "Still Life, Briefly. Fruit, finger"; }
+:root [data-theme=art][data-mode=pins] #mid::after { content: "Man Under Gold. He signed something"; }
+:root [data-theme=art][data-mode=merge] #mid::after { content: "Two And Two. Tiles"; }
+:root [data-theme=art][data-mode=match] #mid::after { content: "Three In A Row. Kitchen drawer, 1908"; }
+:root [data-theme=art][data-mode=clans] #mid::after { content: "Village With Walls. Oil on somebody else"; }
+:root [data-theme=art][data-mode=hole] #mid::after { content: "The Hole. On loan from the parking lot"; }
+:root [data-theme=art][data-mode=bridge] #mid::after { content: "The Crossing. Six hundred dots, one plan"; }
+:root [data-theme=art][data-mode=pills] #mid::after { content: "Red, Yellow, Blue. May cause drowsiness"; }
+:root [data-theme=art][data-mode=blocks] #mid::after { content: "Composition Falling. Artist unavailable"; }
+:root [data-theme=art][data-mode=snake] #mid::after { content: "Portrait Of An Appetite. Snake, apple"; }
+:root [data-theme=art][data-mode=fling] #mid::after { content: "Study For A Collision. Bird, plank"; }
+:root [data-theme=art][data-mode=go] #mid::after { content: "Black And White (With Hair). Leather, stone"; }
+:root [data-theme=art][data-mode=park] #mid::after { content: "Traffic, Reclining. Balloon on asphalt"; }
+:root body[data-theme=biz][data-mode=beat] header::before { content: "metronome (2).mp3"; }
+:root body[data-theme=biz][data-mode=catch] header::before { content: "inbox_do_not_open.eml"; }
+:root body[data-theme=biz][data-mode=mine] header::before { content: "expenses_dig_deeper.xls"; }
+:root body[data-theme=biz][data-mode=flap] header::before { content: "memo_airborne.doc"; }
+:root body[data-theme=biz][data-mode=stack] header::before { content: "tower_final_v2_FINAL.ppt"; }
+:root body[data-theme=biz][data-mode=slice] header::before { content: "budget_cuts.xls"; }
+:root body[data-theme=biz][data-mode=pins] header::before { content: "org_chart_old.vsd"; }
+:root body[data-theme=biz][data-mode=merge] header::before { content: "merger_CONFIDENTIAL.doc"; }
+:root body[data-theme=biz][data-mode=match] header::before { content: "supply_closet.xls"; }
+:root body[data-theme=biz][data-mode=clans] header::before { content: "regional_offices.mdb"; }
+:root body[data-theme=biz][data-mode=hole] header::before { content: "q3_forecast.xls"; }
+:root body[data-theme=biz][data-mode=bridge] header::before { content: "reply_all_storm.eml"; }
+:root body[data-theme=biz][data-mode=pills] header::before { content: "wellness_policy.pdf"; }
+:root body[data-theme=biz][data-mode=blocks] header::before { content: "calendar_overlap.ics"; }
+:root body[data-theme=biz][data-mode=snake] header::before { content: "cable_management.vsd"; }
+:root body[data-theme=biz][data-mode=fling] header::before { content: "feedback_360.doc"; }
+:root body[data-theme=biz][data-mode=go] header::before { content: "seating_plan.xls"; }
+:root body[data-theme=biz][data-mode=park] header::before { content: "car_park_complaints (41).doc"; }
+:root body[data-theme=biz][data-mode=feed] header::before { content: "definitely_work.ppt"; }
+
+/* the same button keeps the beat */
+[data-theme][data-skin=beat]:not([data-button=face]) #pad :is(.shade, .rim, .dish) { display: none; }
+body[data-theme=fish][data-skin=beat]:not([data-button=face]) #pad .cap { background: url(art/w_fish_cookie.webp) center / 108% no-repeat; }
+body[data-theme=study][data-skin=beat]:not([data-button=face]) #pad .cap { background: url(art/w_study_cookie.webp) center / 108% no-repeat; }
+body[data-theme=bit][data-skin=beat]:not([data-button=face]) #pad .cap { background: url(art/w_bit_cookie.webp) center / 108% no-repeat; }
+body[data-theme=biz][data-skin=beat]:not([data-button=face]) #pad .cap { background: url(art/w_biz_cookie.webp) center / 108% no-repeat; }
+body[data-theme=synth][data-skin=beat]:not([data-button=face]) #pad .cap { background: url(art/w_synth_cookie.webp) center / 108% no-repeat; }
+body[data-theme=drift][data-skin=beat]:not([data-button=face]) #pad .cap { background: url(art/w_drift_cookie.webp) center / 108% no-repeat; }
+body[data-theme=rave][data-skin=beat]:not([data-button=face]) #pad .cap { background: url(art/w_rave_cookie.webp) center / 108% no-repeat; }
+body[data-theme=art][data-skin=beat]:not([data-button=face]) #pad .cap { background: url(art/w_art_cookie.webp) center / 108% no-repeat; }
+
+/* The junk drawer is wood until you wear something, and then it is whatever that is made of. */
+body[data-theme] #junk { background: var(--wall); color: var(--ink); font-family: var(--type); --front: var(--btn); --on: var(--btn-ink); --edge: rgb(0 0 0 / .25); } body[data-theme] #junk .open { background: var(--wall); } body[data-theme] #junk .box { border-color: color-mix(in srgb, var(--hot) 70%, #000); } body[data-theme] :is(.chest button, #junk [data-shut]) { border: var(--btn-line, 0); }
+
+/* The inbox: the page is the theme, the letter stays paper. */
+body[data-theme] #inbox { background: var(--wall); color: var(--ink); --go: var(--btn); --on: var(--btn-ink); } body[data-theme] #inbox [data-next] { border: var(--btn-line, 0); } :is([data-theme=bit], [data-theme=biz], [data-theme=art]) #inbox :is(.mail, .do button, em) { border-radius: 0; }
+[data-theme=bit] #inbox { --z: 1.5; }
+body[data-theme] #ai, body[data-theme] #ai .leave { background: var(--wall); color: var(--ink); } body[data-theme] #ai { --go: var(--btn); --on: var(--btn-ink); --bub: #fff; --bub-ink: #17171b; } body[data-theme] #ai :is([data-help], [data-stay]) { border: var(--btn-line, 0); } :is([data-theme=bit], [data-theme=biz], [data-theme=art]) #ai :is(button, .talk p) { border-radius: 0; } [data-theme=bit] #ai { --z: 1.5; } :is([data-theme=biz], [data-theme=art]) #ai .talk p { border: 1px solid #6b6b6b; }
+/* These two write in black, and the second screen is dark */
+body:is([data-theme=biz], [data-theme=art]) #sidehide { color: #fff; }
