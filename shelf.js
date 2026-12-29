@@ -26,7 +26,7 @@ export const CUPS = {
   match: [[20, 75, 250], 'three of a kind', 'has been licked, you can tell'],
 };
 export const GLOBES = {
-  box: ['a small blue box', "bigger gift shop than you'd think"], burrow: ["somebody's front door", 'mind your head on the way out of the gift shop'], wardrobe: ['the back of a closet', 'it was already snowing in there'],
+  box: ['the tardi-sh', "please don't shake this one"], burrow: ["somebody's front door", 'mind your head on the way out of the gift shop'], wardrobe: ['the back of a closet', 'it was already snowing in there'],
   ship: ['a spaceship door', "you've got to do the noise yourself"], axe: ['a bathroom door', "there's a guy who'll sign it if you ask through the hole"], raft: ['a door, at sea', 'says on the bottom not to get it wet'],
   stone: ['a wall, until you push it', 'the instructions were a poem'], plain: ['a door', 'they were out of the other ones'], hole: ['a black hole', "don't shake it"],
 };

@@ -73,6 +73,7 @@ export const WEAR = [
     ['bubbles', 'bubbles', 'the clean kind of addiction', 20000, 0],
     ['confetti', 'confetti', 'you did it. you tapped', 300000, 1],
     ['likes', 'likes', 'finally, some approval', 3000000, 1],
+    ['spanner', 'sonic spanners', "they don't work on wood. we did ask about wood", 12000000, 1],
     ['hearts', 'hearts', 'it loves you back', 25000000, 2],
     ['cash', 'cash', 'money, going away', 400000000, 2],
     ['fire', 'fire', 'this is fine', 1500000000, 3],
@@ -99,6 +100,7 @@ export const WEAR = [
     ['s_duck', 'quack', 'everything is a duck now', 40000000, 2],
     ['s_cat', 'meow', 'recorded without a cat', 300000000, 2],
     ['s_bloop', 'bubbles, below', "somebody's down there", 7000000, 1],
+    ['s_sonic', 'sonic noise', "it's unlocking something, we just don't know what", 18000000, 1],
     ['s_synth', 'laser drums', 'every tap has big hair', 9000000, 1],
     ['s_office', 'the office', 'clicking noises, and a small bell', 800000, 1],
     ['s_soft', 'soft keys', 'for tapping in a library', 100000, 0],
@@ -156,7 +158,7 @@ for (const [of, list] of Object.entries(RACKS)) {
 }
 // What you come back with, a hat and a pet for each of the first eight times, and the ninth is a black hole. They cannot be bought, and nothing else hands them out.
 const PRIZES = [
-  [['blue', 'small blue box', "it isn't any bigger on the inside. sorry"], ['toast', 'robot dog', "he's a good boy. he's mostly a toaster"]],
+  [['blue', 'the tardi-sh', "it's the same size on the inside, and it's occupied"], ['toast', 'robot dog', "he's a good boy. he's mostly a toaster"]],
   [['brunch', 'second breakfast', 'the first one was a while ago now'], ['ring', 'plain gold ring', "keep it secret. it won't, it has legs"]],
   [['lamp', 'lamp post', 'it was in the back, behind the coats'], ['lion', 'house lion', "he isn't tame but he's housebroken"]],
   [['ears', 'logical ears', 'you find this fascinating'], ['fuzz', 'fuzzy thing', 'there was only one when we got here']],
@@ -264,6 +266,7 @@ const BIT = {
   px: { up: 170, fall: 420, r: 8, paint(g, r, b) { g.rotate(-b.a); g.fillStyle = LOUD[b.i % 5]; const q = Math.round(r); g.fillRect(-q, -q, q * 2, q * 2); } },
   memo: { up: 90, fall: 210, r: 11, turn: 2, paint(g, r, b) { g.fillStyle = ['#ffe45c', '#ffb3d1', '#a8e6ff'][b.i % 3]; g.fillRect(-r, -r, r * 2, r * 2); g.strokeStyle = '#333'; g.lineWidth = r * 0.18; g.beginPath(); g.moveTo(0, r * 0.6); g.lineTo(0, -r * 0.55); g.moveTo(-r * 0.45, -r * 0.1); g.lineTo(0, -r * 0.6); g.lineTo(r * 0.45, -r * 0.1); g.stroke(); } },
   leaves: { up: 45, fall: 90, r: 11, turn: 3, paint(g, r, b) { g.fillStyle = ['#e07b2c', '#c9482b', '#e8b03a'][b.i % 3]; g.scale(1, 0.4 + 0.6 * Math.abs(Math.cos(b.t * 5 + b.i))); g.beginPath(); g.moveTo(-r, 0); g.quadraticCurveTo(0, -r * 1.1, r, 0); g.quadraticCurveTo(0, r * 1.1, -r, 0); g.fill(); g.strokeStyle = 'rgba(60,20,0,.5)'; g.lineWidth = 1; g.beginPath(); g.moveTo(-r * 1.3, 0); g.lineTo(r * 0.7, 0); g.stroke(); } },
+  spanner: { up: 190, fall: 330, r: 21, turn: 5, paint(g, r, b) { if (want('spanner')) put(g, 'spanner', 0, 0, r * 2.6); const u = Math.sin(b.t * 60 + b.i); g.globalCompositeOperation = 'lighter'; glow(g, 0, -r * 0.92, r * (0.42 + 0.14 * u), b.i % 3 ? '70,210,255' : '110,255,150', 0.6); } },
   hats: { up: 190, fall: 460, r: 15, turn: 4, paint(g, r, b) { const n = 'hat_' + HATS[b.i % HATS.length]; if (want(n)) put(g, n, 0, 0, r * 2.7); } },
 };
 let bits = [], count = 0;
