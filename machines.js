@@ -72,7 +72,47 @@ export const MACHINES = {
       if (b.x > 74.5 && b.x < 87 && Math.abs(b.y - 45) < 2.5 && b.vy < -30) { m.tours++; b.ride = { path: m.spiral, s: 0, v: Math.max(95, -b.vy), slow: true, end: () => { k.pay(1500, 63, 37, true); b.x = 13; b.y = 9; b.vx = 55; b.vy = 10; k.tell('shop', b); } }; k.tell('tour', b); }
     },
   },
+  old: {
+    name: 'BIG STRING', lanes: 'PIE', at: [[36, 21], [46, 21], [56, 21]], say: ["it's the biggest one in the world. they've unwound it so you can do it again", 'tourists', 'that one had a long drive home', 'closed for the season'],
+    build(m, k) {
+      k.top([[4, 160], ...bend([4, 50], [4, 5], [50, 5]), ...bend([50, 5], [97, 5], [97, 50]).slice(1), [97, 160]]); k.lane(46); for (const x of [41, 51, 61]) k.wall(x, 17, x, 25, { bounce: 0.3 });
+      for (const [i, x, y] of [[0, 27, 41], [1, 52, 38], [2, 38, 54]]) k.bump(x, y, 6, [100, 100, 50][i], 'cap' + i);
+      k.wall(21.5, 14.5, 31.5, 26, { bounce: 0.2, gone: b => b && (b.vx > 8 || b.x < 22 && b.y > 18) }); k.wall(12.6, 50, 12.6, 78); k.wall(4, 87, 9.6, 95); m.pump = { a: 0, v: 0, n: 0 };
+      m.twine = { x: 44, y: 81, n: 0, r: 5.6, hit: 0, a: 0, dx: 0, dy: 0 }; const q = m.twine; q.round = k.round(q.x, q.y, q.r, { bounce: 0.6, hit(b) { const d = Math.hypot(b.x - q.x, b.y - q.y) || 1; q.dx = (q.x - b.x) / d * 1.6; q.dy = (q.y - b.y) / d * 1.6; q.a += (b.x - q.x) / d * 0.5; k.kick(b, q, 44); if (q.hit > 0.7) return; q.hit = 1; q.n++; k.pay(100 + q.n * 20, q.x, q.y); k.tell('wind', q); if (q.n < WOUND) return; q.n = 0; k.pay(5000, q.x, q.y, true); k.tell('big', q); if (m.balls.length < 2) k.more(1, q.x, q.y - 12, -60); } });
+      k.shape([[88, 56], [84.4, 59], [84.4, 90], [88, 93]], false); m.signs = [0, 1, 2, 3].map(i => ({ i, x: 82.8, y: 63 + i * 7.6, off: 0 })); m.up = 0;
+      for (const g of m.signs) k.box(g.x - 1.6, g.y - 3.3, g.x + 1.6, g.y + 3.3, { bounce: 0.4, gone: () => g.off, hit() { g.off = 1; k.pay(200, g.x, g.y); k.tell('sign', g); if (m.signs.every(z => z.off)) { m.up = 1.4; k.pay(1500, 80, 74, true); k.tell('signs', { x: 80, y: 74 }); } } });
+      k.shape([[66, 52], [66, 44], [73, 38.5], [80, 44], [80, 52]], false, { bounce: 0.3 }); m.motel = { x: 73, y: 47.5, held: null, t: 0, wait: 0, guests: 0 };
+    },
+    tick(m, k, dt) {
+      const q = m.twine, p = m.pump, h = m.motel; q.hit = Math.max(0, q.hit - dt * 4); q.r += (5.6 + q.n / WOUND * 3.6 - q.r) * Math.min(1, dt * 6); q.round.r = q.r; q.dx *= 1 - Math.min(1, dt * 7); q.dy *= 1 - Math.min(1, dt * 7);
+      if (p.v) { const was = Math.floor(p.a / Math.PI); p.a += p.v * dt; p.v *= Math.exp(-dt * 1.5); if (p.v < 1.2) p.v = 0; const n = Math.floor(p.a / Math.PI) - was; if (n > 0) { p.n += n; k.pay(30 * n, 8.3, 64); k.tell('pump', p); } }
+      if (m.up > 0 && (m.up -= dt) <= 0) { for (const g of m.signs) g.off = 0; k.tell('raise', { x: 80, y: 74 }); }
+      h.wait = Math.max(0, h.wait - dt); if (h.held && (h.t -= dt) <= 0) { const b = h.held; h.held = null; b.held = false; h.wait = 1; b.vx = -26 + k.r() * 40; b.vy = 62; if (h.guests >= 3) { h.guests = 0; k.pay(1500, h.x, h.y, true); if (m.balls.length < 2) k.more(1, h.x, h.y + 6, 50); } k.tell('out', h); }
+    },
+    each(m, k, b) {
+      if (b.x < 12.6 && b.y > 52 && b.y < 76 && (b.py - 64) * (b.y - 64) < 0) { m.pump.v = Math.min(60, m.pump.v + Math.abs(b.vy) * 0.42); m.pump.n = 0; k.tell('gas', m.pump); } b.py = b.y;
+      const h = m.motel; if (!h.held && h.wait <= 0 && Math.hypot(b.x - h.x, b.y - h.y) < 3.2) { h.held = b; b.held = true; h.t = 1.2; h.guests++; b.x = h.x; b.y = h.y; b.vx = b.vy = 0; k.pay(300 * h.guests, h.x, h.y); k.tell('in', h); }
+    },
+  },
+  synth: {
+    name: 'MIAMI, LATE', lanes: 'VHS', at: [[9, 58], [60, 90], [83, 76]], say: ['88. you got there before you left', 'triple feature', 'be kind, rewind', 'the credits are rolling and they all have mustaches'],
+    build(m, k) {
+      k.top([[4, 160], [4, 28], [21, 8], [79, 8], [97, 28], [97, 160]]); k.lane(38); for (const [x, y] of [[28, 23], [46, 19], [64, 23]]) k.shape([[x, y - 5], [x + 5, y + 4], [x - 5, y + 4]], true, { bounce: 0.55 });
+      for (const [i, x, y] of [[0, 27, 41], [1, 55, 37], [2, 41, 49]]) k.bump(x, y, 5.6, 60, 'amp' + i);
+      m.tape = { at: 0, side: 0, a: 0, v: 3, hit: 0, reels: [] }; const T = m.tape;
+      T.reels = [0, 1].map(i => { const q = { i, x: i ? 50.5 : 31.5, y: 71, r: 7 }; q.round = k.round(q.x, q.y, 7, { bounce: 0.55, hit(b) { const d = Math.hypot(b.x - q.x, b.y - q.y) || 1, nx = (b.x - q.x) / d, ny = (b.y - q.y) / d, s = T.side ? -1 : 1; k.kick(b, q, 32); b.vx += -ny * 46 * s; b.vy += nx * 46 * s; T.v = 16; if (T.hit > 0.6) return; T.hit = 1; T.at++; k.pay(70, q.x, q.y); k.tell('reel', q); if (T.at < LONG_PLAY) return; T.at = 0; T.side ^= 1; k.pay(3500, 41, 71, true); k.tell('flip', T); if (m.balls.length < 2) k.more(1, 41, 58, -50); } }); return q; });
+      k.wall(65, 46.5, 65, 56); k.wall(78, 41, 78, 68); k.wall(65, 46.5, 79, 40); m.speed = 0; m.lap = 0;
+      m.road = k.path(smooth([[72, 62, 1], [72, 50, 5], [70, 34, 9], [60, 24, 11], [44, 25, 11], [22, 29, 12], [13, 41, 13], [20, 54, 14], [33, 52, 15], [35, 40, 16], [24, 33, 16], [12, 40, 14], [9, 56, 11], [9.5, 74, 8], [13, 88, 5], [14.5, 97, 1]]));
+      k.wall(4, 74, 10.5, 82.4); k.flipper(12, 86, 0, 12, 0.5, -0.42, 'fl');
+    },
+    tick(m, k, dt) { const T = m.tape; T.hit = Math.max(0, T.hit - dt * 4); T.v += (3 - T.v) * Math.min(1, dt * 1.4); T.a += T.v * dt * (T.side ? -1 : 1); T.reels.forEach((q, i) => { const u = T.at / LONG_PLAY, f = (i === T.side) ? 1 - u : u, to = 4.6 + 3.2 * Math.sqrt(f); q.r += (to - q.r) * Math.min(1, dt * 5); q.round.r = q.r; }); m.lap = Math.max(0, m.lap - dt); },
+    each(m, k, b) {
+      if (b.x > 65 && b.x < 78 && b.y > 50 && b.y < 64 && b.vy < -18) { const n = m.speed, v = [75, 100, 135][n]; b.ride = { path: m.road, s: 0, v: Math.max(v, -b.vy * 0.8), end: () => { b.vx = 0; b.vy = 30; } }; m.lap = 1; k.pay([300, 700, 3000][n], b.x, b.y, n > 1); k.tell('lap', { x: b.x, y: b.y, n }); m.speed = (n + 1) % 3; if (n === 2 && m.balls.length < 2) k.more(1, 46, 30); }
+    },
+  },
 };
+export const WOUND = 18, LONG_PLAY = 20;
+function smooth(p, n = 5) { const at = i => p[Math.max(0, Math.min(p.length - 1, i))], o = []; for (let i = 0; i < p.length - 1; i++) for (let j = 0; j < n; j++) { const u = j / n, [a, b, c, d] = [at(i - 1), at(i), at(i + 1), at(i + 2)]; o.push([0, 1, 2].map(k => 0.5 * (2 * b[k] + (c[k] - a[k]) * u + (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * u * u + (3 * b[k] - a[k] - 3 * c[k] + d[k]) * u ** 3))); } o.push(p.at(-1)); return o; }
 function mobile(m, dt) {                          // one long rod, two short ones, and four leaves
   const q = m.arm; q.v += (Math.sign(q.v || 1) * 0.45 - q.v) * dt * 0.6; q.v = Math.max(-2.4, Math.min(2.4, q.v)); q.a += q.v * dt; q.w = q.w.map((w, i) => Math.max(-3, Math.min(3, w + ((i ? 1.1 : -0.8) - w) * dt * 0.5))); q.b = q.b.map((b, i) => b + q.w[i] * dt);
   q.ends = [0, 1].map(i => { const d = i ? 11 : -11, x = 31 + Math.cos(q.a) * d, y = 66 + Math.sin(q.a) * d; return [x, y, ...[0, 1].flatMap(j => { const e = j ? 6.6 : -6.6; return [x + Math.cos(q.b[i]) * e, y + Math.sin(q.b[i]) * e]; })]; });
@@ -112,12 +152,13 @@ export function makeMachine(kind, tell = () => {}, r = Math.random, o = {}) {
     }
     b.vy += G * dt; const v = Math.hypot(b.vx, b.vy); if (v > FAST) { b.vx *= FAST / v; b.vy *= FAST / v; } b.x += b.vx * dt; b.y += b.vy * dt; b.spin += b.vx * dt / R; if (b.lane && b.x < 84) b.lane = false;
     if (b.lane && b.y > 141 && b.x > 88) { b.y = 141; b.vy = Math.min(0, b.vy); if (Math.abs(b.vy) < 1) b.vx = 0; }
-    for (const w of m.walls) { if (w.gate && b.lane || w.gone?.()) continue; const [x, y] = near(b, w.x0, w.y0, w.x1, w.y1), hard = bat(b, x, y, R, w.bounce); if (hard >= 0) w.hit?.(b, hard, x, y); }
+    for (const w of m.walls) { if (w.gate && b.lane || w.gone?.(b)) continue; const [x, y] = near(b, w.x0, w.y0, w.x1, w.y1), hard = bat(b, x, y, R, w.bounce); if (hard >= 0) w.hit?.(b, hard, x, y); }
     for (const c of m.rounds) if (!c.gone?.()) { const hard = bat(b, c.x, c.y, c.r + R, c.bounce, c.vx, c.vy); if (hard >= 0) c.hit(b, hard); }
     for (const f of m.fl) { const [x, y, t] = near(b, f.x, f.y, ...tip(f)), d = f.e ? -1 : 1; bat(b, x, y, R + 2.1 - t * 0.7, 0.28, -(y - f.y) * f.v * d, (x - f.x) * f.v * d); }
     if (!b.lane) for (const l of m.lanes) if (!l.on && Math.hypot(b.x - l.x, b.y - l.y) < 4.4 && (!T.order || l === m.lanes.find(q => !q.on))) { l.on = true; k.pay(100, l.x, l.y); tell('lane', l); if (m.lanes.every(q => q.on)) { m.bonus = Math.min(5, m.bonus + 1); m.quick = 1; for (const q of m.lanes) q.on = false; T.spelled?.(m); tell('bonus', { x: MID, y: 28 }); } }
     const e = b.x < 11 ? 0 : b.x > 81 && b.x < 88 ? 1 : -1; if (e >= 0 && b.y > 137 && m.kick[e] && !m.tilt) { m.kick[e] = false; b.vy = -165; b.vx = 0; b.x = e ? 84.5 : 7.5; tell('kick', b); }
-    T.each(m, k, b); b.slow = v < 5 && !b.lane && !b.held ? b.slow + dt : 0; if (b.slow > 2) { b.slow = 0; b.vx = (r() - 0.5) * 90; b.vy = -60 - r() * 50; tell('stuck', b); }
+    T.each(m, k, b); b.slow = v < 5 && !b.lane && !b.held ? b.slow + dt : 0; if (b.lane || b.held || b.ride || !(Math.hypot(b.x - b.ax, b.y - b.ay) < 9)) { b.ax = b.x; b.ay = b.y; b.here = 0; } else b.here += dt;
+    if (b.slow > 2 || b.here > 8) { b.slow = b.here = 0; b.vx = (r() - 0.5) * 90; b.vy = -60 - r() * 50; tell('stuck', b); }
   }
   // One ball can knock another clean through the outside wall, which would then keep it out. Back in it goes.
   function keepIn(b) {
@@ -155,7 +196,7 @@ export function makeMachine(kind, tell = () => {}, r = Math.random, o = {}) {
 }
 
 // ---- what you see ----
-const RGB = { bit: '255,205,117', biz: '255,255,170', art: '255,232,170' }, HOT = { bit: '#ffcd75', biz: '#ffff00', art: '#d8352a' }, CHIP = ['#b13e53', '#ef7d57', '#ffcd75'];
+const RGB = { bit: '255,205,117', biz: '255,255,170', art: '255,232,170', old: '255,220,140', synth: '255,80,220' }, HOT = { bit: '#ffcd75', biz: '#ffff00', art: '#d8352a', old: '#ffb52e', synth: '#5ff4ff' }, CHIP = ['#b13e53', '#ef7d57', '#ffcd75'];
 export const ready = kind => !!PART[kind] && [`pin_${kind}`, `pin_${kind}_s`].map(n => want(n)).every(Boolean);
 const HEART = ['.xx.xx.', 'xxxxxxx', 'xxxxxxx', '.xxxxx.', '..xxx..', '...x...'];
 // v: k is how many pixels a table unit is, and x, y where the table's corner goes. line: what the display at the bottom says when it has something to say.
@@ -190,6 +231,25 @@ export function drawMachine(g, m, v) {
       const q = m.arm; for (const l of m.leaf) { const s = l.r / [4.6, 4.2, 3.6, 4.8][+l.name[4]]; stand(l.y + 3, () => { part(l.name, l.x, l.y + 0.6, 1); flash(l.name, l.x, l.y + 0.6, l.lit * 0.6 * s); }); }
       v.over = () => { for (const [dx, dy, c, w] of [[2.4, 6, 'rgba(60,45,20,.16)', 0.7], [0, -4, '#1d1d1f', 0.5]]) { g.strokeStyle = c; g.lineWidth = w; g.lineCap = 'round'; g.beginPath(); const [a, b] = q.ends; g.moveTo(a[0] + dx, a[1] + dy); g.quadraticCurveTo(31 + dx, 66 + dy - 3, b[0] + dx, b[1] + dy); for (const e of q.ends) { g.moveTo(e[2] + dx, e[3] + dy + 1.4); g.quadraticCurveTo(e[0] + dx, e[1] + dy - 1.6, e[4] + dx, e[5] + dy + 1.4); } g.stroke(); } g.fillStyle = '#1d1d1f'; g.beginPath(); g.arc(31, 60.6, 0.9, 0, TAU); g.fill(); };
     },
+    old() {
+      for (let i = 2; i <= 5; i++) if (m.bonus >= i) { lamp(34 + (i - 2) * 8, 121, 6, 0.9); words('×' + i, 34 + (i - 2) * 8, 121.2, 3.2, '#fff'); }
+      const q = m.twine, p = m.pump, h = m.motel, z = q.r / 9.3; g.fillStyle = 'rgba(40,20,5,.3)'; g.beginPath(); g.ellipse(q.x + 1.6, q.y + 2.4, q.r, q.r * 0.92, 0, 0, TAU); g.fill();
+      stand(q.y + 2, () => { g.save(); g.translate(q.x + q.dx, q.y + q.dy + 3.4 * z); g.scale(z, z); g.translate(0, -3.4); g.rotate(q.a); g.translate(0, 3.6); part('twine', 0, 0); flash('twine', 0, 0, q.hit * 0.5); g.restore(); });
+      for (const s of m.signs) if (!s.off) stand(s.y + 3, () => part('sign' + s.i, s.x, s.y));
+      stand(64.5, () => { const c = Math.cos(p.a), w = Math.max(0.5, Math.abs(c) * 4.2); g.fillStyle = '#2a2622'; g.fillRect(4.6, 63.6, 7.4, 0.8); g.fillStyle = c > 0 ? '#d8432a' : '#fff6da'; g.fillRect(5, 64 - w / 2, 6.6, w); if (w > 2.4) { g.save(); g.translate(8.3, 64); g.scale(1, w / 4.2); words(c > 0 ? 'GAS' : '61¢', 0, 0.2, 2.7, c > 0 ? '#fff6da' : '#d8432a'); g.restore(); } });
+      if (h.held) { lamp(73, 50, 13, 0.8); if (blink) words('NO', 63.5, 43, 2.6, '#fff', '#d8432a'); }
+      for (let i = 0; i < 3; i++) { g.fillStyle = i < h.guests ? '#ffe28a' : 'rgba(0,0,0,.35)'; g.beginPath(); g.arc(70.4 + i * 2.6, 62, 0.85, 0, TAU); g.fill(); }
+    },
+    synth() {
+      for (let i = 2; i <= 5; i++) if (m.bonus >= i) { lamp(34 + (i - 2) * 8, 119.5, 7, 0.9); words('×' + i, 34 + (i - 2) * 8, 120, 2.7, '#fff'); }
+      const T = m.tape; words('SIDE ' + 'AB'[T.side], 41, 86, 2.6, '#ffe14d'); for (const q of T.reels) { for (const [n, z] of [['pack', q.r / 7.8], ['hub', 1]]) { g.save(); g.translate(q.x, q.y); g.rotate(T.a); g.scale(z, z); part(n, 0, 0); g.restore(); } if (T.hit) lamp(q.x, q.y, q.r + 4, T.hit * 0.45); } g.strokeStyle = '#6a4434'; g.lineWidth = 0.35; g.beginPath(); g.moveTo(T.reels[0].x - T.reels[0].r, 71); g.lineTo(24, 80); g.lineTo(58, 80); g.lineTo(T.reels[1].x + T.reels[1].r, 71); g.stroke();
+      if (blink || m.lap) lamp(71.5, 62, 10, 0.5); [55, 70, 88].forEach((v, i) => words(v, 67.6 + i * 3.9, 53.4, 2.2, i < m.speed || m.lap && blink ? '#ffe14d' : '#7a5aa8'));
+      stand(998, () => {                                 // the highway, up in the air. You can see through it, so you never lose the ball
+        const p = m.road.p, at = i => [p[i][0], p[i][1] - p[i][2] * 0.51], side = d => { g.beginPath(); for (let i = 3; i < p.length; i++) { const [x, y] = at(i), [a, b] = at(Math.max(0, i - 1)), [c, e] = at(Math.min(p.length - 1, i + 1)), l = Math.hypot(c - a, e - b) || 1; g.lineTo(x - (e - b) / l * d, y + (c - a) / l * d); } };
+        g.lineJoin = g.lineCap = 'round'; side(0); g.strokeStyle = `rgba(18,4,50,${0.42 + m.lap * 0.3})`; g.lineWidth = 6.4; g.stroke(); for (const [d, c] of [[-3.3, '#ff2fd0'], [3.3, '#5ff4ff']]) { side(d); g.globalAlpha = 0.25; g.strokeStyle = c; g.lineWidth = 1.9; g.stroke(); g.globalAlpha = 0.75 + m.lap * 0.25; g.lineWidth = 0.55; g.stroke(); g.globalAlpha = 1; }
+        side(0); g.setLineDash([2.4, 3]); g.lineDashOffset = -now / (m.lap ? 25 : 130); g.strokeStyle = 'rgba(255,225,77,.7)'; g.lineWidth = 0.45; g.stroke(); g.setLineDash([]); g.lineDashOffset = 0;
+      });
+    },
   })[kind]();
   for (const p of m.bumps) stand(p.y + 3, () => { const s = 1 + p.hit * 0.1; g.save(); g.translate(p.x + p.dx, p.y + p.dy); g.scale(s, s); part(p.name, 0, 0); flash(p.name, 0, 0, p.hit); g.restore(); if (p.hit) lamp(p.x, p.y, 16, p.hit * 0.7); });
   for (const s of m.slings) if (s.hit > 0.05) { const f = x => s.e < 0 ? x : MID * 2 - x; g.strokeStyle = kind === 'art' ? '#e0405c' : '#fff'; g.lineWidth = 0.9; g.beginPath(); g.moveTo(f(18.6), 98); g.quadraticCurveTo(f(23.5 + s.hit * 3), 108 - s.hit, f(27.4), 118); g.stroke(); lamp(f(22), 109, 11, s.hit * 0.8); }
@@ -200,8 +260,10 @@ export function drawMachine(g, m, v) {
   for (const p of v.pops) { g.globalAlpha = (1 - p.t) * 0.9; g.strokeStyle = hot; g.lineWidth = 1.3 * (1 - p.t); g.beginPath(); g.arc(p.x, p.y, (p.r || 6) + 1 + p.t * 8, 0, TAU); g.stroke(); g.globalAlpha = 1; }
   if (m.waiting()) { g.fillStyle = 'rgba(0,0,0,.5)'; g.fillRect(90.9, 104, 3.2, 30); g.fillStyle = hot; g.fillRect(90.9, 134 - 30 * m.pull, 3.2, 30 * m.pull); }
   // the display
-  g.save(); g.beginPath(); g.rect(22.4, 145.4, 47.2, 5); g.clip(); const c = { bit: '#73eff7', biz: '#7dff7a', art: '#ffb52e' }[kind], z = 3.4; g.font = `400 ${z * 1.35}px "VT323", monospace`; g.textBaseline = 'middle'; g.fillStyle = c; g.shadowColor = c; g.shadowBlur = 4 * Math.min(2, devicePixelRatio || 1);
-  const t = m.tilt ? 'TILT' : v.line; if (t) { const w = g.measureText(t).width; g.textAlign = 'left'; g.fillText(t, w > 46 ? 23 - Math.max(0, Math.min(w - 45, (now - v.since) / 1000 * 14 - 8)) : 46 - w / 2, 148); } else { g.textAlign = 'left'; g.fillText(m.score.toLocaleString('en-US'), 23.4, 148); g.textAlign = 'right'; g.fillText((m.bonus > 1 ? `×${m.bonus}  ` : '') + (m.left === 1 ? 'last ball' : `${m.left} balls`), 68.8, 148); }
+  g.save(); g.beginPath(); g.rect(22.4, 145.4, 47.2, 5); g.clip(); const c = { bit: '#73eff7', biz: '#7dff7a', art: '#ffb52e', old: '#ffb52e', synth: '#ff6fe0' }[kind], z = 3.4; g.font = `400 ${z * 1.35}px "VT323", monospace`; g.textBaseline = 'middle'; g.fillStyle = c; g.shadowColor = c; g.shadowBlur = 4 * Math.min(2, devicePixelRatio || 1);
+  const t = m.tilt ? 'TILT' : v.line; if (t) { const w = g.measureText(t).width; g.textAlign = 'left'; g.fillText(t, w > 46 ? 23 - Math.max(0, Math.min(w - 45, (now - v.since) / 1000 * 14 - 8)) : 46 - w / 2, 148); } else if (kind === 'old') {      // little wheels with numbers on
+    g.shadowBlur = 0; const s = String(m.score).padStart(6, '0'); [...s].forEach((d, i) => { const x = 23.2 + i * 3.7; g.fillStyle = '#f7ecd2'; g.fillRect(x, 145.8, 3.4, 4.3); g.fillStyle = 'rgba(0,0,0,.22)'; g.fillRect(x, 145.8, 3.4, 0.8); g.fillRect(x, 149.4, 3.4, 0.7); words(d, x + 1.7, 148.1, 3.4, '#1d1a16'); }); g.font = `400 ${z * 1.25}px "VT323", monospace`; g.fillStyle = c; g.textAlign = 'right'; g.fillText((m.bonus > 1 ? `×${m.bonus} ` : '') + (m.left === 1 ? 'last ball' : `${m.left} balls`), 68.8, 148);
+  } else { g.textAlign = 'left'; g.fillText(m.score.toLocaleString('en-US'), 23.4, 148); g.textAlign = 'right'; g.fillText((m.bonus > 1 ? `×${m.bonus}  ` : '') + (m.left === 1 ? 'last ball' : `${m.left} balls`), 68.8, 148); }
   g.restore(); g.restore();
 }
-const PART_LONG = { bit: { fl: 14.7 }, biz: { fl: 14.7, fr: 14.7 }, art: { fl: 19, fr: 10.5 } };
+const PART_LONG = { bit: { fl: 14.7 }, biz: { fl: 14.7, fr: 14.7 }, art: { fl: 19, fr: 10.5 }, old: { fl: 14.7 }, synth: { fl: 14.7, fr: 14.7 } };

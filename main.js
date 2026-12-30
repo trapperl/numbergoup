@@ -868,7 +868,7 @@ for (const kind of ['pointerup', 'pointercancel']) addEventListener(kind, e => {
 });
 token.onclick = e => { if (!e.detail && s.zeros > 0) { if (picked) putBack(); else { picked = true; refresh(); } } };   // from a keyboard
 // "10,000" for the button, "15 high" for a game
-const goalText = mode => ['pills', 'fling', 'pins', 'park', 'wheels'].includes(mode) ? `level ${C.goal(s, mode)}` : mode === 'tap' ? C.short(C.goal(s, 'tap')) : bestText(mode, C.goal(s, mode));
+const goalText = mode => mode === 'pinball' ? `${C.goal(s, mode).toLocaleString('en-US')} points` : ['pills', 'fling', 'pins', 'park', 'wheels'].includes(mode) ? `level ${C.goal(s, mode)}` : mode === 'tap' ? C.short(C.goal(s, 'tap')) : bestText(mode, C.goal(s, mode));
 $('zeros').onclick = () => { sound.wake(); $('zeros').blur(); if (s.hush) { s.hush = false; save(); return goat.nag('you called?', true); } say(`takes a 0 off a price. next one at ${goalText(s.mode)}`, 6000); };
 // ---- a copy of the save, to keep somewhere else ----
 const copies = makeCopies($('copies'), { state: () => s, sound, phone, face: () => { try { return localStorage.getItem('number-go-up-face') || ''; } catch { return ''; } },
