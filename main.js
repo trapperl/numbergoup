@@ -53,7 +53,7 @@ let w = 0, h = 0, shown = s.total, floats = [], message = '', messageUntil = 0, 
 let numWide = 0, numFor = 0, numBy = '';        // what the big number was last sized for
 let welcome = 0;                    // until when the number climbs slowly, after time away
 let doctor = false, his = false, held = false, touched = performance.now();              // is it playing itself, is this run its run, and when were you last here
-let boost = 0, why = '', madeSeen = s.made;        // time left on ×10; why the last zero was earned
+let why = '', madeSeen = s.made;        // why the last zero was earned
 const STREAKS = ['beat', 'catch', 'match'], RUNS = [...STREAKS, 'mine', 'sky', 'stack', 'snake', 'flap', 'slice', 'fling', 'pins', 'bridge', 'hole', 'blocks', 'park', 'go', 'pinball', 'wheels'];
 let runs = {};                                  // how far the doctor got in the run you are both on
 const say = (text, ms = 2200) => { message = doctor || runs[s.mode]?.base > 0 ? text.replace('. your best', '') : text; messageUntil = performance.now() + ms; };
@@ -83,11 +83,10 @@ const api = {
   win(amount, x, y, big) {
     const lucky = s.total >= 25 && Math.random() < C.luckyChance(s);
     if (lucky) { perkPays('luck'); sound.coin(); navigator.vibrate?.(25); }
-    api.gift(amount * times() * (doctor ? 0.5 : 1) * (lucky ? C.luckyPays(s) : 1), x, y, big, lucky ? 'lucky! ' : '', doctor ? 'doctor' : s.mode);
+    api.gift(amount * events.mult() * (doctor ? 0.5 : 1) * (lucky ? C.luckyPays(s) : 1), x, y, big, lucky ? 'lucky! ' : '', doctor ? 'doctor' : s.mode);
     if (look.n && !calm) jolt = Math.min(1, jolt + (big || lucky ? 0.8 : 0.3));
   },
   gift(amount, x, y, big = true, word = '', from = 'luck') {
-    if (from === 'luck' && boost > 0) amount *= C.BOOST.times;       // what is won already has it
     C.earn(s, amount, from);
     s.seen[s.mode] = true;
     if (word || big || C.definition(s) > 0.2) {
@@ -97,11 +96,10 @@ const api = {
   },
 };
 let { games, resize } = makeGames(api);
-const arrow = makeArrow({ get: () => s.arrow, set: v => { s.arrow = v; save(); }, has: () => C.hasArrow(s), mode: () => feed.on ? 'feed' : s.mode, sound, boost: () => boost > 0, got: () => { sound.fanfare(); navigator.vibrate?.([40, 60, 120]); say("something's on your forehead", 7000); } });
+const arrow = makeArrow({ get: () => s.arrow, set: v => { s.arrow = v; save(); }, has: () => C.hasArrow(s), mode: () => feed.on ? 'feed' : s.mode, sound, lit: () => events.mult() > 1, got: () => { sound.fanfare(); navigator.vibrate?.([40, 60, 120]); say("something's on your forehead", 7000); } });
 const freshGames = () => { ({ games, resize } = makeGames(api)); resize(w, h, s.mode); };      // nothing they had in hand is kept
 api.changed = kind => { document.body.dataset.event = kind; $('banner').textContent = events?.title || ''; };
 const events = makeEvents(api), wander = makeWander(api);
-const times = () => events.mult() * (boost > 0 ? C.BOOST.times : 1);
 
 // ---- the second screen ----
 const tiny = $('tiny'), tg = tiny.getContext('2d'), pet = makePet();
@@ -109,7 +107,7 @@ const side = $('side'), run = $('run'), rg = run.getContext('2d');
 let sw = 0, sh = 0;
 const runner = makeRunner((n, mine) => {
   if (mine) sound.note(n);
-  return C.short(C.earn(s, C.power(s) * n * (mine ? 3 : 1) * times(), 'side'));
+  return C.short(C.earn(s, C.power(s) * n * (mine ? 3 : 1) * events.mult(), 'side'));
 });
 const sideOn = () => C.owned(s, 'side') > 0 && !s.sideOff;
 const showSide = on => { s.sideOff = !on; save(); refresh(); };
@@ -259,7 +257,7 @@ const feed = makeFeed($('bit'), {
   sample: box => paintGoods(box),
   video(g, w, h, i, t) { const skin = look.skin; setLook(louds.length ? 'side' : ''); drawVideo(g, w, h, i, t); setLook(skin); },
   pay(n, e, small) {
-    const r = stage.getBoundingClientRect(), got = C.earn(s, C.power(s) * n * (doctor ? 0.5 : 1) * (boost > 0 ? C.BOOST.times : 1), 'feed');
+    const r = stage.getBoundingClientRect(), got = C.earn(s, C.power(s) * n * (doctor ? 0.5 : 1), 'feed');
     const [x, y] = e?.clientX ? at(e) : [r.width * (0.35 + Math.random() * 0.3), r.height * 0.4];
     floats.push({ text: '+' + C.short(got), color: '#fff', small, x, y: y - 20, t: 0, big: n > 5 }); if (floats.length > 24) floats.shift();
   },
@@ -793,7 +791,6 @@ askBox.innerHTML = '<p></p><button data-yes></button><button data-no></button>';
 const rowOf = id => rows.find(b => b.dataset.id === id);
 function putBack() { picked = false; over = asked = ''; askBox.remove(); refresh(); }
 function place(id) {
-  if (id === 'boost') return ask(id);
   const ok = C.cutPrice(s, id);
   putBack();
   if (!ok) return;
@@ -801,14 +798,13 @@ function place(id) {
   if (!calm) for (const el of [rowOf(id).lastChild, rowOf(id).querySelector('.coin')]) el.animate([{ transform: 'scale(1.4)' }, {}], { duration: 350, easing: 'ease-out' });
 }
 function ask(id) {
-  if (id === 'boost' && s.zeros < 1) return putBack();
   picked = false; over = ''; asked = id;
-  const can = id === 'boost' || C.canBuy(s, id), hint = id !== 'boost' && !s.cuts[id];
-  put(askBox.firstChild, id === 'boost' ? 'use a zero? everything you earn is ×10 for 20 seconds' : can ? `buy it for ${C.short(C.cost(s, id))}? that uses up the zero` : `${C.short(C.cost(s, id) - C.wallet(s))} to go. take the zero back?`);
-  askBox.dataset.does = id === 'boost' ? 'boost' : can ? 'buy' : 'lift';
+  const can = C.canBuy(s, id), hint = !s.cuts[id];
+  put(askBox.firstChild, can ? `buy it for ${C.short(C.cost(s, id))}? that uses up the zero` : `${C.short(C.cost(s, id) - C.wallet(s))} to go. take the zero back?`);
+  askBox.dataset.does = can ? 'buy' : 'lift';
   put(askBox.children[1], can ? 'spend it' : 'take it back'); put(askBox.children[2], can ? 'not yet' : 'leave it');
   if (hint) { hintDone(id); nag(true); askBox.dataset.does = 'hint'; put(askBox.firstChild, 'you have a zero. want to use it on this?'); put(askBox.children[1], `use a zero: ${C.tiny(C.withZero(s, id))}`); put(askBox.children[2], `full price: ${C.tiny(C.cost(s, id))}`); }
-  (id === 'boost' ? $('tray') : rowOf(id)).after(askBox);
+  rowOf(id).after(askBox);
   sound.click(0.25); refresh();
   askBox.scrollIntoView({ block: 'nearest' });
 }
@@ -819,15 +815,13 @@ askBox.onclick = e => {
   sound.wake(); putBack();
   if (does === 'buy' || does === 'hint' && C.cutPrice(s, id)) purchase(id);
   else if (does === 'lift') { C.liftZero(s, id); sound.click(0.3); }
-  else if (C.spendZero(s)) { boost += C.BOOST.secs; sound.fanfare(); openShop(false); }
   save(); refresh();
 };
-$('boost').onclick = () => ask('boost');
 const token = $('token');
 let ghost = null, drag = null;
 const aim = (x, y) => {
-  const el = document.elementFromPoint(x, y), id = el?.closest('#boost') ? 'boost' : el?.closest('#items [data-id]')?.dataset.id || '';
-  return id === 'boost' || (id && C.canCut(s, id)) ? id : '';
+  const el = document.elementFromPoint(x, y), id = el?.closest('#items [data-id]')?.dataset.id || '';
+  return id && C.canCut(s, id) ? id : '';
 };
 function carry() {                                     // runs while dragging: moves the token, and the list near its edges
   if (!drag?.moved) return;
@@ -878,12 +872,12 @@ const resetErase = () => { armed = false; $('erase').textContent = 'start over f
 $('erase').onclick = () => {
   if (!armed) { armed = true; $('erase').textContent = 'tap again to erase everything'; return; }
   const { mute, hand, vol } = s; sound.setMusic('', false);
-  forget(); s = C.fresh(); s.vol = vol; s.mute = mute; s.hand = hand; shown = 0; message = ''; boost = 0; madeSeen = 0; events.reset(); wander.reset(); freshGames();
+  forget(); s = C.fresh(); s.vol = vol; s.mute = mute; s.hand = hand; shown = 0; message = ''; madeSeen = 0; events.reset(); wander.reset(); freshGames();
   report.begin(s); told.clear(); save(); openShop(false); go('tap'); drawDefinition(); refresh();
 };
 // ---- the door: starting again ----
 const beyond = makeDoor($('beyond'), { state: () => s, sound, calm, close: () => openDoor(false), through(got) {
-  if (his) takeOver(); boost = 0; madeSeen = s.made; told.clear(); save(); $('beyond').hidden = true; $('home').hidden = true; $('apps').setAttribute('aria-expanded', false); refresh(); showPerks();
+  if (his) takeOver(); madeSeen = s.made; told.clear(); save(); $('beyond').hidden = true; $('home').hidden = true; $('apps').setAttribute('aria-expanded', false); refresh(); showPerks();
   sound.boom(); setTimeout(() => sound.fanfare(), 500); navigator.vibrate?.([40, 60, 120]);
   say(`you're ${/^[aeiou]/.test(C.titleAt(s.again)) ? 'an' : 'a'} ${C.titleAt(s.again)} now${got.length ? '. look in cosmetics' : ''}`, 8000);
   for (let i = 0; i < 9; i++) floats.push({ text: '★', gold: true, big: true, x: w * (0.1 + 0.1 * i), y: h * (0.55 + 0.1 * Math.sin(i * 2)), t: -0.1 * i });
@@ -932,9 +926,8 @@ function refresh() {
   document.body.classList.toggle('side', sideOn());
   $('zeros').hidden = $('tray').hidden = !s.made;
   $('zeros').textContent = s.zeros === 1 ? '1 zero' : `${C.fmt(s.zeros)} zeros`;
-  token.disabled = $('boost').disabled = s.zeros < 1;
+  token.disabled = s.zeros < 1;
   token.setAttribute('aria-pressed', picked);
-  $('boost').classList.toggle('over', over === 'boost');
   put($('tray').querySelector('b'), $('zeros').textContent);
   put($('tray').querySelector('small'), s.zeros < 1 ? Object.keys(s.cuts).length ? 'drag it off to move it' : `next one at ${goalText('tap')}` : !rows.some(b => tabOf(C.item(b.dataset.id)) === tab && C.canCut(s, b.dataset.id)) ? tab === 'looks' ? "they don't work on cosmetics" : 'nothing here to use one on' : picked ? 'now pick a price' : 'drag to take a 0 off a price');
   $('stars').hidden = !s.again; put($('stars'), s.again > 5 ? `★×${s.again}` : '★'.repeat(s.again));
@@ -1157,12 +1150,10 @@ function beat(now) {
   sound.music((bit || s.mode !== 'beat' || open) && !document.hidden && $('time').hidden && $('still').hidden, 2);
   market(dt); s.rest += dt;
   if (C.owned(s, 'clans')) for (const b of clanTime(s.clan, dt)) if (s.mode === 'clans') { say(`${KIND[b.k].name} is ready`); sound.coin(); }
-  C.earn(s, C.idleRate(s) * dt * (boost > 0 && !open ? C.BOOST.times : 1), 'auto');
+  C.earn(s, C.idleRate(s) * dt, 'auto');
   if (!open) { if (!bit) s.time[s.mode] = (s.time[s.mode] || 0) + dt; if (C.owned(s, 'pass')) s.pass.xp += dt; if (C.owned(s, 'crates')) { const fell = drop(s, dt); if (fell) { say(fell, 4000); sound.thud(); refresh(); } } if (C.owned(s, 'inbox') && arrive(s, dt)) refresh(); if (C.owned(s, 'ai')) { const did = AI.tick(s, dt); if (did) { say(`Uppity: ${did}`, 6000); refresh(); } } if (C.owned(s, 'junk')) { const got = turnUp(s, dt); if (got) { say(got, 4000); sound.pop(); refresh(); } } }
   if (!open) dress();
   jolt = Math.max(0, jolt - dt * 3);
-  if (!open && boost > 0) boost = Math.max(0, boost - dt);
-  document.body.classList.toggle('boost', boost > 0);
   if (s.made > madeSeen) {
     const n = s.made - madeSeen; madeSeen = s.made;
     floats.push({ text: n === 1 ? '+1 zero' : `+${n} zeros`, gold: true, big: true, x: w / 2, y: h * 0.2, t: -0.6 });
@@ -1191,7 +1182,7 @@ function beat(now) {
     num.style.fontSize = Math.min(most, (Math.min(innerWidth, 520) * 0.94 - 8 - ($('unit').offsetWidth + $('stars').offsetWidth) * 1.05) / (Math.max(1, wide) * 0.76 * (FIT[worn.num] || look.wide))) + 'px';
   }
   num.style.transform = jolt > 0.02 ? `rotate(${(Math.sin(now / 28) * jolt * 2.5).toFixed(2)}deg) scale(${(1 + jolt * 0.07).toFixed(3)})` : '';
-  const words = now < messageUntil ? message : open && !$('shop').hidden ? 'waiting for you' : events.kind && !bit ? events.title : boost > 0 ? `×10 for ${Math.ceil(boost)}s` : doctor ? always() ? 'the doctor is playing' : 'doctor playing. touch to take over' : !bit && !s.seen[s.mode] && game.hint ? LOCAL[look.theme]?.hint[s.mode] || game.hint : perkNow ? perkNow.text : mutter;
+  const words = now < messageUntil ? message : open && !$('shop').hidden ? 'waiting for you' : events.kind && !bit ? events.title : doctor ? always() ? 'the doctor is playing' : 'doctor playing. touch to take over' : !bit && !s.seen[s.mode] && game.hint ? LOCAL[look.theme]?.hint[s.mode] || game.hint : perkNow ? perkNow.text : mutter;
   if (refit || line.textContent !== words) { refit = false;                  // always one line: a second would push the game down and restart it
     line.textContent = words; line.style.fontSize = '';
     if (line.scrollWidth > line.clientWidth) line.style.fontSize = Math.floor(parseFloat(getComputedStyle(line).fontSize) * 0.94 * line.clientWidth / line.scrollWidth * 10) / 10 + 'px';
@@ -1241,7 +1232,7 @@ function back() {
 function catchUp() {
   if (!stale || document.hidden) return;
   try { s = C.load(localStorage.getItem(KEY)); } catch { /* keep what we have */ }
-  stale = false; shown = s.total; madeSeen = s.made; boost = 0; told.clear(); sound.setMute(s.mute); sound.setVolume(s.vol); events.reset(); wander.reset(); freshGames(); report.begin(s);
+  stale = false; shown = s.total; madeSeen = s.made; told.clear(); sound.setMute(s.mute); sound.setVolume(s.vol); events.reset(); wander.reset(); freshGames(); report.begin(s);
   openShop(false); go(s.mode); drawDefinition(); save(); refresh();
 }
 for (const e of ['pointerdown', 'keydown', 'focus']) addEventListener(e, catchUp, true);

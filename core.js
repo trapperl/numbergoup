@@ -193,7 +193,6 @@ export function yours(run, value, streaky) {
 }
 // The next goal in a game, as a score to reach. The button's own goal is the next digit.
 export const goal = (s, game) => EVERY[game] ? (Math.floor((s.best[game] || 0) / EVERY[game]) + 1) * EVERY[game] : 10 ** Math.max(3, digits(s.total));
-export const BOOST = { times: 10, secs: 20 };
 // Worth pointing out before full price is paid: always for a game (not the very first), now and then for anything else that's a lot of what you have.
 export const MANY = 5, OFTEN = 480;                    // more zeros than this is hoarding. And seconds between hints about things that aren't games
 export const withZero = (s, id) => Math.floor(listPrice(s, id) / 10);

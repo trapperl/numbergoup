@@ -9,7 +9,7 @@ export function nameOf(el) {
   if (it.id) return '#' + it.id;
   const a = NAMES.find(n => it.getAttribute(n)), home = it.closest('section[id], nav[id]')?.id; return a ? `${home ? `#${home} ` : ''}[${a}="${CSS.escape(it.getAttribute(a))}"]` : '';
 }
-// api: get() where it is (nothing: on you), set(where), has(), mode(), boost(), got() the moment you get it, sound
+// api: get() where it is (nothing: on you), set(where), has(), mode(), lit() while everything pays more, got() the moment you get it, sound
 export function makeArrow(api) {
   const el = document.createElement('button'); el.id = 'arrow'; el.hidden = true; el.setAttribute('aria-label', 'an arrow'); el.innerHTML = `<canvas width="${BOX}" height="${BOX}"></canvas>`; document.documentElement.append(el);     // not in the body, which can be back to front
   const g = el.firstChild.getContext('2d'), $ = q => document.querySelector(q), last = { x: innerWidth / 2, y: innerHeight / 2, size: 60 }, at = { ...last };
@@ -45,7 +45,7 @@ export function makeArrow(api) {
     step(dt) {
       const has = api.has(); if (has && had === false) { const b = $('#apps').getBoundingClientRect(); show = 2.6; news = true; flare = 1; at.x = innerWidth / 2; at.y = innerHeight * 0.36; at.size = 20; show = STILL.matches ? 0 : show; last.home = [b.left + b.width / 2, b.top + b.height / 2]; api.set(null); api.got(); }
       had = has; if (!has) { el.hidden = true; you.mark = 0; return; }
-      t += dt; flare = Math.max(0, flare - dt * 0.8); const home = !api.get(), lit = Math.max(flare, api.boost() ? 1 : 0);
+      t += dt; flare = Math.max(0, flare - dt * 0.8); const home = !api.get(), lit = Math.max(flare, api.lit() ? 1 : 0);
       const page = $('#home'); if (news && show <= 0 && !page.hidden && $('#shop').hidden && !last.went) { last.went = true; $('#stand').scrollIntoView({ block: 'center', behavior: STILL.matches ? 'auto' : 'smooth' }); }      // go and look
       if (held?.moved && !page.hidden) { const r = page.getBoundingClientRect(), y = at.y + 34, far = y < r.top + 70 ? -1 : y > r.bottom - 60 ? 1 : 0; if (far) page.scrollTop += far * dt * 420; }
       if (show > 0) { show -= dt; const [x, y, size] = show > 0.7 ? [at.x, innerHeight * 0.36, 130] : [...last.home, 26], k = 1 - Math.exp(-dt * 8); at.x += (x - at.x) * k; at.y += (y - at.y) * k; at.size += (size - at.size) * k; flare = 1; if (show <= 0) $('#apps').animate?.([{ transform: 'scale(1.3)' }, {}], { duration: 350, iterations: 4 }); }

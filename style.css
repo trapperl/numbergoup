@@ -43,7 +43,6 @@ h1 b { font-weight: inherit; }
 #doc[data-state=on]::before { background: currentColor; }
 #doc[data-state=idle]::before { background: linear-gradient(90deg, currentColor 50%, transparent 50%); }
 body[data-mode=pills] #streak { top: 12px; bottom: auto; font: 500 13px/20px var(--plain) !important; }
-body.boost h1, body.boost #line { color: var(--hot); }
 
 #mid { flex: 1; display: flex; min-height: 0; position: relative; }
 #side { flex: none; width: clamp(100px, 31%, 160px); margin-right: 12px; position: relative; overflow: hidden; touch-action: none; cursor: pointer; outline: 1px solid var(--rule); outline-offset: -1px; }
@@ -113,18 +112,15 @@ footer { position: relative; padding: 10px 12px 12px; display: flex; gap: 8px; m
 #shop h2 { margin: 0; font-size: 26px; line-height: 1.1; font-weight: 500; }
 #purse2 { flex: 1 1 0; margin: 0; color: var(--quiet); font-variant-numeric: tabular-nums; }
 #close { min-height: 44px; margin: -8px -10px -8px 0; padding: 0 10px; }
-/* a zero, and the two things it is good for */
+/* a zero, and what it is good for */
 #tray { flex-basis: 100%; display: flex; align-items: center; gap: 12px; margin-top: 12px; }
 #tray p { flex: 1; margin: 0; line-height: 1.3; } #tray b { display: block; font-weight: 600; } #tray small { font-size: 14px; color: var(--quiet); }
 #token, #ghost, .coin { flex: none; display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border-radius: 50%; background: #ffd400; color: #000; font: 700 27px/1 var(--plain); box-shadow: inset 0 0 0 3px #ffd400, inset 0 0 0 4.5px #000; }
 .coin { width: 42px; height: 42px; font-size: 23px; } #token, .coin { touch-action: none; cursor: grab; } #token[aria-pressed=true] { opacity: .35; }
 #token:disabled { background: none; color: #8c8c8c; box-shadow: inset 0 0 0 1px #5c5c5c; cursor: default; }
 #zeros::before { content: "0"; display: inline-block; width: 15px; margin-right: 5px; border-radius: 50%; background: #ffd400; color: #000; font: 700 11px/15px var(--plain); text-align: center; text-shadow: none; vertical-align: 1px; }
-#boost small { display: block; margin: 0; font-size: 12px; line-height: 1.2; color: inherit; opacity: .8; }
 #tray small { white-space: normal !important; line-height: 1.15; text-wrap: balance; }
 #ghost { position: fixed; left: 0; top: 0; z-index: 9; width: 58px; height: 58px; font-size: 33px; pointer-events: none; }
-#boost { min-height: 48px; padding: 0 12px; border: 1px solid rgb(255 255 255 / .5); } #boost:disabled { color: #8c8c8c; border-color: var(--rule); }
-#boost.over { background: #ffd400; border-color: #ffd400; color: #000; }
 #ask { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 12px; margin: 8px 0; border: 1px solid #ffd400; animation: fade .15s ease-out; }
 #ask p { flex: 1 0 100%; margin: 0; line-height: 1.3; } #ask button { flex: 1; min-height: 44px; padding: 0 14px; border: 1px solid rgb(255 255 255 / .5); } #ask [data-yes] { background: #ffd400; border-color: #ffd400; color: #000; font-weight: 600; }
 
@@ -235,13 +231,13 @@ body[data-mode=tap] { &[data-button=donut] #pad .cap { background-image: url(art
 
 /* once the mine is loud, its upgrades are a block game's inventory */
 #shop.dressed[data-tab=mine] { --quiet: #494949; --rule: #8b8b8b; background: #c6c6c6; color: #262626; font-family: "Silkscreen", monospace; }
-#shop.dressed[data-tab=mine] .top { background: #c6c6c6; border-bottom: 4px solid #555; } .dressed[data-tab=mine] :is(#purse2, #boost, .price s) { font-family: var(--plain); } .dressed[data-tab=mine] #close { font-size: 14px; } .dressed[data-tab=mine] #tabs { gap: 11px; } .dressed[data-tab=mine] #tabs button { font-size: 14px; letter-spacing: -.03em; color: #565656; } .dressed[data-tab=mine] #sign h3 { color: #262626; } .dressed[data-tab=mine] #tabs [aria-pressed=true] { color: #262626; }
+#shop.dressed[data-tab=mine] .top { background: #c6c6c6; border-bottom: 4px solid #555; } .dressed[data-tab=mine] :is(#purse2, .price s) { font-family: var(--plain); } .dressed[data-tab=mine] #close { font-size: 14px; } .dressed[data-tab=mine] #tabs { gap: 11px; } .dressed[data-tab=mine] #tabs button { font-size: 14px; letter-spacing: -.03em; color: #565656; } .dressed[data-tab=mine] #sign h3 { color: #262626; } .dressed[data-tab=mine] #tabs [aria-pressed=true] { color: #262626; }
 .dressed[data-tab=mine] .tree { --vein: #262626 !important; } .dressed[data-tab=mine] :is(.tx small, .tx em, #coin small, #tray small) { font-family: var(--plain); }
 .dressed[data-tab=mine] .tx strong { font-size: 15px; } .dressed[data-tab=mine] .ic { background: #8b8b8b; color: #fff; padding: 4px; border: 2px solid; border-color: #373737 #fff #fff #373737; }
 .dressed[data-tab=mine] #items [data-id] { grid-template-columns: 40px minmax(0, 1fr) auto; } .dressed[data-tab=mine] #items .cut { grid-template-columns: 40px minmax(0, 1fr) auto auto; }
 .dressed[data-tab=mine] #items [data-id]:not(:disabled) .price { background: #3c7a22; color: #fff; border: 2px solid; border-color: #8fd36c #1f4a0e #1f4a0e #8fd36c; font-weight: 400; } .dressed[data-tab=mine] #items .cut .price { background: #ffd400 !important; color: #000 !important; }
 .dressed[data-tab=mine] #items .cuttable .price { background: none !important; color: #262626 !important; outline-color: #262626; } .dressed[data-tab=mine] #items .closed :is(.ic, .tx b, .price) { color: #565656; } .dressed[data-tab=mine] #items .closed .ic { background: none; }
-.dressed[data-tab=mine] #items .up small { color: #7a1500; } .dressed[data-tab=mine] #boost, .dressed[data-tab=mine] #ask, .dressed[data-tab=mine] #ask button { border-color: #373737; } .dressed[data-tab=mine] #boost:disabled { color: #565656; }
+.dressed[data-tab=mine] #items .up small { color: #7a1500; } .dressed[data-tab=mine] #ask, .dressed[data-tab=mine] #ask button { border-color: #373737; }
 .dressed[data-tab=mine] #coin { --way: #14591f; } .dressed[data-tab=mine] #coin.falling { --way: #8f1500; } .dressed[data-tab=mine] #cash:not(:disabled) { background: #3c7a22; color: #fff; } .dressed[data-tab=mine] #cash:disabled { color: #565656; }
 .lefty .dressed[data-tab=mine] #items [data-id] { grid-template-columns: auto minmax(0, 1fr) 40px; } .lefty .dressed[data-tab=mine] #items .cut { grid-template-columns: auto auto minmax(0, 1fr) 40px; }
 
@@ -525,10 +521,10 @@ body.drawer footer { flex: none; height: 55%; margin-top: 0; padding: 0; min-hei
 .painted #items [data-id] { --rule: transparent; --next: var(--buy); background-color: var(--card); padding: 10px 12px; margin-bottom: 8px; border-radius: 12px; box-shadow: 0 3px 0 color-mix(in srgb, var(--sink) 22%, transparent); }
 .painted #items [data-id]:not(:disabled) .price { background: var(--buy); color: var(--on-buy); border-radius: 8px; box-shadow: 0 3px 0 color-mix(in srgb, var(--buy) 65%, #000); } .painted #items .closed :is(.ic, .tx b, .price) { color: var(--quiet); }
 .painted #items .cuttable .price { background: none !important; color: var(--sink) !important; outline-color: var(--sink); box-shadow: none !important; } .painted #items [data-id].off .price { background: none; color: var(--sink); outline-color: currentColor; box-shadow: none; } .painted #items .cut .price { background: #ffd400 !important; color: #000 !important; } .painted #items .cut.poor .price { background: none !important; color: var(--sink) !important; }
-.painted mark:not(:empty) { padding: 0 7px; border-radius: 6px; background: #17171b; } .painted #items .up small { color: var(--sink); } .painted :is(#boost, #ask, #ask button, #enough) { border-color: currentColor; } .painted #boost { border-radius: 8px; } .painted #boost:disabled { color: var(--quiet); }
+.painted mark:not(:empty) { padding: 0 7px; border-radius: 6px; background: #17171b; } .painted #items .up small { color: var(--sink); } .painted :is(#ask, #ask button, #enough) { border-color: currentColor; }
 .painted :is(#fit, #deal, #bundles button, .cards button) { color: #fff; --quiet: #c4c4cc; --rule: #4a4a52; } .painted #coin { --way: var(--sink) !important; border: 0; padding: 0 6px 12px; } .painted #cash:not(:disabled) { background: var(--buy); color: var(--on-buy); }
 .painted :is(#token:disabled, #cash:disabled) { color: var(--quiet); }
-[data-theme=bit] #shop, [data-theme=bit] #shop :is([data-id], .price, #boost), [data-theme=biz] #shop, [data-theme=biz] #shop :is([data-id], .price, #boost), [data-theme=art] #shop :is([data-id], .price, #boost), #shop[data-tab=catch].painted :is([data-id], .price, #boost), #shop[data-tab=snake].painted :is([data-id], .price, #boost) { border-radius: 0; }
+[data-theme=bit] #shop, [data-theme=bit] #shop :is([data-id], .price), [data-theme=biz] #shop, [data-theme=biz] #shop :is([data-id], .price), [data-theme=art] #shop :is([data-id], .price), #shop[data-tab=catch].painted :is([data-id], .price), #shop[data-tab=snake].painted :is([data-id], .price) { border-radius: 0; }
 @media (max-width: 370px) { .painted #tabs button { font-size: calc(14px * var(--size)); } }
 #bit[data-bit=ad] .flash h4 { font-size: min(8.8cqw, 27px); }
 /* Loot crates */
@@ -557,9 +553,8 @@ body.drawer footer { flex: none; height: 55%; margin-top: 0; padding: 0; min-hei
 #shop #tray { flex: 1 1 0; min-width: 0; margin: 0; gap: 8px; }
 #shop #tray p { min-width: 0; font-size: 14px; line-height: 1.2; } #shop #tray :is(b, small) { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } #shop #tray small { font-size: 12.5px; }
 #shop #token { position: relative; width: 36px; height: 36px; font-size: 20px; } #token::after { content: ""; position: absolute; inset: -5px; }
-#shop #boost { position: relative; min-height: 34px; padding: 0 10px; font-size: 14px; white-space: nowrap; } #boost::after { content: ""; position: absolute; inset: -6px 0; }
 .lefty #shop .top:has(#tabs:not([hidden])) #close { margin: 0 0 0 -10px; }
-@media (max-width: 370px) { #shop .top:has(#tabs:not([hidden])) { & #tabs { gap: 9px; } & #tabs button { font-size: calc(13.5px * var(--size, 1)); } & #purse2 { font-size: 14px; } } #shop #boost { padding: 0 7px; font-size: 13px; } }
+@media (max-width: 370px) { #shop .top:has(#tabs:not([hidden])) { & #tabs { gap: 9px; } & #tabs button { font-size: calc(13.5px * var(--size, 1)); } & #purse2 { font-size: 14px; } } }
 
 #arrow { position: fixed; left: 0; top: 0; z-index: 90; padding: 0; border: 0; background: none; touch-action: none; cursor: grab; will-change: transform; } #arrow[hidden] { display: none; } #arrow.worn { opacity: 0; } #arrow.fly { pointer-events: none; } #arrow canvas { display: block; width: 100%; height: 100%; }
 
