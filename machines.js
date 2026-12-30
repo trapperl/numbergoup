@@ -110,7 +110,113 @@ export const MACHINES = {
       if (b.x > 65 && b.x < 78 && b.y > 50 && b.y < 64 && b.vy < -18) { const n = m.speed, v = [75, 100, 135][n]; b.ride = { path: m.road, s: 0, v: Math.max(v, -b.vy * 0.8), end: () => { b.vx = 0; b.vy = 30; } }; m.lap = 1; k.pay([300, 700, 3000][n], b.x, b.y, n > 1); k.tell('lap', { x: b.x, y: b.y, n }); m.speed = (n + 1) % 3; if (n === 2 && m.balls.length < 2) k.more(1, 46, 30); }
     },
   },
+  fish: {
+    name: 'BASS EFFECT', lanes: 'COD', at: [[29, 20], [40, 20], [51, 20]], say: ["he's full. he's putting some of it back", 'they come in schools', 'it got away', 'it was this big'],
+    build(m, k) {
+      k.top([[4, 160], [4, 52], [15, 38], [15, 26], ...bend([15, 24], [15, 5], [38, 5]), ...bend([62, 5], [97, 5], [97, 42]), [97, 160]]); k.lane(42); for (const x of [34.5, 45.5]) k.wall(x, 16, x, 24, { bounce: 0.3 });
+      for (const [i, x, y] of [[0, 30, 38], [1, 42, 53], [2, 25, 58]]) k.bump(x, y, 5.4, 80, 'bob' + i, true);
+      m.pool = { x: 63, y: 40, r: 15, a: 0, held: null, t: 0, wait: 0, n: 0 };
+      const B = m.bass = { x: 82, y: 72, open: 0, gape: 0, n: 0, hit: 0, held: null, t: 0, wait: 0 };
+      k.shape([[88, 57], [79, 61], [75.5, 65.5]], false, { bounce: 0.4 }); k.shape([[75.5, 78.5], [79, 83], [88, 89]], false, { bounce: 0.4 });
+      k.wall(75.5, 65.5, 75.5, 78.5, { bounce: 0.5, gone: () => B.open > 0 || !!B.held, hit(b, hard) { if (hard < 12 || B.hit > 0.5) return; B.hit = 1; B.open = 11; k.pay(150, 75, 72); k.tell('gape', B); } });
+      m.ducks = Array.from({ length: 5 }, (_, i) => { const d = { i, x: 0, y: 87, off: 0, at: i / 5 }; d.round = k.round(0, 87, 3.4, { bounce: 0.5, gone: () => d.off > 0 || d.x < 25 || d.x > 67, hit(b) { d.off = 1; k.kick(b, d.round, 18); k.pay(200, d.x, d.y); k.tell('duck', d); if (m.ducks.every(q => q.off)) { m.flock = 1.6; k.pay(2000, 46, 84, true); k.tell('ducks', { x: 46, y: 84 }); } } }); return d; }); m.flock = 0;
+      m.hook = { x: 11, y: 74, a: 0, wait: 0, n: 0, on: 0 }; m.line = k.path([[11, 74, 1], [11, 60, 4], [11.5, 46, 7], [13, 32, 9], [17, 20, 9], [22, 13, 5], [26, 11, 1]]);
+    },
+    tick(m, k, dt) {
+      const B = m.bass, P = m.pool, h = m.hook; B.hit = Math.max(0, B.hit - dt * 3); B.wait = Math.max(0, B.wait - dt); if (B.open > 0 && !B.held) B.open = Math.max(0, B.open - dt); B.gape += ((B.open > 0 && !B.held ? 1 : 0) - B.gape) * Math.min(1, dt * 12);
+      P.a += dt * 2.4; P.wait = Math.max(0, P.wait - dt); h.wait = Math.max(0, h.wait - dt); h.on = Math.max(0, h.on - dt); h.x = 11 + Math.sin(m.t * 1.7) * 2.6;
+      if (m.flock > 0 && (m.flock -= dt) <= 0) for (const d of m.ducks) d.off = 0;
+      for (const d of m.ducks) { const u = (d.at + m.t * 0.07) % 1; d.x = d.round.x = 20 + u * 52; d.round.vx = 3.6; }
+      const spit = b => { b.held = false; b.x = 73; b.y = 72; b.vx = -75 - k.r() * 40; b.vy = -40 - k.r() * 35; B.wait = 0.7; k.tell('spit', B); };
+      const full = () => { if (B.n < 3) return; B.n = 0; k.pay(4000, 78, 72, true); k.tell('big', B); if (m.balls.length < 2) k.more(1, 70, 66, -50); };          // the pool drains into him
+      if (P.held && (P.t -= dt) <= 0) { const b = P.held; P.held = null; P.wait = 1.5; B.open = Math.max(B.open, 5); spit(b); B.n++; full(); }
+      if (B.held && (B.t -= dt) <= 0) { const b = B.held; B.held = null; B.open = 0.5; spit(b); full(); }
+    },
+    each(m, k, b) {
+      if (b.lane) return; const P = m.pool, B = m.bass, h = m.hook, dx = b.x - P.x, dy = b.y - P.y, d = Math.hypot(dx, dy) || 1;
+      if (d < P.r && P.wait <= 0 && !P.held) { const f = 1 - d / P.r; b.vx += (-dx / d * (90 + 420 * f) - dy / d * 210) * STEP; b.vy += (-dy / d * (90 + 420 * f) + dx / d * 210 - 60) * STEP; b.vx *= 1 - 0.9 * STEP; b.vy *= 1 - 0.9 * STEP; if (d < 2.6 && Math.hypot(b.vx, b.vy) < 120) { P.held = b; b.held = true; b.x = P.x; b.y = P.y; b.vx = b.vy = 0; P.t = 1.1; P.n++; k.pay(600, P.x, P.y); k.tell('drain', P); } }
+      if (!B.held && !P.held && B.wait <= 0 && b.x > 79 && b.x < 88 && b.y > 63 && b.y < 81) { B.held = b; b.held = true; b.x = 82; b.y = 72; b.vx = b.vy = 0; B.t = 1; B.n++; k.pay(500 * B.n, 78, 72); k.tell('gulp', B); }
+      if (h.wait <= 0 && Math.hypot(b.x - h.x, b.y - h.y) < 4) { h.wait = 4; h.on = 1.9; h.n++; b.ride = { path: m.line, s: 0, v: 42, end: () => { b.vx = 34 + k.r() * 16; b.vy = -5; } }; k.pay(Math.min(5, h.n) * 300, h.x, h.y); k.tell('bite', h); }
+    },
+  },
+  study: {
+    name: 'OVERDUE', lanes: 'NAP', at: [[31, 22], [42, 22], [53, 22]], say: ["that's the whole record. it goes back to the start now", 'group project. one of these does all the work', 'it went under the bed', 'ok, bed'],
+    build(m, k) {
+      k.top([[4, 160], [4, 36], [42, 6], [97, 30], [97, 160]]); k.lane(44); for (const x of [36.5, 47.5]) k.wall(x, 18, x, 26, { bounce: 0.3 });
+      for (const [i, x, y] of [[0, 24, 37], [1, 56, 39], [2, 67, 70]]) k.bump(x, y, 5.2, 80, 'mug' + i);
+      const D = m.disc = { x: 36, y: 62, r: 16.5, a: 0, v: 3.5, n: 0, hit: 0 }; D.round = k.round(36, 62, 2.6, { bounce: 0.6, hit(b) { k.kick(b, D.round, 34); if (D.hit > 0.4) return; D.hit = 1; D.n++; k.pay(400 * D.n, 36, 62); if (D.n < 3) return k.tell('speed', D); D.n = 0; k.pay(4000, 36, 62, true); k.tell('big', D); if (m.balls.length < 2) k.more(1, 36, 44, -30); } });
+      m.books = Array.from({ length: 6 }, (_, i) => ({ i, x: 83.6, y: 59.4 + i * 5.7, off: 0, lean: 0, d: 1 })); m.up = 0; m.fine = 0; k.shape([[88, 53], [81, 56.2]], false); k.shape([[88, 90.4], [80.6, 94.6]], false);
+      const fall = (i, d) => { const q = m.books[i]; if (!q || q.off) return; q.off = 1; q.d = d; m.fine += 25; k.pay(150, 80, q.y); k.tell('book', q); if (m.books.every(z => z.off)) { m.up = 1.8; k.pay(2000, 78, 74, true); k.tell('shelf', { x: 78, y: 74, fine: m.fine }); } };
+      for (const q of m.books) k.box(81.2, q.y - 2.7, 87, q.y + 2.7, { bounce: 0.4, gone: () => q.off, hit(b, hard) { if (hard < 10) return; const d = b.vy < 0 ? -1 : 1, n = 1 + Math.floor(hard / 55); for (let j = 0; j < n; j++) m.later.push({ t: j * 0.11, i: q.i + d * j, d }); } }); m.later = []; m.fall = fall;
+      const C = m.cat = { x: 60, y: 87, at: 0, n: 0, hit: 0, walk: 0, fx: 60, fy: 87 }; C.round = k.round(60, 87, 5, { bounce: 0.5, gone: () => C.walk > 0, hit(b) { k.kick(b, C.round, 40); if (C.hit > 0.5) return; C.hit = 1; k.pay(120, C.x, C.y); if (++C.n < 3) return k.tell('cat', C); C.n = 0; C.at = (C.at + 1) % CAT.length; C.fx = C.x; C.fy = C.y; C.walk = 1; k.tell('walk', C); } });
+      m.bed = { x: 10.5, y: 60, held: null, t: 0, wait: 0, n: 0 };
+    },
+    tick(m, k, dt) {
+      const D = m.disc, C = m.cat, h = m.bed; D.hit = Math.max(0, D.hit - dt * 3); D.v += ([3.5, 4.9, 8.2][D.n] - D.v) * Math.min(1, dt * 2); D.a += D.v * dt; C.hit = Math.max(0, C.hit - dt * 3); h.wait = Math.max(0, h.wait - dt);
+      if (C.walk > 0) { C.walk = Math.max(0, C.walk - dt / 1.8); const [x, y] = CAT[C.at], u = 1 - C.walk; C.x = C.round.x = C.fx + (x - C.fx) * u; C.y = C.round.y = C.fy + (y - C.fy) * u; }
+      for (const q of m.later) if ((q.t -= dt) <= 0) m.fall(q.i, q.d); m.later = m.later.filter(q => q.t > 0); for (const q of m.books) q.lean += (q.off - q.lean) * Math.min(1, dt * 9);
+      if (m.up > 0 && (m.up -= dt) <= 0) { for (const q of m.books) q.off = 0; k.tell('raise', { x: 80, y: 74 }); }
+      if (h.held && (h.t -= dt) <= 0) { const b = h.held; h.held = null; b.held = false; h.wait = 1.2; b.vx = 45 + k.r() * 45; b.vy = -80 - k.r() * 30; k.tell('alarm', h); }
+    },
+    each(m, k, b) {
+      if (b.lane) return; const D = m.disc, dx = b.x - D.x, dy = b.y - D.y, d = Math.hypot(dx, dy), h = m.bed;
+      if (d < D.r) { b.vx += (-dy * D.v - b.vx) * 2.6 * STEP; b.vy += (dx * D.v - b.vy) * 2.6 * STEP; const a = Math.atan2(dy, dx); if (b.was !== undefined) { let s = a - b.was; s -= Math.round(s / TAU) * TAU; b.turn = (b.turn || 0) + s; if (Math.abs(b.turn) > TAU) { b.turn = 0; k.pay(500, D.x, D.y - 6); k.tell('spun', D); } } b.was = a; } else { b.was = undefined; b.turn = 0; }
+      if (!h.held && h.wait <= 0 && Math.hypot(b.x - h.x, b.y - h.y) < 3.6 && b.vy > -20) { h.held = b; b.held = true; b.x = h.x; b.y = h.y; b.vx = b.vy = 0; h.n = h.n % 3 + 1; h.t = 0.8 + h.n * 0.7; k.pay(300 * h.n, h.x, h.y); k.tell('nap', h); }
+    },
+  },
+  drift: {
+    name: 'NO RETURN SPRING', lanes: 'GAS', at: [[9.5, 58], [46, 22], [82.5, 60]], say: ["three laps. they've waved the flag and asked for it back", "there's a convoy", 'took the corner too wide', 'out of gas'],
+    build(m, k) {
+      k.top([[4, 160], ...bend([4, 42], [4, 5], [46, 5]), ...bend([54, 5], [97, 5], [97, 42]), [97, 160]]); k.lane(42);
+      k.shape([[15, 76], [15, 42], ...bend([15, 42], [15, 17], [36, 16]).slice(1)], false, { bounce: 0.2 }); k.shape([...bend([57, 16], [77, 17], [77, 42]), [77, 68]], false, { bounce: 0.2 });
+      k.wall(4, 85, 11.6, 94.5); k.wall(88, 77, 80.6, 87);
+      for (const [i, x, y] of [[0, 26, 62], [1, 65, 60], [2, 46, 80]]) k.bump(x, y, 5.4, 50, 'tire' + i, true);
+      const C = m.car = { x: 60, y: 42, a: 0, v: 1.1, tires: 4, hit: 0, away: 0, spin: 0 }; C.round = k.round(60, 42, 5, { bounce: 0.6, hit(b) { k.kick(b, C.round, 44); if (C.hit > 0.4) return; C.hit = 1; if (C.away > 0) { k.pay(50, C.x, C.y); return; } C.tires--; C.spin = 1; k.pay(120, C.x, C.y); k.tell('tire', C); if (C.tires) return; C.away = 7; k.pay(1500, C.x, C.y, true); k.tell('blocks', C); } });
+      m.laps = 0; m.time = 0; m.quickest = 0; m.boost = [0, 0]; m.pit = { x: 27, y: 84, held: null, t: 0, wait: 0, took: 0 };
+    },
+    tick(m, k, dt) {
+      const C = m.car, h = m.pit; C.hit = Math.max(0, C.hit - dt * 3); C.spin = Math.max(0, C.spin - dt * 1.4); m.boost = m.boost.map(v => Math.max(0, v - dt * 2)); h.wait = Math.max(0, h.wait - dt);
+      if (C.away > 0) { if ((C.away -= dt) <= 0) { C.tires = 4; k.tell('fixed', C); } } else C.a += C.v * (1 + (4 - C.tires) * 0.25) * dt;
+      const x = 46 + Math.cos(C.a) * 14, y = 42 + Math.sin(C.a) * 9; if (dt) { C.round.vx = C.away > 0 ? 0 : (x - C.x) / dt; C.round.vy = C.away > 0 ? 0 : (y - C.y) / dt; } C.x = C.round.x = x; C.y = C.round.y = y;
+      for (const b of m.balls) if (b.lap) b.lap.t += dt;
+      if (h.held && (h.t -= dt) <= 0) { const b = h.held; h.held = null; b.held = false; h.wait = 1.5; b.vx = 60 + k.r() * 40; b.vy = -95 - k.r() * 25; k.tell('green', h); }
+    },
+    each(m, k, b) {
+      if (b.lane) return; const h = m.pit, e = b.x < 15 ? 0 : b.x > 77 && b.x < 88 ? 2 : b.y < 16.5 ? 1 : -1;
+      if (e !== 1 && e >= 0 && b.y > 44 && b.y < 80 && b.vy < -28 && b.vy > -150) { b.vy = -172; m.boost[e >> 1] = 1; k.pay(50, b.x, b.y); k.tell('boost', { x: b.x, y: b.y }); }
+      if (e >= 0 && (e === 1 ? Math.abs(b.x - 46) < 5 : b.y > 46 && b.y < 54)) { const l = b.lap; if (!l || l.last !== e) { if (l && e === 1 && l.n === 1) { l.n = 2; l.last = 1; } else if (l && l.n === 2 && e === 2 - l.from) { m.laps++; m.time = l.t; const first = !m.quickest, best = first || l.t < m.quickest; if (best) m.quickest = l.t; k.pay(best && !first ? 1200 : 800, b.x, b.y, true); b.lap = null; k.tell('lapped', { x: b.x, y: b.y, t: m.time, best: best && !first, n: m.laps }); if (m.laps % 3 === 0) { k.pay(2500, 46, 12, true); k.tell('big', { x: 46, y: 12 }); if (m.balls.length < 2) k.more(1, 46, 30); } } else if (e !== 1 && b.vy < 0) b.lap = { from: e, last: e, n: 1, t: 0 }; else b.lap = null; } }
+      if (!h.held && h.wait <= 0 && Math.hypot(b.x - h.x, b.y - h.y) < 3.2) { h.held = b; b.held = true; b.x = h.x; b.y = h.y; b.vx = b.vy = 0; h.took = h.t = 0.9 + k.r() * 1.8; k.pay(250, h.x, h.y); k.tell('pits', h); }
+    },
+  },
+  rave: {
+    name: 'WAIT FOR IT', lanes: '3AM', at: [[30, 24], [42, 24], [54, 24]], say: ['there it is', 'they brought friends', "it's gone to find its coat", "lights on. everybody's a lot older than you thought"],
+    build(m, k) {
+      k.top([[4, 160], [4, 20], [18, 7], [26, 12], [26, 6], [46, 12], [46, 6], [66, 12], [66, 6], [86, 6], [97, 24], [97, 160]]); k.lane(42); for (const x of [36, 48]) k.wall(x, 20, x, 28, { bounce: 0.3 });
+      for (const [i, x, y] of [[0, 25, 38], [1, 42, 38], [2, 57, 46]]) k.bump(x, y, 5.4, 40, 'smile' + i);
+      m.beat = 0; m.thump = 0; m.cones = [[4, 15, 48, 72, 1], [77, 88, 52, 76, -1]].map(([x0, x1, y0, y1, d], i) => { k.shape(d > 0 ? [[x0, y0 - 5], [x1, y0], [x1, y1], [x0, y1 + 8]] : [[x1, y0 - 5], [x0, y0], [x0, y1], [x1, y1 + 8]], false, { bounce: 0.6, hit: (b, hard) => { if (hard > 25) m.more(1); } }); return { i, d, x: d > 0 ? x1 : x0, y: (y0 + y1) / 2, hit: 0 }; });
+      m.tiles = Array.from({ length: 16 }, (_, i) => ({ i, x: 34.6 + i % 4 * 7.6, y: 60.6 + (i >> 2) * 7.6, on: 0, t: 0 })); m.floors = 0;
+      const F = m.door = { x: 71, y: 25, held: null, t: 0, wait: 0 }; k.shape([[64.5, 33], [64.5, 21], [71, 16], [77.5, 21], [77.5, 33]], false, { bounce: 0.3 });
+      const B = m.guard = { x: 71, y: 35, n: 0, aside: 0, slide: 0, hit: 0 }; B.round = k.round(71, 35, 5.4, { bounce: 0.6, gone: () => B.aside > 0, hit(b) { k.kick(b, B.round, 58); if (B.hit > 0.4) return; B.hit = 1; B.n++; k.pay(150, B.x, B.y); if (B.n >= 3) { B.n = 0; B.aside = 9; } k.tell('bounced', B); } });
+      m.build = 0; m.full = 26; m.wait = 0; m.fake = false; m.hype = 0; m.drops = 0; m.more = n => { if (m.wait > 0 || m.hype > 0) return; m.build += n; if (m.build < m.full) return; m.build = m.full; m.wait = 3; m.fake = m.drops % 2 === 0; k.tell('rise', {}); };
+    },
+    tick(m, k, dt) {
+      const B = m.guard, F = m.door; B.hit = Math.max(0, B.hit - dt * 3); F.wait = Math.max(0, F.wait - dt); if (B.aside > 0 && !F.held && (B.aside -= dt) <= 0) k.tell('shut', B); B.slide += ((B.aside > 0 ? 1 : 0) - B.slide) * Math.min(1, dt * 7);
+      for (const q of m.tiles) q.t = Math.max(0, q.t - dt * 3); for (const c of m.cones) c.hit = Math.max(0, c.hit - dt * 4); m.thump = Math.max(0, m.thump - dt * 5); m.hype = Math.max(0, m.hype - dt); m.twice = m.hype > 0 ? 2 : 1;
+      m.beat += dt * (m.wait > 0 ? 3 : 1); if (m.beat > 0.94) { m.beat -= 0.94; m.thump = 1; for (const c of m.cones) for (const b of m.balls) { if (b.lane || b.ride || b.held) continue; const d = (b.x - c.x) * c.d; if (d > 0 && d < 13 && Math.abs(b.y - c.y) < 13) { b.vx += c.d * 62; b.vy -= 22; c.hit = 1; k.pay(80, c.x, c.y); m.more(1); k.tell('thump', c); } } }
+      if (m.wait > 0 && (m.wait -= dt) <= 0) {
+        if (m.fake) { m.fake = false; m.wait = 2.6; k.tell('notyet', {}); return; }
+        m.drops++; m.build = 0; m.full = Math.min(50, m.full + 6); m.hype = 9; for (const b of m.balls) if (!b.lane && !b.ride && !b.held) { b.vy = -150 - k.r() * 30; b.vx += (k.r() - 0.5) * 60; } k.pay(2500, 46, 70, true); k.tell('big', { x: 46, y: 70 }); if (m.balls.length < 2) k.more(1, 46, 52);
+      }
+      if (F.held && (F.t -= dt) <= 0) { const b = F.held; F.held = null; b.held = false; F.wait = 1; B.aside = Math.max(B.aside, 0.8); b.vx = -20 + k.r() * 30; b.vy = 60; k.tell('out', F); }
+    },
+    each(m, k, b) {
+      if (b.lane) return; const F = m.door, u = Math.floor((b.x - 30.8) / 7.6), v = Math.floor((b.y - 56.8) / 7.6);
+      if (u >= 0 && u < 4 && v >= 0 && v < 4) { const q = m.tiles[v * 4 + u]; if (!q.on) { q.on = 1; q.t = 1; k.pay(20, q.x, q.y); m.more(1); k.tell('tile', q); if (m.tiles.every(z => z.on)) { m.floors++; for (const z of m.tiles) { z.on = 0; z.t = 1; } k.pay(1200, 46, 72, true); k.tell('floor', { x: 46, y: 72, n: m.floors }); } } }
+      if (!F.held && F.wait <= 0 && Math.hypot(b.x - F.x, b.y - F.y) < 3.4) { F.held = b; b.held = true; b.x = F.x; b.y = F.y; b.vx = b.vy = 0; F.t = 1.4; k.pay(1500, F.x, F.y, true); k.tell('vip', F); }
+    },
+  },
 };
+const CAT = [[60, 87], [73, 48], [30, 90], [46, 34]];                // where it likes to be
 export const WOUND = 18, LONG_PLAY = 20;
 function smooth(p, n = 5) { const at = i => p[Math.max(0, Math.min(p.length - 1, i))], o = []; for (let i = 0; i < p.length - 1; i++) for (let j = 0; j < n; j++) { const u = j / n, [a, b, c, d] = [at(i - 1), at(i), at(i + 1), at(i + 2)]; o.push([0, 1, 2].map(k => 0.5 * (2 * b[k] + (c[k] - a[k]) * u + (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * u * u + (3 * b[k] - a[k] - 3 * c[k] + d[k]) * u ** 3))); } o.push(p.at(-1)); return o; }
 function mobile(m, dt) {                          // one long rod, two short ones, and four leaves
@@ -126,7 +232,7 @@ export function makeMachine(kind, tell = () => {}, r = Math.random, o = {}) {
   const bat = (b, x, y, rr, bounce, vx = 0, vy = 0) => { const dx = b.x - x, dy = b.y - y, d = Math.hypot(dx, dy) || 1e-6; if (d >= rr) return -1; const nx = dx / d, ny = dy / d; b.x = x + nx * rr; b.y = y + ny * rr; const into = (b.vx - vx) * nx + (b.vy - vy) * ny; if (into < 0) { b.vx -= (1 + bounce) * into * nx; b.vy -= (1 + bounce) * into * ny; } return Math.max(0, -into); };
   const k = {
     r, tell,
-    pay(n, x, y, big) { n *= m.bonus; m.score += n; tell('hit', { n, x, y, big }); },
+    pay(n, x, y, big) { n *= m.bonus * (m.twice || 1); m.score += n; tell('hit', { n, x, y, big }); },
     wall(x0, y0, x1, y1, q = {}) { const w = { x0, y0, x1, y1, bounce: 0.35, ...q }; m.walls.push(w); return w; },
     shape(p, shut = true, q) { p.forEach((a, i) => { const b = p[i + 1] || shut && p[0]; if (b) k.wall(...a, ...b, q); }); }, box(x0, y0, x1, y1, q) { k.shape([[x0, y0], [x1, y0], [x1, y1], [x0, y1]], true, q); }, top(p) { m.edge = p; k.shape(p, false, { bounce: 0.15 }); },
     lane(y) { m.gate = y; k.wall(88, y, 88, 160); k.wall(88, y, 97, y - 6, { bounce: 0.3, gate: true }); },
@@ -196,7 +302,7 @@ export function makeMachine(kind, tell = () => {}, r = Math.random, o = {}) {
 }
 
 // ---- what you see ----
-const RGB = { bit: '255,205,117', biz: '255,255,170', art: '255,232,170', old: '255,220,140', synth: '255,80,220' }, HOT = { bit: '#ffcd75', biz: '#ffff00', art: '#d8352a', old: '#ffb52e', synth: '#5ff4ff' }, CHIP = ['#b13e53', '#ef7d57', '#ffcd75'];
+const RGB = { bit: '255,205,117', biz: '255,255,170', art: '255,232,170', old: '255,220,140', synth: '255,80,220', fish: '190,245,255', study: '255,214,140', drift: '255,160,70', rave: '255,90,200' }, HOT = { bit: '#ffcd75', biz: '#ffff00', art: '#d8352a', old: '#ffb52e', synth: '#5ff4ff', fish: '#ffd23f', study: '#ffcf6b', drift: '#ffb52e', rave: '#7dff3a' }, CHIP = ['#b13e53', '#ef7d57', '#ffcd75'];
 export const ready = kind => !!PART[kind] && [`pin_${kind}`, `pin_${kind}_s`].map(n => want(n)).every(Boolean);
 const HEART = ['.xx.xx.', 'xxxxxxx', 'xxxxxxx', '.xxxxx.', '..xxx..', '...x...'];
 // v: k is how many pixels a table unit is, and x, y where the table's corner goes. line: what the display at the bottom says when it has something to say.
@@ -209,7 +315,7 @@ export function drawMachine(g, m, v) {
   g.save(); g.translate(ox, oy); g.scale(k, k); g.drawImage(pics[`pin_${kind}`], -0.5, -1, 102, 152);
   for (const l of m.lanes) if (l.on || m.quick && blink) { if (kind === 'art') { g.fillStyle = '#1d1d1f'; g.beginPath(); g.arc(l.x, l.y, 2.7, 0, TAU); g.fill(); words(l.c, l.x, l.y + 0.2, 3.6, '#fff'); } else { lamp(l.x, l.y, 9, 0.8); words(l.c, l.x, l.y + 0.2, 4.6, '#fff', '#0008'); } }
   for (const e of [0, 1]) { const x = e ? 84.5 : 7.5, on = m.kick[e] && !m.tilt; g.fillStyle = on ? hot : 'rgba(0,0,0,.35)'; if (on && kind !== 'art') lamp(x, 131, 6, 0.4); g.beginPath(); g.moveTo(x, 125); g.lineTo(x + 2.4, 130); g.lineTo(x - 2.4, 130); g.fill(); g.fillRect(x - 0.9, 130, 1.8, 5); }
-  const tall = [], stand = (y, f) => tall.push([y, f]);
+  const tall = [], stand = (y, f) => tall.push([y, f]), paid = y => { for (let i = 2; i <= 5; i++) if (m.bonus >= i) { lamp(34 + (i - 2) * 8, y, 6.5, 0.9); words('×' + i, 34 + (i - 2) * 8, y + 0.2, 2.9, '#fff', '#0006'); } };
   ({
     bit() {
       for (let i = 0; i < 3; i++) if (i < m.left) HEART.forEach((l, j) => [...l].forEach((q, n) => { if (q === 'x') { g.fillStyle = j === 1 && n === 1 ? '#ffb3bf' : m.left === 1 && blink ? '#ff8fa0' : '#e0405c'; g.fillRect(33.5 + i * 9.5 + n * 0.8, 101.4 + j * 0.8, 0.82, 0.82); } }));
@@ -250,6 +356,41 @@ export function drawMachine(g, m, v) {
         side(0); g.setLineDash([2.4, 3]); g.lineDashOffset = -now / (m.lap ? 25 : 130); g.strokeStyle = 'rgba(255,225,77,.7)'; g.lineWidth = 0.45; g.stroke(); g.setLineDash([]); g.lineDashOffset = 0;
       });
     },
+    fish() {
+      paid(120); const P = m.pool, B = m.bass, h = m.hook; g.lineCap = 'round';
+      for (let j = 0; j < 4; j++) { g.beginPath(); for (let i = 0; i <= 26; i++) { const r = 15 - i * 0.5, a = P.a + j * TAU / 4 + i * 0.17; g.lineTo(P.x + Math.cos(a) * r, P.y + Math.sin(a) * r); } g.strokeStyle = `rgba(216,255,250,${P.held ? 0.85 : 0.5})`; g.lineWidth = j % 2 ? 0.45 : 0.9; g.stroke(); }
+      if (P.held) for (let i = 0; i < 4; i++) { const u = (now / 700 + i / 4) % 1; g.strokeStyle = `rgba(230,255,255,${1 - u})`; g.lineWidth = 0.35; g.beginPath(); g.arc(P.x + Math.sin(i * 2.1) * 2.4, P.y - u * 9, 0.6 + u, 0, TAU); g.stroke(); }
+      for (const d of m.ducks) if (!d.off) stand(d.y + 2, () => part('duck', d.x, d.y + Math.sin(now / 260 + d.i * 2) * 0.35, Math.max(0.01, Math.min(1, (d.x - 21) / 4, (71 - d.x) / 4))));
+      const u = (1 - B.gape) * 5.2, x = 80 - B.hit * 1.4; if (B.open > 0 && !B.held) lamp(80, 72, 9, 0.35 + 0.2 * Math.sin(now / 140)); stand(67, () => { part('jawu', x, 62 + u); flash('jawu', x, 62 + u, B.hit * 0.5); }); stand(88, () => { part('jawl', x, 82 - u); flash('jawl', x, 82 - u, B.hit * 0.5); });
+      for (let i = 0; i < 3; i++) { g.fillStyle = i < B.n ? '#ffd23f' : 'rgba(255,255,255,.28)'; g.beginPath(); g.arc(72.2, 68.6 + i * 3.4, 0.9, 0, TAU); g.fill(); }
+      v.over = () => { const b = m.balls.find(q => q.ride), [hx, hy] = b ? [b.x, b.y - (b.z || 0) * 0.51 - 5] : [h.x, h.y - 6 - Math.min(1, h.wait / 2) * 52]; g.strokeStyle = 'rgba(255,255,255,.8)'; g.lineWidth = 0.22; g.beginPath(); g.moveTo(20.6, 2.8); g.quadraticCurveTo(hx + 1.6, (hy + 2.8) / 2, hx, hy - 3.6); g.stroke(); part('hook', hx, hy + 5); };
+    },
+    study() {
+      paid(122); const D = m.disc, C = m.cat, h = m.bed; g.save(); g.translate(D.x, D.y); g.rotate(D.a); part('disc', 0, 0); g.restore();
+      for (const a of [-0.7, 2.44]) { g.fillStyle = 'rgba(255,235,200,.1)'; g.beginPath(); g.moveTo(D.x, D.y); g.arc(D.x, D.y, 16.2, a - 0.22, a + 0.22); g.fill(); } if (D.hit) lamp(D.x, D.y, 18, D.hit * 0.5); words([33, 45, 78][D.n], 55.8, 67.8, 2.7, '#ffcf6b'); stand(D.y + 1, () => part('spin', D.x, D.y));
+      for (const q of m.books) { const f = q.lean > 0.5; stand(f ? q.y - 20 : q.y + 2.6, () => part((f ? 'flat' : 'book') + q.i, f ? 83.4 : 84 + q.lean, q.y + q.d * q.lean * 1.6)); }
+      stand(C.y + 3, () => { const hop = C.walk > 0 ? Math.abs(Math.sin(now / 90)) * 1.4 : 0, back = C.walk > 0 && CAT[C.at][0] < C.fx, w = 1 + Math.sin(now / 900) * 0.015 + C.hit * 0.08; g.save(); g.translate(C.x, C.y - hop); g.scale(back ? -w : w, 2 - w); part('cat', 0, 0); flash('cat', 0, 0, C.hit * 0.5); g.restore(); if (C.walk <= 0 && !C.n) for (let i = 0; i < 2; i++) { const u = (now / 2600 + i / 2) % 1; g.globalAlpha = 1 - u; words('z', C.x + 5 + Math.sin(u * 6) + u * 2, C.y - 6 - u * 7, 2 + u * 2, '#fff6e6', '#3a1e22'); g.globalAlpha = 1; } });
+      if (h.held) stand(75, () => { head(g, h.x, 56, R * 1.04, ''); g.fillStyle = '#d4564a'; g.beginPath(); g.roundRect(4.6, 58.4, 11.8, 15.4, 1.4); g.fill(); g.fillStyle = '#fff1d8'; g.fillRect(4.6, 59.4, 11.8, 1.5); for (let i = 0; i < 3; i++) { const u = (now / 1500 + i / 3) % 1; g.globalAlpha = 1 - u; words('z', 13 + u * 4, 52 - u * 9, 2.4 + u * 2.4, '#fff6e6', '#3a1e22'); g.globalAlpha = 1; } });
+      v.over = () => { g.save(); g.translate(55.6, 47.6); g.rotate(-1.2 + D.n * 0.13 + Math.sin(D.a) * 0.012 + D.hit * 0.08); part('arm', -14, 0); g.restore(); };
+    },
+    drift() {
+      paid(120.5); const C = m.car, h = m.pit, on = m.balls.find(b => b.lap), t = n => n ? n.toFixed(2) : '-.--';
+      for (const e of [0, 1]) for (let i = 0; i < 4; i++) { const y = 80 - ((now / (m.boost[e] ? 60 : 260) + i * 7) % 28), x = e ? 82.5 : 9.5; g.strokeStyle = `rgba(255,181,46,${(0.25 + m.boost[e] * 0.75) * Math.min(1, (y - 52) / 5, (80 - y) / 5)})`; g.lineWidth = 1; g.lineJoin = 'miter'; g.beginPath(); g.moveTo(x - 2.8, y + 2); g.lineTo(x, y); g.lineTo(x + 2.8, y + 2); g.stroke(); }
+      words(t(on ? on.lap.t : m.time), 49.6, 63, 5, on ? '#ffb52e' : '#ff5a1f'); words(t(m.quickest), 49.6, 68.4, 4, '#7dff9a'); for (let i = 0; i < 3; i++) { g.fillStyle = i < m.laps % 3 ? '#ffb52e' : '#2a2e38'; g.beginPath(); g.arc(58.6, 62.4 + i * 3, 0.9, 0, TAU); g.fill(); }
+      if (C.away <= 0) for (let i = 9; i > 0; i--) { const a = C.a - i * 0.13 - 0.25; g.fillStyle = `rgba(205,210,222,${0.2 * (1 - i / 10)})`; g.beginPath(); g.arc(46 + Math.cos(a) * 14, 42 + Math.sin(a) * 9 - i * 0.12, 1.8 + i * 0.32, 0, TAU); g.fill(); }
+      stand(C.y + 3, () => { const s = C.a, d = Math.atan2(-Math.cos(s) * 9, -Math.sin(s) * 14) - (C.away > 0 ? 0 : 0.5) + C.spin * TAU, q = d / TAU * 8, i = Math.round(q); if (C.away > 0) { g.fillStyle = '#a04a34'; for (const [x, y] of [[-3.6, 1.8], [2.4, 1.8], [-3.6, -1.6], [2.4, -1.6]]) g.fillRect(C.x + x, C.y + y, 2, 1.4); } g.save(); g.translate(C.x, C.y - (C.away > 0 ? 1.2 : 0)); g.rotate(-(q - i) * TAU / 8); const n = 'car' + ((i % 8) + 8) % 8; part(n, 0, 0); flash(n, 0, 0, C.hit * 0.6); g.restore(); for (let j = 0; j < 4; j++) { g.strokeStyle = j < C.tires ? '#fff' : 'rgba(255,255,255,.2)'; g.lineWidth = 0.7; g.beginPath(); g.arc(C.x - 4.2 + j * 2.8, C.y - 8, 0.8, 0, TAU); g.stroke(); } });
+      if (h.held) { lamp(h.x, h.y, 9, 0.8); stand(200, () => { words((h.took - h.t).toFixed(1), h.x, h.y, 4.6, '#fff', '#0b0c0f'); }); }
+    },
+    rave() {
+      paid(121); const B = m.guard, full = m.build / m.full;
+      for (const q of m.tiles) if (q.on || q.t) { const c = NEON[(q.i % 4 + (q.i >> 2) * 3) % 4], x = 31 + q.i % 4 * 7.6, y = 57 + (q.i >> 2) * 7.6; g.globalAlpha = q.on ? 0.72 + m.thump * 0.2 : q.t; g.fillStyle = c; g.beginPath(); g.roundRect(x, y, 7.2, 7.2, 0.5); g.fill(); g.globalAlpha = 0.4 + q.t * 0.5; g.fillStyle = '#fff'; g.beginPath(); g.roundRect(x + 1.6, y + 1.4, 4, 3.4, 0.6); g.fill(); g.globalAlpha = 1; }
+      for (let i = 0; i < 16; i++) { g.fillStyle = i / 16 < full && (m.wait <= 0 || blink) || m.hype > 0 ? NEON[m.hype > 0 ? (i + Math.floor(now / 160)) % 4 : i < 6 ? 3 : i < 12 ? 2 : 0] : '#2a1a3e'; g.fillRect(30.2 + i * 2, 91.1, 1.6, 2.2); }
+      for (const c of m.cones) { const x = c.i ? 82.5 : 9.5, z = 1 + Math.max(m.thump * 0.12, c.hit * 0.3); if (c.hit) lamp(c.x + c.d * 3, c.y, 15, c.hit * 0.7); for (let i = 0; i < 3; i++) stand(c.y - 8 + i * 8, () => { g.save(); g.translate(x, c.y - 8 + i * 8 - 2.6); g.scale(z, z); part('woof', 0, 2.6); g.restore(); }); }
+      stand(31, () => { if (B.aside > 0) return; g.strokeStyle = '#c4122a'; g.lineWidth = 1; g.beginPath(); g.moveTo(64.5, 31.4); g.quadraticCurveTo(71, 35, 77.5, 31.4); g.stroke(); });
+      stand(B.y + 3, () => { const x = B.x - B.slide * 11 + (B.hit ? Math.sin(now / 22) * B.hit : 0); part('guard', x, B.y + B.slide * 2); flash('guard', x, B.y + B.slide * 2, B.hit * 0.5); }); if (B.aside > 0) { lamp(71, 26, 10, 0.5 + 0.3 * Math.sin(now / 200)); }
+      v.over = () => { if (m.hype > 0) { g.globalCompositeOperation = 'lighter'; g.lineCap = 'round'; for (let i = 0; i < 6; i++) { const a = Math.PI / 2 + Math.sin(now / 900 + i * 1.05) * 0.85, x = 46 + Math.cos(a) * 150, y = 6 + Math.sin(a) * 150; g.strokeStyle = NEON[i % 4]; for (const [w, o] of [[2.2, 0.13], [0.5, 0.6]]) { g.lineWidth = w; g.globalAlpha = o * Math.min(1, m.hype); g.beginPath(); g.moveTo(46, 6); g.lineTo(x, y); g.stroke(); } } g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; }
+        if (m.wait > 0) { const z = 1 + 0.06 * Math.sin(now / 110); g.save(); g.translate(46, 48); g.scale(z, z); words(m.fake || m.wait > 2.7 ? 'wait for it' : 'WAIT FOR IT', 0, 0, 9, '#fff', '#c4127a'); g.restore(); } };
+    },
   })[kind]();
   for (const p of m.bumps) stand(p.y + 3, () => { const s = 1 + p.hit * 0.1; g.save(); g.translate(p.x + p.dx, p.y + p.dy); g.scale(s, s); part(p.name, 0, 0); flash(p.name, 0, 0, p.hit); g.restore(); if (p.hit) lamp(p.x, p.y, 16, p.hit * 0.7); });
   for (const s of m.slings) if (s.hit > 0.05) { const f = x => s.e < 0 ? x : MID * 2 - x; g.strokeStyle = kind === 'art' ? '#e0405c' : '#fff'; g.lineWidth = 0.9; g.beginPath(); g.moveTo(f(18.6), 98); g.quadraticCurveTo(f(23.5 + s.hit * 3), 108 - s.hit, f(27.4), 118); g.stroke(); lamp(f(22), 109, 11, s.hit * 0.8); }
@@ -260,10 +401,10 @@ export function drawMachine(g, m, v) {
   for (const p of v.pops) { g.globalAlpha = (1 - p.t) * 0.9; g.strokeStyle = hot; g.lineWidth = 1.3 * (1 - p.t); g.beginPath(); g.arc(p.x, p.y, (p.r || 6) + 1 + p.t * 8, 0, TAU); g.stroke(); g.globalAlpha = 1; }
   if (m.waiting()) { g.fillStyle = 'rgba(0,0,0,.5)'; g.fillRect(90.9, 104, 3.2, 30); g.fillStyle = hot; g.fillRect(90.9, 134 - 30 * m.pull, 3.2, 30 * m.pull); }
   // the display
-  g.save(); g.beginPath(); g.rect(22.4, 145.4, 47.2, 5); g.clip(); const c = { bit: '#73eff7', biz: '#7dff7a', art: '#ffb52e', old: '#ffb52e', synth: '#ff6fe0' }[kind], z = 3.4; g.font = `400 ${z * 1.35}px "VT323", monospace`; g.textBaseline = 'middle'; g.fillStyle = c; g.shadowColor = c; g.shadowBlur = 4 * Math.min(2, devicePixelRatio || 1);
+  g.save(); g.beginPath(); g.rect(22.4, 145.4, 47.2, 5); g.clip(); const c = { bit: '#73eff7', biz: '#7dff7a', art: '#ffb52e', old: '#ffb52e', synth: '#ff6fe0', fish: '#8ff0ff', study: '#ffcf6b', drift: '#ff8a3a', rave: '#7dff3a' }[kind], z = 3.4; g.font = `400 ${z * 1.35}px "VT323", monospace`; g.textBaseline = 'middle'; g.fillStyle = c; g.shadowColor = c; g.shadowBlur = 4 * Math.min(2, devicePixelRatio || 1);
   const t = m.tilt ? 'TILT' : v.line; if (t) { const w = g.measureText(t).width; g.textAlign = 'left'; g.fillText(t, w > 46 ? 23 - Math.max(0, Math.min(w - 45, (now - v.since) / 1000 * 14 - 8)) : 46 - w / 2, 148); } else if (kind === 'old') {      // little wheels with numbers on
     g.shadowBlur = 0; const s = String(m.score).padStart(6, '0'); [...s].forEach((d, i) => { const x = 23.2 + i * 3.7; g.fillStyle = '#f7ecd2'; g.fillRect(x, 145.8, 3.4, 4.3); g.fillStyle = 'rgba(0,0,0,.22)'; g.fillRect(x, 145.8, 3.4, 0.8); g.fillRect(x, 149.4, 3.4, 0.7); words(d, x + 1.7, 148.1, 3.4, '#1d1a16'); }); g.font = `400 ${z * 1.25}px "VT323", monospace`; g.fillStyle = c; g.textAlign = 'right'; g.fillText((m.bonus > 1 ? `×${m.bonus} ` : '') + (m.left === 1 ? 'last ball' : `${m.left} balls`), 68.8, 148);
   } else { g.textAlign = 'left'; g.fillText(m.score.toLocaleString('en-US'), 23.4, 148); g.textAlign = 'right'; g.fillText((m.bonus > 1 ? `×${m.bonus}  ` : '') + (m.left === 1 ? 'last ball' : `${m.left} balls`), 68.8, 148); }
   g.restore(); g.restore();
 }
-const PART_LONG = { bit: { fl: 14.7 }, biz: { fl: 14.7, fr: 14.7 }, art: { fl: 19, fr: 10.5 }, old: { fl: 14.7 }, synth: { fl: 14.7, fr: 14.7 } };
+const PART_LONG = { bit: { fl: 14.7 }, biz: { fl: 14.7, fr: 14.7 }, art: { fl: 19, fr: 10.5 }, old: { fl: 14.7 }, synth: { fl: 14.7, fr: 14.7 }, fish: { fl: 14.7 }, study: { fl: 14.7, fr: 14.7 }, drift: { fl: 14.7 }, rave: { fl: 14.7, fr: 14.7 } }, NEON = ['#ff2fb3', '#22e3ff', '#ffe600', '#7dff3a'];
