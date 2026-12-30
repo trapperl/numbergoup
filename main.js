@@ -17,6 +17,7 @@ import { makeEvents } from './events.js';
 import { makeWander } from './wander.js';
 import { makeArrow } from './arrow.js';
 import { makeGuide } from './guide.js';
+import { makeGoat } from './goat.js';
 import { makeRunner } from './runner.js';
 import { ICONS } from './home.js';
 import { paintApp } from './apps.js';
@@ -360,6 +361,7 @@ function remind() {
   for (const id of told) if (!now.includes(id)) told.delete(id);
   const news = now.filter(id => !told.has(id));                  // a new game first, then what makes the next one come sooner, then the rest
   offer = news.findLast(id => C.item(id).game) || C.bargain(s) || news.at(-1) || '';
+  if (choosing && C.canBuy(s, choosing) && !(feed.on && C.item(choosing).tree)) return void (offer = choosing);      // don't swap it while there are two prices up
   if (C.canPrestige(s) && s.knocked <= s.again && $('beyond').hidden) offer = 'door';      // until you have been to look
 }
 let foundTimer = 0;
@@ -479,14 +481,15 @@ $('items').onclick = e => {
   if (picked) return place(id);
   if (GAG[id] && C.owned(s, id)) { sound.wake(); openShop(false); return GAG[id](); }
   if (C.item(id).game && C.owned(s, id)) { sound.wake(); openShop(false); if (id !== s.mode || feed.on) go(id); return; }
-  if (s.cuts[id]) return ask(id);
+  if (asked === id) return putBack();
+  if (s.cuts[id] || C.hintZero(s, id, performance.now() / 1000 - hinted)) return ask(id);
   purchase(id);
 };
 // `quick` is the button at the bottom: it buys and leaves you where you are.
 function purchase(id, quick) {
-  const had = C.rank(s, id);
+  const had = C.rank(s, id), could = C.canCut(s, id);
   if (!C.buy(s, id)) return;
-  putBack();
+  putBack(); if (could) nag(); else goat.hide();
   sound.wake(); save(); refresh();
   guide.bought(id); const now = C.rank(s, id);
   if (now > had) {
@@ -758,22 +761,32 @@ function showWardrobe() {
 
 // The hand that shows a new player round. If they'd never have bought the first game, the button falls out of the way and there it is.
 const guide = makeGuide({ state: () => s, say, calm, save: () => save(), sound,
-  view: () => { const shop = !$('shop').hidden, home = !$('home').hidden; return { offer: $('now').hidden ? '' : offer, can: $('open').classList.contains('can'), shop, home, mode: feed.on ? 'feed' : s.mode, busy: !shop && !home && paused() || shop && home || picked || !!asked }; },
+  view: () => { const shop = !$('shop').hidden, home = !$('home').hidden; return { offer: $('now').hidden ? '' : offer, can: $('open').classList.contains('can'), shop, home, zero: shop && s.zeros > 0 && !Object.keys(s.cuts).length, mode: feed.on ? 'feed' : s.mode, busy: !shop && !home && paused() || shop && home || picked || !!asked }; },
   give() {
     const there = () => { if (s.mode !== 'tap' || feed.on || paused()) return; s.own.beat = 1; save(); go('beat'); sound.fanfare(); say('here, have a game. tap when the ring lands', 9000); refresh(); };
     sound.thud(); if (calm) return there(); pad.animate([{ transform: 'none' }, { transform: 'translateY(-24px)', offset: 0.25 }, { transform: `translateY(${innerHeight}px) rotate(50deg)` }], { duration: 700, easing: 'ease-in' }).onfinish = there;
   } });
 let nowAt = 0, nowId = '';            // a second tap must not buy whatever comes up next, unless it is more of the same
-$('now').onclick = () => {
+$('now').onclick = e => {
   $('now').blur();
   if (!offer || performance.now() - nowAt < (offer === nowId ? 60 : 700)) return;
   if (offer === 'door') { sound.wake(); if (!$('shop').hidden) openShop(false); return openDoor(true); }
-  nowAt = performance.now(); nowId = offer; sound.wake(); purchase(offer, true); remind(); refresh(); showPerks();
+  const both = choosing === offer;
+  if (both && performance.now() - nowAt < 500) return;       // still tapping from before there was a choice
+  nowAt = performance.now(); nowId = offer; sound.wake();
+  if (!both && C.hintZero(s, offer, nowAt / 1000 - hinted)) { choose(offer); nag(true); say(`${C.item(offer).name}: use a zero on it?`, 6000); sound.click(0.25); return refresh(); }
+  if (both) { choose(''); if (!e.target.closest('em')) C.cutPrice(s, offer); }
+  purchase(offer, true); remind(); refresh(); showPerks();
 };
 
 // ---- zeros as tokens: carry one onto a price, and it stays there until you move it or buy the thing ----
 // Drag it, or press it and then press where it goes. Buying asks first, since that is when the zero is gone.
-let picked = false, over = '', asked = '', coinAt = -1e9;
+let picked = false, over = '', asked = '', coinAt = -1e9, hinted = -1e9, choosing = '', chooseTimer = 0, nagged = -1e9;
+const goat = makeGoat({ sound, calm, small: () => s.mode !== 'tap' || feed.on, stop() { s.hush = true; choose(''); save(); refresh(); } });
+function nag(now) { const t = performance.now(); if (!now && t - nagged < 45000) return; const words = C.nagZeros(s, Math.random, now); if (words) { nagged = t; goat.nag(words); } }
+const hintDone = id => { if (!C.item(id).game) hinted = performance.now() / 1000; };
+// The button at the bottom becomes two prices for a bit. Left alone, it goes back to how it was.
+function choose(id) { choosing = id; clearTimeout(chooseTimer); if (id) { hintDone(id); chooseTimer = setTimeout(() => { choose(''); refresh(); }, 9000); } }
 const askBox = document.createElement('div');
 askBox.id = 'ask';
 askBox.innerHTML = '<p></p><button data-yes></button><button data-no></button>';
@@ -790,20 +803,21 @@ function place(id) {
 function ask(id) {
   if (id === 'boost' && s.zeros < 1) return putBack();
   picked = false; over = ''; asked = id;
-  const can = id === 'boost' || C.canBuy(s, id);
-  put(askBox.firstChild, id === 'boost' ? 'everything you earn ×10 for 20 seconds?' : can ? `buy it for ${C.short(C.cost(s, id))}? that uses up the zero` : `${C.short(C.cost(s, id) - C.wallet(s))} to go. take the zero back?`);
+  const can = id === 'boost' || C.canBuy(s, id), hint = id !== 'boost' && !s.cuts[id];
+  put(askBox.firstChild, id === 'boost' ? 'use a zero? everything you earn is ×10 for 20 seconds' : can ? `buy it for ${C.short(C.cost(s, id))}? that uses up the zero` : `${C.short(C.cost(s, id) - C.wallet(s))} to go. take the zero back?`);
   askBox.dataset.does = id === 'boost' ? 'boost' : can ? 'buy' : 'lift';
   put(askBox.children[1], can ? 'spend it' : 'take it back'); put(askBox.children[2], can ? 'not yet' : 'leave it');
+  if (hint) { hintDone(id); nag(true); askBox.dataset.does = 'hint'; put(askBox.firstChild, 'you have a zero. want to use it on this?'); put(askBox.children[1], `use a zero: ${C.tiny(C.withZero(s, id))}`); put(askBox.children[2], `full price: ${C.tiny(C.cost(s, id))}`); }
   (id === 'boost' ? $('tray') : rowOf(id)).after(askBox);
   sound.click(0.25); refresh();
   askBox.scrollIntoView({ block: 'nearest' });
 }
 askBox.onclick = e => {
-  if (e.target.matches('[data-no]')) return putBack();
+  if (e.target.matches('[data-no]')) { const id = asked, full = askBox.dataset.does === 'hint'; putBack(); if (full) purchase(id); return; }
   if (!e.target.matches('[data-yes]')) return;
   const id = asked, does = askBox.dataset.does;
   sound.wake(); putBack();
-  if (does === 'buy') purchase(id);
+  if (does === 'buy' || does === 'hint' && C.cutPrice(s, id)) purchase(id);
   else if (does === 'lift') { C.liftZero(s, id); sound.click(0.3); }
   else if (C.spendZero(s)) { boost += C.BOOST.secs; sound.fanfare(); openShop(false); }
   save(); refresh();
@@ -854,8 +868,8 @@ for (const kind of ['pointerup', 'pointercancel']) addEventListener(kind, e => {
 });
 token.onclick = e => { if (!e.detail && s.zeros > 0) { if (picked) putBack(); else { picked = true; refresh(); } } };   // from a keyboard
 // "10,000" for the button, "15 high" for a game
-const goalText = mode => ['pills', 'fling', 'pins'].includes(mode) ? `level ${C.goal(s, mode)}` : mode === 'tap' ? C.short(C.goal(s, 'tap')) : bestText(mode, C.goal(s, mode));
-$('zeros').onclick = () => { sound.wake(); $('zeros').blur(); say(`next zero: reach ${goalText('tap')}${s.mode === 'tap' ? ', or a goal in a game' : `, or ${goalText(s.mode)}`}`, 5000); };
+const goalText = mode => ['pills', 'fling', 'pins', 'park', 'wheels'].includes(mode) ? `level ${C.goal(s, mode)}` : mode === 'tap' ? C.short(C.goal(s, 'tap')) : bestText(mode, C.goal(s, mode));
+$('zeros').onclick = () => { sound.wake(); $('zeros').blur(); if (s.hush) { s.hush = false; save(); return goat.nag('you called?', true); } say(`takes a 0 off a price. next one at ${goalText(s.mode)}`, 6000); };
 // ---- a copy of the save, to keep somewhere else ----
 const copies = makeCopies($('copies'), { state: () => s, sound, phone, face: () => { try { return localStorage.getItem('number-go-up-face') || ''; } catch { return ''; } },
   use({ s: n, face }) { n.last = Date.now(); stale = true; if (face) localStorage.setItem('number-go-up-face', face); else forget(); localStorage.setItem(KEY, JSON.stringify(n)); location.reload(); } });      // nothing may save over it on the way out
@@ -908,7 +922,10 @@ function refresh() {
   const mine = mainTree(), many = general() || C.looked(s); put($('purse'), brief); put($('purse2'), many ? brief.replace(' to spend', '') : purse); $('purse2').title = purse;
   $('purse').hidden = !!offer; $('now').hidden = !offer;
   if (offer === 'door') { put($('now').firstChild, 'prestige'); put($('now').lastChild, `everything ×${C.PRESTIGE.pay}`); }
-  else if (offer) { put($('now').firstChild, C.item(offer).name); put($('now').lastChild, `buy: ${C.tiny(C.cost(s, offer))}`); }
+  if (choosing && (choosing !== offer || !s.zeros)) choose('');
+  const two = !!choosing; document.body.classList.toggle('choosing', two); $('now').children[1].hidden = !two;
+  if (two) { put($('now').firstChild, 'use a zero'); put($('now').lastChild, C.tiny(C.withZero(s, offer))); put($('now').querySelector('em b'), C.tiny(C.cost(s, offer))); }
+  else if (offer && offer !== 'door') { put($('now').firstChild, C.item(offer).name); put($('now').lastChild, `buy: ${C.tiny(C.cost(s, offer))}`); }
   document.body.classList.toggle('lefty', s.hand === 'left');
   document.documentElement.classList.toggle('mirror', mirrored());
   side.hidden = !sideOn(); tiny.hidden = !C.owned(s, 'screens'); side.classList.toggle('many', !tiny.hidden); side.dataset.n = C.owned(s, 'screens');
@@ -919,7 +936,7 @@ function refresh() {
   token.setAttribute('aria-pressed', picked);
   $('boost').classList.toggle('over', over === 'boost');
   put($('tray').querySelector('b'), $('zeros').textContent);
-  put($('tray').querySelector('small'), s.zeros < 1 ? Object.keys(s.cuts).length ? 'drag it off to move it' : `next one at ${goalText('tap')}` : picked ? 'put it on a price' : 'drag one onto a price');
+  put($('tray').querySelector('small'), s.zeros < 1 ? Object.keys(s.cuts).length ? 'drag it off to move it' : `next one at ${goalText('tap')}` : !rows.some(b => tabOf(C.item(b.dataset.id)) === tab && C.canCut(s, b.dataset.id)) ? tab === 'looks' ? "they don't work on cosmetics" : 'nothing here to use one on' : picked ? 'now pick a price' : 'drag to take a 0 off a price');
   $('stars').hidden = !s.again; put($('stars'), s.again > 5 ? `★×${s.again}` : '★'.repeat(s.again));
   $('open').hidden = s.total < C.SHOP_AT;
   $('open').classList.toggle('can', [...TREE.filter(i => i.tree === mine && !i.joke), ...C.ITEMS].some(i => C.canBuy(s, i.id)));
@@ -977,7 +994,7 @@ function refresh() {
   for (const b of rows) {
     const id = b.dataset.id, item = C.item(id), n = C.owned(s, id);
     if (tabOf(item) !== tab) continue;
-    const unknown = !item.tree && Object.values(hiddenIn).find(l => l.includes(item)), secret = !!unknown, open = C.isOpen(s, id), money = item.tree ? C.tiny : C.short, done = C.soldOut(s, id), sale = !done && (s.cuts[id] || over === id), can = picked && C.canCut(s, id);
+    const unknown = !item.tree && Object.values(hiddenIn).find(l => l.includes(item)), secret = !!unknown, open = C.isOpen(s, id), money = item.tree ? C.tiny : C.short, done = C.soldOut(s, id), can = picked && C.canCut(s, id), sale = !done && (s.cuts[id] || can);
     b.classList.toggle('cuttable', can); b.classList.toggle('over', over === id); b.classList.toggle('cut', !!s.cuts[id]); b.classList.toggle('poor', !!s.cuts[id] && !C.canBuy(s, id));
     b.querySelector('.coin').hidden = !s.cuts[id];
     const r = C.rank(s, id), next = C.nextRank(s, id), mark = b.querySelector('mark'), ic = b.querySelector('.ic');
@@ -1136,6 +1153,7 @@ function beat(now) {
   const dt = Math.min(0.1, Math.max(0, (now - then) / 1000)); then = now;
   const shut = paused(), open = shut && !live(), game = games[s.mode], bit = !!feed.on;
   if (open) sound.hush();
+  goat.tick(dt);
   sound.music((bit || s.mode !== 'beat' || open) && !document.hidden && $('time').hidden && $('still').hidden, 2);
   market(dt); s.rest += dt;
   if (C.owned(s, 'clans')) for (const b of clanTime(s.clan, dt)) if (s.mode === 'clans') { say(`${KIND[b.k].name} is ready`); sound.coin(); }
@@ -1148,7 +1166,7 @@ function beat(now) {
   if (s.made > madeSeen) {
     const n = s.made - madeSeen; madeSeen = s.made;
     floats.push({ text: n === 1 ? '+1 zero' : `+${n} zeros`, gold: true, big: true, x: w / 2, y: h * 0.2, t: -0.6 });
-    if (now > welcome + 4500) say(`${why || C.digits(s.total) + ' digits'}: you get ${n === 1 ? 'a zero' : n + ' zeros'}${s.made <= 2 ? '. use it in the shop' : ''}`, s.made <= 2 ? 5000 : 3000);
+    if (now > welcome + 4500) say(s.taught.zero ? `${why || C.digits(s.total) + ' digits'}: you get ${n === 1 ? 'a zero' : n + ' zeros'}` : `you get ${n === 1 ? 'a zero. it takes' : n + ' zeros. each takes'} a 0 off a price in the shop`, s.taught.zero ? 3000 : 6000);
     why = ''; sound.coin(); refresh();
   }
   if (shut || (!bit && !doctor && game.busy)) touched = now;      // reading a menu, or waiting for the game, is not being away
@@ -1182,7 +1200,7 @@ function beat(now) {
   line.classList.toggle('event', !!events.kind && words === events.title);
   // The next goal is always in view, behind the streak when there is one.
   streak.hidden = shut || bit || (s.mode === 'tap' && !s.made);
-  if (!streak.hidden) put(streak, `${api.streak > 2 && s.mode !== 'pills' ? `${api.streak} in a row, ×${api.mult().toFixed(1)} · ` : ''}next zero: ${goalText(game.goal || s.mode)}`);
+  if (!streak.hidden) put(streak, `${api.streak > 2 && s.mode !== 'pills' ? `${api.streak} in a row, ×${api.mult().toFixed(1)} · next zero at ${goalText(game.goal || s.mode)}` : `reach ${goalText(game.goal || s.mode)}, get a zero`}`);
 
   if (sideOn() && sw) { if (!open) runner.tick(calm ? dt / 2 : dt); const skin = look.skin; setLook(louds.includes('side') ? 'side' : ''); runner.draw(rg, sw, sh); if (!tiny.hidden) drawScreens(tg, tiny.clientWidth, tiny.clientHeight, C.owned(s, 'screens'), open || calm ? 0 : dt, C.tiny(s.total)); setLook(skin); }
   smallPrint(dt, open || doctor);

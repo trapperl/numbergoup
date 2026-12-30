@@ -119,6 +119,17 @@ export function makeMachine(kind, tell = () => {}, r = Math.random, o = {}) {
     const e = b.x < 11 ? 0 : b.x > 81 && b.x < 88 ? 1 : -1; if (e >= 0 && b.y > 137 && m.kick[e] && !m.tilt) { m.kick[e] = false; b.vy = -165; b.vx = 0; b.x = e ? 84.5 : 7.5; tell('kick', b); }
     T.each(m, k, b); b.slow = v < 5 && !b.lane && !b.held ? b.slow + dt : 0; if (b.slow > 2) { b.slow = 0; b.vx = (r() - 0.5) * 90; b.vy = -60 - r() * 50; tell('stuck', b); }
   }
+  // One ball can knock another clean through the outside wall, which would then keep it out. Back in it goes.
+  function keepIn(b) {
+    const p = m.edge; let odd = false, best = Infinity, at;
+    for (let i = 0; i < p.length; i++) {
+      const [x0, y0] = p[i], [x1, y1] = p[(i + 1) % p.length];
+      if (y0 > b.y !== y1 > b.y && b.x < (x1 - x0) * (b.y - y0) / (y1 - y0) + x0) odd = !odd;
+      if (i === p.length - 1) continue;                  // the open end, at the bottom
+      const [x, y] = near(b, x0, y0, x1, y1), d = Math.hypot(b.x - x, b.y - y), l = Math.hypot(x1 - x0, y1 - y0); if (d < best) { best = d; at = [x, y, (y0 - y1) / l, (x1 - x0) / l]; }
+    }
+    if (odd) return; const [x, y, nx, ny] = at, v = b.vx * nx + b.vy * ny; b.x = x + nx * R; b.y = y + ny * R; if (v < 0) { b.vx -= 1.15 * v * nx; b.vy -= 1.15 * v * ny; }
+  }
   function out(b) {
     m.balls.splice(m.balls.indexOf(b), 1); if (m.balls.length) return tell('drop', { x: b.x, y: TH, more: true });
     if (m.age < 9 && !m.free || m.saved) { if (m.age < 9 && !m.free) m.free = true; else m.saved = false; const quick = m.free; serve(); m.free = quick; return tell('again', { x: b.x, y: TH }); }
@@ -136,6 +147,7 @@ export function makeMachine(kind, tell = () => {}, r = Math.random, o = {}) {
         for (const f of m.fl) { const to = f.on && !m.tilt ? f.up : f.rest, was = f.a; f.a += Math.max(-SWING * STEP, Math.min(SWING * STEP * 0.7, to - f.a)); f.v = (f.a - was) / STEP; }
         for (const b of [...m.balls]) if (!b.held) one(b, STEP);
         for (let i = 0; i < m.balls.length; i++) for (let j = i + 1; j < m.balls.length; j++) { const a = m.balls[i], b = m.balls[j]; if (a.held || b.held || a.ride || b.ride) continue; const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy); if (d >= R * 2 || !d) continue; const nx = dx / d, ny = dy / d, q = (R * 2 - d) / 2; a.x -= nx * q; a.y -= ny * q; b.x += nx * q; b.y += ny * q; const v = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny; if (v < 0) { a.vx += v * nx * 0.95; a.vy += v * ny * 0.95; b.vx -= v * nx * 0.95; b.vy -= v * ny * 0.95; } }
+        for (const b of m.balls) if (!b.ride && !b.held && b.y < TH) keepIn(b);
         for (const b of [...m.balls]) if (b.y > TH + 6) { out(b); if (m.end) return; }
       }
     },

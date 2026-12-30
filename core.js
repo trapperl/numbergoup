@@ -98,7 +98,7 @@ export const HANDS = ['right', 'mirror', 'left'];   // the middle one is a joke:
 export const DOCTOR = ['on', 'idle', 'off'];   // always plays, plays when you stop, never plays
 
 export const fresh = () => ({
-  v: 1, total: 0, spent: 0, taps: 0, surprises: 0, zeros: 0, made: 0, cuts: {}, board: null, own: {}, plain: {}, wear: {}, low: {}, dip: {}, arrow: null, photo: false, faceOn: false, deal: null, best: {}, seen: {}, mode: 'tap', again: 0, floor: 0, knocked: 0, rest: 0, had: 0, fed: 0, mute: false, noMusic: false, beatSong: '', sideOff: false, hand: 'right', doctor: 'idle', last: 0,
+  v: 1, total: 0, spent: 0, taps: 0, surprises: 0, zeros: 0, made: 0, cuts: {}, board: null, own: {}, plain: {}, wear: {}, low: {}, dip: {}, arrow: null, photo: false, faceOn: false, deal: null, best: {}, seen: {}, mode: 'tap', again: 0, floor: 0, knocked: 0, rest: 0, had: 0, fed: 0, hush: false, mute: false, noMusic: false, beatSong: '', sideOff: false, hand: 'right', doctor: 'idle', last: 0,
   clan: newClan(), loot: newLoot(), junk: newJunk(), shelf: newShelf(), taught: newTaught(), inbox: newInbox(), ai: newAi(), vol: { music: 8, sound: 5, v: 2 },      // volumes go from 0 to 11. Sounds sit under the music
   coin: { n: 0, x: 1, heat: 0, off: false },      // numbercoin: how many, how it is doing, and the cards that mine it
   pass: { season: 1, xp: 0, got: [], n: 0 },      // the battle pass: playing seconds, levels claimed, and how much nothing you have
@@ -127,7 +127,7 @@ export function load(raw) {
   s.junk = loadJunk(o.junk); s.shelf = loadShelf(o.shelf); s.inbox = loadInbox(o.inbox); s.ai = loadAi(o.ai); s.loot = loadLoot(o.loot); for (const k of ['music', 'sound']) if (Number.isFinite(o.vol?.[k])) s.vol[k] = Math.max(0, Math.min(11, Math.round(o.vol[k])));
   if (o.vol && o.vol.v !== 2 && s.vol.sound === 8) s.vol.sound = 5;      // 8 was where it used to start, and it drowned the music
   s.mute = o.mute === true; s.noMusic = o.noMusic === true; if (typeof o.beatSong === 'string') s.beatSong = o.beatSong;
-  s.sideOff = o.sideOff === true;
+  s.sideOff = o.sideOff === true; s.hush = o.hush === true;
   if (HANDS.includes(o.hand)) s.hand = o.hand;
   s.doctor = DOCTOR.includes(o.doctor) ? o.doctor : o.doctorOff === true ? 'off' : 'idle';   // it used to be only on or off
   for (const i of ALL) {
@@ -194,6 +194,18 @@ export function yours(run, value, streaky) {
 // The next goal in a game, as a score to reach. The button's own goal is the next digit.
 export const goal = (s, game) => EVERY[game] ? (Math.floor((s.best[game] || 0) / EVERY[game]) + 1) * EVERY[game] : 10 ** Math.max(3, digits(s.total));
 export const BOOST = { times: 10, secs: 20 };
+// Worth pointing out before full price is paid: always for a game (not the very first), now and then for anything else that's a lot of what you have.
+export const MANY = 5, OFTEN = 480;                    // more zeros than this is hoarding. And seconds between hints about things that aren't games
+export const withZero = (s, id) => Math.floor(listPrice(s, id) / 10);
+export const hintZero = (s, id, since = Infinity) => !s.hush && canBuy(s, id) && canCut(s, id) && withZero(s, id) < cost(s, id) && (byId[id].game ? GAMES.some(g => g !== 'tap' && hasGame(s, g)) : cost(s, id) >= 5000 && cost(s, id) >= wallet(s) * 0.3 && since > OFTEN);
+// Over MANY of them: what the goat has to say about it, when you're buying something. `hush` is that you've told it to stop. A game you could have right now comes first, half the time.
+export function nagZeros(s, r = Math.random, mid = false) {       // mid: halfway through buying something, so don't bring up another
+  if (s.zeros <= MANY || s.hush) return '';
+  const n = s.zeros.toLocaleString('en-US'), g = GAMES.find(g => byId[g] && canCut(s, g) && wallet(s) < cost(s, g) && wallet(s) >= withZero(s, g));
+  if (g && !mid && r() < 0.5) return `you can afford ${byId[g].name} if you put a zero on it`;
+  const all = [`${n} zeros. saving up for a rainy day?`, `those ${n} zeros aren't going to spend themselves`, `${n} zeros. is this the retirement plan?`, `you know you can use the zeros, right? you have ${n}`, `${n} zeros and still paying full price`, `full price? with ${n} zeros? meh`, `technically a nag is a horse. use your ${n} zeros`, `someone's going to find ${n} zeros under your mattress`];
+  return all[Math.floor(r() * all.length)];
+}
 export function spendZero(s) {
   if (s.zeros < 1) return false;
   s.zeros--;

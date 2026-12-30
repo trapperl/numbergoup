@@ -1,7 +1,7 @@
 // The way in: a hand that points at one thing at a time, when it matters. It never takes a tap. Ignore it for long enough and it does it for you.
 // Rules first (no DOM), then the hand.
 import * as C from './core.js';
-export const STEPS = ['buy', 'got', 'shop', 'inside', 'game', 'home', 'icon', 'feed'];
+export const STEPS = ['buy', 'got', 'shop', 'inside', 'game', 'home', 'icon', 'feed', 'zero'];
 export const PATIENCE = 40, GIFT_AT = 250;            // taps at the button while it points. And how many before the first game is on the house
 export const newTaught = () => ({});
 // A save from before there was a hand: whoever has bought something knows how.
@@ -13,12 +13,13 @@ const playing = s => C.GAMES.some(g => g !== 'tap' && C.hasGame(s, g));
 // Ways of having worked it out without being told.
 export function learn(s) {
   const t = s.taught; if (Object.keys(s.own).length) t.buy = 1;
+  if (Object.keys(s.cuts).length) t.zero = 1;
   if (playing(s)) t.got = t.shop = t.inside = t.game = 1;
 }
-// What to point at now. v: { offer, can (there is something to buy in the shop), shop, home, mode, busy (something else is open) }
+// What to point at now. v: { offer, can (there is something to buy in the shop), zero (you hold one and have none on a price), shop, home, mode, busy (something else is open) }
 export function step(s, v) {
   const t = s.taught; learn(s); if (v.busy) return '';
-  if (v.shop) return !t.inside && v.can ? 'inside' : '';
+  if (v.shop) return !t.inside && v.can ? 'inside' : !t.zero && v.zero ? 'zero' : '';
   if (v.home) return !t.icon && playing(s) ? 'icon' : '';
   if (v.mode === 'tap') {
     if (!t.buy) return v.offer ? 'buy' : '';
@@ -34,13 +35,14 @@ export const gift = s => !!s.taught.helped && s.taps >= GIFT_AT && C.isOpen(s, '
 
 // io: state(), view(), say(text, ms), sound, calm, give() the gift, save()
 export function makeGuide(io) {
-  const el = document.createElement('div'); el.id = 'guide'; el.hidden = true; el.innerHTML = `<i><img src="art/hand.webp" alt=""></i><p role="status"></p>`; document.documentElement.append(el);     // not in the body, which can be back to front
+  const el = document.createElement('div'); el.id = 'guide'; el.hidden = true; el.innerHTML = `<i><img src="art/hand.webp" alt=""><b>0</b></i><p role="status"></p>`; document.documentElement.append(el);     // not in the body, which can be back to front
   const hand = el.firstChild, box = el.lastChild, $ = q => document.querySelector(q);
   let on = '', since = 0, taps = 0, fed = 0, rest = 0, last = '', pressing = 0;
   const seen = q => [...document.querySelectorAll(q)].find(n => n.offsetWidth);
-  const WHERE = { buy: () => seen('#now'), got: () => seen('#pad'), shop: () => seen('#open'), inside: () => [...document.querySelectorAll('#items [data-id]')].find(n => n.offsetWidth && C.canBuy(io.state(), n.dataset.id))?.querySelector('.price'), game: () => seen('#now'), home: () => seen('#apps'), icon: () => [...document.querySelectorAll('#home [data-mode]')].find(b => b.offsetWidth && b.dataset.mode !== 'tap' && C.GAMES.includes(b.dataset.mode) && C.hasGame(io.state(), b.dataset.mode)), feed: () => seen('#next') };
+  const WHERE = { buy: () => seen('#now'), got: () => seen('#pad'), shop: () => seen('#open'), inside: () => [...document.querySelectorAll('#items [data-id]')].find(n => n.offsetWidth && C.canBuy(io.state(), n.dataset.id))?.querySelector('.price'), game: () => seen('#now'), home: () => seen('#apps'), icon: () => [...document.querySelectorAll('#home [data-mode]')].find(b => b.offsetWidth && b.dataset.mode !== 'tap' && C.GAMES.includes(b.dataset.mode) && C.hasGame(io.state(), b.dataset.mode)), feed: () => seen('#next'), zero: () => onto() && seen('#token') };
+  const onto = () => { const top = $('#tray').getBoundingClientRect().bottom; return [...document.querySelectorAll('#items [data-id]')].find(n => { const r = n.getBoundingClientRect(); return r.height && r.top > top && r.bottom < innerHeight && C.canCut(io.state(), n.dataset.id); })?.querySelector('.price'); };      // a price in view that a zero would work on
   const got = () => last === 'auto' ? 'it taps itself a bit now' : `every tap counts for ${C.fmt(C.power(io.state()))} now`;
-  const SAYS = { buy: () => 'hey, look down here. you can buy this', got: () => (io.state().taught.helped ? "ok, i got it for you. " : "that's what you bought. ") + got(), shop: () => "there's more in the shop", inside: () => 'tap one to buy it. the bar at the bottom is the quick way', game: () => "this one's a whole other game", home: () => 'your games are on the home screen', icon: () => "that's the one you just got", feed: () => "that's the feed. it picks for you" };
+  const SAYS = { buy: () => 'hey, look down here. you can buy this', got: () => (io.state().taught.helped ? "ok, i got it for you. " : "that's what you bought. ") + got(), shop: () => "there's more in the shop", inside: () => 'tap one to buy it. the bar at the bottom is the quick way', game: () => "this one's a whole other game", home: () => 'your games are on the home screen', icon: () => "that's the one you just got", feed: () => "that's the feed. it picks for you", zero: () => 'drag a zero onto a price and the price loses a 0' };
   function end(k = on) { if (k) { io.state().taught[k] = 1; io.save(); } on = ''; el.hidden = true; pressing = 0; rest = performance.now() + (k === 'buy' ? 300 : 1800); }
   function press() {
     const k = on, it = WHERE[k](); if (!it || pressing) return; pressing = 1; io.state().taught.helped = 1; hand.classList.add('press');
@@ -48,8 +50,13 @@ export function makeGuide(io) {
   }
   function place(it) {
     const W = innerWidth, q = it.getBoundingClientRect(), back = document.documentElement.classList.contains('mirror'), r = { x: back ? W - q.right : q.x, y: q.y, width: q.width }, mid = Math.max(26, Math.min(W - 26, on === 'buy' || on === 'game' ? r.x + r.width * .7 : r.x + r.width / 2)), top = on === 'inside' || on === 'icon' ? r.y + 6 : r.y + (on === 'got' ? 14 : 8);
-    hand.style.transform = `translate(${mid - 24}px, ${top - 59}px)`;
-    const shop = on === 'inside' && $('#shop').getBoundingClientRect(), y = shop ? Math.max(shop.y - 8, 40) : top - 66, w = box.offsetWidth;
+    let hx = mid, hy = top; hand.classList.toggle('holds', on === 'zero');
+    if (on === 'zero' && !io.calm) {                    // carries one over, again and again
+      const to = onto().getBoundingClientRect(), t = (performance.now() - since) % 2600 / 2600, go = Math.max(0, Math.min(1, (t - .15) / .5)), e = go * go * (3 - 2 * go), tx = to.x + to.width / 2;
+      hx += ((back ? W - tx : tx) - mid) * e; hy += (to.y - q.y) * e; hand.style.opacity = Math.min(1, t * 12, (1 - t) * 8);
+    } else hand.style.opacity = '';
+    hand.style.transform = `translate(${hx - 24}px, ${hy - 59}px)`;
+    const shop = (on === 'inside' || on === 'zero') && $('#shop').getBoundingClientRect(), y = shop ? Math.max(shop.y - 8, 40) : top - 66, w = box.offsetWidth;
     box.style.transform = `translate(${Math.max(8, Math.min(W - w - 8, mid - w / 2))}px, ${y - box.offsetHeight}px)`;
   }
   return {
@@ -63,7 +70,7 @@ export function makeGuide(io) {
         if (on === 'got' && (t > 5500 || n > 25 && t > 2500)) end();
         else if ((on === 'buy' || on === 'game') && n >= PATIENCE) press();
         else if (on === 'shop' && n >= PATIENCE * 1.5) end();                                  // opening it on them would be rude
-        else if ((on === 'home' || on === 'feed') && t > 20000) end();
+        else if ((on === 'home' || on === 'feed') && t > 20000 || on === 'zero' && t > 16000) end();
         return;
       }
       if (now < rest) return;

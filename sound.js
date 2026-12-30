@@ -82,6 +82,11 @@ export const click = vol => tone('triangle', 420, 160, 0.05, vol);
 export const note = n => tone('triangle', pitch(Math.min(n, 14)), pitch(Math.min(n, 14)), 0.22, 0.45);
 export const thud = () => tone('sine', 180, 50, 0.25, 0.6);
 export const coin = () => [0, 1, 2].forEach(i => tone('square', pitch(8 + i * 2), pitch(8 + i * 2), 0.14, 0.12, performance.now() + i * 55));
+// Meh. A low voice with a shake in it.
+export function goat() {
+  if (!ac || !out) return; const len = 0.72, at = ac.currentTime, loud = [[0, 0.02]]; for (let i = 0; i <= 12; i++) loud.push([0.06 + i * 0.07, (i % 2 ? 0.55 : 1.7) * (1 - i / 22)]); loud.push([1, 0]);
+  sing('sawtooth', [[0, 205], [0.15, 262], [0.7, 236], [1, 178]], [[0, 420], [0.14, 1150], [0.7, 900], [1, 520]], loud, len, 0.5, at, 2.2);
+}
 export const fanfare = () => [0, 2, 3, 5].forEach((n, i) => tone('triangle', pitch(n + 3), pitch(n + 3), 0.18, 0.3, performance.now() + i * 80));
 export const buySound = () => [0, 1, 2, 4].forEach((n, i) => tone('triangle', pitch(n + 5), pitch(n + 5), 0.2, 0.3, performance.now() + i * 70));
 
