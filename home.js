@@ -55,6 +55,8 @@ export const ICONS = {
   hole: sym('<ellipse cx="16" cy="22" rx="12" ry="6" fill="currentColor"/><path d="M16 3v9M12 9l4 4 4-4"/>'),
   blocks: sym(box(4, 20, 8, 8) + box(12, 20, 8, 8, false) + box(20, 20, 8, 8) + box(12, 12, 8, 8)),
   park: sym('<path d="M5 21v-5l4-7h14l4 7v5z"/>' + dot(10, 23, 3) + dot(22, 23, 3) + '<path d="M7 15h18"/>'),
+  pinball: sym(dot(16, 8, 5, false) + dot(16, 8, 2) + '<path d="M4 19l9 5M28 19l-9 5" stroke-width="4"/>' + dot(16, 28, 2)),
+  wheels: sym('<path d="M3 7h4l4 13h13l3-9H9"/>' + dot(12, 25, 3) + dot(23, 25, 3) + dot(17, 5, 3, false)),
   bridge: sym('<path d="M12 4L4 28M20 4l8 24M8 16h16"/>' + dot(16, 24, 2.5) + dot(12, 27, 2) + dot(20, 27, 2) + dot(16, 9, 2)),
   go: sym('<circle cx="16" cy="21" r="8"/><path d="M10 14L8 5l5 6 3-8 3 8 5-6-2 9" fill="currentColor"/><path d="M5 24l3-1M27 24l-3-1M9 28l2-2M23 28l-2-2"/>'),
   pins: sym('<path d="M10 13h18M4 22h12" stroke-width="3"/>' + dot(7, 13, 3, false) + dot(19, 22, 3, false) + dot(23, 5, 2.5)),
@@ -180,6 +182,8 @@ export const ICONS = {
   y_lives: sym('<path d="M16 27C4 19 5 9 11 8c3 0 4 2 5 4 1-2 2-4 5-4 6 1 7 11-5 19z"/>' + num(16, 21, 5, 11)),
   music: sym('<path d="M12 24V7l14-3v17"/>' + dot(8.5, 24, 3.5) + dot(22.5, 21, 3.5)),
   feed: sym('<path d="M9 20l7-7 7 7M9 27l7-7 7 7"/>' + box(10, 3, 12, 4)),
+  pb_pay: sym(dot(16, 16, 9) + '<path d="M16 3v3M16 26v3M3 16h3M26 16h3"/>'), pb_save: sym(dot(16, 21, 5) + '<path d="M16 16V3M11 8l5-5 5 5"/>'), pb_many: sym(dot(9, 20, 5) + dot(23, 20, 5) + dot(16, 9, 5)), pb_long: sym('<path d="M5 12l22 9" stroke-width="5"/>' + dot(5, 12, 1.5)), pb_coin: sym(dot(16, 16, 11, false) + num(16, 21, 25, 13)), pb_book: sym('<path d="M4 8h24M8 8v15M24 8v12"/>' + box(20, 21, 8, 5)),
+  wh_pay: sym(box(7, 3, 18, 26, false) + '<path d="M11 10h10M11 15h10M11 20h5"/>'), wh_hat: sym('<path d="M4 21a12 12 0 0 1 24 0z" fill="currentColor"/><path d="M3 25h26"/>'), wh_grip: sym(dot(16, 16, 11, false) + dot(16, 16, 5, false) + '<path d="M16 2v4M16 26v4M2 16h4M26 16h4M6 6l3 3M23 23l3 3M6 26l3-3M23 9l3-3"/>'), wh_bone: sym('<path d="M10 22L22 10" stroke-width="5"/>' + dot(7, 21, 3) + dot(11, 25, 3) + dot(21, 7, 3) + dot(25, 11, 3)), wh_bell: sym('<path d="M7 22a9 11 0 0 1 18 0z" fill="currentColor"/><path d="M4 22h24M16 8V5"/>' + dot(16, 26, 2)), wh_sign: sym(box(3, 9, 26, 14, false) + '<path d="M8 14h16M8 18h9"/>'),
   secret: sym('<path d="M10 16h12"/>'),
 };
-for (const g of ['tap', 'beat', 'catch', 'mine', 'flap', 'stack', 'slice', 'pins', 'merge', 'clans', 'hole', 'blocks', 'go', 'park', 'bridge', 'pills', 'snake', 'fling', 'match', 'side']) ICONS['c_' + g] = ICONS[g];     // graphics for a game wear its symbol
+for (const g of ['tap', 'beat', 'catch', 'mine', 'flap', 'stack', 'slice', 'pins', 'merge', 'clans', 'hole', 'blocks', 'go', 'park', 'bridge', 'pills', 'snake', 'fling', 'match', 'side', 'pinball', 'wheels']) ICONS['c_' + g] = ICONS[g];     // graphics for a game wear its symbol

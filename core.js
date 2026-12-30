@@ -7,11 +7,12 @@ import { WEAR, HD, DIPPED, ODD, BUNDLES, prizes } from './wear.js';
 import { fresh as newLoot, load as loadLoot } from './loot.js';
 import { fresh as newJunk, load as loadJunk } from './junk.js';
 import { newShelf, loadShelf } from './shelf.js';
+import { newTaught, loadTaught } from './guide.js';
 import { fresh as newInbox, load as loadInbox } from './inbox.js';
 import { fresh as newAi, load as loadAi } from './ai.js';
 import { newClan, loadClan, clanTime } from './clan.js';
 
-export const GAMES = ['tap', 'beat', 'catch', 'mine', 'flap', 'stack', 'slice', 'pins', 'merge', 'clans', 'hole', 'bridge', 'pills', 'blocks', 'snake', 'go', 'fling', 'park', 'match'];
+export const GAMES = ['tap', 'beat', 'catch', 'mine', 'flap', 'stack', 'slice', 'pins', 'pinball', 'merge', 'wheels', 'clans', 'hole', 'bridge', 'pills', 'blocks', 'snake', 'go', 'fling', 'park', 'match'];
 
 // `from` is how big the number is when a thing turns up in the shop. Without one it comes with its level. A game turns up at a quarter of its price.
 // One thing at a time: `node tools/first.mjs` prints the first half hour.
@@ -39,7 +40,9 @@ export const ITEMS = [
   { id: 'stack', layer: 3, name: 'height', desc: 'another way to go up', base: 4400000, once: true, game: true },
   { id: 'slice', layer: 3, name: 'slice', desc: 'fruit, and something sharp', base: 12000000, once: true, game: true, late: true },
   { id: 'pins', layer: 3, name: 'pins', desc: 'the game from the ad. the actual one', base: 34000000, once: true, game: true, late: true },
+  { id: 'pinball', layer: 3, name: 'pinball', desc: 'two flippers and no plan', base: 57000000, once: true, game: true, late: true },
   { id: 'merge', layer: 4, name: 'addition', desc: 'two plus two, over and over', base: 96000000, once: true, game: true },
+  { id: 'wheels', layer: 4, name: 'okay wheels', desc: "you're insured. that's the whole game", base: 160000000, once: true, game: true, late: true },
   { id: 'clans', layer: 4, name: 'cash of clans', desc: 'a village, and people who want what you have', base: 760000000, once: true, game: true },
   { id: 'bridge', layer: 4, name: 'bridge', desc: 'the other ad. it exists now', base: 2100000000, once: true, game: true, late: true },
   { id: 'hole', layer: 4, name: 'a hole', desc: 'it is a hole. things go in it', base: 270000000, once: true, game: true, late: true },
@@ -56,7 +59,7 @@ const SELL = {
   tap: 'legally distinct from a cookie', beat: 'the eighties, but you were not there', catch: 'now it looks like work', mine: 'blocks. they are square', flap: 'bushes. so many bushes',
   stack: 'tasteful. nobody will mind', slice: 'the fruit was always fruit', merge: 'fourteen shades of beige', clans: 'the village has roofs now', pills: 'eight whole bits', snake: 'worse, on purpose',
   hole: 'a nicer town, for a while', blocks: 'corners. shiny ones', park: 'real cars. toy ones', go: 'hair. so much hair',
-  bridge: 'your troops have legs now', pins: 'exactly like the ad, for once', fling: 'they were birds the whole time', match: 'no sugar. all of the crash', side: 'he has a hat',
+  bridge: 'your troops have legs now', pins: 'exactly like the ad, for once', pinball: 'lights. nobody knows what they mean', wheels: 'a real shopping cart', fling: 'they were birds the whole time', match: 'no sugar. all of the crash', side: 'he has a hat',
 };
 export const LOOKS = [...GAMES.slice(1), 'side', 'tap'].map(g => ({ id: 'c_' + g, look: g, layer: g === 'tap' ? 4 : 0, name: (g === 'side' ? 'second screen' : g === 'tap' ? 'button' : g === 'clans' ? 'cash of clans' : g) + ' graphics', desc: SELL[g], base: g === 'tap' ? 100000000 : ITEMS.find(i => i.id === g).base / 2, once: true }));
 // Where points can come from, for the statement.
@@ -96,7 +99,7 @@ export const DOCTOR = ['on', 'idle', 'off'];   // always plays, plays when you s
 
 export const fresh = () => ({
   v: 1, total: 0, spent: 0, taps: 0, surprises: 0, zeros: 0, made: 0, cuts: {}, board: null, own: {}, plain: {}, wear: {}, low: {}, dip: {}, arrow: null, photo: false, faceOn: false, deal: null, best: {}, seen: {}, mode: 'tap', again: 0, floor: 0, knocked: 0, rest: 0, had: 0, fed: 0, mute: false, noMusic: false, beatSong: '', sideOff: false, hand: 'right', doctor: 'idle', last: 0,
-  clan: newClan(), loot: newLoot(), junk: newJunk(), shelf: newShelf(), inbox: newInbox(), ai: newAi(), vol: { music: 8, sound: 5, v: 2 },      // volumes go from 0 to 11. Sounds sit under the music
+  clan: newClan(), loot: newLoot(), junk: newJunk(), shelf: newShelf(), taught: newTaught(), inbox: newInbox(), ai: newAi(), vol: { music: 8, sound: 5, v: 2 },      // volumes go from 0 to 11. Sounds sit under the music
   coin: { n: 0, x: 1, heat: 0, off: false },      // numbercoin: how many, how it is doing, and the cards that mine it
   pass: { season: 1, xp: 0, got: [], n: 0 },      // the battle pass: playing seconds, levels claimed, and how much nothing you have
   from: {}, time: {}, hist: [],     // for the statement: points by source, seconds by game, [seconds played, total]
@@ -131,6 +134,7 @@ export function load(raw) {
     const n = Math.floor(num(o.own?.[i.id]));
     if (n) s.own[i.id] = Math.min(n, i.once ? 1 : i.max || Infinity);              // more boosts than the shop has now is fine. they were paid for
   }
+  s.taught = loadTaught(o.taught, s.own);
   for (let n = 1; n <= Math.min(s.again, 99); n++) for (const i of prizes(n)) s.own[i.id] = 1;
   if (o.plain && typeof o.plain === 'object') { for (const i of LOOKS) if (o.plain[i.look] === true) s.plain[i.look] = true; }
   else for (const g of usedToBeLoud(s)) s.own['c_' + g] = 1;
@@ -170,7 +174,7 @@ export function giveZeros(s, n) {
   if (n > 0) { s.zeros += n; s.made += n; }
 }
 // A zero for every so many steps past your best. Returns how many were earned.
-const EVERY = { beat: 20, catch: 20, stack: 5, snake: 5, flap: 5, merge: 1, match: 10, mine: 25, sky: 40, pills: 1, clans: 10, slice: 20, fling: 3, pins: 3, bridge: 3, hole: 100, blocks: 10, park: 3, go: 3 };   // merge counts doublings past 32
+const EVERY = { beat: 20, catch: 20, stack: 5, snake: 5, flap: 5, merge: 1, match: 10, mine: 25, sky: 40, pills: 1, clans: 10, slice: 20, fling: 3, pins: 3, bridge: 3, hole: 100, blocks: 10, park: 3, go: 3, pinball: 20000, wheels: 2 };   // merge counts doublings past 32
 export function record(s, game, value) {
   const best = s.best[game] || 0;
   if (value <= best) return 0;
@@ -335,7 +339,7 @@ export function nextRank(s, id) {
 export const power = s => PRESTIGE.pay ** s.again * (1 + owned(s, 'finger')) * 2 ** (rank(s, 'finger') + owned(s, 'double'));
 // What one point in the game being played is worth. Later games pay better, so the new one is the one to play and the next is never far off.
 // The numbers bring each game up to a curve that climbs 8% a game, and faster at the end where the prices do; what each earned before that was measured with the doctor (tools/econ.mjs).
-export const PAYS = { catch: 1.5, flap: 1.6, stack: 1.1, slice: 2, bridge: 2.4, hole: 1.8, blocks: 2, snake: 1.3, go: 6.5, fling: 2.8, park: 4.5, match: 3 };
+export const PAYS = { catch: 1.5, flap: 1.6, stack: 1.1, slice: 2, bridge: 2.4, hole: 1.8, blocks: 2, snake: 1.3, go: 6.5, fling: 2.8, park: 4.5, match: 3, pinball: 1.6, wheels: 1.3 };
 export const worth = s => power(s) * (PAYS[s.mode] || 1);
 // The crew: everyone the button has tapping for you, and what one tap of your own is worth there.
 export const crewRate = s => TREE.reduce((n, i) => n + (i.rate || 0) * owned(s, i.id), 0) * power(s);

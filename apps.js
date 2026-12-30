@@ -2,7 +2,7 @@
 // art/icons_0.webp is the same set in gray with one color each: what you get before a game's graphics.
 // Each is then finished in the style of whatever skin is being worn.
 import { want, pics } from './art.js';
-const ON_SHEET = 'tap beat catch mine flap stack slice pins merge clans hole blocks go park bridge pills snake fling match side feed doctor calc panic crates junk inbox ai pass hand prestige shelf';
+const ON_SHEET = 'tap beat catch mine flap stack slice pins merge clans hole blocks go park bridge pills snake fling match side feed doctor calc panic crates junk inbox ai pass hand prestige shelf pinball wheels';
 export const PAINTED = ON_SHEET.split(' ');
 const SIDE = 192;
 

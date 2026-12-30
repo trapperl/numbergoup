@@ -14,6 +14,8 @@ import { makePins } from './pins.js';
 import { makeBridge } from './bridge.js';
 import { makeBlocks } from './blocks.js';
 import { makePark } from './park.js';
+import { makePinball } from './pinball.js';
+import { makeWheels } from './wheels.js';
 import { makeGo } from './go.js';
 import { makeHole } from './hole.js';
 import { mix, look, face as type, ACCENT, lift } from './look.js';
@@ -347,14 +349,14 @@ export function makeGames(api) {
     },
   };
 
-  const more = makeMore(api), dig = makeMine(api), rx = makePills(api), war = makeClash(api), cuts = makeSlice(api), throws = makeFling(api), rods = makePins(api), march = makeBridge(api), bricks = makeBlocks(api), lot = makePark(api), gig = makeGo(api), pit = makeHole(api);
+  const more = makeMore(api), dig = makeMine(api), rx = makePills(api), war = makeClash(api), cuts = makeSlice(api), throws = makeFling(api), rods = makePins(api), march = makeBridge(api), bricks = makeBlocks(api), lot = makePark(api), gig = makeGo(api), pit = makeHole(api), table = makePinball(api), cart = makeWheels(api);
   let since = 0;                       // the doctor's own clock, for games it plays at a steady pace
   return {
-    games: { tap, beat, catch: fall, stack, snake, ...more.games, ...dig.games, ...rx.games, ...war.games, ...cuts.games, ...throws.games, ...rods.games, ...march.games, ...bricks.games, ...lot.games, ...gig.games, ...pit.games },
+    games: { tap, beat, catch: fall, stack, snake, ...more.games, ...dig.games, ...rx.games, ...war.games, ...cuts.games, ...throws.games, ...rods.games, ...march.games, ...bricks.games, ...lot.games, ...gig.games, ...pit.games, ...table.games, ...cart.games },
     // A new size restarts only the games whose layout depends on it.
     resize(w, h, mode) {
       const changed = w !== W || h !== H, k = w / W;
-      W = w; H = h; more.resize(w, h); dig.resize(w, h); rx.resize(w, h); war.resize(w, h); cuts.resize(w, h); throws.resize(w, h); rods.resize(w, h); march.resize(w, h); bricks.resize(w, h); lot.resize(w, h); gig.resize(w, h); pit.resize(w, h);
+      W = w; H = h; more.resize(w, h); dig.resize(w, h); rx.resize(w, h); war.resize(w, h); cuts.resize(w, h); throws.resize(w, h); rods.resize(w, h); march.resize(w, h); bricks.resize(w, h); lot.resize(w, h); gig.resize(w, h); pit.resize(w, h); table.resize(w, h); cart.resize(w, h);
       if (changed && (mode === 'stack' || mode === 'snake')) (mode === 'stack' ? stack : snake).fit(k);
     },
   };

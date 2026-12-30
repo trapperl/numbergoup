@@ -22,6 +22,8 @@ snake | long guy | hose
 fling | bird shipping | returns
 go | rocks | advanced rocks
 park | valet | traffic
+pinball | loud table | furniture
+wheels | physical therapy | paperwork
 match | candy audit | sorting
 feed | lunch break | research
 side | other screen | supervisor

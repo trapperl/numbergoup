@@ -612,6 +612,34 @@ the ticket machine only takes regret
 that scratch was there. it was all there
 the attendant is on lunch. it is a long lunch
 somebody has left a note. it says "ok"`,
+  pinball: `it's all in the hips
+my uncle could do this for two hours on one quarter
+you gotta hold it, then flip it
+don't put your drink on the glass
+that light means something, nobody's ever found out what
+the guy who fixes these only comes on Tuesdays
+there's a kid behind you with his quarter up
+it's supposed to stick like that
+you've got gum on the left button now
+nobody reads the instructions, they're under the ball
+I had one of these in the basement till the divorce
+the bumper in the back's a little asleep, hit it hard
+yeah it does that
+so you just let it go right down the middle, ok`,
+  wheels: `did you sign the thing
+that's not where the brakes go
+put it on ice. no, the arm
+the piano was here first
+you can walk that off, use the other one
+my cousin did this at the Kroger on Fifth
+who's leaving all these rakes
+the doctor says he's got a drawer full of yours
+does it hurt when you do that? then yeah
+they're gonna ask if you were wearing a helmet
+it pulls to the left. everything on it pulls to the left
+you were doing so good right up to the ground
+we're putting your name on that hole
+that was somebody's good piano`,
   go: `the green one owes me gas money
 they got banned from the bowling alley
 no moshing by the snack table
@@ -782,6 +810,22 @@ PAY HERE · PAY THERE · YOU WILL PAY
 YOU PARKED IN THE GREEN ZONE. THEY ARE ALL GREEN
 EXIT ← · EXIT → · GOOD LUCK
 HEIGHT LIMIT: LOW · STANDARDS: ALSO`,
+  pinball: `1 PLAY 25¢ · 1 PLAY 25¢ · THE SIGN IS ALSO 25¢
+NO DRINKS ON THE GLASS · THAT MEANS YOU, DALE
+SPECIAL WHEN LIT · NOTHING'S LIT
+MADE IN CHICAGO · DROPPED IN TOLEDO
+SHOOT AGAIN · OR DON'T
+OUT OF ORDER (LEFT SIDE ONLY)
+DO NOT TILT · DO NOT LEAN · DO NOT ASK
+HIGH SCORE: MOM`,
+  wheels: `RETURN CARTS TO CORRAL
+NOT A STREET VEHICLE · NOT REALLY A VEHICLE
+THIS SPACE FOR DOCTOR'S NOTES
+WET FLOOR · DRY FLOOR · NO FLOOR
+IN CASE OF PIANO, LOOK DOWN
+KEEP ARMS AND LEGS · JUST IN GENERAL
+POLICY NUMBER: 9999999 · GOING UP
+LAST INSPECTED: BY YOU, JUST NOW`,
   go: `NO STAGE DIVING FROM THE CORNER
 DOORS: 7 · BAND: 9 · SORRY: 11
 THIS SPACE RESERVED · THIS SPACE SURROUNDED

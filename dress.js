@@ -6,6 +6,7 @@ export const COLORS = {
   slice: ['#fff3d6', '#3a1405', '#ffffff', '#ff7a5c'], pins: ['#2a1650', '#ffffff', '#43267a', '#ffc21a'], merge: ['#f4efe2', '#574c40', '#fffdf6', '#f2b179'], clans: ['#e9dcc0', '#3b2a18', '#fffaf0', '#7ccb3f'], hole: ['#dcecff', '#17335e', '#ffffff', '#5fb0ff'],
   bridge: ['#dcefff', '#0a2f5c', '#ffffff', '#ffc53d'], pills: ['#0a0a2a', '#ffffff', '#1f1f56', '#ffe14d'], blocks: ['#120e33', '#e6ecff', '#241d5a', '#22d3ee'], snake: ['#b5c98a', '#1d2a10', '#c9dba0', '#1d2a10'], fling: ['#d9f1ff', '#17415e', '#ffffff', '#ffd23f'],
   park: ['#e9edf4', '#232a38', '#ffffff', '#ffc21a'], go: ['#1a0640', '#a5f5ff', '#2b0a5a', '#ff4fc0'], match: ['#ffe3f6', '#5a0f4a', '#ffffff', '#7be04a'],
+  pinball: ['#1c1450', '#ffffff', '#33248a', '#ffd23f'], wheels: ['#fdf6dc', '#3a2d1c', '#ffffff', '#5fd0ff'],
 };
 export const WORN = { fish: ['#0f4a63', '#ffffff', '#17607d', '#ffd23f'], bit: ['#29366f', '#ffffff', '#1a1c2c', '#ffcd75'], study: ['#3a2738', '#ffe9cf', '#553a48', '#ffc67a'], biz: ['#c3c3c3', '#000000', '#ffffff', '#000080'], synth: ['#180636', '#ffffff', '#2f0e5e', '#ff5fd8'], drift: ['#141418', '#ffffff', '#27272f', '#ff2a1f'], rave: ['#1a0a2e', '#ffffff', '#3b1570', '#ffe600'], art: ['#f4f2ee', '#1b1b1b', '#ffffff', '#1b1b1b'] };
 // null: the plain black one.

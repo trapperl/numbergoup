@@ -56,7 +56,7 @@ body.side[data-event=giant] #pad { width: min(56vmin, 250px, 38vh); }
 #stage { flex: 1; position: relative; display: grid; place-items: center; touch-action: none; min-height: 0; }
 #fx { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 #streak { position: absolute; bottom: 8px; left: 0; right: 0; margin: 0; text-align: center; font-size: 15px; font-weight: 500; pointer-events: none; }
-body[data-mode=catch] #streak, body[data-mode=stack] #streak, body[data-mode=flap] #streak, body[data-mode=merge] #streak, body[data-mode=match] #streak, body[data-mode=snake] #streak, body[data-mode=clans] #streak, body[data-mode=slice] #streak, body[data-mode=fling] #streak, body[data-mode=pins] #streak, body[data-mode=bridge] #streak, body:is([data-mode=hole], [data-mode=blocks], [data-mode=park], [data-mode=go]) #streak { bottom: auto; top: 0; }
+body[data-mode=catch] #streak, body[data-mode=stack] #streak, body[data-mode=flap] #streak, body[data-mode=merge] #streak, body[data-mode=match] #streak, body[data-mode=snake] #streak, body[data-mode=clans] #streak, body[data-mode=slice] #streak, body[data-mode=fling] #streak, body[data-mode=pins] #streak, body[data-mode=bridge] #streak, body:is([data-mode=hole], [data-mode=blocks], [data-mode=park], [data-mode=go], [data-mode=pinball], [data-mode=wheels]) #streak { bottom: auto; top: 0; }
 body[data-mode=mine] #streak { left: 50%; right: auto; transform: translateX(-50%); padding: 3px 10px; background: #000; white-space: nowrap; }
 body[data-skin=mine] #streak { font-size: min(13px, 3.3vw); }
 
@@ -381,6 +381,18 @@ body:not([data-skin=quiet]) #apps[aria-expanded=true] { background: #fff; } body
 [data-skin=park] #tape { background: #ffd23f; font-weight: 400; margin-top: 0; }
 [data-skin=park] :is(#open, #now), [data-skin=park] :is(#apps, #next) { background: linear-gradient(#ffc21a, #f08a00); color: #fff; border: 3px solid #fff; border-radius: 14px; box-shadow: 0 4px 0 #7a3d00; text-shadow: 0 2px 1px #7a3d00; font-weight: 400; }
 
+/* pinball */
+[data-skin=pinball] { --bg: linear-gradient(#0d0a2e, #3a0f4e); --hot: #ffe14d; font-family: "Russo One", "Arial Black", Arial, sans-serif; }
+[data-skin=pinball] header, body[data-skin=pinball] #streak { text-shadow: 0 2px 0 #07051a; } [data-skin=pinball] h1 { color: #ff9f3a; text-shadow: 0 0 16px #ff5a1fcc, 0 0 3px #ff5a1f; } [data-skin=pinball] #perks button { opacity: 1; }
+[data-skin=pinball] #tape { background: #ffe14d; font-weight: 400; margin-top: 0; }
+[data-skin=pinball] :is(#open, #now), [data-skin=pinball] :is(#apps, #next) { background: linear-gradient(#ff5f78, #c81f45); color: #fff; border: 3px solid #ffd23f; border-radius: 22px; box-shadow: 0 4px 0 #4a0a20; text-shadow: 0 2px 1px #4a0a20; font-weight: 400; }
+
+/* wheels */
+[data-skin=wheels] { --bg: linear-gradient(#3aa6dd, #5cc4f2 40%, #7a4f2d 0); --hot: #ffe14d; font-family: "Titan One", "Lilita One", Arial, sans-serif; }
+[data-skin=wheels] header, body[data-skin=wheels] #streak { text-shadow: 0 2px 0 #12384f, 1px 0 #12384f, -1px 0 #12384f, 0 -1px #12384f; } [data-skin=wheels] h1 { text-shadow: 0 5px 0 #12384f, 2px 0 #12384f, -2px 0 #12384f, 0 -2px #12384f; } [data-skin=wheels] #perks button { opacity: 1; }
+[data-skin=wheels] #tape { background: #ffd23f; font-weight: 400; margin-top: 0; }
+[data-skin=wheels] :is(#open, #now), [data-skin=wheels] :is(#apps, #next) { background: linear-gradient(#6fcf5a, #3a9a34); color: #fff; border: 3px solid #fff; border-radius: 12px; box-shadow: 0 4px 0 #1c4a1a; text-shadow: 0 2px 1px #1c4a1a; font-weight: 400; }
+
 /* go */
 [data-skin=go] { --bg: linear-gradient(#0d0221, #12022e); --hot: #fff23a; font-family: "Audiowide", Arial, sans-serif; }
 [data-skin=go] h1 { color: #ff5fc8; text-shadow: 0 0 16px #ff2fd0; } [data-skin=go] #perks button { opacity: 1; }
@@ -602,3 +614,11 @@ body.drawer footer { flex: none; height: 55%; margin-top: 0; padding: 0; min-hei
 .lens { position: absolute; aspect-ratio: 1; border-radius: 50%; transform: translate(-50%, -50%); pointer-events: none; } .lens[hidden] { display: none; } #stand canvas { position: relative; } #stand .lens { left: 50%; top: 48%; width: 170%; } #stand .lens.up { top: 14%; width: 120%; }
 #drift { position: absolute; left: 0; top: 0; z-index: 6; width: 0; height: 0; pointer-events: none; } #drift[hidden] { display: none; } #drift .lens { width: 170px; } #drift img { position: absolute; width: 88px; height: 88px; max-width: none; transform: translate(-50%, -50%); }
 @media (prefers-reduced-motion: reduce) { #beyond .light, #beyond .way .door { animation: none !important; } }
+/* the hand that shows you round */
+#guide { position: fixed; inset: 0; z-index: 50; pointer-events: none; overflow: hidden; } #guide[hidden], #guide p[hidden] { display: none; }
+#guide > * { position: absolute; left: 0; top: 0; margin: 0; }
+#guide i { width: 61px; height: 61px; } #guide img { display: block; width: 100%; height: 100%; filter: drop-shadow(0 0 1px #000) drop-shadow(0 0 2px #000); animation: poke .8s ease-in-out infinite alternate; } #guide .press img { animation: jab .42s ease-in; }
+#guide p { width: max-content; max-width: min(300px, calc(100vw - 16px)); padding: 7px 12px; background: #fff; color: #000; border: 2px solid #000; border-radius: 10px; font: 600 16px/1.3 Archivo, Arial, sans-serif; text-align: center; text-wrap: balance; }
+@keyframes poke { from { transform: translateY(-9px); } to { transform: none; } }
+@keyframes jab { 40% { transform: translateY(-22px); } to { transform: translateY(12px); } }
+@media (prefers-reduced-motion: reduce) { #guide img { animation: none !important; } }

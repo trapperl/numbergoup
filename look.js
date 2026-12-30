@@ -18,7 +18,7 @@ export const look = { n: 0, skin: '', font: PLAIN, weight: 500, scale: 1, wide: 
 // The one accent each game has while it is quiet.
 export const ACCENT = {
   tap: '#ffffff', beat: '#ff2e63', catch: '#7d97ff', mine: '#ffb000', flap: '#00d5c8', stack: '#ff6a1a',
-  feed: '#ff4f9a', music: '#c084ff', pass: '#ffc53d', crates: '#e0a04a', junk: '#c98f5c', inbox: '#4f9dff', ai: '#b98cff', hole: '#ff7a9c', blocks: '#22d3ee', park: '#ffd23f', go: '#ff4fc0', bridge: '#4fb3ff', pins: '#ff7a1a', panic: '#ff3b3b', calc: '#ff9f0a', merge: '#ffc400', pills: '#a97bff', clans: '#c6ff3d', slice: '#ff8f8f', fling: '#ff4b3e', snake: '#2ee66b', match: '#ff5fe2', side: '#58c4f6', doctor: '#ff5a5a', stats: '#ffffff', hand: '#ffffff',
+  feed: '#ff4f9a', music: '#c084ff', pass: '#ffc53d', crates: '#e0a04a', junk: '#c98f5c', inbox: '#4f9dff', ai: '#b98cff', hole: '#ff7a9c', blocks: '#22d3ee', park: '#ffd23f', pinball: '#ff5a6e', wheels: '#5fd0ff', go: '#ff4fc0', bridge: '#4fb3ff', pins: '#ff7a1a', panic: '#ff3b3b', calc: '#ff9f0a', merge: '#ffc400', pills: '#a97bff', clans: '#c6ff3d', slice: '#ff8f8f', fling: '#ff4b3e', snake: '#2ee66b', match: '#ff5fe2', side: '#58c4f6', doctor: '#ff5a5a', stats: '#ffffff', hand: '#ffffff',
 };
 // Lettering for each game once it is loud. `scale` evens out the sizes; `wide` is how much room a digit takes.
 export const SKIN = {
@@ -37,6 +37,8 @@ export const SKIN = {
   hole: { font: '"Lilita One", Arial, sans-serif', weight: 400, scale: 1.05, wide: 0.88 },     // the one with the hole
   blocks: { font: '"Russo One", "Arial Black", Arial, sans-serif', weight: 400, scale: 0.94, wide: 1 },     // the one with the long one
   go: { font: '"Audiowide", Arial, sans-serif', weight: 400, scale: 0.95, wide: 1 },          // the gig
+  pinball: { font: '"Russo One", "Arial Black", Arial, sans-serif', weight: 400, scale: 0.94, wide: 1 },     // the machine in the corner
+  wheels: { font: '"Titan One", "Lilita One", Arial, sans-serif', weight: 400, scale: 0.95, wide: 0.98 },     // the one with the accidents
   park: { font: '"Titan One", "Lilita One", Arial, sans-serif', weight: 400, scale: 0.95, wide: 0.98 },     // the car park
   pills: { font: '"Press Start 2P", monospace', weight: 400, scale: 0.66, wide: 1.42 },      // the console cartridge
   snake: { font: '"VT323", monospace', weight: 400, scale: 1.4, wide: 0.7 },                 // the old phone

@@ -112,6 +112,8 @@ body[data-theme=fish][data-skin=tap]:not([data-button=donut], [data-button=pizza
 :root [data-theme=art][data-mode=snake] #mid::after { content: "Portrait Of An Appetite. Snake, apple"; }
 :root [data-theme=art][data-mode=fling] #mid::after { content: "Study For A Collision. Bird, plank"; }
 :root [data-theme=art][data-mode=go] #mid::after { content: "Black And White (With Hair). Leather, stone"; }
+:root [data-theme=art][data-mode=pinball] #mid::after { content: "Untitled (Flippers). Please do not play"; }
+:root [data-theme=art][data-mode=wheels] #mid::after { content: "Pedestal, Descending A Hill. Marble, regret"; }
 :root [data-theme=art][data-mode=park] #mid::after { content: "Traffic, Reclining. Balloon on asphalt"; }
 :root body[data-theme=biz][data-mode=beat] header::before { content: "metronome (2).mp3"; }
 :root body[data-theme=biz][data-mode=catch] header::before { content: "inbox_do_not_open.eml"; }
@@ -130,6 +132,8 @@ body[data-theme=fish][data-skin=tap]:not([data-button=donut], [data-button=pizza
 :root body[data-theme=biz][data-mode=snake] header::before { content: "cable_management.vsd"; }
 :root body[data-theme=biz][data-mode=fling] header::before { content: "feedback_360.doc"; }
 :root body[data-theme=biz][data-mode=go] header::before { content: "seating_plan.xls"; }
+:root body[data-theme=biz][data-mode=pinball] header::before { content: "break_room_table.xls"; }
+:root body[data-theme=biz][data-mode=wheels] header::before { content: "incident_report_final2.doc"; }
 :root body[data-theme=biz][data-mode=park] header::before { content: "car_park_complaints (41).doc"; }
 :root body[data-theme=biz][data-mode=feed] header::before { content: "definitely_work.ppt"; }
 

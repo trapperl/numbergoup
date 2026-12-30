@@ -19,6 +19,8 @@ export const CUPS = {
   blocks: [[10, 50, 200], 'the long one', 'turned up the day after I needed it'],
   go: [[3, 10, 40], 'best hair', 'four cans, and she slept standing up'],
   park: [[5, 20, 75], "world's okayest parker", 'it came with the dent'],
+  pinball: [[10000, 50000, 200000], 'high score, initials taken', 'the initials were already on it when we got it'],
+  wheels: [[3, 10, 30], 'arrived, mostly', 'the arm came in a separate box'],
   bridge: [[4, 10, 25], 'crossed it when we came to it', 'there was a toll'],
   pills: [[2, 6, 15], 'perfect attendance, pharmacy', 'they start on his order when the car pulls in'],
   snake: [[15, 30, 60], 'longest', "nose to tail. it's not a great photo of either"],

@@ -8,6 +8,7 @@ export const SHOPS = {
   tap: ['the haberdashery', 'mostly buttons'], beat: ['the record shop', 'it was better before you came in'], catch: ['office supplies', 'please do not take the pens'],
   mine: ['the hardware store', 'everything is hard'], flap: ['duty free', 'nothing is free'], stack: ['the high street', 'and getting higher'],
   slice: ['the greengrocer', 'sharp discounts'], pins: ['loose ends', 'we do not know what these hold up'], merge: ['the corner shop', 'keep your big ones in it'],
+  pinball: ['the back of the arcade', 'mind the carpet'], wheels: ['the emergency room gift shop', 'balloons half off'],
   clans: ['the trading post', 'no refunds, no survivors'], hole: ['a hole in the wall', 'mind the step'], bridge: ['army surplus', 'lightly used'],
   pills: ['the pharmacy', 'ask your doctor. they are playing'], blocks: ['the block market', 'no questions asked'], snake: ['the snack bar', 'eat yourself last'],
   fling: ['going cheep', 'every bird must go'], park: ['pay and display', 'mostly pay'], go: ['the merch table', 'it was cheaper at the last gig'], match: ['the sweet shop', 'the first one is free. it is not'],
@@ -17,7 +18,7 @@ export const PARTS = {
   tap: [['hand', 'your finger'], ['crew', 'other fingers'], ['odd', 'questionable']],
   slice: [['blade', 'sharp things'], ['odd', 'questionable']],
   fling: [['bird', 'better birds'], ['odd', 'questionable']],
-  ...Object.fromEntries(Object.entries({ beat: 'loud things', catch: 'stationery', flap: 'in-flight', stack: 'building materials', pins: 'under the counter', merge: 'on the shelves', clans: 'for the village', hole: 'depth', bridge: 'supplies', pills: 'prescriptions', blocks: 'fell off a truck', snake: 'on the menu', park: 'by the hour', go: 'official merch', match: 'pick and mix' })
+  ...Object.fromEntries(Object.entries({ beat: 'loud things', catch: 'stationery', flap: 'in-flight', stack: 'building materials', pins: 'under the counter', merge: 'on the shelves', clans: 'for the village', hole: 'depth', bridge: 'supplies', pills: 'prescriptions', blocks: 'fell off a truck', snake: 'on the menu', park: 'by the hour', pinball: 'under the glass', wheels: 'coverage', go: 'official merch', match: 'pick and mix' })
     .map(([game, name]) => [game, [['good', name], ['odd', 'questionable']]])),
 };
 const of = (tree, list) => list.map(i => ({ ...i, tree }));
@@ -163,6 +164,20 @@ export const TREE = [...of('mine', [
   { id: 'v_gel', name: 'hair gel', desc: 'by the bucket', said: 'it is holding up the building now', base: 300000000, once: true, joke: true, at: { go: 0 }, part: 'odd' },
   { id: 'v_tri', name: 'a triangle solo', desc: 'eleven minutes', said: 'the crowd has gone for a sandwich', base: 700000000, grow: 3, max: 5, joke: true, at: { go: 1 }, part: 'odd' },
   { id: 'v_mum', name: 'your mom on merch', desc: 'she offered', said: 'she sold everything. she is the manager now', base: 1500000000, once: true, joke: true, at: { go: 2 }, part: 'odd' },
+]), ...of('pinball', [
+  { id: 'pb_pay', name: 'a louder bell', desc: 'everything on the table pays half as much again', base: 25000000, grow: 6, max: 4, at: { pinball: 0 }, part: 'good' },
+  { id: 'pb_save', name: 'a ball on a string', desc: 'the first one you lose each game comes back', base: 40000000, once: true, at: { pinball: 0 }, part: 'good' },
+  { id: 'pb_long', name: 'longer flippers', desc: 'the gap in the middle gets smaller', base: 60000000, grow: 8, max: 2, at: { pinball: 5000 }, part: 'good' },
+  { id: 'pb_many', name: 'a bucket of balls', desc: 'one more comes out every time the hole pays', base: 150000000, grow: 8, max: 2, at: { pinball: 10000 }, part: 'good' },
+  { id: 'pb_coin', name: 'a quarter', desc: 'for the slot', said: "it's a free machine. the quarter's still in there", base: 25000000, grow: 4, max: 4, joke: true, at: { pinball: 0 }, part: 'odd' },
+  { id: 'pb_book', name: 'a matchbook', desc: 'for under the short leg', said: 'now it leans the other way', base: 9000000, once: true, joke: true, at: { pinball: 0 }, part: 'odd' },
+]), ...of('wheels', [
+  { id: 'wh_pay', name: 'better insurance', desc: 'everything pays half as much again, and so does everything that happens to you', base: 70000000, grow: 6, max: 4, at: { wheels: 0 }, part: 'good' },
+  { id: 'wh_hat', name: 'a helmet', desc: 'the first bump on the head each time is on us', base: 120000000, once: true, at: { wheels: 0 }, part: 'good' },
+  { id: 'wh_grip', name: 'new tires', desc: 'you get going quicker, and you go faster', base: 180000000, grow: 7, max: 3, at: { wheels: 1 }, part: 'good' },
+  { id: 'wh_bone', name: 'double indemnity', desc: 'arms and legs pay double', base: 400000000, once: true, at: { wheels: 3 }, part: 'good' },
+  { id: 'wh_bell', name: 'a bell', desc: 'so they can hear you coming', said: 'ding. the piano did not move', base: 30000000, once: true, joke: true, at: { wheels: 0 }, part: 'odd' },
+  { id: 'wh_sign', name: 'a bumper sticker', desc: "it says how's my driving", said: 'eleven people have called', base: 50000000, grow: 3, max: 5, joke: true, at: { wheels: 2 }, part: 'odd' },
 ]), ...of('park', [
   { id: 'p_pay', name: 'higher fees', desc: 'every car pays half as much again', base: 2500000000, grow: 6, max: 4, at: { park: 0 }, part: 'good' },
   { id: 'p_bus', name: 'coach parties', desc: 'buses pay three times', base: 4000000000, once: true, at: { park: 2 }, part: 'good' },

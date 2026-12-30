@@ -16,6 +16,7 @@ import { makeGames } from './games.js';
 import { makeEvents } from './events.js';
 import { makeWander } from './wander.js';
 import { makeArrow } from './arrow.js';
+import { makeGuide } from './guide.js';
 import { makeRunner } from './runner.js';
 import { ICONS } from './home.js';
 import { paintApp } from './apps.js';
@@ -52,7 +53,7 @@ let numWide = 0, numFor = 0, numBy = '';        // what the big number was last 
 let welcome = 0;                    // until when the number climbs slowly, after time away
 let doctor = false, his = false, held = false, touched = performance.now();              // is it playing itself, is this run its run, and when were you last here
 let boost = 0, why = '', madeSeen = s.made;        // time left on ×10; why the last zero was earned
-const STREAKS = ['beat', 'catch', 'match'], RUNS = [...STREAKS, 'mine', 'sky', 'stack', 'snake', 'flap', 'slice', 'fling', 'pins', 'bridge', 'hole', 'blocks', 'park', 'go'];
+const STREAKS = ['beat', 'catch', 'match'], RUNS = [...STREAKS, 'mine', 'sky', 'stack', 'snake', 'flap', 'slice', 'fling', 'pins', 'bridge', 'hole', 'blocks', 'park', 'go', 'pinball', 'wheels'];
 let runs = {};                                  // how far the doctor got in the run you are both on
 const say = (text, ms = 2200) => { message = doctor || runs[s.mode]?.base > 0 ? text.replace('. your best', '') : text; messageUntil = performance.now() + ms; };
 
@@ -487,7 +488,7 @@ function purchase(id, quick) {
   if (!C.buy(s, id)) return;
   putBack();
   sound.wake(); save(); refresh();
-  const now = C.rank(s, id);
+  guide.bought(id); const now = C.rank(s, id);
   if (now > had) {
     const item = C.item(id);
     ranked = { id, text: `${C.RANKS[now - 1]}! ${item.perk}` }; refresh();
@@ -755,6 +756,13 @@ function showWardrobe() {
   if (painted++ < 25) for (const c of $('items').querySelectorAll('.pic canvas[data-kind]')) { const g = c.getContext('2d'); g.setTransform(2, 0, 0, 2, 0, 0); sample(g, 120, 72, c.dataset.kind); }
 }
 
+// The hand that shows a new player round. If they'd never have bought the first game, the button falls out of the way and there it is.
+const guide = makeGuide({ state: () => s, say, calm, save: () => save(), sound,
+  view: () => { const shop = !$('shop').hidden, home = !$('home').hidden; return { offer: $('now').hidden ? '' : offer, can: $('open').classList.contains('can'), shop, home, mode: feed.on ? 'feed' : s.mode, busy: !shop && !home && paused() || shop && home || picked || !!asked }; },
+  give() {
+    const there = () => { if (s.mode !== 'tap' || feed.on || paused()) return; s.own.beat = 1; save(); go('beat'); sound.fanfare(); say('here, have a game. tap when the ring lands', 9000); refresh(); };
+    sound.thud(); if (calm) return there(); pad.animate([{ transform: 'none' }, { transform: 'translateY(-24px)', offset: 0.25 }, { transform: `translateY(${innerHeight}px) rotate(50deg)` }], { duration: 700, easing: 'ease-in' }).onfinish = there;
+  } });
 let nowAt = 0, nowId = '';            // a second tap must not buy whatever comes up next, unless it is more of the same
 $('now').onclick = () => {
   $('now').blur();
@@ -885,7 +893,7 @@ addEventListener('pointerdown', e => { if ($('mid').contains(e.target) && !$('ho
 // With music to turn off there is a stop on the way: sound on, no music, sound off.
 $('mute').onclick = () => { if (!s.mute && playing()) { s.noMusic = true; tune(); $('mute').blur(); return refresh(); } if (s.mute) s.noMusic = false; s.mute = !s.mute; tune(); sound.setMute(s.mute); $('mute').blur(); refresh(); };
 
-const needs = i => { const [[where, far]] = Object.entries(i.at); if (where === 'total') return `${i.desc}. opens at ${C.short(far)}`; return ['fling', 'pins', 'park', 'pills', 'go'].includes(where) ? `clear level ${far} first` : `get ${bestText(where, far)} first`; };
+const needs = i => { const [[where, far]] = Object.entries(i.at); if (where === 'total') return `${i.desc}. opens at ${C.short(far)}`; return ['fling', 'pins', 'park', 'pills', 'go', 'wheels'].includes(where) ? `clear level ${far} first` : `get ${bestText(where, far)} first`; };
 // Everyone tapping for you, under the button.
 const CREW = TREE.filter(i => i.rate);
 function showCrew() {
@@ -1021,11 +1029,11 @@ stage.addEventListener('pointerdown', e => {
   if (his && s.mode !== 'tap') { e.preventDefault(); return handsOff(); }
   if (s.mode === 'tap' && !e.target.closest('#pad')) return;
   e.preventDefault();
-  games[s.mode].down(...at(e), performance.now());
+  games[s.mode].down(...at(e), performance.now(), e.pointerId);
 });
 let sprinkled = 0;
-addEventListener('pointermove', e => { if (worn.pet && !paused() && stage.contains(e.target)) pet.call(...at(e)); if (e.buttons && !paused() && worn.touch && stage.contains(e.target) && performance.now() - sprinkled > 30) { sprinkled = performance.now(); touch(...at(e), 1); } if (e.buttons && !always() && !paused() && !e.target.closest?.('#side')) games[s.mode].move?.(...at(e)); });
-for (const t of ['pointerup', 'pointercancel']) addEventListener(t, () => { if (held) { held = false; touched = performance.now(); } pad.classList.remove('down'); if (!always()) games[s.mode].up?.(); sound.wake(); });
+addEventListener('pointermove', e => { if (worn.pet && !paused() && stage.contains(e.target)) pet.call(...at(e)); if (e.buttons && !paused() && worn.touch && stage.contains(e.target) && performance.now() - sprinkled > 30) { sprinkled = performance.now(); touch(...at(e), 1); } if (e.buttons && !always() && !paused() && !e.target.closest?.('#side')) games[s.mode].move?.(...at(e), performance.now(), e.pointerId); });
+for (const t of ['pointerup', 'pointercancel']) addEventListener(t, e => { if (held) { held = false; touched = performance.now(); } pad.classList.remove('down'); if (!always()) games[s.mode].up?.(e.pointerId); sound.wake(); });
 addEventListener('contextmenu', e => e.preventDefault());
 
 const ARROWS = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
@@ -1185,7 +1193,7 @@ function beat(now) {
   roam(dt); if (worn.pet && worn.pet !== 'hole') { if (!open) pet.step(calm ? dt / 2 : dt, w, h); pet.draw(g, now); }
   frameYou(now);
   if (!bit) { if (!open && !events.kind) wander.tick(dt, w, h, s.mode); wander.draw(g); events.draw(g); }
-  arrow.step(dt); drawTouch(g, dt, calm);
+  guide.tick(performance.now()); arrow.step(dt); drawTouch(g, dt, calm);
   floats = floats.filter(f => (f.t += dt * 1.4) < 1);
   g.textAlign = 'center'; g.textBaseline = 'middle';
   for (const f of floats) {
