@@ -215,8 +215,8 @@ export function makeGames(api) {
         const high = tower.length - 1;
         api.say(high > prior ? `${high} high. your best` : `${high} high`);
         api.sound.thud(); api.streak = 0;
-        scraps = tower.map((t, i) => ({ ...t, y: H - 30 - (i + 1) * BH + cam, vy: -rnd() * 300 }));
-        scraps.push({ x: cur.x, w: cur.w, y, vy: 0 });
+        scraps = tower.map((t, i) => ({ ...t, layer: i, y: H - 30 - (i + 1) * BH + cam, vy: -rnd() * 300 }));
+        scraps.push({ x: cur.x, w: cur.w, layer: tower.length, y, vy: 0 });
         api.win(P(), W / 2, y);
         freshTower();
         return;
@@ -225,8 +225,8 @@ export function makeGames(api) {
       if (clean) { const w = Math.max(top.w, Math.min(floor(), top.w + (own('h_glue') ? 8 : 4))); tower.push({ x: Math.max(0, Math.min(W - w, top.x - (w - top.w) / 2)), w }); api.streak++; ringAt = performance.now(); }
       else {
         const l = cur.x < a;
-        scraps.push({ x: l ? cur.x : b, w: Math.max(0, cur.w - (b - a)), y, vy: 0 });
-        tower.push({ x: a, w: b - a }); api.streak = 0;
+        scraps.push({ layer: tower.length, offset: l ? 0 : b - a, cut: l, x: l ? cur.x : b, w: Math.max(0, cur.w - (b - a)), y, vy: 0 });
+        tower.push({ x: a, w: b - a, offset: a - cur.x, cut: !l }); api.streak = 0;
       }
       const high = tower.length - 1;
       api.record('stack', high);
@@ -237,10 +237,10 @@ export function makeGames(api) {
     draw(g) {
       const y = i => H - 30 - (i + 1) * BH + cam;
       if (look.n) {
-        LOUD.stackAir(g, W, H, performance.now());
-        tower.forEach((t, i) => { if (y(i) < H + 40) LOUD.stackBlock(g, t.x, y(i), t.w, BH, i, 1, i < tower.length - 1 ? 0.16 : 0); });
+        LOUD.stackAir(g, W, H, performance.now(), cam);
+        tower.forEach((t, i) => { if (y(i) < H + 40) LOUD.stackBlock(g, t.x, y(i), t.w, BH, i, 1, i < tower.length - 1 ? 0.16 : 0, t); });
         const ring = (performance.now() - ringAt) / 550; if (ring < 1 && tower.length > 1) { const t = tower.at(-1); LOUD.stackRing(g, t.x, y(tower.length - 1), t.w, BH, ring); LOUD.stackBlock(g, t.x, y(tower.length - 1), t.w, BH, tower.length - 1); }
-        for (const c of scraps) LOUD.stackBlock(g, c.x, c.y, c.w, BH, tower.length, 0.6);
+        for (const c of scraps) LOUD.stackBlock(g, c.x, c.y, c.w, BH, c.layer, 0.6, 0, c);
         LOUD.stackBlock(g, cur.x, y(tower.length), cur.w, BH, tower.length); hat(g, cur.x + cur.w / 2 + (LOUD.DEEP || 0) / 4, y(tower.length) + 7, Math.min(26, cur.w / 2));
         if (tower.length > 1) digit(g, tower.length - 1, W / 2, 62, 58, '#fff');
         return;

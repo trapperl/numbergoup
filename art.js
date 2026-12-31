@@ -19,6 +19,19 @@ export const PASSING = SHEETS.go_by;
 const WARDROBE = { tap: SETS.tap, match: SETS.match, gold: [...GOLD, 'gcoin'], run: [...list('run', 0, 1, 2, 3, 'f'), ...list('train', 0, 1, 2)], fling: SETS.fling, folk: ['man', 'man_win', 'man_sad', 'beast', 'boulder', 'troop', 'ghoul', 'gunbox'], go: SETS.go, cars: SETS.park,
   town: ['tree0', 'tree1', ...['hydrant', 'bench', 'house', 'shop', 'flats', 'tower'].map(n => 'o_' + n)], clans: ['hall', 'pump0', 'pump1', 'camp', 'rock', 'rubble', 't1', 't7', 't9', 'f1', 'f7', 'f9', ...list('cannon', 0, 1, 2, 3, 4, 5, 6, 7), ...list('wall_stone', 0, 1, 2, 3), ...list('wall_gold', 0, 1, 2, 3)],
   kit: [...list('k_t', ...Array(16).keys()), 'k_capr', 'k_capy', 'k_capb', 'k_pillr', 'k_pilly', 'k_pillb', 'k_germr', 'k_germy', 'k_germb', 'k_mine', 'k_pad', 'k_pipe', 'k_lip', 'k_bird', 'k_drill', 'k_head', 'k_sun'], land: ['k_hills', 'k_bush', 'k_floor', 'k_road'] };
+// Game-specific sheets. Each group is requested only by its own renderer.
+WARDROBE.blocks = [...Array.from({ length: 7 }, (_, i) => 'cargo' + i + '_block'), 'hold'];
+WARDROBE.stack = ['courses'];
+WARDROBE.merge = Array.from({ length: 12 }, (_, i) => i + '_prize');
+WARDROBE.pins = ['pn_loot', 'pn_heavy', 'pn_water', 'pn_lava', 'pn_grip', 'pn_guard'];
+WARDROBE.beat = ['bandstand', 'beat_solo', 'beat_cast', 'beat_right', 'beat_extra'];
+const cuts = {
+  beat: i => i ? [(i - 1) * 200, 1144, 200, 200] : [0, 0, 812, 1144],
+  pins: i => [i * 128, 0, 128, 128],
+  merge: i => [i % 4 * 192, Math.floor(i / 4) * 192, 192, 192],
+  stack: () => [0, 0, 768, 1152],
+  blocks: i => i === 7 ? [0, 96, 704, 1078] : [i * 96, 0, 96, 96],
+};
 const RACK = {}; for (const [group, names] of Object.entries(WARDROBE)) for (const n of names) RACK[n] = group;
 SETS.slice_mini.push('sl_mini0', 'sl_mini0_wall'); SETS.ride_mini = ['wh_mini', 'wh_mini_wheel', 'wh_mini0', 'wh_mini0_wheel'];
 SETS.kit = [...WARDROBE.kit, ...WARDROBE.land]; for (const k of ['clans', 'gold', 'town']) SETS[k] = WARDROBE[k];
@@ -32,7 +45,7 @@ export const pic = n => painted(worn(n)) || pics[n];
 export const coat = { of: {}, now: 'tap' };                      // seconds played in each game with the skin on, and which game is being drawn
 export const COATS = 300;
 export const coated = (game = coat.now) => Math.min(1, 0.04 + (coat.of[game] || 0) / COATS);
-const FLAT = /k_(t\d+|floor|road)$|_wall$/, GRAY = /^(sl_|wh_|)mini(?=[_/]|$)/, SPLIT = 14, mixed = new Map();
+const FLAT = /bandstand|courses|cargo|hold|k_(t\d+|floor|road)$|_wall$/, GRAY = /^(sl_|wh_|)mini(?=[_/]|$)/, SPLIT = 14, mixed = new Map();
 const turnOf = n => {
   // Each Go figure gets the same paint on and off the board. Alternate the two armies.
   const go = /^mini\/go_([pc])([0-3])(?:_x)?$/.exec(n);
@@ -41,7 +54,7 @@ const turnOf = n => {
 export const coatOn = (n, p = coated()) => Math.max(0, Math.min(1, (p - turnOf(n.replace(/_h$/, ''))) / 0.26));
 function painted(key) {
   const done = pics[key], bare = done && GRAY.test(key) && pics[key.replace(GRAY, '$1mini0')]; if (!bare) return done;
-  const v = Math.round(coatOn(key) * SPLIT); if (v === SPLIT) return done; if (!v && !/floor|road/.test(key)) return bare;
+  const v = Math.round((key === 'mini/courses' ? Math.max(0, (coated() - 0.04) / 0.96) : coatOn(key)) * SPLIT); if (v === SPLIT) return done; if (!v && !/floor|road/.test(key)) return bare;
   let m = mixed.get(key); if (!m) mixed.set(key, m = new Map()); if (m.has(v)) return m.get(v);
   const c = document.createElement('canvas'), w = c.width = done.width, h = c.height = done.height, g = c.getContext('2d'), y = h * (1 - v / SPLIT);
   if (FLAT.test(key)) { g.drawImage(bare, 0, 0); if (/floor|road/.test(key)) { g.fillStyle = 'rgba(30,38,50,.34)'; g.fillRect(0, 0, w, h); } g.globalAlpha = v / SPLIT; g.drawImage(done, 0, 0); if (m.size > 2) m.delete(m.keys().next().value); m.set(v, c); return c; }      // laid side by side, a wet edge would be a stripe
@@ -51,7 +64,7 @@ function painted(key) {
 }
 function fetchOn(t, group) {                    // a whole group at once, in the skin that is on
   const f = `w_${t}_${group}`; if (asked.has(f)) return; asked.add(f);
-  const im = new Image(); im.onload = () => WARDROBE[group].forEach((n, i) => cut(im, `${t}/${n}`, ...(group === 'land' ? LAND[i] : [i % 4 * 256, Math.floor(i / 4) * 256, 256, 256]))); im.src = `art/${f}.webp`;
+  const im = new Image(); im.onload = () => WARDROBE[group].forEach((n, i) => cut(im, `${t}/${n}`, ...(group === 'land' ? LAND[i] : cuts[group]?.(i) || [i % 4 * 256, Math.floor(i / 4) * 256, 256, 256]))); im.src = `art/${f}.webp`;
 }
 // A hat in everything it can be dipped in: art/fin/hat_<name>.webp, four across, in this order.
 export const DIP_ORDER = ['polka', 'tartan', 'ice', 'air', 'earth', 'water', 'fire', 'gold'];

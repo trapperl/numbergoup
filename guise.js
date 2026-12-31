@@ -3,6 +3,7 @@
 import { face, look, lift } from './look.js';
 import { want, put, pic, pixels, glow, coated } from './art.js';
 import { hat, round, buttonHole } from './wear.js';
+import { backbeat } from './backbeats.js';
 const TAU = Math.PI * 2;
 const hash = (a, b) => { const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return v - Math.floor(v); };
 // The colors each skin paints what is not a picture. board: under a board, cell: an empty place on it, line: marks on a road.
@@ -117,12 +118,15 @@ export function tap(g, w, h, now, p, snacks) {
 export function beat(g, w, h, now, p, notes, lead, flash, ph) {
   const c = pal(), hy = h * 0.66, R = p.r * 1.75, pulse = (1 - ph) ** 2, n = Math.max(9, Math.round(w / 38)), k = w / n;
   g.save(); g.beginPath(); g.rect(0, 0, w, h); g.arc(p.x, p.y - 3, p.r * 1.06, 0, TAU, true); g.clip();
-  sky(g, w, hy, h); strip(g, 'k_hills', w, hy + 8, h * 0.24, now / 220); glow(g, p.x, p.y, R * (1.7 + pulse * 0.3), c.glow, 0.75); for (const [q, a] of [[1.32, 0.2], [1.02, 0.35]]) { g.globalAlpha = a; g.fillStyle = c.hot; g.beginPath(); g.arc(p.x, p.y, R * (q + pulse * 0.07) * 0.86, 0, TAU); g.fill(); } g.globalAlpha = 1;
-  g.beginPath(); g.rect(0, hy, w, h - hy); pave(g, 'k_road', p.x, hy + (now / 14) % 88, 88, 0.7, 0.12);
-  for (let i = 0; i < n; i++) { const v = Math.round((0.2 + 0.8 * Math.abs(Math.sin(now / 260 + i * 1.3))) * (0.45 + pulse * 0.55) * Math.min(6, (h - hy) / k + 1)); for (let j = 0; j < v; j++) tile(g, [4, 3, 2, 1, 0, 11, 10][j], i * k + 1, h - (j + 1) * k, k - 2); }
+  if (!backbeat(g, w, h, now, ph)) {
+    sky(g, w, hy, h); strip(g, 'k_hills', w, hy + 8, h * 0.24, now / 220); glow(g, p.x, p.y, R * (1.7 + pulse * 0.3), c.glow, 0.75); for (const [q, a] of [[1.32, 0.2], [1.02, 0.35]]) { g.globalAlpha = a; g.fillStyle = c.hot; g.beginPath(); g.arc(p.x, p.y, R * (q + pulse * 0.07) * 0.86, 0, TAU); g.fill(); } g.globalAlpha = 1;
+    g.beginPath(); g.rect(0, hy, w, h - hy); pave(g, 'k_road', p.x, hy + (now / 14) % 88, 88, 0.7, 0.12);
+    for (let i = 0; i < n; i++) { const v = Math.round((0.2 + 0.8 * Math.abs(Math.sin(now / 260 + i * 1.3))) * (0.45 + pulse * 0.55) * Math.min(6, (h - hy) / k + 1)); for (let j = 0; j < v; j++) tile(g, [4, 3, 2, 1, 0, 11, 10][j], i * k + 1, h - (j + 1) * k, k - 2); }
+  }
   g.restore();
-  for (const o of notes) { const left = (o.at - now) / lead; if (left > 1) continue; const q = 1 - Math.max(0, left), r = p.r + (1 - q) * Math.max(w, h) * 0.42; g.globalAlpha = 0.3 + 0.7 * q; for (const [s, lw] of [[c.edge, 11], [q > 0.75 ? c.hot : c.rail[0], 7], ['#fff', 2]]) { g.strokeStyle = s; g.lineWidth = lw; if (look.theme === 'study') g.setLineDash([12, 6]); g.beginPath(); g.arc(p.x, p.y, r + 5, 0, TAU); g.stroke(); g.setLineDash([]); } }
   g.globalAlpha = 1; if (flash > 0) { glow(g, p.x, p.y, p.r * (1.5 + (1 - flash) * 1.4), c.glow, flash); for (let i = 0; i < 12; i++) { const a = i / 12 * TAU, d = p.r + 20 + (1 - flash) * 110, s = 26 * flash; tile(g, i, p.x + Math.cos(a) * d - s / 2, p.y + Math.sin(a) * d - s / 2, s); } }
+  for (const o of notes) { const left = (o.at - now) / lead; if (left > 1) continue; const q = 1 - Math.max(0, left), r = p.r + (1 - q) * Math.max(w, h) * 0.42; g.globalAlpha = 0.3 + 0.7 * q; for (const [s, lw] of [[c.edge, 11], [q > 0.75 ? c.hot : c.rail[0], 7], ['#fff', 2]]) { g.strokeStyle = s; g.lineWidth = lw; if (look.theme === 'study') g.setLineDash([12, 6]); g.beginPath(); g.arc(p.x, p.y, r + 5, 0, TAU); g.stroke(); g.setLineDash([]); } }
+  g.globalAlpha = 1;
 }
 const NUMBER = [0, 7, 4, 0, 9, 1, 6, 10, 2, 11];
 export function fall(g, w, h, drops, x, bump, pw, streak, best) {
@@ -156,8 +160,26 @@ export function flapWorld(g, w, h, gates, gw, far) {
 }
 export const bird = (g, r, wing) => { g.save(); g.scale(1, 1 + (wing || 0) * 0.08); put(g, 'k_bird', 0, 0, r * 2.75); g.restore(); };
 const STEPS = [15, 12, 2, 1, 0, 11, 10, 9, 8, 7, 6, 5, 4, 3];
-export function mergeBoard(g, cells) { behind(g, 0.2); const a = cells[0], z = cells[15], c = pal(); slab(g, 14, a.x - 12, a.y - 12, z.x + z.k - a.x + 24, z.y + z.k - a.y + 24); for (const q of cells) { g.fillStyle = c.cell; g.beginPath(); g.roundRect(q.x, q.y, q.k, q.k, 7); g.fill(); g.fillStyle = 'rgba(0,0,0,.22)'; g.fillRect(q.x + 3, q.y, q.k - 6, 3); } }
-export function mergeTile(g, v, x, y, k, grow = 1) { const up = Math.log2(v) - 1, t = String(v), s = k * grow; x += (k - s) / 2; y += (k - s) / 2; if (up > 5) glow(g, x + s / 2, y + s / 2, s * (0.8 + up * 0.03), pal().glow, 0.7); g.fillStyle = 'rgba(0,0,0,.3)'; g.beginPath(); g.roundRect(x + 1, y + 4, s, s, 8); g.fill(); tile(g, STEPS[Math.min(up, 13)], x, y, s); say(g, t, x + s / 2, y + s / 2 + 1, s * (t.length < 3 ? 0.5 : 1.3 / t.length)); }
+let prizes;
+export function mergeBoard(g, cells) {
+  prizes = want('0_prize');
+  behind(g, 0.2); const a = cells[0], z = cells[15], c = pal(); slab(g, 14, a.x - 12, a.y - 12, z.x + z.k - a.x + 24, z.y + z.k - a.y + 24); for (const q of cells) { g.fillStyle = c.cell; g.beginPath(); g.roundRect(q.x, q.y, q.k, q.k, 7); g.fill(); g.fillStyle = 'rgba(0,0,0,.22)'; g.fillRect(q.x + 3, q.y, q.k - 6, 3); } }
+export function mergeTile(g, v, x, y, k, grow = 1) { const up = Math.log2(v) - 1, t = String(v), s = k * grow; x += (k - s) / 2; y += (k - s) / 2; if (!prizes && up > 5) glow(g, x + s / 2, y + s / 2, s * (0.8 + up * 0.03), pal().glow, 0.7); g.fillStyle = 'rgba(0,0,0,.3)'; g.beginPath(); g.roundRect(x + 1, y + 4, s, s, 8); g.fill();
+  if (prizes) {
+    g.drawImage(pic(Math.min(up, 11) + '_prize'), x, y, s, s);
+    g.save();
+    g.font = 'bold ' + s * 0.385 + 'px ' + look.font;
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    const a = x + s / 2, b = y + s * 0.765;
+    g.fillStyle = '#0f0823';
+    g.fillText(t, a, b + s * 0.025, s * 0.82);
+    g.fillStyle = '#fff';
+    g.fillText(t, a, b, s * 0.82);
+    g.restore();
+    return;
+  }
+  tile(g, STEPS[Math.min(up, 13)], x, y, s); say(g, t, x + s / 2, y + s / 2 + 1, s * (t.length < 3 ? 0.5 : 1.3 / t.length)); }
 export function matchBoard(g, c, cols, rows) {
   const p = pal(); behind(g, 0.2); slab(g, 14, c.x - 11, c.y - 11, c.k * cols + 22, c.k * rows + 22);
   for (let i = 0; i < cols * rows; i++) { const x = c.x + (i % cols) * c.k, y = c.y + Math.floor(i / cols) * c.k; g.fillStyle = p.cell; g.fillRect(x, y, c.k + 0.5, c.k + 0.5); g.fillStyle = (i + Math.floor(i / cols)) % 2 ? 'rgba(0,0,0,.28)' : 'rgba(0,0,0,.14)'; g.fillRect(x + 1, y + 1, c.k - 2, c.k - 2); }
@@ -175,6 +197,11 @@ export function germ(g, x, y, k, color, step) { g.save(); g.translate(x, y); g.r
 export function capsule(g, px, py, k, c, dx, dy, grow) { const s = k * grow; g.save(); g.translate(px + k / 2, py + k / 2); if (!dx && !dy) put(g, 'k_pill' + ryb(c), 0, 0, s * 1.06); else { if (dx < 0) g.scale(-1, 1); else if (dy) g.rotate(dy * Math.PI / 2); g.drawImage(pic('k_cap' + ryb(c)), 0, 6, 250, 244, -s / 2, -s / 2, s + 0.6, s); } g.restore(); }
 export function bottle(g, ox, oy, w, h) { behind(g, 0.3); slab(g, 7, ox + w * 0.28, oy - 34, w * 0.44, 40); slab(g, 7, ox - 13, oy - 13, w + 26, h + 26); const p = pal(); g.fillStyle = p.edge; g.fillRect(ox - 1, oy - 1, w + 2, h + 2); g.fillRect(ox + w * 0.36, oy - 34, w * 0.28, 36); for (let y = 0; y < 12; y++) for (let x = 0; x < 8; x++) if ((x + y) % 2) { g.fillStyle = 'rgba(255,255,255,.07)'; g.fillRect(ox + x * w / 8, oy + y * h / 12, w / 8, h / 12); } }
 const PIECE = [6, 2, 9, 4, 0, 7, 1];
-export const brick = (g, x, y, k, c) => tile(g, PIECE[c] ?? 12, x, y, k);
-export function well(g, x, y, w, h, k) { slab(g, 12, x - 11, y - 11, w + 22, h + 22); g.fillStyle = pal().edge; g.fillRect(x, y, w, h); g.strokeStyle = 'rgba(255,255,255,.07)'; g.lineWidth = 1; g.beginPath(); for (let i = k; i < w - 1; i += k) { g.moveTo(x + i, y); g.lineTo(x + i, y + h); } for (let i = k; i < h - 1; i += k) { g.moveTo(x, y + i); g.lineTo(x + w, y + i); } g.stroke(); }
+// Resolve paint stages once for the well, including its preview.
+let cargo;
+export const brick = (g, x, y, k, c) => cargo ? g.drawImage(cargo[c], x, y, k, k) : tile(g, PIECE[c] ?? 12, x, y, k);
+export function well(g, x, y, w, h, k) {
+  cargo = want('hold') && PIECE.map((_, i) => pic('cargo' + i + '_block'));
+  if (cargo) return g.drawImage(pic('hold'), x - k * 41 / 27, y - k * 43 / 27, k * 352 / 27, k * 539 / 27);
+  slab(g, 12, x - 11, y - 11, w + 22, h + 22); g.fillStyle = pal().edge; g.fillRect(x, y, w, h); g.strokeStyle = 'rgba(255,255,255,.07)'; g.lineWidth = 1; g.beginPath(); for (let i = k; i < w - 1; i += k) { g.moveTo(x + i, y); g.lineTo(x + i, y + h); } for (let i = k; i < h - 1; i += k) { g.moveTo(x, y + i); g.lineTo(x + w, y + i); } g.stroke(); }
 export function meadow(g, w, h, base) { const now = performance.now(); sky(g, w, base, h); sunAt(g, w * 0.16, h * 0.16, w * 0.05); strip(g, 'k_hills', w, base + 6, h * 0.42, now / 400); strip(g, 'k_bush', w, base + 6, h * 0.17, 60); g.beginPath(); g.rect(0, base, w, h - base + 2); pave(g, 'k_floor', 0, base, 84); g.fillStyle = 'rgba(0,0,0,.3)'; g.fillRect(0, base, w, 2); }

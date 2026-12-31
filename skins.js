@@ -4,6 +4,7 @@ import { face, look, lift } from './look.js';
 import { want, put, pics, pic as pic_, pixels, glow } from './art.js';
 import { worn, hat, round, buttonHole } from './wear.js';
 import * as on from './guise.js';
+import { courses, course, passing } from './courses.js';
 const TAU = Math.PI * 2;
 const hash = (a, b) => { const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return v - Math.floor(v); };
 const rect = (g, c, x, y, w, h) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
@@ -133,7 +134,10 @@ export function fall(g, w, h, drops, x, bump, pw, streak = 0, best = 0) { if (on
 
 // ---- stack: soft light and good taste ----
 export const DEEP = 26;
-export function stackBlock(g, x, y, w, h, i, alpha = 1, shade = 0) { if (on.dressed()) return on.stackBlock(g, x, y, w, h, i, alpha, shade, DEEP);
+let print;
+export function stackBlock(g, x, y, w, h, i, alpha = 1, shade = 0, piece) {
+  if (print) return course(g, print, x, y, w, h, i, alpha, shade, DEEP, piece?.offset, piece?.cut);
+  if (on.dressed()) return on.stackBlock(g, x, y, w, h, i, alpha, shade, DEEP);
   if (w <= 0) return;
   const hue = (205 + i * 7) % 360, dx = DEEP, dy = 14, tone = (s, l) => `hsl(${hue} ${s}% ${l}%)`, front = g.createLinearGradient(0, y, 0, y + h), side = g.createLinearGradient(x + w, 0, x + w + dx, 0), top = g.createLinearGradient(x, y, x + w, y - dy);
   front.addColorStop(0, tone(58, 67)); front.addColorStop(1, tone(52, 58)); side.addColorStop(0, tone(42, 47)); side.addColorStop(1, tone(44, 39)); top.addColorStop(0, tone(72, 84)); top.addColorStop(1, tone(66, 78));
@@ -145,7 +149,11 @@ export function stackBlock(g, x, y, w, h, i, alpha = 1, shade = 0) { if (on.dres
   g.globalAlpha = 1;
 }
 // Something floats past, and a perfect drop sends a ring out from under the block.
-export function stackAir(g, w, h, now) { if (on.dressed()) on.wall(g, w, h, 0.25); for (let i = 0; i < 26; i++) { const r = 1 + hash(i, 4) * 3, y = h - (now / (30 + hash(i, 7) * 60) + hash(i, 9) * h * 2) % (h + 20); g.fillStyle = `rgba(255,255,255,${0.12 + hash(i, 2) * 0.35})`; g.beginPath(); g.arc(hash(i, 5) * w + Math.sin(now / 1400 + i) * 8, y, r, 0, TAU); g.fill(); } }
+export function stackAir(g, w, h, now, cam) {
+  if (on.dressed()) on.wall(g, w, h, 0.25);
+  print = courses();
+  if (print) passing(g, print, w, h, now, cam);
+  for (let i = 0; i < 26; i++) { const r = 1 + hash(i, 4) * 3, y = h - (now / (30 + hash(i, 7) * 60) + hash(i, 9) * h * 2) % (h + 20); g.fillStyle = `rgba(255,255,255,${0.12 + hash(i, 2) * 0.35})`; g.beginPath(); g.arc(hash(i, 5) * w + Math.sin(now / 1400 + i) * 8, y, r, 0, TAU); g.fill(); } }
 export function stackRing(g, x, y, w, h, t) { const q = 6 + t * 34, dx = DEEP, dy = 14; g.strokeStyle = `rgba(255,255,255,${(1 - t) * 0.9})`; g.lineWidth = 3.5 * (1 - t) + 0.5; g.beginPath(); g.moveTo(x - q, y + h + q * 0.4); g.lineTo(x + dx - q * 0.6, y + h - dy - q * 0.4); g.lineTo(x + w + dx + q, y + h - dy - q * 0.4); g.lineTo(x + w + q * 0.6, y + h + q * 0.4); g.closePath(); g.stroke(); }
 
 // ---- snake: one screen, two colours, no colour ----
