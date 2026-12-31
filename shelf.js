@@ -47,7 +47,7 @@ const nameOf = id => { const [a, b] = id.split('.'); return a === 'globe' ? GLOB
 // What there is to say since the last time it was asked, or nothing.
 export function news(s) {
   const l = won(s).filter(id => !s.shelf.told[id]); if (!l.length) return ''; const first = !Object.keys(s.shelf.told).length; for (const id of l) s.shelf.told[id] = 1;
-  if (l.every(id => id.startsWith('globe'))) return first ? 'you got a souvenir. there\'s a shelf for it on your home screen' : '';      // going through has enough to say already
+  if (l.every(id => id.startsWith('globe'))) return first ? 'you got a souvenir. it\'s on your shelf' : '';      // going through has enough to say already
   const id = l.findLast(id => !id.startsWith('globe')), t = TIERS[id.split('.')[1]];
   return l.length > 2 ? `${l.length} trophies. they're on your home screen` : `${t} trophy: ${nameOf(id)}${first ? ". there's a shelf for it on your home screen" : ''}`;
 }

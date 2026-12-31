@@ -115,7 +115,7 @@ export function makeGo(api) {
   };
   // ---- the venue ----
   function venue(g, p) {
-    const kit = on.dressed(), P = kit && on.pal(); if (kit) { on.wall(g, W, H, 0.3); const m = p.k * 0.62, w = p.k * (b.n - 1) + m * 2, h = p.ky * (b.n - 1) + m * 2; on.slab(g, 14, p.x - m - 12, p.y - m - 12, w + 24, h + 30); g.beginPath(); g.rect(p.x - m, p.y - m, w, h); on.pave(g, 'k_road', p.x - m, p.y - m, p.k * 2, p.ky / p.k); return; }
+    const kit = on.dressed(), P = kit && on.pal(); if (kit) { on.wall(g, W, H, 0.3); const m = p.k * 0.62, w = p.k * (b.n - 1) + m * 2, h = p.ky * (b.n - 1) + m * 2; on.slab(g, 14, p.x - m - 12, p.y - m - 12, w + 24, h + 30); g.beginPath(); g.rect(p.x - m, p.y - m, w, h); on.pave(g, 'k_road', p.x - m, p.y - m, p.k * 2, p.ky / p.k); if (look.theme === 'drift') { g.fillStyle = 'rgba(38,40,50,.86)'; g.fillRect(p.x - m, p.y - m, w, h); } return; }
     const s = g.createLinearGradient(0, 0, 0, H); s.addColorStop(0, '#12022e'); s.addColorStop(0.55, '#4a0f7a'); s.addColorStop(1, '#1a0436'); g.fillStyle = s; g.fillRect(0, 0, W, H);
     const pulse = 0.5 + 0.5 * Math.cos(beat * TAU * 1.7);
     g.save(); g.globalCompositeOperation = 'lighter'; for (let i = 0; i < 5; i++) { const a = Math.PI / 2 + Math.sin(beat * 0.5 + i * 1.7) * 0.6, x = W * (i + 0.5) / 5, l = H * 1.2, c = ['255,47,208', '95,244,255', '255,225,77', '122,43,255', '255,63,148'][i], q = g.createLinearGradient(x, 0, x + Math.cos(a) * l, Math.sin(a) * l); q.addColorStop(0, `rgba(${c},${0.2 + mosh * 0.25})`); q.addColorStop(1, `rgba(${c},0)`); g.fillStyle = q; g.beginPath(); g.moveTo(x - 4, 0); g.lineTo(x + 4, 0); g.lineTo(x + Math.cos(a - 0.09) * l, Math.sin(a - 0.09) * l); g.lineTo(x + Math.cos(a + 0.09) * l, Math.sin(a + 0.09) * l); g.fill(); } g.restore();

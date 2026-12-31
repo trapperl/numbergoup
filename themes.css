@@ -157,3 +157,6 @@ body[data-theme] #inbox { background: var(--wall); color: var(--ink); --go: var(
 body[data-theme] #ai, body[data-theme] #ai .leave { background: var(--wall); color: var(--ink); } body[data-theme] #ai { --go: var(--btn); --on: var(--btn-ink); --bub: #fff; --bub-ink: #17171b; } body[data-theme] #ai :is([data-help], [data-stay]) { border: var(--btn-line, 0); } :is([data-theme=bit], [data-theme=biz], [data-theme=art]) #ai :is(button, .talk p) { border-radius: 0; } [data-theme=bit] #ai { --z: 1.5; } :is([data-theme=biz], [data-theme=art]) #ai .talk p { border: 1px solid #6b6b6b; }
 /* These two write in black, and the second screen is dark */
 body:is([data-theme=biz], [data-theme=art]) #sidehide { color: #fff; }
+
+/* words you can read: dark on the bright green, and on the hot pink */
+[data-theme=bit] { --btn-ink: #101b29; } :root body[data-theme=synth] #tape { color: #190625; }

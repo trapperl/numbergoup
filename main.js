@@ -342,14 +342,16 @@ tapeRun.addEventListener('animationiteration', fillTape); fillTape();
 
 // ---- small print. It is on nearly everything, and none of it matters ----
 const tags = deck(TAGS), staff = deck(STAFF), terms = deck(TERMS), carrier = deck(CARRIER), onScreen = local(SCREEN, 'screen'), onCase = deck(CASE), foots = deck(FOOT), mutters = local(MUTTER, 'mutter');
-const asides = Object.fromEntries(Object.entries(ASIDE).map(([k, l]) => [k, deck(l)])), edges = Object.fromEntries(Object.entries(EDGE).map(([k, l]) => [k, deck(l)]));
+// These boards go right out to the sides, so what would be printed up the edge is muttered instead.
+const NO_EDGE = ['match', 'go', 'snake', 'catch'];
+const asides = Object.fromEntries(Object.entries(ASIDE).map(([k, l]) => [k, deck(NO_EDGE.includes(k) ? [...l, ...EDGE[k].map(q => q.toLowerCase())] : l)])), edges = Object.fromEntries(Object.entries(EDGE).map(([k, l]) => [k, deck(l)]));
 const several = (n, f) => Array.from({ length: n }, f).join(' ');
 let refit = false; document.fonts?.addEventListener('loadingdone', () => { refit = true; numFor = 0; });      // the lettering has arrived: measure again
 let mutter = '', mutterIn = 6, muttered = false, edgeIn = 0, edgeFor = '';
 function smallPrint(dt, busy) {
   const chatty = s.total >= 10000 && !busy;
   if ((mutterIn -= dt) <= 0) { muttered = !muttered && chatty; mutter = muttered ? (Math.random() < 0.5 && asides[s.mode] || mutters)() : ''; mutterIn = muttered ? 6 : 7 + Math.random() * 9; }
-  const on = !feed.on && edges[s.mode] && (dressed || C.noise(s) > 0.3); $('edge1').hidden = $('edge2').hidden = !on;
+  const on = !feed.on && !NO_EDGE.includes(s.mode) && edges[s.mode] && (dressed || C.noise(s) > 0.3); $('edge1').hidden = $('edge2').hidden = !on;
   if (on && ((edgeIn -= dt) <= 0 || edgeFor !== s.mode)) { edgeIn = 14; if (edgeFor !== s.mode) $('edge1').textContent = edges[s.mode](); else $('edge1').textContent = $('edge2').textContent; $('edge2').textContent = edges[s.mode](); edgeFor = s.mode; }
 }
 $('stamp').textContent = onCase();
@@ -940,7 +942,7 @@ function refresh() {
   const brief = `${C.wallet(s) < 1e5 ? C.fmt(C.wallet(s)) : C.tiny(C.wallet(s))} to spend`;       // where there is less room
   const mine = mainTree(), many = general() || C.looked(s); put($('purse'), brief); put($('purse2'), many ? brief.replace(' to spend', '') : purse); $('purse2').title = purse;
   $('purse').hidden = !!offer; $('now').hidden = !offer;
-  if (offer === 'door') { put($('now').firstChild, 'prestige'); put($('now').lastChild, `everything ×${C.PRESTIGE.pay}`); }
+  if (offer === 'door') { put($('now').firstChild, 'prestige'); put($('now').lastChild, `×${C.PRESTIGE.pay}`); }
   if (choosing && (choosing !== offer || !s.zeros)) choose('');
   const two = !!choosing; document.body.classList.toggle('choosing', two); $('now').children[1].hidden = !two;
   if (two) { put($('now').firstChild, 'use a zero'); put($('now').lastChild, C.tiny(C.withZero(s, offer))); put($('now').querySelector('em b'), C.tiny(C.cost(s, offer))); }
@@ -1220,7 +1222,7 @@ function beat(now) {
   line.classList.toggle('event', !!events.kind && words === events.title);
   // The next goal is always in view, behind the streak when there is one.
   streak.hidden = shut || bit || (s.mode === 'tap' && !s.made);
-  if (!streak.hidden) put(streak, `${api.streak > 2 && s.mode !== 'pills' ? `${api.streak} in a row, ×${api.mult().toFixed(1)} · next zero at ${goalText(game.goal || s.mode)}` : `reach ${goalText(game.goal || s.mode)}, get a zero`}`);
+  if (!streak.hidden) put(streak, `${api.streak > 2 && s.mode !== 'pills' ? `${api.streak} in a row, ×${api.mult().toFixed(1)} · next zero at ${goalText(game.goal || s.mode)}` : `${goalText(game.goal || s.mode).startsWith('level') ? 'clear' : 'reach'} ${goalText(game.goal || s.mode)}, get a zero`}`);
 
   if (sideOn() && sw) { if (!open) runner.tick(calm ? dt / 2 : dt); const skin = look.skin; setLook(louds.includes('side') ? 'side' : ''); runner.draw(rg, sw, sh); if (!tiny.hidden) drawScreens(tg, tiny.clientWidth, tiny.clientHeight, C.owned(s, 'screens'), open || calm ? 0 : dt, C.tiny(s.total)); setLook(skin); }
   smallPrint(dt, open || doctor);

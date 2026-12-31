@@ -106,7 +106,7 @@ const CAPS = ['k_germr', 'k_germy', 'k_germb', 'k_mine'], RUDE = ['do not lean o
 export function makePinball(api) {
   let W = 360, H = 400, m = null, worn = null, over = 0, held = new Map(), keys = [0, 0], charge = 0, pulling = null, pops = [], shake = 0, think = [0, 0, 0], wait = 0, best = 0, bed = null, bedKey = '', lit = 0, line = '', since = 0;
   const show = t => { line = t; since = performance.now(); };
-  const own = id => owned(api.s, id), P = () => worth(api.s) * extra(api.s, 'pb_pay') * api.mult(), K = () => Math.min(W / (TW + 2), (H - 20) / (TH + 1)), at = (x, y) => [W / 2 + (x - TW / 2 - 0.5) * K(), 20 + (H - 20 - TH * K()) / 2 + y * K()];
+  const own = id => owned(api.s, id), P = () => worth(api.s) * extra(api.s, 'pb_pay') * api.mult(), K = () => Math.min(W / (TW + 2), (H - 26) / (TH + 2.6)), at = (x, y) => [W / 2 + (x - TW / 2 - 0.5) * K(), 20 + (H - 20 - TH * K()) / 2 + y * K()];
   function tell(what, o) {
     const [x, y] = o.x === undefined ? [W / 2, H / 2] : at(o.x, o.y);
     if (what === 'hit') { api.streak++; api.win(P() * (o.n / m.bonus) / 10 * (1 + (m.bonus - 1) * 0.5), x, y - 8, o.big); if (m.score > best) api.record('pinball', m.score); }
