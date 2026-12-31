@@ -6,7 +6,7 @@ const ON_SHEET = 'tap beat catch mine flap stack slice pins merge clans hole blo
 export const PAINTED = ON_SHEET.split(' ');
 const SIDE = 192, HOME = [...PAINTED, 'music', 'stats'], PUNKS = 35;      // the band is only on synthwave's go icon
 // Readiness is part of the home screen's paint key. Keep the old pictures until the new set arrives.
-const hasHome = skin => skin === 'fish' || skin === 'drift';
+const hasHome = skin => ['fish', 'drift', 'study', 'rave', 'bit', 'biz', 'synth', 'art', 'mini'].includes(skin);
 export function homeSheet(skin) {
   const name = 'home/' + skin;
   return hasHome(skin) && want(name) ? name : '';
