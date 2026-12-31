@@ -28,6 +28,7 @@ import { WEAR, DIPS, hatTag, setHat, SLOTS, ODD, RARE, BADGE, BUNDLES, worn, hat
 import { clanTime, KIND } from './clan.js';
 import { makeCalc, show, KEYS } from './calc.js';
 import { lie } from './ads.js';
+import { MACHINES } from './machines.js';
 import { look, setLook, setTheme, THEME, face, ACCENT, SKIN } from './look.js';
 import { LOCAL, NEWS, ABOUT, MUTTER, ASIDE, EDGE, TAGS, STAFF, TERMS, CARRIER, SCREEN, CASE, FOOT, deck } from './words.js';
 import { makeReport, bestText, clock } from './report.js';
@@ -420,11 +421,26 @@ const WARDROBE = `<div id="wardrobe" hidden><div id="fit"><p class="fitnum">1,23
   ${SLOTS.map(([slot, name, note]) => `<section><h3>${name}<small>${note}</small></h3><div class="cards">${slot === 'face' ? '<button data-photo class="r0"><span class="pic"><canvas width="168" height="168"></canvas></span><b>your own</b><em>one of a kind</em><small>a picture of you, or of anyone who said yes</small><span class="price"></span></button>' : ''}${WEAR.filter(i => i.slot === slot && !i.of).map(i => both(i) + rack(i)).join('')}</div></section>`).join('')}</div>`;
 // Lists in one screen: the shop, the cosmetics, and the upgrades of the game you are in (if it has any).
 const row = i => `<button data-id="${i.id}"><span class="ic"></span><span class="tx"><strong><b></b><em></em><mark></mark></strong><small></small><q aria-hidden="true"></q></span><i class="coin" hidden>0</i><span class="price"></span></button>`;
+// First in a game's own shop: its graphics. They used to be sold under the hats, and nobody ever got that far down.
+const LOOKING = game => C.LOOKS.filter(i => i.look === game).map(i => `<section class="tree looks" data-tree="${game}" data-part="look"><h3>graphics</h3>${row(i)}</section>`).join('') + (game === 'pinball' ? TABLES_ROW : '');
+// Every skin has a pinball machine of its own, so they're all lined up here. Picking one puts its skin on.
+const TABLE_OF = ['old', ...WEAR.filter(i => i.slot === 'skin' && MACHINES[i.kind]).map(i => i.kind)];
+const TABLES_ROW = `<section class="tree" data-tree="pinball" data-part="tables"><h3>machines</h3><p id="tables-say"></p><div id="tables">${TABLE_OF.map(k => `<button data-table="${k}"><img loading="lazy" src="art/table_${k}.webp" alt=""><b>${MACHINES[k].name.toLowerCase()}</b><small>${k === 'old' ? 'no skin' : `${C.item('x_k_' + k).name} skin`}</small><span class="price"></span></button>`).join('')}</div></section>`;
+function setTable(k) {
+  sound.wake(); const id = 'x_k_' + k;
+  if (k === 'old') delete s.wear.skin; else if (s.wear.skin === k) return; else if (!C.wear(s, id)) { if (!C.buy(s, id)) return; sound.buySound(); navigator.vibrate?.(30); }
+  sound.click(0.3); save(); refresh();
+}
+function showTables() {
+  const on = C.loud(s).includes('pinball'), has = C.owned(s, 'c_pinball') > 0;
+  put($('tables-say'), on ? 'every skin has its own. picking one changes the skin on every game' : has ? 'your pinball graphics are off. turn them on and these come back' : 'every skin has its own. you need pinball graphics to see them');
+  for (const b of $('tables').children) { const k = b.dataset.table, id = 'x_k_' + k, own = k === 'old' || C.owned(s, id) > 0, now = (s.wear.skin || 'old') === k; b.disabled = !on || !own && !C.canBuy(s, id); b.classList.toggle('on', on && now); b.setAttribute('aria-pressed', on && now); put(b.querySelector('.price'), on && now ? 'playing' : own ? 'play this one' : C.short(C.cost(s, id))); }
+}
 $('items').innerHTML = '<div id="level"><p><b></b><small></small></p><u><i></i></u></div>' +
-  WARDROBE + C.SHELVES.map(g => `<section class="layer ${g.id}"><h3>${g.name}<small>${g.note}</small></h3>${g.items.map(row).join('')}</section>`).join('') +
-  Object.entries(PARTS).map(([game, parts]) => parts.map(([part, name]) => `<section class="tree" data-tree="${game}" data-part="${part}"><h3>${name}</h3>${part === 'up' ? '<div id="coin"><p><b></b><span></span></p><svg aria-hidden="true" preserveAspectRatio="none"><path/></svg><small></small><button id="cash">cash in</button></div>' : ''}${TREE.filter(i => i.tree === game && i.part === part).map(row).join('')}</section>`).join('')).join('');
+  WARDROBE + C.SHELVES.map(g => `<section class="layer ${g.id}"><h3>${g.name}<small>${g.note}</small></h3>${g.items.filter(i => !PARTS[i.look]).map(row).join('')}</section>`).join('') +
+  Object.entries(PARTS).map(([game, parts]) => LOOKING(game) + parts.map(([part, name]) => `<section class="tree" data-tree="${game}" data-part="${part}"><h3>${name}</h3>${part === 'up' ? '<div id="coin"><p><b></b><span></span></p><svg aria-hidden="true" preserveAspectRatio="none"><path/></svg><small></small><button id="cash">cash in</button></div>' : ''}${TREE.filter(i => i.tree === game && i.part === part).map(row).join('')}</section>`).join('')).join('');
 let tab = '';
-const tabOf = i => i.tree || (i.look ? 'looks' : '');
+const tabOf = i => i.tree || (i.look ? PARTS[i.look] ? i.look : 'looks' : '');
 const cards = [...$('items').querySelectorAll('.cards [data-x]')], racks = [...$('items').querySelectorAll('.rack')], hds = [...$('items').querySelectorAll('[data-hd]')];
 let ranked = null;                 // a rank just reached, told in its own row
 const layers = [...$('items').querySelectorAll('.layer')], trees = [...$('items').querySelectorAll('.tree')], rows = [...$('items').querySelectorAll('[data-id]')];
@@ -467,6 +483,7 @@ $('items').onclick = e => {
   const pack = e.target.closest('[data-b]')?.dataset.b; if (pack) return picked ? putBack() : wholeLook(BUNDLES.find(b => b.id === pack));
   const wet = e.target.closest('[data-dip]')?.dataset.dip; if (wet !== undefined) return picked ? putBack() : dunk(wet);
   const hd = e.target.closest('[data-hd]')?.dataset.hd; if (hd) return picked ? putBack() : upgrade(hd);
+  const table = e.target.closest('[data-table]')?.dataset.table; if (table) return picked ? putBack() : setTable(table);
   if (e.target.closest('[data-photo]')) return picked ? putBack() : openYou(true);
   const gag = e.target.closest('[data-gag]'); if (gag) return refuse(gag);
   const x = e.target.closest('[data-x]')?.dataset.x;
@@ -666,6 +683,7 @@ function frameYou(now) {                               // everything that shows 
   if (!$('you').hidden) { yours(yo('.big'), shot ? '' : now < cheer ? 'win' : ''); paintRails(); }
   else if (!$('home').hidden) { const l = $('stand').firstChild; l.hidden = you.body !== 'hole' && worn.hat !== 'hole'; l.classList.toggle('up', you.body !== 'hole'); if (!l.hidden) lenses($('stand')); } if (!$('home').hidden && $('you').hidden) yours($('stand').lastChild, now % 9000 < 900 ? 'win' : '', 0.92);
   else if (!$('shop').hidden && tab === 'looks') { paintFaces($('shop')); paintBodies($('shop')); const c = $('items').querySelector('[data-photo] canvas'), g = c.getContext('2d'); g.clearRect(0, 0, 168, 168); if (you.photo) { g.fillStyle = '#fff'; g.beginPath(); g.arc(84, 84, 84, 0, 7); g.fill(); front(g, 84, 84, 76, '', 'photo'); } else { g.fillStyle = '#fff'; g.beginPath(); g.arc(84, 84, 84, 0, 7); g.fill(); g.fillStyle = '#9aa0ab'; g.beginPath(); g.arc(84, 68, 28, 0, 7); g.fill(); g.beginPath(); g.arc(84, 152, 50, 3.5, 5.93); g.fill(); } }
+  if (!$('loot').hidden) paintGoods($('loot'));
   if (feed.on.startsWith('channel')) paintGoods($('bit'));           // their pictures may still be on the way
   if (s.faceOn && s.mode === 'tap') { const c = pad.querySelector('.front'), g = c.getContext('2d'); g.clearRect(0, 0, 480, 480); front(g, 240, 240, 236); }
 }
@@ -974,7 +992,9 @@ function refresh() {
   $('sign').hidden = !sign; if (sign) { put($('sign').firstChild, sign[0]); put($('sign').lastChild, sign[1]); $('sign').style.setProperty('--door', wears ? 'var(--sink)' : tab ? ACCENT[tab] : '#fff'); $('sign').firstChild.style.fontFamily = !wears && tab && louds.includes(tab) ? SKIN[tab].font : ''; }
   for (const el of layers) el.hidden = tab !== (el.classList.contains('looks') ? 'looks' : '');
   $('wardrobe').hidden = tab !== 'looks'; if (tab === 'looks') showWardrobe();
-  for (const el of trees) el.hidden = el.dataset.tree !== tab || (el.dataset.part === 'up' && !C.owned(s, 'm_up')) || !TREE.some(i => i.tree === tab && i.part === el.dataset.part && (i.at.total || 0) <= s.total * 40);
+  const shut = part => part === 'look' ? !C.isOpen(s, 'c_' + tab) && !C.owned(s, 'c_' + tab) : part === 'tables' ? !C.looked(s) : part === 'up' && !C.owned(s, 'm_up') || !TREE.some(i => i.tree === tab && i.part === part && (i.at.total || 0) <= s.total * 40);
+  for (const el of trees) el.hidden = el.dataset.tree !== tab || shut(el.dataset.part);
+  if (tab === 'pinball') showTables();
   if (tab === 'mine' && C.owned(s, 'm_up')) showCoin();
   // What is open sells. The next thing on each shelf is named, so you can look forward to it. Past that, one row of question marks a shelf.
   const deep = C.depth(s), soon = C.LAYERS[deep + 1];
@@ -987,7 +1007,7 @@ function refresh() {
   for (const b of rows) {
     const id = b.dataset.id, item = C.item(id), n = C.owned(s, id);
     if (tabOf(item) !== tab) continue;
-    const unknown = !item.tree && Object.values(hiddenIn).find(l => l.includes(item)), secret = !!unknown, open = C.isOpen(s, id), money = item.tree ? C.tiny : C.short, done = C.soldOut(s, id), can = picked && C.canCut(s, id), sale = !done && (s.cuts[id] || can);
+    const unknown = !item.tree && Object.values(hiddenIn).find(l => l.includes(item)), secret = !!unknown, open = C.isOpen(s, id), money = item.tree || PARTS[item.look] ? C.tiny : C.short, done = C.soldOut(s, id), can = picked && C.canCut(s, id), sale = !done && (s.cuts[id] || can);
     b.classList.toggle('cuttable', can); b.classList.toggle('over', over === id); b.classList.toggle('cut', !!s.cuts[id]); b.classList.toggle('poor', !!s.cuts[id] && !C.canBuy(s, id));
     b.querySelector('.coin').hidden = !s.cuts[id];
     const r = C.rank(s, id), next = C.nextRank(s, id), mark = b.querySelector('mark'), ic = b.querySelector('.ic');

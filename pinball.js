@@ -172,7 +172,9 @@ export function makePinball(api) {
         for (const b of m.balls) { const u = (b.x - px) / (tx - px); if (u > 0.35 && u < 1.12 && b.vy > -5 && b.y > py + (ty - py) * u - 5.5 - b.vy * 0.03 && b.y < py + (ty - py) * u + 3) return rnd() < 0.13 ? -0.25 : 0.13; } return 0;
       });
     },
-    draw(g) { if (m) { g.save(); if (shake) g.translate((rnd() - 0.5) * 7 * shake, (rnd() - 0.5) * 5 * shake); scene(g); g.restore(); } },
+    draw(g) {
+      if (worn !== (look.n ? look.theme || 'old' : '')) fresh();           // the skin can change from the shop, with the game standing still behind it
+      if (m) { g.save(); if (shake) g.translate((rnd() - 0.5) * 7 * shake, (rnd() - 0.5) * 5 * shake); scene(g); g.restore(); } },
   };
   const words = (g, t, x, y, size, c, edge) => { g.font = type(size); g.textAlign = 'center'; g.textBaseline = 'middle'; if (edge) { g.lineJoin = 'round'; g.lineWidth = size * 0.22; g.strokeStyle = edge; g.strokeText(t, x, y); } g.fillStyle = c; g.fillText(t, x, y); };
   // The part that never moves is painted once and kept.
