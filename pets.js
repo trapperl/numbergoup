@@ -12,6 +12,7 @@ export const PET = {
   ghost: { speed: 130, size: 56, float: true, hat: [0, -0.1, 0.24] },
   clip: { speed: 190, size: 62, hop: 6, hat: [0.02, -0.12, 0.2] },
   mini: { speed: 300, size: 52, hop: 8, hat: [0, 0.0, 0.24] },
+  pretty: { speed: 250, size: 92, hop: 9, hat: [0.2, -0.27, 0.13] },
   // the ones that come through the door. The black hole goes where it likes, over everything: main.js puts it there, because it bends the page as well
   hole: { size: 76, speed: 1, roam: true, hat: [0, 0, 0] },
   toast: { size: 64, speed: 250, hop: 6, hat: [0, 0, 0.3] }, ring: { size: 56, speed: 300, hop: 4, hat: [0, -0.15, 0.22] }, lion: { size: 78, speed: 190, hop: 5, shy: true, hat: [0, -0.08, 0.27] }, fuzz: { size: 58, speed: 170, hop: 9, hat: [0, 0, 0.27] },

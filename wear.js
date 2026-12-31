@@ -90,6 +90,7 @@ export const WEAR = [
     ['p_clip', 'paper clip', 'it looks like you are buying a paper clip', 25000000, 2],
     ['p_cat', 'cat', 'follows you when it feels like it', 75000000, 2],
     ['p_bass', 'big dumb bass', "won him at the fair playing a ring toss", 200000000, 2],
+    ['p_pretty', 'pretty pony', "the other pony's brother. he does shampoo commercials", 350000000, 3],
     ['p_ghost', 'ghost', 'it was here before you', 700000000, 2],
     ['p_mini', 'a smaller button', 'looks like one of those travel soaps', 6000000000, 3],
   ]),
@@ -183,7 +184,9 @@ export const BUNDLES = [
   ['art', 'modern art', 'your kid could make this number', ['k_art', 'm_cage', 's_none', 'top', 'bw', 'b_frame']],
 ].map(([id, name, desc, parts]) => ({ id, name, desc, parts: parts.map(p => 'x_' + p) }));
 // The good version of a thing you already have: rendered properly, for three times the price. You can go back to the other one.
-export const HD = WEAR.filter(i => !i.prize && (i.slot === 'hat' || i.slot === 'pet')).map(i => ({ id: 'hd_' + i.id, hd: i.id, name: i.name + ', hd', desc: 'more detail per pixel', base: i.base * 3, layer: 0, once: true })).concat({ id: 'hd_you', hd: 'you', name: 'you, hd', desc: 'the same you. shinier', base: 5000000, layer: 0, once: true });
+// Some only come one way.
+WEAR.find(i => i.id === 'x_p_pretty').only = true;
+export const HD = WEAR.filter(i => !i.prize && !i.only && (i.slot === 'hat' || i.slot === 'pet')).map(i => ({ id: 'hd_' + i.id, hd: i.id, name: i.name + ', hd', desc: 'more detail per pixel', base: i.base * 3, layer: 0, once: true })).concat({ id: 'hd_you', hd: 'you', name: 'you, hd', desc: 'the same you. shinier', base: 5000000, layer: 0, once: true });
 // Dips: any hat you own, dunked in something. Each hat is dipped by itself, and every one can go back to how it came.
 export const DIPS = [
   ['polka', 'polka dots', 2], ['tartan', 'tartan', 3], ['ice', 'ice', 5], ['air', 'air', 6], ['earth', 'earth', 8], ['water', 'water', 10], ['fire', 'fire', 15], ['gold', 'solid gold', 50],
