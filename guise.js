@@ -145,7 +145,7 @@ export function snake(g, { ox, oy, cell, cols, rows, body, food, dir }) {
 }
 // The top of the water, from below, with the reason to stay down here.
 function surface(g, w, far) {
-  const now = performance.now(), wave = x => 9 + Math.sin(x / 19 + now / 500) * 3; if (want('fish_boat')) { const l = 190, x = w + 60 - (far * 0.3) % (w + l * 2.4); g.drawImage(pics.fish_boat, x, -62 + Math.sin(now / 700) * 3, l, l); }
+  const now = performance.now(), wave = x => 9 + Math.sin(x / 19 + now / 500) * 3; if (want('fish_boat')) { const l = 190, x = w + 60 - (far * 0.3) % (w + l * 2.4); g.drawImage(pic('fish_boat'), x, -62 + Math.sin(now / 700) * 3, l, l); }
   g.beginPath(); g.moveTo(-10, -10); for (let x = -10; x <= w + 10; x += 8) g.lineTo(x, wave(x)); g.lineTo(w + 10, -10); g.fillStyle = 'rgba(214,248,255,.9)'; g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 2; g.beginPath(); for (let x = -10; x <= w + 10; x += 8) g.lineTo(x, wave(x)); g.stroke();
 }
 export function flapWorld(g, w, h, gates, gw, far) {
