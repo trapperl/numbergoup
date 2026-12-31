@@ -4,7 +4,8 @@ import { digit } from './games.js';
 import { look, ACCENT, plainInk, WARNING } from './look.js';
 import * as on from './guise.js';
 import { hat } from './wear.js';
-import { want, put } from './art.js';
+import { decorate, drawLot, drawLocal, paving } from './districts.js';
+import { want, put, pic } from './art.js';
 
 const TAU = Math.PI * 2, rnd = Math.random, TILT = 0.84, BLOCK = 7, ROAD = 3.4, N = 4;
 export const SIZE = N * (BLOCK + ROAD) + ROAD, ENOUGH = 0.9;
@@ -17,17 +18,19 @@ export const KIND = {
 const NAMES = ['xX_hole_Xx', 'definitely_real', 'dave', 'player 4471', 'holelotta', 'mum', 'big_kevin', 'not a bot', 'guest'], PAINT = ['red', 'blue', 'gold', 'green'];
 
 export function makeTown(tell = () => {}, r = rnd, town = 1, kit = {}) {       // kit: { wide, fast, long }, from the shop
-  const list = [], add = (k, x, y, o = {}) => list.push({ k, x, y, fall: 0, a: r() * 9, ...o }), step = BLOCK + ROAD, pick = a => a[Math.floor(r() * a.length)];
+  const plots = [], list = [], add = (k, x, y, o = {}) => list.push({ k, x, y, fall: 0, a: r() * 9, ...o }), step = BLOCK + ROAD, pick = a => a[Math.floor(r() * a.length)];
   for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
     const cx = ROAD + i * step + BLOCK / 2, cy = ROAD + j * step + BLOCK / 2, centre = (i === 1 || i === 2) && (j === 1 || j === 2), kind = centre ? 'city' : r() < 0.24 ? 'park' : r() < 0.35 ? 'shops' : 'homes';
+    const first = list.length;
     for (const a of [-1, 1]) for (const b of [-1, 1]) { const x = cx + a * 1.72, y = cy + b * 1.72; if (kind === 'city') add(r() < 0.45 ? 'tower' : 'flats', x, y); else if (kind === 'shops') add(r() < 0.6 ? 'shop' : 'flats', x, y); else if (kind === 'homes') add(r() < 0.8 ? 'house' : 'tree', x, y); else { add('tree', x - 0.7, y + (r() - 0.5), { v: r() < 0.5 ? 0 : 1 }); add('tree', x + 0.8, y + (r() - 0.5), { v: r() < 0.5 ? 0 : 1 }); add('bench', x, y + 1.2); } }
     for (let n = 0; n < 11; n++) { const s = pick([0, 1, 2, 3]), t = (r() - 0.5) * 6.2, e = 3.22; add(pick(['man', 'man', 'man', 'cone', 'hydrant', 'man', 'bench'].slice(0, s % 2 ? 6 : 7)), cx + (s === 0 ? -e : s === 2 ? e : t), cy + (s === 1 ? -e : s === 3 ? e : t)); }
+    plots.push({ first, end: list.length, city: centre, packed: kind === 'park' });
   }
   for (let i = 0; i <= N; i++) for (const flat of [0, 1]) for (let n = 0; n < 4; n++) { const way = r() < 0.5 ? 0 : 1, line = i * step + ROAD / 2 + (way ? 0.72 : -0.72) * (flat ? 1 : -1), t = (n + r() * 0.7) * SIZE / 4, d = flat ? (way ? 0 : 2) : (way ? 1 : 3); add(r() < 0.18 ? 'bus' : 'car', flat ? t : line, flat ? line : t, { d, c: pick(PAINT) }); }
   for (let n = 0; n < 34; n++) { const i = Math.floor(r() * (N + 1)) * step + ROAD / 2 + (r() - 0.5) * 2.4, t = r() * SIZE; add(r() < 0.6 ? 'cone' : 'man', n % 2 ? i : t, n % 2 ? t : i); }
   const names = [...NAMES].sort(() => r() - 0.5), spots = [[0.1, 0.1], [0.9, 0.12], [0.88, 0.9]];
   const hole = (x, y, o) => ({ x, y, R: 0.62, vx: 0, vy: 0, n: 0, ...o }), you = hole(SIZE * 0.5, SIZE * 0.5 + 0.01, { you: true, R: 0.62 + 0.1 * (kit.wide || 0) });
-  const m = { list, holes: [you, ...spots.map(([x, y], i) => hole(x * SIZE, y * SIZE, { name: names[i], R: 0.62 + town * 0.06 }))], you, all: list.length, gone: 0, left: Math.max(30, 75 - town * 15) + 10 * (kit.long || 0), end: '', town };
+  const m = { list, blocks: decorate(list, plots), holes: [you, ...spots.map(([x, y], i) => hole(x * SIZE, y * SIZE, { name: names[i], R: 0.62 + town * 0.06 }))], you, all: list.length, gone: 0, left: Math.max(30, 75 - town * 15) + 10 * (kit.long || 0), end: '', town };
   const speed = h => ((h.you ? 5.4 : 3.1) + h.R * 0.95) * (h.you ? 1 + 0.12 * (kit.fast || 0) : 1), grow = (h, v) => { h.R = Math.min(5.2, Math.sqrt(h.R * h.R + v * (h.you ? 0.0145 : 0.011))); };
   m.step = dt => {
     if (m.end) return; m.left -= dt; if (m.left <= 0) { m.end = 'time'; tell('time'); return; }
@@ -88,12 +91,33 @@ export function makeHole(api) {
     draw(g) { if (m) scene(g); },
   };
   const K = () => Math.max(W, H * 0.72) / view;
+  let sheet, local;
   function scene(g) {
     const k = K(), loud = look.n, nice = loud && want('hole'), you = m.you, X = x => W / 2 + (x - you.x) * k, Y = y => H * 0.52 + (y - you.y) * k * TILT, r = (x, y, w, h, c, rad = 0) => { g.fillStyle = c; g.beginPath(); g.roundRect(X(x), Y(y), w * k, h * k * TILT, rad * k); g.fill(); }, step = BLOCK + ROAD;
-    const kit = on.dressed(), P = kit && on.pal(), lay = (n, size, shade) => on.pave(g, n, X(0), Y(0), size * k, TILT, shade); if (loud) { g.fillStyle = kit ? P.sea[1] : '#7ec8e8'; g.fillRect(0, 0, W, H); r(-1.2, -1.2, SIZE + 2.4, SIZE + 2.4, kit ? P.kerb : '#f3dfa6', 1); r(0, 0, SIZE, SIZE, '#6e7688'); if (kit) lay('k_road', 4); }
+    local = nice && look.theme && want('o_lot0');
+    sheet = nice && !look.theme && want('districts') && pic('districts');
+    const kit = on.dressed(), P = kit && on.pal();
+    const flat = local && kit && (paving[look.theme] || [P.board, P.cell]);
+    const lay = (n, size) => on.pave(g, n, X(0), Y(0), size * k, TILT);
+    if (loud) {
+      g.fillStyle = kit ? P.sea[1] : '#7ec8e8'; g.fillRect(0, 0, W, H);
+      r(-1.2, -1.2, SIZE + 2.4, SIZE + 2.4, kit ? P.kerb : '#f3dfa6', 1);
+      r(0, 0, SIZE, SIZE, flat ? flat[0] : '#6e7688');
+      if (kit && !flat) lay('k_road', 4);
+    }
     else { g.strokeStyle = '#444'; g.lineWidth = 2; g.strokeRect(X(0), Y(0), SIZE * k, SIZE * k * TILT); }
     if (loud) { g.strokeStyle = kit ? P.line : 'rgba(255,255,255,.55)'; g.lineWidth = Math.max(1, k * 0.08); g.setLineDash([k * 0.6, k * 0.55]); g.lineDashOffset = 0; g.beginPath(); for (let i = 0; i <= N; i++) { const t = i * step + ROAD / 2; g.moveTo(X(0), Y(t)); g.lineTo(X(SIZE), Y(t)); g.moveTo(X(t), Y(0)); g.lineTo(X(t), Y(SIZE)); } g.stroke(); g.setLineDash([]); }
-    for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) { const x = ROAD + i * step, y = ROAD + j * step; if (X(x + BLOCK) < -5 || X(x) > W + 5 || Y(y + BLOCK) < -5 || Y(y) > H + 5) continue; if (loud) { r(x - 0.12, y - 0.05, BLOCK + 0.24, BLOCK + 0.24, kit ? P.edge : '#565d6d', 0.5); r(x - 0.12, y - 0.12, BLOCK + 0.24, BLOCK + 0.2, kit ? P.kerb : '#efe6d6', 0.5); r(x + 0.62, y + 0.62, BLOCK - 1.24, BLOCK - 1.24, (i === 1 || i === 2) && (j === 1 || j === 2) ? '#d9cfbd' : '#97d56b', 0.35); if (kit) lay((i === 1 || i === 2) && (j === 1 || j === 2) ? 'k_road' : 'k_floor', 3); } else r(x, y, BLOCK, BLOCK, '#141414', 0.4); }
+    for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
+      const x = ROAD + i * step, y = ROAD + j * step;
+      if (X(x + BLOCK) < -5 || X(x) > W + 5 || Y(y + BLOCK) < -5 || Y(y) > H + 5) continue;
+      if (!loud) { r(x, y, BLOCK, BLOCK, '#141414', 0.4); continue; }
+      r(x - 0.12, y - 0.05, BLOCK + 0.24, BLOCK + 0.24, kit ? P.edge : '#565d6d', 0.5);
+      r(x - 0.12, y - 0.12, BLOCK + 0.24, BLOCK + 0.2, kit ? P.kerb : '#efe6d6', 0.5);
+      const center = (i === 1 || i === 2) && (j === 1 || j === 2);
+      const fill = flat ? flat[1] : sheet ? m.blocks[i * N + j] : center ? '#d9cfbd' : '#97d56b';
+      r(x + 0.62, y + 0.62, BLOCK - 1.24, BLOCK - 1.24, fill, 0.35);
+      if (kit && !flat) lay(center ? 'k_road' : 'k_floor', 3);
+    }
     const now = performance.now();
     for (const h of [...m.holes].sort((a, b) => a.R - b.R)) {
       const x = X(h.x), y = Y(h.y), R = h.R * k * (h.you ? 1 + pop * 0.04 : 1), c = h.you ? (loud ? '#2f7bff' : '#fff') : loud ? ['#ff4b6e', '#ff9f1c', '#9b5cff'][NAMES.indexOf(h.name) % 3] : '#8a8a8a'; if (x < -R || x > W + R || y < -R || y > H + R) continue;
@@ -110,9 +134,11 @@ export function makeHole(api) {
   }
   function thing(g, o, k, x, y, nice, now, q) {
     const t = KIND[o.k], z = t.wide * k * q; g.save(); g.translate(x, y); if (o.lean) g.rotate(o.lean * (1 + 0.4 * Math.sin(now / 60)));
-    if (nice) { const n = o.k === 'tree' ? 'tree' + (o.v || 0) : o.k === 'car' ? `car_${o.c}${o.d}` : o.k === 'bus' ? 'bus' + o.d : t.pic; if (o.k === 'man') { const hop = Math.abs(Math.sin(now / 160 + o.a)) * k * 0.06; g.fillStyle = 'rgba(0,0,0,.2)'; g.beginPath(); g.ellipse(0, 0, k * 0.26, k * 0.1, 0, 0, TAU); g.fill(); put(g, n, 0, -k * 0.4 - hop, z); } else put(g, n, 0, 0, z); }
+    if (sheet && o.cell !== undefined) drawLot(g, sheet, o, k * q);
+    else if (local && (o.local || t.h > 1.5)) drawLocal(g, pic(o.local || t.pic), o, k * q, look.theme === 'mini');
+    else if (nice) { const n = o.k === 'tree' ? 'tree' + (o.v || 0) : o.k === 'car' ? `car_${o.c}${o.d}` : o.k === 'bus' ? 'bus' + o.d : t.pic; if (o.k === 'man') { const hop = Math.abs(Math.sin(now / 160 + o.a)) * k * 0.06; g.fillStyle = 'rgba(0,0,0,.2)'; g.beginPath(); g.ellipse(0, 0, k * 0.26, k * 0.1, 0, 0, TAU); g.fill(); put(g, n, 0, -k * 0.4 - hop, z); } else put(g, n, 0, 0, z); }
     else { const v = { man: 255, cone: 170, hydrant: 200, bench: 150, tree: 110, car: 220, bus: 190, house: 130, shop: 150, flats: 95, tower: 75 }[o.k], c = `rgb(${v},${v},${v})`; g.fillStyle = c; if (/^(man|cone|hydrant|tree)$/.test(o.k)) { g.beginPath(); g.arc(0, 0, k * (o.k === 'tree' ? 0.6 : 0.24) * q, 0, TAU); g.fill(); } else { const [a, b] = { bench: [1.4, 0.4], car: o.d % 2 ? [0.75, 1.6] : [1.6, 0.75], bus: o.d % 2 ? [0.8, 2.6] : [2.6, 0.8], house: [1.9, 1.7], shop: [2.3, 1.8], flats: [2.3, 2.1], tower: [2.4, 2.4] }[o.k]; g.fillRect(-a / 2 * k * q, -b / 2 * k * TILT * q, a * k * q, b * k * TILT * q); if (t.h > 1.5) { g.strokeStyle = '#000'; g.lineWidth = 2; g.strokeRect(-a / 2 * k * q + 4, -b / 2 * k * TILT * q + 4, a * k * q - 8, b * k * TILT * q - 8); } } }
-    if (o.k === 'man' && !o.fall) hat(g, 0, -k * 0.4, k * 0.23); g.restore();
+    if (o.k === 'man' && !o.fall && !(sheet && o.cell !== undefined)) hat(g, 0, -k * 0.4, k * 0.23); g.restore();
   }
   return { games: { hole: game }, resize(a, b) { W = a; H = b; } };
 }

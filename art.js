@@ -20,6 +20,7 @@ const WARDROBE = { tap: SETS.tap, match: SETS.match, gold: [...GOLD, 'gcoin'], r
   town: ['tree0', 'tree1', ...['hydrant', 'bench', 'house', 'shop', 'flats', 'tower'].map(n => 'o_' + n)], clans: ['hall', 'pump0', 'pump1', 'camp', 'rock', 'rubble', 't1', 't7', 't9', 'f1', 'f7', 'f9', ...list('cannon', 0, 1, 2, 3, 4, 5, 6, 7), ...list('wall_stone', 0, 1, 2, 3), ...list('wall_gold', 0, 1, 2, 3)],
   kit: [...list('k_t', ...Array(16).keys()), 'k_capr', 'k_capy', 'k_capb', 'k_pillr', 'k_pilly', 'k_pillb', 'k_germr', 'k_germy', 'k_germb', 'k_mine', 'k_pad', 'k_pipe', 'k_lip', 'k_bird', 'k_drill', 'k_head', 'k_sun'], land: ['k_hills', 'k_bush', 'k_floor', 'k_road'] };
 // Game-specific sheets. Each group is requested only by its own renderer.
+WARDROBE.lots = list('o_lot', 0, 1, 2, 3, 4, 5);
 WARDROBE.blocks = [...Array.from({ length: 7 }, (_, i) => 'cargo' + i + '_block'), 'hold'];
 WARDROBE.stack = ['courses'];
 WARDROBE.pins = ['pn_loot', 'pn_heavy', 'pn_water', 'pn_lava', 'pn_grip', 'pn_guard'];

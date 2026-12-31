@@ -1,3 +1,4 @@
+import { roadside, street, cutaway, markers } from './roadside.js';
 import { routes } from './levels.js';
 // Okay wheels. You, on something with wheels that should not have them. Getting there pays. So does not getting there: you are insured.
 // Everything is points held apart by sticks. When it goes wrong the sticks between you and it are taken away.
@@ -176,17 +177,21 @@ export function makeWheels(api) {
   }
   function scene(g) {
     const kit = on.dressed(), P = kit && on.pal(), k = K(), loud = look.n, nice = loud && want('wheels'), now = performance.now(), base = H * 0.72 - cam.y * k * 0.12, T = m.track, x0 = cam.x - W * 0.36 / k - 1, x1 = cam.x + W * 0.64 / k + 1;
-    if (kit) { on.sky(g, W, H, H); on.sunAt(g, W * 0.8, H * 0.18, W * 0.05); on.strip(g, 'k_hills', W, base, H * 0.36, cam.x * k * 0.18); on.strip(g, 'k_bush', W, base + 26, H * 0.18, cam.x * k * 0.45); }
+    const view = loud && roadside(level);
+    if (view) street(g, view, W, H, k, cam, level);
+    else if (kit) { on.sky(g, W, H, H); on.sunAt(g, W * 0.8, H * 0.18, W * 0.05); on.strip(g, 'k_hills', W, base, H * 0.36, cam.x * k * 0.18); on.strip(g, 'k_bush', W, base + 26, H * 0.18, cam.x * k * 0.45); }
     else if (loud) {
       const s = g.createLinearGradient(0, 0, 0, H); s.addColorStop(0, TOWN.sky[0]); s.addColorStop(1, TOWN.sky[1]); g.fillStyle = s; g.fillRect(-10, -10, W + 20, H + 20);
       for (let i = 0; i < 4; i++) { const x = ((i * 167 - cam.x * k * 0.06) % (W + 200) + W + 200) % (W + 200) - 100, y = 40 + i * 47 % 120; g.fillStyle = 'rgba(255,255,255,.85)'; for (const [a, b, r] of [[-24, 4, 15], [0, -5, 22], [26, 4, 16]]) { g.beginPath(); g.arc(x + a, y + b, r, 0, TAU); g.fill(); } }
       for (const [c, q, up, w] of [[TOWN.hill, 0.18, 70, 210], [TOWN.near, 0.42, 34, 130]]) { g.fillStyle = c; g.beginPath(); g.moveTo(-10, H + 10); for (let x = -10; x <= W + 10; x += 10) { const v = (x + cam.x * k * q) / w; g.lineTo(x, base + 20 - up * (0.6 + 0.4 * Math.sin(v * 2) + 0.3 * Math.sin(v * 0.9 + 2))); } g.lineTo(W + 10, H + 10); g.fill(); }
     }
+    if (view) markers(g, view, m, at, k, x0, x1);
     const land = () => { g.beginPath(); g.moveTo(...at(x0, cam.y + 30)); for (let x = Math.floor(x0 / CELL) * CELL; x <= x1 + CELL; x += CELL) g.lineTo(...at(x, T.at(x))); g.lineTo(...at(x1 + 1, cam.y + 30)); g.closePath(); };
     const [ox, oy] = at(0, 0); if (T.pits.length) for (const [a, b] of T.pits) if (b > x0 && a < x1) { const [p, q] = at(a - CELL, Math.max(T.at(a - 0.3), T.at(b + 0.3))), [p2] = at(b - CELL, 0); g.fillStyle = loud ? '#120b16' : '#000'; const s = g.createLinearGradient(0, q, 0, q + k * 3); s.addColorStop(0, loud ? 'rgba(18,11,22,.55)' : '#000'); s.addColorStop(1, loud ? '#120b16' : '#000'); g.fillStyle = s; g.fillRect(p - 1, q, p2 - p + 2, H); }
-    land(); if (loud) { if (kit) { on.pave(g, 'k_road', ox, oy, k * 3, 1, 0.1); land(); } else { const s = g.createLinearGradient(0, H * 0.5, 0, H); s.addColorStop(0, TOWN.dirt); s.addColorStop(1, TOWN.deep); g.fillStyle = s; g.fill(); } } else { g.fillStyle = '#000'; g.fill(); }
+    land(); if (!view && loud) { if (kit) { on.pave(g, 'k_road', ox, oy, k * 3, 1, 0.1); land(); } else { const s = g.createLinearGradient(0, H * 0.5, 0, H); s.addColorStop(0, TOWN.dirt); s.addColorStop(1, TOWN.deep); g.fillStyle = s; g.fill(); } } else if (!view) { g.fillStyle = '#000'; g.fill(); }
     const top = (dy, c, w) => { g.strokeStyle = c; g.lineWidth = w; g.lineJoin = g.lineCap = 'round'; g.beginPath(); for (let x = Math.floor(x0 / CELL) * CELL, up = false; x <= x1 + CELL; x += CELL) { const pit = T.pits.some(([a, b]) => x > a - 0.05 && x < b - CELL - 0.05); const [p, q] = at(x, T.at(x)); if (pit) up = false; else if (up) g.lineTo(p, q + dy); else { g.moveTo(p, q + dy); up = true; } } g.stroke(); };
-    if (loud) { top(5, kit ? P.edge : '#2f6e2a', 13); top(3, kit ? P.kerb : TOWN.turf, 9); top(0, 'rgba(255,255,255,.35)', 2); } else top(1.5, '#fff', 3);
+    if (view) cutaway(g, view, W, H, k, ox, oy, top);
+    else if (loud) { top(5, kit ? P.edge : '#2f6e2a', 13); top(3, kit ? P.kerb : TOWN.turf, 9); top(0, 'rgba(255,255,255,.35)', 2); } else top(1.5, '#fff', 3);
     for (const [a, b] of T.boost) for (let x = a + 0.8; x < b - 1.1; x += 1.3) if (x > x0 && x < x1) { const lit = (now / 90 + 90 - x) % 6 < 2, [p, q] = at(x, T.at(x)), [p2, q2] = at(x + 0.7, T.at(x + 0.7)); g.strokeStyle = lit ? (loud ? kit ? P.hot : '#ffd23f' : plainInk(ACCENT.wheels)) : loud ? 'rgba(255,255,255,.55)' : '#555'; g.lineWidth = 6; g.beginPath(); g.moveTo(p, q + 2); g.lineTo(p2, q2 + 2); g.stroke(); }
     for (const [a] of T.pits) if (a > x0 && a - 11 < x1) { const [x, y] = at(a - 9, T.at(a - 9)); g.fillStyle = loud ? '#8a5a30' : '#777'; g.fillRect(x - 2, y - k * 1.5, 4, k * 1.5); g.save(); g.translate(x, y - k * 1.6); g.rotate(-0.06); g.fillStyle = loud ? '#ffd23f' : '#000'; g.strokeStyle = loud ? '#17171d' : '#fff'; g.lineWidth = 2; g.beginPath(); g.roundRect(-k * 0.95, -k * 0.42, k * 1.9, k * 0.84, 4); g.fill(); g.stroke(); words(g, 'HOLE →', 0, 1, k * 0.42, loud ? '#17171d' : '#fff'); g.restore(); }
     // the end of it
