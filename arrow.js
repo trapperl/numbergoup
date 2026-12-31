@@ -28,6 +28,8 @@ export function makeArrow(api) {
     if (s.at !== undefined) { if (s.at !== api.mode()) return null; const st = $('#stage'), r = st.getBoundingClientRect(), x = r.left + s.x * r.width, y = r.top + s.y * r.height; return shows(st, x, y) ? [x, y, 46] : null; }
     let it = null; try { it = [...document.querySelectorAll(s.on)].find(e => e.offsetWidth); } catch { /* not a name any more */ } if (!it) return null;
     const pic = !it.id && it.querySelector('img, canvas, .ic, .pic, svg'), r = (pic?.offsetWidth ? pic : it).getBoundingClientRect(), short = Math.min(r.width, r.height), x = r.left + r.width / 2, y = r.top + (r.height - short) / 2 + short * (short > 60 ? 0.32 : 0.5);
+    // Anything with a word on it, or too small to share, gets it on the top corner, so it can still be read.
+    if (it.id !== 'pad' && (short <= 60 || !pic && it.textContent.trim())) { const words = document.createRange(); words.selectNodeContents(it); const text = words.getBoundingClientRect(), q = it.matches('button') || !text.width ? r : text, cx = Math.min(innerWidth - 14, q.right - 7), cy = q.top + 6; return shows(it, cx, cy) || shows(it, x, y) ? [cx, cy, 24] : null; }
     return shows(it, x, y) ? [x, y, Math.max(24, Math.min(110, short * 0.56))] : null;
   }
   // What is under it still works: a tap goes straight through.

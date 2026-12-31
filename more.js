@@ -214,7 +214,7 @@ export function makeMore(api) {
         const a = cellAt(m.from), b = cellAt(m.to), e = 1 - (1 - slideT) ** 2;
         tile(m.v, a.x + (b.x - a.x) * e, a.y + (b.y - a.y) * e, a.k);
       } else board().forEach((v, i) => { if (v) { const c = cellAt(i); tile(v, c.x, c.y, c.k, !look.n ? 1 : i === fresh ? 0.2 + 0.8 * popT : joined.includes(i) ? 1 + Math.sin(popT * Math.PI) * 0.16 : 1); } });
-      { const i = board().indexOf(Math.max(...board())), c = cellAt(i); if (board()[i] > 4) hat(g, c.x + c.k / 2, c.y + c.k * 0.42, c.k * 0.42); }      // the biggest one has earned it
+      { const i = board().indexOf(Math.max(...board())), c = cellAt(i); if (board()[i] > 4) hat(g, c.x + c.k * 0.2, c.y + c.k * 0.3, c.k * 0.19, -0.22); }      // the biggest one has earned it. on the corner, clear of its number and the one above
     },
   };
   function cellAt(i) {

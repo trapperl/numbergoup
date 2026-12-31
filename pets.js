@@ -29,7 +29,7 @@ const TIPS = {
 const OFFERS = ['would you like help?', 'would you like to stop?', 'would you like to do more of it?', 'tip sent to printer', 'have you tried a bigger number?', 'help file missing'];
 export const tip = (mode, r = Math.random) => { const t = TIPS[mode] || TIPS.tap; return `it looks like you're ${t[Math.floor(r() * t.length)]}. ${OFFERS[Math.floor(r() * OFFERS.length)]}`; };
 export function makePet() {
-  const p = { x: -40, y: 0, face: 1, walk: 0, kind: '', tx: 0, ty: 0, still: 9, mood: 0 };
+  const p = { x: -40, y: 0, face: 1, walk: 0, kind: '', tx: 0, ty: 0, still: 9, mood: 0, thin: 1 };
   // Where your finger is.
   p.call = (x, y) => { p.met = true; p.tx = x; p.ty = y; p.still = 0; };
   p.step = (dt, w, h) => {
@@ -66,7 +66,7 @@ export function makePet() {
     if (!im && !ready) return;
     const up = calm || motion ? 0 : k.float ? Math.sin(now / 420) * 5 : p.moving && k.hop ? Math.abs(Math.sin(p.walk * 11)) * k.hop : 0, squash = calm || motion ? 1 : p.kind === 'snail' && p.moving ? 1 + Math.sin(p.walk * 5) * 0.06 : 1 + Math.sin(now / 700) * 0.012, s = k.size;
     g.save(); if (!k.float) { g.fillStyle = 'rgba(0,0,0,.25)'; g.beginPath(); g.ellipse(p.x, p.y + s * 0.4, s * 0.34, s * 0.08, 0, 0, 7); g.fill(); }
-    g.translate(p.x, p.y - up); g.scale((k.plain ? 1 : p.face) * squash, 2 - squash); if (k.float) g.globalAlpha = 0.86; if (k.flop && !im && !calm) g.rotate(p.moving ? Math.sin(p.walk * 22) * 0.16 : now % 5200 < 700 ? Math.sin(now % 5200 / 700 * 19) * 0.1 : 0);      // flops along, and now and then on the spot
+    g.translate(p.x, p.y - up); g.scale((k.plain ? 1 : p.face) * squash, 2 - squash); if (k.float) g.globalAlpha = 0.86; g.globalAlpha *= p.thin; if (k.flop && !im && !calm) g.rotate(p.moving ? Math.sin(p.walk * 22) * 0.16 : now % 5200 < 700 ? Math.sin(now % 5200 / 700 * 19) * 0.1 : 0);      // flops along, and now and then on the spot
     const [dx, dy, tilt] = im ? frame(g, im, key, wing ? 33 + wing : petFrame(p, s), 0, 0, s) : [0, 0, wing === 3 ? 0.242 : 0];
     if (!im) put(g, n, 0, 0, s);
     hat(g, at[0] * s + dx, at[1] * s + dy, at[2] * s, 0.08 + tilt); g.restore();

@@ -1283,7 +1283,10 @@ function beat(now) {
   if (!bit) game.draw(g, w, h, performance.now());
   if (!open && !bit) autoFingers(dt);
   if (worn.pet === 'clip' && !open && !bit && !events.kind && now > messageUntil && (tipIn -= dt) <= 0) { tipIn = 25 + Math.random() * 20; say(tip(s.mode), 4500); }
-  roam(dt); if (worn.pet && worn.pet !== 'hole') { if (!open) pet.step(calm ? dt / 2 : dt, w, h); pet.draw(g, now); }
+  roam(dt); if (worn.pet && worn.pet !== 'hole') {
+    if (!open) pet.step(calm ? dt / 2 : dt, w, s.mode === 'clans' ? h - 56 : h);       // clear of the row of troops
+    const over = s.mode === 'match' || s.mode === 'go' || ['merge', 'mine'].includes(s.mode) && pet.y < h - 90; pet.thin += ((over ? 0.4 : 1) - pet.thin) * Math.min(1, dt * 6); pet.draw(g, now);      // see-through over numbers you have to read
+  }
   frameYou(now);
   if (!bit) { if (!open && !events.kind) wander.tick(dt, w, h, s.mode); wander.draw(g); events.draw(g); }
   guide.tick(performance.now()); arrow.step(dt); drawTouch(g, dt, calm);
