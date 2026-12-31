@@ -23,7 +23,7 @@ aa | battery | could be good, could be dead. put it back and we'll never know | 
 nine | 9 volt battery | everybody's licked one. don't lie | .8
 charger | mystery charger | throw it out today and you'll need it tomorrow | 1.15
 buds | headphones | I untangled these on tuesday
-remote | remote control | we don't have that tv. we've never had that tv | 1.2
+remote | remote control | there's a button just for horse racing | 1.2
 phone | old phone | still on 40% | 1.05
 usb | usb stick | goes in on the third try | .8
 floppy | floppy disk | holds almost one photo | .9
@@ -53,7 +53,7 @@ wrench | 10 mm wrench | NOBODY MOVE | 1.05
 key | a key | we've tried it on everything, including the neighbors' | .8
 lock | padlock | the key's inside the thing it locks | .9
 spring | spring | shot out of something in 2016 and it's worked ever since | .75
-glue | super glue | the cap's glued on. so is dave | .85
+glue | super glue | cap glued shut since Easter | .85
 mudflap | mud flap | he had this done professionally | 1.2
 paint | can of beige | matches the old wall in the old house | 1.15
 torch | flashlight | takes four of a battery they don't make | 1.1`) },
@@ -61,12 +61,12 @@ torch | flashlight | takes four of a battery they don't make | 1.1`) },
 soap | hotel soap | we stayed three nights and came home with forty | .85
 comb | comb | he hasn't needed it since 1998 but you never know
 brush | the guest toothbrush | don't ask which guest | 1.15
-bandaid | the last band-aid | it's the tiny one. it's always the tiny one | .7
+bandaid | the last bandage | it's the tiny one. it's always the tiny one | .7
 clippers | nail clippers | you can hear these from the driveway | .8
 swab | cotton swab | the box says don't. everybody does | .8
 paste | toothpaste | there's a good week left in there if you're strong | .95
 plunger | plunger | it's clean. I'm fairly sure it's clean | 1.3
-tie | hair tie | you had forty of these. this is the forty-first | .65
+tie | hair tie | found it wrapped around the vacuum brush | .65
 thermo | thermometer | it says you're going to school | .95
 polish | nail polish | the color's called "quarterly review" | .75
 roll | toilet paper tube | he can see pirates through it | .85`) },
@@ -85,7 +85,7 @@ eight | fortune ball | should I tidy this drawer? "outlook not so good" | .95
 car | toy car | three wheels, no doors, still better than mine`) },
   travel: { name: 'vacations', paper: '#a8d3e6', things: list(`
 globe | snow globe | it was 104 out when we bought this
-tower | le tower | le small one. le big one would not go in le bag | 1.2
+tower | le tower | had to leave le big one at le airport | 1.2
 postcard | postcard | postage due | 1.15
 shell | seashell | hold it to your ear and you can hear a parking lot | .85
 magnet | cactus magnet | took four of these to hold up one drawing
@@ -117,7 +117,7 @@ peanut | peanut | may contain nuts | .7
 potato | potato | it's a houseplant now | 1.05
 noodles | instant noodles | dinner, on a good day in 2009 | 1.1
 teabag | tea bag | she says there's another cup in it | .75
-sugar | sugar cubes | for the horse. we don't have a horse | .75
+sugar | sugar cubes | i used to build little igloos | .75
 pickles | jar of pickles | everyone in the family's had a go at that lid | 1.1
 raisins | box of raisins | that house gave these out on halloween. we remember | .85
 bear | gummy bear | he's the last one, so nobody'll do it | .7
@@ -158,7 +158,7 @@ tooth | a big tooth | count yours. ok, now count again | .75
 candle | black candle | it was like that when we opened the drawer
 rune | very old stone | the scholars think it says "number" | .85
 cube | puzzle cube | someone solved it, so we moved the stickers back | .85
-contract | the terms | you scrolled right to the bottom. we saw
+contract | the terms | initial by the jelly stain please
 chicken | rubber chicken | don't squeeze it. it knows a long one | 1.2
 drawer | a junk drawer | oh no | .95`) },
 };

@@ -6,9 +6,9 @@ import { ADCAP, makeAd, makeChannel } from './ads.js';
 import { LOCAL, COMMENTS as MORE, HANDLES, LOADS as SLOW, POLLS as ASK, deck } from './words.js';
 // The satisfying ones, rendered in Blender (tools/blender). Real video files, fetched only when they come round.
 export const FILMS = {
-  chop: { cap: ['nobody has checked what is in it', 'still the same melon', 'day 41 of cutting this melon'], says: ['that one was not a melon', 'who grew this', 'where is it all going', 'my doctor said more fruit', 'the purple one is legal here', 'leave some for the rest of us'] },
-  pour: { cap: ['pure luck. first try', 'we just poured them in', 'they had no idea either'], says: ['now do 10', 'i would have got a 6', 'fake. i can see gravity', 'my balls never do this', 'one of them is in the wrong place', 'it was always going to be 9'] },
-  silk: { cap: ['is this your melon', 'the melon has asked for privacy', 'nothing up my sleeve. one melon'], says: ['where did the first melon go', 'do my landlord', 'the wool one needs a wash', 'it was a car the whole time', 'she did not consent to marble', 'please put it back'] },
+  chop: { cap: ['why\'s it crunchy in the middle', 'still the same melon', 'day 41 of cutting this melon'], says: ['that one was not a melon', 'who grew this', 'where is it all going', 'my doctor said more fruit', 'the purple one is legal here', 'leave some for the rest of us'] },
+  pour: { cap: ['pure luck. first try', 'we just poured them in', 'they had no idea either'], says: ['now do 10', 'i would have got a 6', 'fake. i can see gravity', 'all mine hit the stove', 'one of them is in the wrong place', 'it was always going to be 9'] },
+  silk: { cap: ['is this your melon', 'my prom dress was this fabric', 'how to wrap a melon for a wedding'], says: ['where did the first melon go', 'do my landlord', 'the wool one needs a wash', 'it was a car the whole time', 'yo do the marble one again', 'please put it back'] },
 };
 export const BITS = ['soap', 'press', 'marbles', ...Object.keys(FILMS), 'wrap', 'cookies', 'loading', 'poll', ...Object.keys(CLIPS), 'ad', 'ad2', 'ad3', 'ad4', 'ad5', 'ad6', 'channel', 'channel2'];       // six chances of an advert, dealt from one pack
 
@@ -32,7 +32,7 @@ const usual = deck([...SLOW, ...LOADS]), there = Object.fromEntries(Object.entri
 const KIND = {
   soap: { cap: 'wait for it', film: 0 }, press: { cap: 'he had it coming', film: 1 }, marbles: { cap: 'they all go in. every time', film: 4 },
   ad: { get cap() { return ADCAP(); }, make: (box, io) => makeAd(box, io) },
-  wrap: { cap: 'pop them all. nobody can stop you', drag: true, make(box, io) {
+  wrap: { cap: 'pop \'em all before dad wakes up', drag: true, make(box, io) {
     let left = 0, again = 0; const fill = () => { const n = 5, size = box.clientWidth / n, rows = Math.max(3, Math.floor(box.clientHeight / size)); left = n * rows; box.innerHTML = `<div class="sheet">${'<button aria-label="bubble"></button>'.repeat(left)}</div>`; }; fill();
     const pop = (el, e) => { if (!el || el.disabled || !box.contains(el) || el.tagName !== 'BUTTON') return; el.disabled = true; el.style.setProperty('--r', Math.random() * 360 + 'deg'); io.sound.click(0.35 + Math.random() * 0.3); navigator.vibrate?.(12); io.pay(1, e, true); if (!--left) { io.pay(15, e); io.sound.fanfare(); io.say('that was the best part of the parcel'); again = 1.2; } };
     const under = e => pop(document.elementFromPoint(e.clientX, e.clientY)?.closest('.sheet button'), e);
@@ -55,7 +55,7 @@ const KIND = {
       if (rest) { rest -= dt; if (rest <= 0) { rest = 0; at = held = paid = 0; n++; box.classList.remove('full'); } return; }
       if (at < 99) push(dt * (6 + 22 * Math.abs(Math.sin(at * 0.09)))); else if ((held += dt) > 3) at = 100;
       while (paid + 10 <= at) { paid += 10; io.pay(1, null, true); }
-      p.textContent = at >= 100 ? pick(['loaded. nothing happened', 'done. it was already loaded', 'loaded. that was it']) : at >= 99 ? 'nearly nearly' : word(Math.floor(at / 22)); i.style.width = at + '%'; o.textContent = Math.floor(at) + '%';
+      p.textContent = at >= 100 ? pick(['loaded on hotel wifi', '100% and change', '4 pixels loaded']) : at >= 99 ? 'nearly nearly' : word(Math.floor(at / 22)); i.style.width = at + '%'; o.textContent = Math.floor(at) + '%';
       if (at >= 100) { rest = 3; io.pay(12, null); io.sound.fanfare(); box.classList.add('full'); }
     }, bot() { box.click(); } };
   } },

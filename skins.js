@@ -89,9 +89,9 @@ export function beat(g, w, h, now, p, notes, lead, flash, ph) { if (on.dressed()
 // ---- catch: a program that came with the computer ----
 const LCD = { 0: 'abcdef', 1: 'bc', 2: 'abged', 3: 'abgcd', 4: 'fgbc', 5: 'afgcd', 6: 'afgedc', 7: 'abc', 8: 'abcdefg', 9: 'abcdfg', '-': 'g' };
 function lcd(g, n, x, y) {                                    // three red digits, seven little bars each
-  bevel(g, x, y, 45, 27, true); rect(g, '#140000', x + 2, y + 2, 41, 23);
+  bevel(g, x - 2, y, 72, 27, true); rect(g, '#140000', x, y + 2, 68, 23);
   String(Math.max(0, Math.min(999, Math.floor(n)))).padStart(3, '0').split('').forEach((c, i) => {
-    const X = x + 4 + i * 13, Y = y + 4, on = LCD[c], bar = { a: [1, 0, 8, 2], b: [8, 1, 2, 8], c: [8, 10, 2, 8], d: [1, 17, 8, 2], e: [0, 10, 2, 8], f: [0, 1, 2, 8], g: [1, 8.5, 8, 2] };
+    const X = x + 14 + i * 14, Y = y + 4, on = LCD[c], bar = { a: [1, 0, 8, 2], b: [8, 1, 2, 8], c: [8, 10, 2, 8], d: [1, 17, 8, 2], e: [0, 10, 2, 8], f: [0, 1, 2, 8], g: [1, 8.5, 8, 2] };
     for (const k in bar) rect(g, on.includes(k) ? '#ff2020' : '#4a0505', X + bar[k][0], Y + bar[k][1], bar[k][2], bar[k][3]);
   });
 }
@@ -105,14 +105,14 @@ export function fall(g, w, h, drops, x, bump, pw, streak = 0, best = 0) { if (on
   say('catch.exe', 33, 17.5, 13, 700, '#fff');
   for (let i = 0; i < 3; i++) { const bx = w - 66 + i * 18, by = 9; bevel(g, bx, by, 17, 16); g.strokeStyle = '#000'; g.lineWidth = 1.7; g.beginPath(); if (i === 0) { g.moveTo(bx + 4, by + 11); g.lineTo(bx + 10, by + 11); } else if (i === 1) { g.rect(bx + 4, by + 3.5, 8, 8); g.moveTo(bx + 4, by + 5); g.lineTo(bx + 12, by + 5); } else { g.moveTo(bx + 4.5, by + 4); g.lineTo(bx + 12, by + 11.5); g.moveTo(bx + 12, by + 4); g.lineTo(bx + 4.5, by + 11.5); } g.stroke(); }
   ['Game', 'Numbers', 'Help'].forEach((m, i) => { const mx = [14, 58, 126][i]; say(m, mx, 38, 13); g.fillStyle = '#000'; g.fillRect(mx, 45, 8, 1); });
-  const top = 88, bh = h - top - 28;
-  bevel(g, 8, 50, w - 16, 36, true); rect(g, '#c3c3c3', 10, 52, w - 20, 32); lcd(g, streak, 15, 54.5); lcd(g, best, w - 60, 54.5);
+  const top = 88, bh = h - top - 40;
+  bevel(g, 8, 50, w - 16, 36, true); rect(g, '#c3c3c3', 10, 52, w - 20, 32); lcd(g, streak, 15, 54.5); lcd(g, best, w - 83, 54.5);
   const fx = w / 2, hurt = drops.some(d => !d.n && d.y > h * 0.62 && Math.abs(d.x - x) < pw), near = drops.some(d => d.n && d.y > h * 0.7);
   bevel(g, fx - 14, 54, 28, 28); g.fillStyle = '#ffe600'; g.strokeStyle = '#000'; g.lineWidth = 1.5; g.beginPath(); g.arc(fx, 68, 9.5, 0, TAU); g.fill(); g.stroke();
   rect(g, '#000', fx - 4.5, 64, 2.5, 3); rect(g, '#000', fx + 2, 64, 2.5, 3); g.beginPath(); if (hurt) { g.arc(fx, 72.5, 2.4, 0, TAU); g.fillStyle = '#000'; g.fill(); } else { g.arc(fx, 68.5, near ? 6 : 5, 0.35, Math.PI - 0.35); g.stroke(); }
   bevel(g, 8, top, w - 16, bh, true);
   g.save(); g.beginPath(); g.rect(10, top + 2, w - 20, bh - 4); g.clip();
-  const k = 32, tile = pixels('mines', k, k, c => { c.fillStyle = '#bdbdbd'; c.fillRect(0, 0, k, k); c.fillStyle = '#7b7b7b'; c.fillRect(0, 0, k, 1); c.fillRect(0, 0, 1, k); });
+  const k = 32, tile = pixels('mines', k, k, c => { c.fillStyle = '#bdbdbd'; c.fillRect(0, 0, k, k); c.fillStyle = '#adadad'; c.fillRect(0, 0, k, 1); c.fillRect(0, 0, 1, k); c.fillStyle = '#c9c9c9'; c.fillRect(1, 1, k, 1); c.fillRect(1, 1, 1, k); });
   for (let ty = top + 2; ty < top + bh; ty += k) for (let tx = 10; tx < w; tx += k) g.drawImage(tile, tx, ty);
   const ink = ['', '#0000f5', '#0a7d0a', '#e00000', '#00007b', '#7b0000', '#007b7b', '#000', '#7b007b', '#c04b00'];   // you know these colours
   for (const d of drops) {
@@ -122,10 +122,11 @@ export function fall(g, w, h, drops, x, bump, pw, streak = 0, best = 0) { if (on
     g.fillStyle = '#000'; g.beginPath(); g.arc(d.x, d.y, 10, 0, TAU); g.fill(); rect(g, '#fff', d.x - 6, d.y - 1.7, 12, 3.4);
   }
   g.restore();
-  const by = h - 58 - lift(h) + bump * 3; rect(g, 'rgba(0,0,0,.25)', x - pw / 2 + 4, by + 5, pw, 28); rect(g, '#000', x - pw / 2 - 1, by - 1, pw + 2, 30); bevel(g, x - pw / 2, by, pw, 28, bump > 0.3); say('OK', x, by + 14.5, 14, 400, '#000', 'center');
-  g.setLineDash([1, 1]); g.strokeStyle = '#000'; g.lineWidth = 1; g.strokeRect(x - pw / 2 + 4.5, by + 4.5, pw - 9, 19); g.setLineDash([]);
+  const by = h - 58 - lift(h) + bump * 3; rect(g, 'rgba(0,0,0,.25)', x - pw / 2 + 4, by + 5, pw, 44); rect(g, '#000', x - pw / 2 - 1, by - 1, pw + 2, 46); bevel(g, x - pw / 2, by, pw, 44, bump > 0.3); say('OK', x, by + 22.5, 17, 400, '#000', 'center');
+  g.setLineDash([1, 1]); g.strokeStyle = '#000'; g.lineWidth = 1; g.strokeRect(x - pw / 2 + 4.5, by + 4.5, pw - 9, 35); g.setLineDash([]);
   hat(g, x, by + 20, 26);
-  bevel(g, 8, h - 25, w - 34, 18, true); rect(g, '#c3c3c3', 9, h - 24, w - 36, 16); say('Ready. The number is going up.', 14, h - 15.5, 12);
+  bevel(g, 8, h - 37, 84, 29, true); rect(g, '#c3c3c3', 9, h - 36, 82, 27); rect(g, '#000080', 15, h - 29, 15, 13); rect(g, '#fff', 17, h - 24, 4, 1.500); rect(g, '#fff', 23, h - 20, 5, 1.500); say('Ready', 37, h - 22, 14);
+  bevel(g, 95, h - 37, w - 120, 29, true); rect(g, '#000080', 97, h - 35, w - 124, 25);      // the goal is written in here (#streak)
   for (let i = 0; i < 3; i++) { g.strokeStyle = '#7b7b7b'; g.beginPath(); g.moveTo(w - 9, h - 18 + i * 4); g.lineTo(w - 20 + i * 4, h - 7); g.stroke(); }
 }
 
@@ -225,7 +226,7 @@ const SHAPE = [null,
 export function matchBoard(g, c, cols, rows) { if (on.dressed()) return on.matchBoard(g, c, cols, rows);
   g.fillStyle = 'rgba(40,8,80,.35)'; g.beginPath(); g.roundRect(c.x - 7, c.y - 3, c.k * cols + 14, c.k * rows + 12, 16); g.fill();
   g.strokeStyle = 'rgba(255,255,255,.85)'; g.lineWidth = 3; g.beginPath(); g.roundRect(c.x - 5, c.y - 5, c.k * cols + 10, c.k * rows + 10, 14); g.stroke();
-  for (let i = 0; i < cols * rows; i++) { const x = c.x + (i % cols) * c.k, y = c.y + Math.floor(i / cols) * c.k, odd = (i + Math.floor(i / cols)) % 2; rect(g, odd ? 'rgba(52,40,120,.78)' : 'rgba(64,50,140,.78)', x, y, c.k, c.k); g.strokeStyle = 'rgba(190,180,255,.2)'; g.lineWidth = 1; g.strokeRect(x + 1.5, y + 1.5, c.k - 3, c.k - 3); }
+  for (let i = 0; i < cols * rows; i++) { const x = c.x + (i % cols) * c.k, y = c.y + Math.floor(i / cols) * c.k, odd = (i + Math.floor(i / cols)) % 2; rect(g, '#6a4a98', x, y, c.k, c.k); g.drawImage(pixels(`socket${odd}`, 64, 64, s => { const f = s.createLinearGradient(0, 0, 0, 64); f.addColorStop(0, odd ? '#231240' : '#2b1849'); f.addColorStop(1, odd ? '#3c2160' : '#472a6c'); s.fillStyle = f; s.beginPath(); s.roundRect(1.5, 1.5, 61, 61, 7); s.fill(); s.fillStyle = 'rgba(0,0,0,.28)'; s.fillRect(6, 2, 52, 3); }), x, y, c.k, c.k); }
 }
 // A sweet going off: a flash, a ring, and bits of itself.
 export function pop(g, n, x, y, k, t) {

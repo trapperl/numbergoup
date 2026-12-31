@@ -4,13 +4,14 @@ const list = (name, ...n) => n.map(i => name + i), GOLD = list('g', 1, 2, 3, 4, 
 const CARS = ['car_red', 'car_blue', 'car_gold', 'car_green', 'bus'].flatMap(n => list(n, 0, 1, 2, 3));
 const CUT = ['bomb', ...['melon', 'orange', 'apple', 'kiwi', 'lemon', 'coco'].flatMap(k => [k, k + '_h'])];
 const SETS = { tap: ['cookie', 'hand'], match: list('sweet', 1, 2, 3, 4, 5), side: [...GOLD, ...list('run', 0, 1, 2, 3, 'f'), ...list('train', 0, 1, 2)], events: [...GOLD, 'gcoin'],
-  slice: [...CUT, 'sl_wall'], ...Object.fromEntries(['fish', 'study', 'bit', 'biz', 'synth', 'drift', 'rave', 'art'].map(t => ['slice_' + t, [`sl_${t}`, `sl_${t}_wall`]])), fling: ['bird', 'pig', 'plank', 'beam', 'pane', 'crate', 'sling'], pins: ['man', 'man_win', 'man_sad', 'beast', 'boulder'], bridge: ['troop', 'ghoul', 'gunbox', 'beast'],
+  slice: [...CUT, 'sl_wall'], ...Object.fromEntries(['fish', 'study', 'bit', 'biz', 'synth', 'drift', 'rave', 'art'].map(t => ['slice_' + t, [`sl_${t}`, `sl_${t}_wall`]])), fling: ['bird', 'pig', 'plank', 'beam', 'pane', 'crate', 'sling'], pins: ['man', 'man_win', 'man_sad', 'beast', 'boulder', 'pol'], bridge: ['troop', 'ghoul', 'gunbox', 'beast', 'pol', 'br_tower'],
   go: ['p', 'c'].flatMap(t => [0, 1, 2, 3].flatMap(h => [`go_${t}${h}`, `go_${t}${h}_x`])),
   pinball: ['pb'], wheels: ['wh'], park: ['o_cone', ...CARS], hole: ['man', 'tree0', 'tree1', ...CARS, ...['cone', 'hydrant', 'bench', 'house', 'shop', 'flats', 'tower'].map(n => 'o_' + n)] };
 // One file with a whole skin on it, four across. It is cut up when it arrives.
 const SHEETS = Object.fromEntries(['fish', 'study', 'bit', 'biz', 'synth', 'drift', 'rave', 'art'].map(t => ['sl_' + t, CUT.map(n => `sl_${t}_${n}`)]));
 SHEETS.sl_fish.push(...CUT.filter(n => n.endsWith('_h')).map(n => `sl_fish_${n.replace('_h', '_t')}`));      // a fish has a different other half
 SHEETS.wh = ['cart', 'fish', 'study', 'bit', 'biz', 'synth', 'drift', 'rave', 'art', 'wheel', 'rake', 'spring', 'piano', 'ball', 'saw'].map(n => 'wh_' + n); SHEETS.pb = ['bump0', 'bump1', 'bump2', 'ball'].map(n => 'pb_' + n);      // tools/blender/rides.py
+SHEETS.pol = ['br_post', 'br_isle', 'br_buoy', 'pn_pull', 'pn_collar', 'pn_coin0', 'pn_coin1', 'pn_coin2'];      // tools/blender/polish.py
 // What passes through (wander.js), all on one sheet.
 SHEETS.go_by = ['printer0', 'printer1', ...list('chair', 0, 1, 2, 3, 4, 5, 6, 7), 'moth0', 'moth1', 'fin0', 'fin1', 'tire0', 'goat0', 'goat1', 'goat2', 'gnome0', 'vacuum0', 'ufo0', 'pigeon0', 'pigeon1', 'pigeon2'].map(n => 'go_by_' + n);
 export const PASSING = SHEETS.go_by;

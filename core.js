@@ -45,7 +45,7 @@ export const ITEMS = [
   { id: 'wheels', layer: 4, name: 'okay wheels', desc: "you're insured. that's the whole game", base: 160000000, once: true, game: true, late: true },
   { id: 'clans', layer: 4, name: 'cash of clans', desc: 'a village, and people who want what you have', base: 760000000, once: true, game: true },
   { id: 'bridge', layer: 4, name: 'bridge', desc: 'the other ad. it exists now', base: 2100000000, once: true, game: true, late: true },
-  { id: 'hole', layer: 4, name: 'a hole', desc: 'it is a hole. things go in it', base: 270000000, once: true, game: true, late: true },
+  { id: 'hole', layer: 4, name: 'a hole', desc: 'eat a town through a hole', base: 270000000, once: true, game: true, late: true },
   { id: 'pills', layer: 4, name: 'a prescription', desc: 'cure the bottle of its minuses', base: 6000000000, once: true, game: true },
   { id: 'blocks', layer: 4, name: 'falling blocks', desc: 'the long one is on its way', base: 17000000000, once: true, game: true, late: true },
   { id: 'snake', layer: 4, name: 'hunger', desc: 'the button eats numbers', base: 46000000000, once: true, game: true },
@@ -56,10 +56,10 @@ export const ITEMS = [
 ];
 // Graphics, sold separately. Half what the game was. They do nothing whatsoever.
 const SELL = {
-  tap: 'legally distinct from a cookie', beat: 'the eighties, but you were not there', catch: 'now it looks like work', mine: 'blocks. they are square', flap: 'bushes. so many bushes',
-  stack: 'tasteful. nobody will mind', slice: 'the fruit was always fruit', merge: 'fourteen shades of beige', clans: 'the village has roofs now', pills: 'eight whole bits', snake: 'worse, on purpose',
-  hole: 'a nicer town, for a while', blocks: 'corners. shiny ones', park: 'real cars. toy ones', go: 'hair. so much hair',
-  bridge: 'your troops have legs now', pins: 'exactly like the ad, for once', pinball: 'lights. nobody knows what they mean', wheels: 'a real shopping cart', fling: 'they were birds the whole time', match: 'no sugar. all of the crash', side: 'he has a hat',
+  tap: 'legally distinct from a cookie', beat: 'the eighties, but you were not there', catch: 'now it looks like work', mine: 'fresh coat of pixels', flap: 'bushes. so many bushes',
+  stack: 'realtor took the photos', slice: 'fancy grocery store fruit', merge: 'fourteen shades of beige', clans: 'the village has roofs now', pills: 'eight whole bits', snake: 'worse, on purpose',
+  hole: 'a nicer town, for a while', blocks: 'corners. shiny ones', park: 'die-cast cars', go: 'hair. so much hair',
+  bridge: 'your troops have legs now', pins: 'exactly like the ad, for once', pinball: 'bulbs from an old movie sign', wheels: 'a real shopping cart', fling: 'they were birds the whole time', match: 'candy by the scoop', side: 'he has a hat',
 };
 export const LOOKS = [...GAMES.slice(1), 'side', 'tap'].map(g => ({ id: 'c_' + g, look: g, layer: g === 'tap' ? 4 : 0, name: (g === 'side' ? 'second screen' : g === 'tap' ? 'button' : g === 'clans' ? 'cash of clans' : g) + ' graphics', desc: SELL[g], base: g === 'tap' ? 100000000 : ITEMS.find(i => i.id === g).base / 2, once: true }));
 // Where points can come from, for the statement.

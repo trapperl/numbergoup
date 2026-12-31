@@ -7,7 +7,7 @@ import { want, put, glow } from './art.js';
 const TAU = Math.PI * 2, rnd = Math.random;
 const LASTS = { gold: 7, frenzy: 9, rain: 6, giant: 9, roll: 1.8 };
 const TITLE = {
-  gold: 'a golden one! tap it', frenzy: 'everything ×5', rain: "it's raining numbers",
+  gold: 'golden one, tap it', frenzy: 'everything ×5', rain: "it's raining numbers",
   giant: 'big button, ×4', roll: 'the number is rolling',
 };
 

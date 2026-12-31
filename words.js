@@ -50,7 +50,7 @@ bowling league still short one guy, shoes provided
 the good gas station is closed for remodel
 whole town knows about your truck
 breaking: glass
-area thumb "tired but happy"
+area pie "robbed" at fair
 local button pressed, does not press charges
 scientists discover second thing to do, look away
 study finds
@@ -60,9 +60,9 @@ nation's laundry still in machine
 poll: most people were in the middle of something
 your dinner is ready. it has been ready
 expert warns of "Tuesday"
-sleep announces it will try again tomorrow
+night shift reports sunrise
 weather: indoors
-weather tonight: blue light, with a chance of one more
+weather tonight: bring in the good chairs
 traffic is heavy on the way to the kitchen
 missing: one afternoon. last seen around lunch
 found: a second afternoon. owner must describe it
@@ -70,60 +70,60 @@ lost dog finds self
 for sale: attention span, hardly used
 for sale: parachute, used once, never opened
 wanted: somebody to read the terms. must like sitting
-wanted: hobby. no time wasters. actually, yes
+wanted: hobby i can do at red lights
 swap: my evening for yours
 free to a good home: 41 open tabs
 correction: yesterday we said tomorrow. that was today
 correction: the earlier correction was right
 apology: we are sorry you feel that way
 obituary: the plan you had for today
-sport: thumb beats index finger, extra time
+sport: 0-0, parents want to go home
 sport: nil nil. both sides went home to play this
 chess grandmaster loses to pigeon, pigeon knocks over pieces and leaves
 travel: the sofa is lovely this time of year
-travel: delays in getting up, due to sitting
-fashion: pajamas are in. so are you
+travel: curbside pickup backed up to gate 4
+fashion: prom tux returned wet
 food: critics call toast "warm"
 food: cereal confirmed as dinner
 science: water still wet, funding renewed
 science: moon found where it was left
 health: remember to blink
-health: your neck is not supposed to do that
-health: that noise was your back
+health: pool closed due to ravioli
+health: decaf mix-up at bingo
 finance: money can be exchanged for goods
-finance: piggy bank refuses to comment, is a pig
-crime: somebody took a second and never gave it back
+finance: kid pays $8 in wet change for slushie
+crime: shoplifter flees in light-up shoes
 crime: police seek man of average description
 court: judge finds button not guilty, presses it
 politics: meeting agrees to meet
 politics: both sides claim the middle
 education: today's word is "again"
-education: pop quiz on friday. it will pop
+education: quiz answers on back again
 arts: silent film criticized for its dialogue
 arts: painting of a pipe is asked to leave
 arts: sequel announced to thing that ended perfectly
 music: song stuck in head now paying rent
 music: drummer locks keys in car, takes an hour to get bassist out
 technology: printer senses fear
-technology: update ready. you will not notice. it will tell you
+technology: update moves button back to where it used to be
 technology: password must contain a beginning, a middle and an end
 technology: phone at 3% since the invention of phones
 technology: have you tried turning it off and leaving it off
-technology: cloud is somebody else's computer, says somebody else
+technology: dad prints out directions to video call
 nature: bees fine without you
 nature: outside reports no visitors
-nature: tree falls in forest. nobody was there, they were here
+nature: tree falls on plaque marking site of previous tree
 nature: ducks "up to something"
 nature: snail completes journey, forgets why
 nature: a goose has your number
 horoscope: you will meet a tall dark loading screen
 horoscope: mercury is in the garage
-horoscope: avoid decisions. you are doing well so far
+horoscope: take the receipt this time, pisces
 horoscope: a stranger will ask you to rate them
-horoscope: the stars are busy. please hold
-horoscope: you will soon put this down. just kidding
+horoscope: check the dryer for cash
+horoscope: an old flame needs help moving a couch
 horoscope: scorpio. sorry
-your call is important to us. it is our favorite song
+please stay on the line for another flute solo
 you are caller nine. please become caller ten
 this message will repeat
 this message will repeat
@@ -132,49 +132,49 @@ the following was recorded in front of a live audience
 the live audience has gone home
 no animals were consulted
 a word from our sponsor: "hello"
-brought to you by the letter u. it is up from here
-brought to you by nobody. we asked everybody
+brought to you by the U in discount furnit_re
+sponsor wanted for second half of this ad
 buy one, get one
 buy none, get none free
-everything must go. where is up to it
+everything must go, bring a dolly
 closing down sale, now in its thirtieth year
 grand reopening of the door
-batteries not included. neither are you
+batteries sold up front by the gum
 as seen on this
-contents may have settled during shipping. well done, contents
+contents may have settled in the truck on county road 6
 for best results, have different expectations
 serving suggestion only
-not to scale. nothing is
+enlarged to show fuzz
 do not try this at home. go to somebody else's
-we have updated our privacy policy. we saw you not read it
+we've updated our privacy policy with an aerial view of your house
 we miss you. turn around
 your free trial of the free version has ended
-this ticker is also a job. it has a family
+i get paid till the end of this sentence
 the ticker would like a day off
 the ticker has been going since before you arrived
-you read the ticker. nobody reads the ticker
+if you read this far, hi dad, we got the car
 hello to the one person reading the ticker
-the ticker knows you are supposed to be watching the game
+forgive the spelling, i'm typing this in the bleachers
 meanwhile, elsewhere, people
 unrelated: spoons
 related: forks
 in other news, there is other news
 no news is good news. here is the good news:
-the end is near. it is just after this
+continued on back of grocery insert
 to be continued. to be honest
 page 2 of this story has been eaten
-this story is developing. give it some privacy
-sources say. that is all they do
+this story is developing in the photo booth
+source: guy with scanner
 an anonymous source is steve
 steve denies it
 steve has been let go
 steve is doing fine now, he has a boat
 boat found. no sign of steve
 steve was in the kitchen
-opinion: opinions
-opinion: there should be fewer of these
+opinion: pave it
+opinion: i liked it better as gravel
 letters: dear sir, i am writing
-letters: "k". yours, a reader
+letters: my dog was on a leash
 letters: why, oh why
 puzzle: what has four legs and is late. your table
 crossword, 3 down: help
@@ -183,45 +183,45 @@ on this day in history, people also thought it was today
 this week in time: it went
 fact: you can hear this in your own voice
 fact: you are now sitting manually
-fact: your tongue does not have a comfortable place to be
+fact: the little cart fits inside the big one sideways
 fact: the average person is somebody else
 fact: a group of phones is called a dinner
 fact: octopuses have three hearts and no apps
 fact: this one is not true
 fact: that one was
-fact: honey never spoils. neither does this. it was never fresh
+fact: your spare key to our '98 wagon still works on my shed
 reminder: you came in here for something
 reminder: the thing. you know. the thing
-reminder: drink water. it has been drinking you
+reminder: there's a soda in the freezer
 reminder: remember the reminder
 your parcel is one stop away. it lives there now
-your parcel was left with a neighbor. the neighbor was left with a parcel
+delivery photo shows package on roof of delivery truck
 the wifi password is written on the bottom of the wifi
 your seat is now your shape
 the other line is moving faster
-that was not your stop. this is not your stop
+was that our stop back by the tire fire
 mind the gap. the gap minds you
 please stand clear of the closing hours
-elevator out of order. stairs also considering it
-lost property: one sock. it has moved on
+elevator out, deliveries go up by bucket
+found: sock full of arcade tokens
 lost property: the property itself
 now hiring: yes
 now showing: signs of wear
 new study links two things
-wet floor insists it is just crying
+wet floor sign floats past deli
 cat asked to rate box: "box"
 dog reviews ball: "again"
 goldfish reviews castle: "oh, a castle"
 goldfish reviews castle: "oh, a castle"
 horse walks into bar. bar raised for next horse
 ghost admits it only came back for the charger
-time flies. fruit also flies. fruit flies
+fruit fly census now well into the pears
 clock repairman says he has the time
 baker quits, did not need the dough
 magician turns into side street
 invisible man cannot be seen for comment
 mirror reflects on its career
-wall and floor in dispute, skirting board steps in
+drywall crew seals off only outlet in den
 calendar's days are numbered
 broom sweeps awards
 pencil makes a point, loses it
@@ -233,7 +233,7 @@ two antennas marry. reception excellent
 dentist and manicurist argue, fight tooth and nail
 library announces new hours, very quietly
 scarecrow promoted, was outstanding in his field
-belt arrested for holding up trousers
+belt arrested for holding up pants
 origami club folds
 velcro: what a rip off
 helium closes high
@@ -243,16 +243,16 @@ invisible ink sales: hard to tell
 mushroom invited to party, is a fun guy, stays until five
 candle quits at both ends
 broken pencil calls it pointless
-bakery burglary: thieves took the biscuit
+bakery burglary: police dust for flour
 fire at the thermometer works. it could not have been hotter
-quiet carriage quietly furious
+quiet car bans chips
 `);
 // The same, but it has been keeping an eye on you. `d` is what it knows.
 export const ABOUT = [
-  d => `you have been here ${d.time}. it felt like a minute`, d => `${d.time}. in that time a snail could have reached you`, d => `it is ${d.clock}. just so you know`, d => `it is ${d.day}. all day`, d => `${d.taps} taps. your thumb would like a word`,
-  d => `your thumb has walked about ${d.walk}. it did not get anywhere`, d => `things bought: ${d.things}. things needed: 0`, d => `${d.game} players are talking about ${d.game}. somebody should stop them`, d => `if you liked ${d.game}, you are still here`, d => `now trending: ${d.game}, your ${d.game}, only your ${d.game}`,
-  d => `person plays ${d.game} on ${d.day}, survives`, d => `${d.day}'s forecast: ${d.game}, clearing later. it will not clear later`, d => `at ${d.clock} everybody else was doing something. so were you, technically`, d => `witnesses saw you playing ${d.game}`, d => `your ${d.day} self would like to speak to your ${d.day} evening self`,
-  d => `${d.taps} taps and not one of them was knocking`, d => `you own ${d.things} things. they own ${d.time} of you`, d => `the clock says ${d.clock}. the clock is not angry, just disappointed`,
+  d => `you have been here ${d.time}. it felt like a minute`, d => `${d.time}. in that time a snail could have reached you`, d => `wait it's ${d.clock}?`, d => `it is ${d.day}. all day`, d => `neighbor downstairs reports ${d.taps} taps`,
+  d => `all that tapping adds up to about ${d.walk} on the odometer`, d => `things bought: ${d.things}. things needed: 0`, d => `${d.game} forum splits over whether to allow pictures of ${d.game}`, d => `if you liked ${d.game}, you are still here`, d => `now trending: ${d.game}, your ${d.game}, only your ${d.game}`,
+  d => `person plays ${d.game} on ${d.day}, survives`, d => `${d.day}'s forecast calls for scattered games of ${d.game} at work`, d => `at ${d.clock} everybody else was doing something. so were you, technically`, d => `witnesses saw you playing ${d.game}`, d => `${d.day} plans pushed back to late ${d.day} at the earliest`,
+  d => `${d.taps} taps and not one of them was knocking`, d => `you own ${d.things} things. they own ${d.time} of you`, d => `${d.clock} already? i gotta go move my car`,
 ];
 
 // ---- what the line under the score mutters when it has nothing to say ----
@@ -280,7 +280,7 @@ wasn't there laundry
 ok but watch this next one
 you hold your phone weird
 my cousin got way higher than this
-you're doing that thing with your tongue
+did you feed the fish or did i
 you said five minutes and i believed you
 if anybody asks, you're checking email
 you've got the volume up, right
@@ -290,38 +290,38 @@ you should see the guy before you
 hang on, my phone's ringing
 you want anything while i'm up
 this is fine
-take your time. somebody has to
+take your time. i'm hourly
 go on
 you were going to do something
-nobody is keeping score. well
+you counting these too
 do you hear that? me neither
 you can look up now. or not
 is it warm in here or is it the phone
 that one was good
-there is no wrong way to do this. there is barely a way
+aunt jo plays with a pen from the bank
 you are doing it
-the other game is wondering where you are
+check the crops in your other game
 one more. then one more
 what were we doing
 do not mind me
 i am just a line of text
-i have been a line of text for a long time
+i was here when it was a single digit
 it is quiet up here
-the button never calls
-somebody should water something
+landline's ringing
+how'd the interview go?
 blink
 sit up a bit. that is better
 your other hand is bored
 the kettle has finished
-we should do this more often. than what
+we should start a league at work
 if this were a job you would complain
 hold on. no, carry on
 i forgot what i was going to say
 i was going to say something helpful
 i am in your peripheral vision
 you do not have to read all of these
-there are more. there are so many more
-that was a different one, was it not
+i typed these on the bus to cleveland
+didn't we just have this one
 i am paid by the word
 word
 this space for rent
@@ -337,18 +337,18 @@ i peaked three lines ago
 a small round of applause
 the applause was a recording
 almost
-not long now. for what, i could not say
+bet you can do this with a mitten on
 you blinked. it was a good one too
 you are somebody's screen time
 if found, return to the button
 please hold. i mean the phone
 a watched number never boils
-the early thumb gets the worm. nobody asked the worm
+if you're up this early you can feed the dog
 measure twice, tap forever
-rome was not built in a day. they were on their phones
+i could've had the shed painted by now
 a tap in the hand
-all work and no play. where did you find work
-that is what she said. she was talking about something else
+boss walked by and i opened the calculator
+mom texted "well?" which thing does she mean
 you miss every shot you do not take, and some that you do
 tomorrow is another button
 i think, therefore i am a line of text
@@ -360,15 +360,15 @@ my nephew's really good at this
 did it just get bigger
 try doing it with your nose
 don't let it get in your head
-the button does not mind
+it's got a good click
 it has never once pressed back
-think of the button. it is thinking of you
+put a towel under it, the baby just went down
 you have found the spot
-that is the whole game. it is all like this
+took my kid a week to teach me this
 it is round so that it has nowhere to hide
 other buttons do things
-somewhere there is a wire. it goes nowhere
-there is nothing behind the button. we looked
+got the wiring out of an old doorbell
+i think mine had a spring in it
 your finger knows the way`,
   beat: `drummer's mom is getting him at nine so let's go
 these guys played my cousin's wedding
@@ -376,13 +376,13 @@ who brought a cowbell
 the guy next door is banging on the wall, kind of on time
 they only know the one song so make it last
 the drummer is a spreadsheet
-nobody is dancing. that is not your fault
-play the hits. do not hit the plays
+all the dads are standing by the chips
+do you guys do weddings?
 the keytar is under the stairs
 your neighbors know this one now
-this one goes out to nobody in particular
+this one's for the guy towing our van
 the band would like to be paid in circles
-it is not the notes. it is the notes you missed
+start over. i came in on the cough
 shoulder pads recommended
 the fog machine was a kettle`,
   catch: `reply all. always reply all
@@ -395,11 +395,11 @@ let us circle back to the square
 this could have been an email
 somebody has microwaved fish
 who keeps printing in color
-please update your out of office. you are in the office
-going forward, please stop going forward
-friday is a state of mind. it is not your state
-the plant is plastic. it has been promoted
-your lunch had a name on it. so does the thief`,
+please take "at the lake" out of your email signature
+can we expense the other pizza?
+whoever put in for friday, get in line
+i've been watering a fake fern since june
+somebody ate my lunch around the sticky note`,
   mine: `you called before you dug, right?
 my uncle had a drill like this. ask him about the garage
 found somebody's retainer
@@ -410,10 +410,10 @@ hole sweet hole
 nobody has asked what you will do with the hole
 the rocks were here first
 dig in. it is getting cold
-it is what is on the inside that is heavier
+that's gravel, you can tell by the crunch
 the canary has gone part time
-you are the deepest person in the room
-bedrock is just a rock with ambition
+do you get radio this far down?
+we charge extra if we hit a patio
 you left the light on up there
 soil yourself`,
   flap: `who puts a bush up there
@@ -427,9 +427,9 @@ flying is just falling with ideas
 gravity sends its regards
 the gardener has given up
 you were a button this morning
-do not look down. do not look up. the gap is in the middle
-birds make this look easy. birds have practiced
-that bush came out of nowhere. it came from the right
+pretty sure you can get a ticket for flying that low
+i'd like to see a goose do this sideways
+i had a clear shot till you said "easy"
 wings by a company that also makes chairs`,
   stack: `inspector's coming Thursday, everybody act normal
 does that look straight to you
@@ -439,12 +439,12 @@ who has the level
 if it leans toward the bank we're fine
 the tenants would like to know about the wobble
 nobody lives above the wobble
-the lift stops at every opinion
-architects hate this. and you
+elevator's a rope for now
+how much to fix the lean?
 it is leaning into it
 the penthouse is wherever you stop
-planning permission is still in the post
-the ground floor misses you
+permit's in the glove box somewhere
+i can see the pool now
 top heavy, like most stories
 just paint over it`,
   slice: `put a towel down
@@ -459,7 +459,7 @@ you cannot un-melon a melon
 this is how smoothies begin
 the bomb is technically a berry
 the kiwi was two days from retirement
-a knife, a dream, a sticky floor
+juice on the ceiling fan again
 lemon: aid
 five a day. this is a tuesday's worth in a second`,
   pins: `dude just move over
@@ -470,13 +470,13 @@ try not to cook him this time
 the king could simply stand up
 there is a door. he has not noticed
 why is the lava in the house
-nobody designs a house like this. somebody designed a house like this
+realtor called this an open floor plan. nice light
 the treasure is from a previous king
-he has been in there since the advert
-in the advert you lose on purpose
-wrong pin. or was it. it was
+he's still here from the last ad
+guy in the ad blew it on purpose
+oh man. rewind it
 the king has a cousin in the next game
-pull yourself together. then pull the pin`,
+i'm gonna try it with a coat hanger`,
   merge: `that's gonna be a problem later
 i would've gone left
 you had it and then you got cute
@@ -484,12 +484,12 @@ just need one more 8, isn't that always how it goes
 my aunt plays this in church
 beige is a feeling
 the tiles go home at night and are all the same size
-do not look at the corner. it can feel you looking
+fixed the corner. now where's that other 4
 this is accounting with a swipe
-one of these tiles is not like the others. it soon will be
+see that pair way out in different zip codes
 nobody has ever stopped at the goal
 there was a plan. it was in the corner
-together they are more. apart they are in the way
+where'd the other 8 go? i had two
 it is all adding up, unfortunately
 shuffle quietly. the big one is asleep`,
   clans: `the archers want Friday off
@@ -499,12 +499,12 @@ dave's got a coupon for cannons
 somebody go wake up the giant
 dave is still talking about his walls
 the troops have asked what the war is about
-every builder is having lunch. it is always lunch
-your village was twinned with a car park
+check the taco truck for your builders
+our sister city's a parking lot
 they knocked. with cannons
 a wall is a door with commitment issues
-the hall would like to be a town. one day
-nobody in the clan has met. it is going well
+we hold town meetings in a tent
+who let the bowling team in here?
 you can pay to finish early, like most things
 peace was considered, briefly, on a wednesday`,
   hole: `there goes the Hendersons' car
@@ -512,14 +512,14 @@ watch it, that's a rental
 did you just eat a mailbox, that's federal
 the bench was dedicated to a guy
 city says they'll have a cone out by Monday
-a hole is a thing made of not
-the bench had plans
+my taxes paid for that
+we met on that bench
 the town has asked for a smaller hole
 it is what it eats
 the hole is half full
-you cannot fill a hole with things. you are trying though
+at what point do we call the county?
 property prices are falling. in
-the lamp post saw everything
+my lost cat sign was on that
 insurance calls this an act of you
 where does it go? we do not ask the hole`,
   bridge: `left. no. yeah, left
@@ -528,14 +528,14 @@ half these guys came for the lunch
 we should've taken the ferry
 i can't do times tables with you yelling
 nobody has asked what is on the other side
-the gate said more. so you went through the gate
+got separated from my group at the plus sign
 the bridge is very long. the river is very small
 the monsters just wanted to cross
-in the advert there is a crying woman. we do not know why
-the left gate was better. it is always the left gate
+why's there a lady crying in the ad for this
+you yelled left and pointed right
 they signed up for the uniform
 troop morale: there is no word for it
-somebody built these numbers and stood them in the road
+which county keeps putting up the math signs
 the engineer says it holds nine. good luck`,
   pills: `have you been taking these with food
 insurance only covers the blue ones
@@ -548,39 +548,39 @@ read the leaflet. it is mostly folding
 the doctor is not that kind of doctor
 side effects include sides
 shake well. now put the bottle down
-laughter is the second best medicine. this is third
+i went to school with the guy who draws the germs
 the germs are dancing. nobody has told them
 keep out of reach of children. and of the doctor
-half red, half blue, fully qualified`,
+comes in cherry and blue`,
   blocks: `if i see one more S
 put it on its side. no, the other side
 this is me packing the car for vacation
 that'd fit if you'd listened to me
 long one's coming, i can feel it
 the long one is stuck in traffic
-the square one is doing its best
+trade you two Ls for a square
 you left a gap. everybody saw the gap
 it disappears when it is perfect. do not read into that
-your errors pile up. your achievements vanish
+put a magazine under the low side
 nobody ordered the zigzag
 that one also comes facing the wrong way
-moving house has never been like this. it has always been like this
+my dad took the door off to get a couch in and now we have a curtain
 the long one was right behind this one, honestly
-fits like a glove. a glove made of corners`,
+you could fit a ski in there`,
   snake: `my dad's record on this was 212 and we heard about it
 you're gonna hit yourself
 the battery's still at two bars
 turn turn turn turn
 i used to play this under the desk in math
 you are your own worst wall
-the tail does not know where the head is going. neither does the head
+i swear i saw a kid do a whole lap inside his own tail
 batteries lasted a week then. so did we
-there is nothing outside the edge. there is a shirt pocket
-it is not a snake. it is a queue
+high score's in pen on the back of the bus seat
+looks like rush hour at the mall
 dinner has been one dot since the start
 ringtone sold separately
 you grew. that is the problem
-turn left. trust me. do not trust me
+left at the uh. too late
 in the old days you had to press things`,
   fling: `a little higher
 that's coming out of somebody's paycheck
@@ -591,10 +591,10 @@ the pigs had permission for that
 the birds are angry about the parking
 one of them was asleep
 the sling was a wishing tree
-nobody packed a parachute. they are birds
+wait do they even need the slingshot
 structural engineers hate this one
 pigs cannot fly. birds, briefly
-the plank had a family. of planks
+that was real cedar, man
 aim for the bit that looks smug
 it was a lovely tower. it was somebody's kitchen`,
   park: `come on back, come on back, whoa
@@ -604,13 +604,13 @@ you've got like a foot on this side
 the guy in the van is eating a whole rotisserie chicken
 everyone here is late
 the blue car has been here since the opening
-nobody indicates
+use a blinker
 the exit was moved. the sign was not
 the bus is not even a customer
 two spaces, one car, no shame
-the ticket machine only takes regret
-that scratch was there. it was all there
-the attendant is on lunch. it is a long lunch
+machine ate my parking stub
+i took a picture before i left it here
+booth guy's fishing in the drainage pond
 somebody has left a note. it says "ok"`,
   pinball: `it's all in the hips
 my uncle could do this for two hours on one quarter
@@ -628,12 +628,12 @@ yeah it does that
 so you just let it go right down the middle, ok`,
   wheels: `did you sign the thing
 that's not where the brakes go
-put it on ice. no, the arm
+call the rental place
 the piano was here first
-you can walk that off, use the other one
-my cousin did this at the Kroger on Fifth
+did the cart make it
+my cousin did this in the mall food court
 who's leaving all these rakes
-the doctor says he's got a drawer full of yours
+they keep a stack of claim forms just for you
 does it hurt when you do that? then yeah
 they're gonna ask if you were wearing a helmet
 it pulls to the left. everything on it pulls to the left
@@ -651,7 +651,7 @@ rock of ages: about four billion
 the collar is for posture
 nobody told the drummer they were surrounded
 this venue used to be a chessboard
-the hair is load bearing
+unplug the blow dryer
 that riff was three notes and a grudge
 rolling stones gather no hair
 they were cool before they were rocks`,
@@ -662,14 +662,14 @@ there's one stuck to your sleeve
 my dentist drives a boat because of this game
 the sweets are not for eating
 three is company. four explodes
-the jelly has a law degree
-your teeth can hear this
+i miss the banana ones
+tastes like the wrapper
 no lives were lost. they are sold separately
-divine. juicy. adequate
-the candy would like to speak to whoever keeps moving it
+ooh the peach rings
+can i buy these loose? i only like the reds
 sugar is a feeling and then a different feeling
-one move left. it is not that one
-it matched itself. you just stood there`,
+hey i was saving that one
+total accident, can you do it again`,
 }).map(([k, t]) => [k, list(t)]));
 
 // ---- printed up the edges of the screen, like the side of a box ----
@@ -678,28 +678,28 @@ export const EDGE = Object.fromEntries(Object.entries({
 PRESS HERE · NOT HERE · THERE YOU GO
 MODEL B · SEE ALSO: MODEL A, THE SAME BUT EARLIER
 TESTED ON THUMBS · THE THUMBS WERE FINE
-MAY CONTAIN CRUMBS · MAY BE CRUMBS
+CHECK FOR CRUMBS UNDER RIM
 WARRANTY VOID IF PRESSED
 IF THIS LABEL IS MISSING, PLEASE READ THE LABEL
 CHOCOLATE IS LOAD BEARING`,
   beat: `SIDE A · THE OTHER SIDE IS ALSO SIDE A
-STEREO · WHERE AVAILABLE · IT IS NOT
+STEREO IF YOU HAVE THE RED CABLE
 BE KIND, REWIND · REWIND, BE KIND
 DO NOT TOUCH THE GRID · THE GRID IS WET
 TRACKING ▪▪▪▪▪▫▫ ADJUST YOUR MEMORIES
-PLAY LOUD · OR QUIETLY · WE CANNOT CHECK
+KEEP VOLUME BELOW 6 AFTER DAD GETS HOME
 SYNTHESIZED IN THE EIGHTIES FROM REAL EIGHTIES
 THIS SUNSET DOES NOT SET`,
   catch: `FORM 27B · SEE FORM 27A · THERE IS NO FORM 27A
-THIS CELL IS WATCHING ITS FIGURE
+CELL B6 LOCKED BY BRENDA
 DO NOT FEED THE PRINTER
 PAGE 1 OF · CONTINUED ON PAGE 1
 CONFIDENTIAL · LEFT ON THE TRAIN
 SAVED AS FINAL_FINAL_2_USE_THIS_ONE
 BLAME COPIED TO CLIPBOARD
 WORKS ON MY MACHINE`,
-  mine: `DOWN ↓ · ALSO DOWN ↓ · YOU GET IT ↓
-HARD HATS MUST BE WORN · THIS ONE IS VERY WORN
+  mine: `BUCKET DOWN ↓ · SEND BACK EMPTY
+HARD HATS ON RACK · BLUE ONE'S GOT WASPS
 CAUTION: FALLING PRICES
 YOU ARE HERE · NOW YOU ARE HERE
 SEAM: SEEMS FINE
@@ -716,32 +716,32 @@ YOUR NEAREST EXIT IS BEHIND YOU, AND A BUSH
 CABIN CREW, DOORS TO WHATEVER`,
   stack: `FLOOR PLAN: FLOOR, THEN FLOOR
 MAXIMUM OCCUPANCY: OPTIMISTIC
-STRUCTURALLY, LET US NOT TALK ABOUT IT
+PERMIT TAPED TO ORIGINAL FIRST FLOOR
 SEA VIEW · SEE VIEW · SEE? VIEW
-CLOUDS AT EYE LEVEL · LEVEL AT CLOUD LEVEL
-ARTIST'S IMPRESSION · THE ARTIST WAS NOT IMPRESSED
+ROOFTOP POOL CLOSED DURING MIGRATION
+ARTIST'S RENDERING · TREES ADDED TO HIDE CRACK
 SCAFFOLDING BY A FRIEND
 STAIRS CLOSED · PLEASE USE THE EDGE`,
   slice: `KEEP REFRIGERATED · OR AT LEAST IN ONE PIECE
 RIPE AND READY · NOW LESS SO
 ORGANIC · WAS ORGANIC · IS JUICE
 SHARP SIDE TOWARDS FRUIT
-NOT A TOY · NOT A FRUIT · NOT A BOMB (CHECK)
+CHECK ALL MELONS FOR LIT FUSES
 PEEL HERE →
 WASH BEFORE EATING · DUCK BEFORE WASHING
 BEST BEFORE: YOU GOT HERE`,
   pins: `LOAD BEARING PIN · DO NOT PULL · GO ON THEN
-LAVA IS HOT · GOLD IS HEAVY · HE IS NEITHER
+KING MUST REMAIN UPRIGHT IN TRANSIT
 RESCUE TIME MAY VARY
 DOOR SOLD SEPARATELY
 ACTUAL GAMEPLAY · WE CHECKED TWICE
 LANDSCAPING BY THE SAME PEOPLE AS THE BUSHES
 IN CASE OF LAVA, LEAVE
 CASTLE RATED: E, FOR ENERGY`,
-  merge: `COLOR: OATMEAL · ALSO: BISCUIT · ALSO: SAND
+  merge: `SAMPLE COLOR · LANDLORD TAN
 BEIGE 1 OF 14
 SLIDES BOTH WAYS · REGRETS IN ONE
-KEEP BIG ONES IN THE CORNER · THEY KNOW WHAT THEY DID
+KEEP BIG ONES IN THE CORNER · LEAVE ROOM FOR THE DOOR
 SUM PEOPLE HAVE ALL THE LUCK
 STACK FLAT · DO NOT BEND · DO NOT CARRY THE ONE
 CONTAINS: POWERS, OF TWO
@@ -756,17 +756,17 @@ BUILDER AT LUNCH · BACK IN 3 D 14 H
 TREASURY → · FORGET YOU SAW THIS SIGN`,
   hole: `WARNING: ABSENCE OF GROUND
 MIND THE. OH
-CONTENTS: BENCH, BENCH, HYDRANT, REGRET
+NO DUMPING · WE CAN SEE YOUR PLATES
 HOLE IN PROGRESS
 FITS MOST TOWNS
 DEPTH: YES
-TOWN TWINNED WITH A LARGER HOLE
+FUTURE SITE OF MUNICIPAL POND
 IF YOU CAN READ THIS YOU ARE TOO CLOSE`,
   bridge: `WEIGHT LIMIT: HOPE
 GATES MAY DIVIDE YOU · IN A MATHEMATICAL WAY
 KEEP LEFT · UNLESS RIGHT IS BETTER
 NO FISHING
-RECRUITS WANTED · RECRUITS FOUND · RECRUITS LOST
+ENLIST TODAY FOR A FREE RIDE OUT OF TOWN
 THE OTHER SIDE →→→ (ANY MINUTE)
 TOLL: EVERYBODY
 SKIPPABLE AFTER NEVER`,
@@ -776,16 +776,16 @@ CHILDPROOF · ADULTPROOF · THE CAT CAN DO IT
 ACTIVE INGREDIENT: SITTING STILL
 IF SYMPTOMS PERSIST, ADMIRE THEM
 DOCTOR'S HANDWRITING: ~~~~~~
-DO NOT OPERATE HEAVY MACHINERY · THIS IS LIGHT MACHINERY
+MAY CAUSE DROWSINESS DURING THE INSTRUCTIONAL VIDEO
 SHAKE THE BOTTLE, NOT THE PHONE`,
   blocks: `THIS END UP · NO, ROTATE IT
 LONG ONE: OUT FOR DELIVERY
 STACK NEATLY · VANISH QUIETLY
 HANDLE WITH CARE · DROP FROM GREAT HEIGHT
 FLAT PACK · ONE PIECE LEFT OVER
-GAP IN ROW 3 · WE ARE NOT ANGRY
+GAP IN ROW 3 · USE PLYWOOD
 FOLK MUSIC MAY OCCUR
-CORNERS: 4 · FEELINGS ABOUT CORNERS: MANY`,
+ALLOW EXTRA ROOM FOR THE LITTLE L PART`,
   snake: `SIGNAL ▂▄▆ · NO ONE TO CALL
 LCD · LIQUID CRYSTAL DINNER
 KEYPAD LOCKED · PRESS * TO REMEMBER
@@ -798,7 +798,7 @@ NO SIM · NO SALAD`,
 OBJECTS IN SLING ARE CLOSER TO ANGRY
 PIG PROPERTY · KEEP OFF · PLEASE
 ELASTIC, FANTASTIC
-CLEARED FOR TAKE OFF · NOTHING WAS SAID ABOUT LANDING
+NO LANDINGS ON THE NEW ROOF TILL MONDAY
 BUILDING CODE: ____
 RETURN BIRD TO SENDER
 FEATHERWEIGHT DIVISION`,
@@ -806,10 +806,10 @@ FEATHERWEIGHT DIVISION`,
 COMPACT CARS ONLY · AND ONE BUS
 VEHICLES LEFT AT OWNER'S LEFT
 LEVEL 3 · OR WAS IT 4
-PAY HERE · PAY THERE · YOU WILL PAY
+PAY INSIDE · SLOT FULL OF DIMES
 YOU PARKED IN THE GREEN ZONE. THEY ARE ALL GREEN
 EXIT ← · EXIT → · GOOD LUCK
-HEIGHT LIMIT: LOW · STANDARDS: ALSO`,
+HEIGHT LIMIT MARKED BY SCRAPES`,
   pinball: `1 PLAY 25¢ · 1 PLAY 25¢ · THE SIGN IS ALSO 25¢
 NO DRINKS ON THE GLASS · THAT MEANS YOU, DALE
 SPECIAL WHEN LIT · NOTHING'S LIT
@@ -819,7 +819,7 @@ OUT OF ORDER (LEFT SIDE ONLY)
 DO NOT TILT · DO NOT LEAN · DO NOT ASK
 HIGH SCORE: MOM`,
   wheels: `RETURN CARTS TO CORRAL
-NOT A STREET VEHICLE · NOT REALLY A VEHICLE
+FOUND IN CREEK BEHIND GROCERY STORE
 THIS SPACE FOR DOCTOR'S NOTES
 WET FLOOR · DRY FLOOR · NO FLOOR
 IN CASE OF PIANO, LOOK DOWN
@@ -837,7 +837,7 @@ SOUNDCHECK: ROCK SOLID
   `,
   match: `SUGAR: SOME · SUGAR: MORE
 UNWRAP BEFORE LIFTING
-MAY CONTAIN NUTS · THE NUTS ARE FROM MARKETING
+CANDY ON FLOOR MUST BE RUNG UP AS BULK
 OUT OF LIVES? TRY LIVING
 100% OF YOUR DAILY SOMETHING
 COLOR IS A FLAVOR
@@ -869,15 +869,15 @@ holds up great if you don't lean on it
 "it's fine"
 smells faintly of a different shop
 one careful owner, several careless ones
-returned twice. not its fault
-staff pick. the staff is one man
-ask about our other ones. there are none
+same guy brought it back twice
+voted best one by night shift
+ask for the one in the window
 last one, says the sign, every day
-customers also bought regret
-handmade by a machine called hans
-slightly foxed. the fox has been spoken to
+often bought with duct tape
+stitched in study hall
+little scuff where the sticker was
 allow six weeks to notice
-do not store near other purchases, they talk
+keep away from that heater by the door
 tested in a room
 dry clean only, if at all
 fell off the back of a better shop
@@ -885,7 +885,7 @@ looks bigger at home
 you break it, it was like that
 as recommended by the person selling it
 instructions in a language you nearly know
-some assembly. some disassembly. some crying
+assembly took me one whole ball game
 not suitable for bath time
 won second place in a contest of two
 washes off
@@ -896,95 +896,95 @@ gluten: unsure
 hypoallergenic, hyperexpensive
 fits all sizes badly
 the box is worth more
-keep the receipt. keep it safe. frame it
+save receipt for tax guy
 do not tell the others what you paid
 in stock, in shock
 imported from the next aisle
 exported back
-wipe with a damp opinion
-batteries included, but not in the price, or the box
-goes with everything you do not have
+hose it off outside
+takes six batteries if you want the clock to work
+goes with the plaid one i guess
 this side towards customer
 please do not lick
 somebody licked it
 guaranteed until the door
-no returns. no beginnings, either
-limited edition, unlimited copies
+returns go in the red bin
+limited edition, pallet 8 of 50
 vintage, as of this morning
-pre-loved, post-liked
+pre-loved, still damp
 was behind the counter for a reason
 mild, for its age
-not as described, but nicely described
-do not press the button on the back. there is no button on the back
-hold for three seconds. good. nothing
+i got the picture off my brother's phone
+that square's where the demo button used to be
+takes a few tries. get jan
 the manual is a drawing of a man shrugging
 made from 40% recycled ideas
 as advertised, where you were not looking
 two for the price of three
 this tag costs extra
 tag not included
-remove tag before use. then you will never know
+still got the school auction tag
 the other tag had the warning on it
 serving size: all of it
-you had one of these as a child. you did not
+my dentist had these in the prize box
 stackable, regrettable
 quiet setting: loud
-may be smaller than the feeling
-eats batteries. literally. supervise it
+shown next to a tiny chair
+goes through a pack of AAs by lunch
 now with a hole for hanging
 award pending
 award denied
-rated by nine in ten. we lost the tenth
+rated 4 stars by the bowling team
 improves with neglect
 this one winked
 hums at night
 arrives before you ordered it
-do not google it
-please return to shelf in same mood
+don't look it up
+please return to aisle 3
 "nice". a customer
 "it came in a box". another customer
-"my husband found it. now he is happy and i am alone"
+"my husband took it to work. they all want one"
 "3 stars bc the box was wet"
-"arrived. so did winter"
+"ordered back in july"
 "got this for my brother in law, he hasn't said anything"
-"it does what it says. it does not say much"
-"smaller than my last one, and my last one was imaginary"
+"can u hear that hum in my video?"
+"for scale that's one of the tiny soda cans"
 "i showed it to the dog. the dog left"
-"would buy again. did. cannot stop"
-manager's special. he is very special
+"third one this year lol"
+manager's special, initials required
 priced to move. it has not moved
-moved once, when nobody was looking
+look what turned up behind the tree
 goes off in march
-stock photo. actual item is also a stock photo
+photo taken before the flood
 approved by a board. of wood
-soft launch. firm landing
+first prize at bingo
 the good kind
 the other kind
-shown here twice its usual importance
+enlarged so you can see the stitching
 packed by number 7. number 7 is no longer with us
 packed by number 8. be careful
 ages 3 to 3 and a half
 wear eye protection near the price
-all sales are final, like autumn
-half off. the other half is on
+final sale per note on fridge
+half off sign is for the bin
 not haunted (anymore)
 not haunted (yet)
-do not shake. it is shaking already
-free gift with purchase. the gift is the purchase
+quit shaking the display
+tote belongs to cashier, sorry
 seen through a window by a duke
 buying this supports the shelf
-as light as something heavier
+lighter than a gallon of milk
 matching set of one
-unlock its full potential by lowering yours
-contains real pieces of itself
-smells like a new car. a small, sad car
-sold as seen. please stop seeing it
+turn it sideways to get it in the door
+real wood under all that tape
+new car smell from the ride over
+as is, i wrote it on both sides
 discontinued, then continued out of spite
 best kept in the drawer. you know the drawer
 allergy advice: do not have one
-has been in a film. as a chair
-the cheaper one is sold out. it was always sold out
-yes, that is the price. we checked. we laughed
+was in the school play
+cheaper ones went to the church raffle
+yes that's a decimal. i had to call about it
 `);
 
 // Things that are really people get these as well. Most of the ones above are funnier on an intern ("somebody licked it"), but not
@@ -1016,28 +1016,28 @@ left early to beat the traffic
 // ---- the terms at the bottom of things ----
 export const TERMS = list(`
 by scrolling this far you have agreed to scroll this far.
-the shop accepts no responsibility. it was offered some once and did not like it.
+the shop accepts no responsibility for purchases made by a kid in the cart.
 all prices include tax, and in some cases are entirely tax.
 "free" is a registered trademark and does not mean anything.
-goods may differ from pictures. pictures may differ from each other. we may differ.
+photos taken with studio lighting and a much nicer model.
 in the event of a dispute, both parties will go quiet and look at their phones.
-no purchase necessary. no purchase has ever been necessary.
+no purchase necessary to use the pencil on a string.
 void where prohibited, prohibited where void, avoid where possible.
-items left in the basket overnight will have formed opinions.
-the word "limited" is used without limit.
-your statutory rights are not affected. they are just a bit sad.
-please ask before touching the assistant. there is no assistant.
+carts left overnight will be used for the morning donut run.
+limit one per trip to the car.
+for a copy of your rights ask for the blue binder at returns.
+please ring bell for assistance even if you can see us.
 we reserve the right to reserve the right to a table for two.
 offer ends when you stop looking at it.
 refunds are given in the form of a thoughtful nod.
 small print may contain smaller print. ·····
-if you can read this you do not need glasses. if you cannot, you will not know that.
+large print edition available on twelve separate sheets of legal paper.
 the customer is always right there.
 complaints should be written on the back of a very large banknote.
 this establishment is monitored by a drawing of a camera.
 delivery is free. leaving is extra.
 nothing in this paragraph is legally binding, apart from one word, and we will not say which.
-smart casual. no trainers. no trainees.
+shirts required for video returns.
 the management is a cat. the cat is in a meeting.
 we value your privacy at about four.
 these terms replace the earlier terms, which were better.
@@ -1045,20 +1045,20 @@ section 9 has been removed following section 8.
 "up to 90% off" includes 0%.
 do not remove this paragraph. it is holding up the shop.
 shoplifters will be asked how they did it.
-opening hours: open. closing hours: also open.
+closing time varies with bus schedule.
 we have read these terms and we would not agree to them either.
 any resemblance to an actual shop is a compliment.
-stock levels are checked nightly by somebody who lies.
-gift wrapping is available. it costs more than the gift. it is nicer than the gift.
+inventory based on how heavy the cartons felt.
+gift wrap options include birthday and birthday turned inside out.
 you may bring a friend. the friend must also buy something.
-the exit is through the entrance, spiritually.
-in these terms "you" means you, "we" means us, and "it" is behind you.
+exit through gap in patio furniture.
+"store premises" includes the hot dog cart on alternate weekends.
 the last customer said this was the best paragraph.
-this sentence was added by a lawyer. this one was added by another lawyer.
-if no lawyer is available, one will be provided, and then what.
-bags for life. your life, not the bag's.
+handwritten additions to these terms are valid only in green crayon.
+arbitration will take place at a neutral food court.
+replacement bags require proof of bag.
 by law we must tell you that we must tell you.
-thank you for shopping with us. there was nowhere else. we made sure.
+thank you for shopping with us during the demolition.
 `);
 
 // ---- the phone inside your phone ----
@@ -1086,7 +1086,7 @@ elsewhere
 `);
 export const SCREEN = list(`
 always has been
-your 900 open tabs say hi
+900 tabs, 8 are maps
 there are dozens of us. dozens
 mom called twice
 your sister liked a photo from 2016
@@ -1099,26 +1099,26 @@ calendar says dentist, 20 minutes ago
 swipe left to swipe left
 storage almost full. of what
 last backup: a phase
-37 updates waiting. they brought chairs
+37 updates on coffee shop wifi
 your screen time was up last week. so was everything else
-do not disturb is on. it is for the phone
-software is up to date. hardware is seeing somebody
-face recognized. sorry
+do not disturb ends at the first spam call
+update complete, flashlight back on for some reason
+face unlock: try 6
 location: right where we left you
-low power mode: you, not the phone
+low power mode at 97% again
 alarm set for a time you will not like
-no new voicemail. nobody has left one since the voicemail age
-airplane mode has asked for a window seat
+new voicemail transcript: "hi it's me call me back it's me"
+airplane mode enabled from a bus
 reminder set: "do it". no further details
-drag an icon to move it. or drag yourself somewhere
-one app is using your location. it is not impressed
-your phone was picked up 212 times today. it is dizzy
-night mode: on. night: also on
+drag all 16 pizza apps into a folder called travel
+why does the flashlight need my address?
+212 pickups today including 40 to check the time
+night mode till 2 pm
 the cloud is raining. bring your photos in
 this wallpaper was hung by a professional
 keyboard changed to a language you had in school
-the phone is waterproof. do not tell the water
-accept all cookies. they had a long trip
+water detected in charging port and rice bag
+cookie settings saved on 612 sites
 bluetooth connected to "steve's boat"
 `);
 
@@ -1127,14 +1127,14 @@ export const CASE = list(`
 solar powered. at night it guesses
 MODEL UP-1 · MADE IN A HURRY
 if it shows less, turn it over
-scientific, in that we are not sure why
+scientific · includes a tiny 2 key
 do not drop. do not carry the one
 hello. now turn it upside down
 batteries: hope, AA
 approved for exams you have already passed
-property of maths. return to maths
+math dept · please return to 214
 the minus key is ornamental
-subtraction sold separately. subtraction sold out
+minus key sticks if you get syrup in it
 long division: we grew apart
 round numbers only. it is not judging
 tested to 11
@@ -1143,9 +1143,9 @@ export const FOOT = list(`
 Figures are unaudited. The auditor started tapping.
 Rounded to the nearest number that looked nice.
 Excludes sleep, meals and daylight, in line with the holder's own practice.
-The board met. It was a surfboard. It was a good meeting.
+The board met at the batting cages off Route 2.
 Growth is organic, in the sense that it is starting to smell.
-No analyst covers this number. One uncovered it, and apologized.
+Analysis provided by a guy who bought in at the peak.
 Assets include a button. Liabilities include the person pressing it.
 Forward-looking statements were made while looking down.
 The chart is drawn to the scale that suited it best.
@@ -1155,14 +1155,14 @@ The company cat holds a controlling interest, and a mouse.
 Previous statements said the same thing in a different font.
 Depreciation was considered and found to be rude.
 This document is worth exactly the paper it is not printed on.
-Goodwill is carried at cost. It cost nothing. There was none.
+Goodwill includes a $5 gift card for a closed restaurant.
 Cash flow: towards the shop.
 Results may be shared with shareholders, if we find any.
 The auditor would like it noted that it is late and they have a family.
-Synergies were expected. They called to say they are running behind.
+Anticipated savings were spent on the merger announcement.
 Your attention is held in trust. You may ask for it back in writing.
 All comparisons are with last time, and last time you also said that.
-A dividend was discussed. It was a short discussion.
+Dividends payable in leftover sandwich trays.
 The holder is reminded that they are holding a phone.
 `);
 
@@ -1199,12 +1199,12 @@ turn your phone sideways it's worse
 i sent this to my landlord by accident
 he said ok
 algorithm really thinks i'm 9
-the way i gasped. at nothing
+WAIT I KNOW THAT GARAGE
 who else is lying down
 it is 2am and i am a scientist now
 tell my family i was scrolling
-sound on. trust me. i have no sound
-i showed this to my boss. i am my boss
+omg this played on the store speakers
+how do i unsend this to payroll
 not me watching this twice
 me watching this twice
 came for the button stayed for the button
@@ -1214,33 +1214,33 @@ my therapist sent me this
 my therapist is in the comments
 hi it is your therapist
 petition to do it again
-i have never felt so nothing
+stuck on 99% since lunch
 can somebody explain it to my dad
 your dad here. what am i looking at
-the ending got me. there was no ending
+i'm on lap 6 where does it end
 i also choose this
 does it come in green
 i am in this video and i do not like it
-nobody: . me: also .
+is this extra credit
 like if you have hands
-do not like if you have hands. be free
-who gave this a thumbs up. was it a thumb
+how are yall getting the little badge
+is that a like from his landlord
 tag somebody who is a marble
 i paused it and now i am sad
 recipe?
-i skipped class for this. i am the teacher
+i'm putting this on the quiz monday
 the lore goes so deep
 this comment was better in the original
 is it over
 it is never over
-underrated. no wait. rated
+4 views and i'm 3 of em
 i tried this at home and now we rent
 first. i know. let me have this
 2nd, but emotionally first
 edit: thanks for the like
 edit: who took the like back
 pov: it is your lunch break. in 2019
-my screen is wet. it is me
+HOW OLD IS THIS CLIP
 sir this is a feed
 brb. i will not be back
 ok back
@@ -1251,7 +1251,7 @@ i used to be a person
 the algorithm knows about my divorce
 i do not have a divorce
 now i do
-sending this to the group chat. it is just me
+do NOT put this in the family chat
 scrolling back up to feel that again
 the silence after. chills
 `);
@@ -1287,12 +1287,12 @@ jiggling the handle
 warming up the electricity
 asking nicely
 finding a chair for the data
-teaching the bar to go right
+using the upstairs outlet
 untangling
 reading you the terms, silently
 pretending to connect
 waiting for the other one
-polishing the ones, buffing the zeros
+turning off the porch cam for speed
 looking busy
 checking under the cushions
 loading a smaller bar
@@ -1322,8 +1322,8 @@ steve | anybody know about boats
 steve | it's kinda low in the water
 quiet_susan | i did the raid already, hope that's ok
 your_dentist | you're 20 minutes late
-dave (47) | the walls are at level 9 now. i am at level 9 now
-dave (47) | does anyone want a wall. i have a spare wall
+dave (47) | walls are at 9. swing by after work if you want
+dave (47) | anyone need a wall? measured from the wrong end
 dave (47) | my wife is the leader of a rival clan. dinner is tense
 kevin2 | kevin3 took my name
 kevin3 | he had it first but i had it better
@@ -1335,10 +1335,10 @@ linda | i pressed attack. i was looking for my photos
 linda | i won?? who are these people
 your_dentist | i can see you eating that
 your_dentist | see you never, apparently
-NumberLord | i do not lose. i collect lessons
-NumberLord | i have collected nine lessons today
-user_48213 | what a normal day to have skin
-definitely_real_player | i also have a birthday. it is in june. or another one
+NumberLord | losses in preseason don't count
+NumberLord | wait who decides when preseason ends?
+user_48213 | i too have a dog in a yard
+definitely_real_player | my birthday is june 1 like it says in the example
 xX_number_Xx | this is my last message
 xX_number_Xx | ok this one
 greg from work | saw you online. saw you in the meeting too
@@ -1346,15 +1346,15 @@ greg from work | the report was due in the other village
 mom?? | how do i make the capitals stop
 mom?? | WHO IS KEVIN
 mom?? | i have joined another clan. they eat dinner together
-a normal human | i went to the outside. it was the same as described
-a normal human | does anybody else have knees
+a normal human | passed the bicycle test. missed a bus
+a normal human | which car do i click on
 Sir Digits | hold the gate
 Sir Digits | which gate
 Sir Digits | i was holding a different gate
 [name] | thank you for your purchase of [item]. sorry for your loss
 last_seen_today | i was only here to turn off notifications
 a catapult | throwing this out there
-wall #14 | nobody ever asks how the wall is
+wall #14 | dave you spelled "defense" wrong
 the_other_clan | wrong chat
 the_other_clan | please ignore the map we just posted
 quiet_susan | .
@@ -1445,7 +1445,7 @@ girl by the window has been writing the same page since 2017
 local radio plays beats to relax to, one listener finally does
 overdue book returned after 31 years, he hadn't finished it
 rain expected on the window, not much anywhere else
-cocoa shop confirms the small one is just the medium in a worse mood
+cocoa stand charging extra for handles
 grandpa's cardigan unravels at lunch, soup in every pocket
 group project handed in, carlos did all of it
 flash cards found in a coat, still knows the capital of peru
@@ -1513,22 +1513,22 @@ waiting for player two
 now you're playing with thumbs
 `), pills: ["inventory full on level N", "stage N clear"], hint: {"pills": "drag to move, tap to turn, swipe down. do not mix potions", "park": "tap a controller. it goes where the cord isn't", "flap": "tap to flap. one life", "pins": "pull the pins. coins good, lava bad", "bridge": "slide to steer. here come the invaders", "hole": "drag anywhere. eat the small sprites first"} },
   biz: { car: 'chair', news: list(`
-meeting could have been an email, email could have been nothing
+meeting on shorter meetings to run through lunch
 printer on 3 is jammed, has been since we moved in
 reply-all incident enters second day, someone in denmark asks to be removed
 synergy up 4 percent, still not clear what it was before
 fridge note escalates, now has bullet points
 birthday cake in the kitchen, whose birthday not confirmed
-staff asked to bring their whole selves to work, hr would like some of them back
+hr asks whoever listed the copier as a dependent to come upstairs
 man says let's circle back, circles back, everyone's gone home
 file named final_v2_REAL_final opened, it's the first one
 the stapler on desk 9 is spoken for
 parking space reorganized, now smaller and further
-team building day cancelled, morale leaps
+team building day canceled by popular vote
 `), mutter: list(`
 per my last tap
 just circling back on the number
-let's take this offline, said the phone
+sorry my headset's paired to the tv
 i'll be out of office until i feel better about it
 can everyone see my screen
 you're on mute. no, now you're not. now you are
@@ -1540,7 +1540,7 @@ please find attached. there's nothing attached
 does anyone have the thing that goes in the other thing
 `), screen: list(`
 you have 1 meeting about meetings
-your password expires today. it must include a feeling
+password expires during today's presentation
 47 unread. 46 are the same one
 low toner, high hopes
 `), loads: list(`
@@ -1580,7 +1580,7 @@ my hair needs its own seat belt
 it is 12:00. it's been 12:00 since the power cut
 your mixtape has reached the sad part
 please hold the antenna like that. don't move
-one new message on the machine. it's the machine
+new message: "hang on i got the machine"
 `), loads: list(`
 rewinding
 adjusting the tracking
@@ -1646,7 +1646,7 @@ wait for it. wait for it. keep waiting
 hydrate, then tap
 my watch says i walked 31 miles in a square
 who's got the tent poles
-i can't feel my feet but they're having a great time
+i've got a shoe if anyone's missing a left
 what? no, i said i like your hat
 we'll meet at the flag, he said, about a field of flags
 one more and then noodles
@@ -1682,7 +1682,7 @@ what does it make you feel. tired. good, write that down
 it's untitled. that's the title
 i could've done that, but i didn't, and that's six million
 please don't lick the exhibits
-it's mixed media: the media was fighting
+i used that glue in kindergarten
 the eyes follow you. so does the guard
 it's not finished, it's abandoned, there's a grant for that
 i preferred his early number
@@ -1691,9 +1691,9 @@ stand further back. more. now you're in the cafe
 the frame was more expensive
 it's about capitalism, exit through the gift shop
 `), screen: list(`
-no flash photography. or feelings, past this rope
-your phone (2026). glass, regret, thumbprint
-audio guide says you're in front of a horse. you are not
+flash photos available at the exit for $18
+your phone (2026) on loan from the bank
+audio guide's still on the horse and i'm past ceramics
 the museum closes in ten minutes. so walk faster at things
 `), loads: list(`
 stepping back to look at it

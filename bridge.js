@@ -5,7 +5,7 @@ import { look, mix, ACCENT } from './look.js';
 import * as on from './guise.js';
 import { hat } from './wear.js';
 import { you, head, drawYou, face } from './you.js';
-import { want, put, pixels, glow } from './art.js';
+import { want, put, pic, glow } from './art.js';
 
 const TAU = Math.PI * 2, rnd = Math.random, SPEED = 0.15, GAP = 0.98;
 export const GROW = 1.9;                 // how much more there is to shoot, wave after wave
@@ -94,6 +94,25 @@ export function makeBridge(api) {
     bot(dt) { if (over) return; const t = choose(m); to += Math.max(-dt * 1.7, Math.min(dt * 1.7, t - to)); },
     draw(g) { if (!m) return; g.save(); if (shake) g.translate((rnd() - 0.5) * 9 * shake, (rnd() - 0.5) * 6 * shake); scene(g); g.restore(); },
   };
+  // A tower every two lengths, a cable slung between them, and something to look at on the water.
+  const towerAt = () => ((0.62 - roll) % 2 + 2) % 2 - 0.13;
+  function cables(g) {
+    const z0 = towerAt(), c = RAIL(), up = z => { const d = Math.abs((((z - z0) % 2) + 2) % 2 - 1); return 0.42 + 1.66 * d * d; }, y = z => Y(z) - S(z) * HALF() * up(z);
+    for (const e of [-1.22, 1.22]) {
+      g.strokeStyle = c[0]; for (let i = 0; i < 20; i++) { const z = ((i * 0.1 - roll) % 2 + 2) % 2 - 0.13; if (z > 1.8) continue; g.lineWidth = Math.max(0.7, 4 * S(z)); g.beginPath(); g.moveTo(X(e, z), Y(z)); g.lineTo(X(e, z), y(z)); g.stroke(); }
+      for (const [w, color] of [[9, '#8c1f1a'], [6, c[0]]]) { g.strokeStyle = on.dressed() ? c[0] : color; g.lineCap = 'round'; for (let z = -0.13; z < 1.8; z += 0.04) { g.lineWidth = Math.max(1, w * S(z)); g.beginPath(); g.moveTo(X(e, z), y(z)); g.lineTo(X(e, z + 0.04), y(z + 0.04)); g.stroke(); } g.lineCap = 'butt'; }
+    }
+  }
+  function tower(g, z, nice) {
+    const s = S(z) * HALF(), x = W / 2, y = Y(z); g.globalAlpha = Math.max(0, Math.min(1, (1.9 - z) * 6, (z + 0.13) * 9));
+    if (nice && !on.dressed()) g.drawImage(pic('br_tower'), x - 1.6 * s, y - 2.4 * s, 3.2 * s, 2.4 * s);
+    else { const [a, b] = RAIL(); g.fillStyle = a; for (const e of [-1, 1]) g.fillRect(x + (e * 1.32 - 0.15) * s, y - 2.1 * s, 0.3 * s, 2.1 * s); g.fillRect(x - 1.32 * s, y - 1.94 * s, 2.64 * s, 0.2 * s); g.fillStyle = b; for (const e of [-1, 1]) { g.fillRect(x + (e * 1.32 - 0.2) * s, y - 2.2 * s, 0.4 * s, 0.12 * s); g.fillRect(x + (e * 1.32 - 0.2) * s, y - 0.2 * s, 0.4 * s, 0.2 * s); } }
+    g.globalAlpha = 1;
+  }
+  function shore(g, top, now) {
+    const k = Math.min(130, W * 0.26); for (const [x, q] of [[0.09, 1], [0.93, 0.86]]) { g.fillStyle = 'rgba(255,255,255,.35)'; g.beginPath(); g.ellipse(W * x, top + k * q * 0.09, k * q * 0.5, k * q * 0.05, 0, 0, TAU); g.fill(); put(g, 'br_isle', W * x, top - k * q * 0.32, k * q); }
+    for (const [at, x] of [[1.7, 1.75], [1.2, -1.65], [0.6, 2.1], [0.1, -2]]) { const z = ((at - roll) % 1.85 + 1.85) % 1.85, s = S(z) * HALF() * 0.5, X0 = X(x, z), Y0 = Y(z) + Math.sin(now / 500 + at * 9) * s * 0.03; g.globalAlpha = Math.min(1, (1.85 - z) * 6); g.fillStyle = 'rgba(255,255,255,.4)'; g.beginPath(); g.ellipse(X0, Y0 + s * 0.02, s * 0.42, s * 0.1, 0, 0, TAU); g.fill(); put(g, 'br_buoy', X0, Y0 - s * 0.34, s); } g.globalAlpha = 1;
+  }
   const RAIL = () => on.dressed() ? on.pal().rail : ['#e8483a', '#ffffff'];
   function scene(g) {
     const loud = look.n, nice = loud && want('bridge'), now = performance.now(), hy = HY(), quad = (a, b, z0, z1, c) => { g.fillStyle = c; g.beginPath(); g.moveTo(X(a, z0), Y(z0)); g.lineTo(X(b, z0), Y(z0)); g.lineTo(X(b, z1), Y(z1)); g.lineTo(X(a, z1), Y(z1)); g.fill(); };
@@ -103,22 +122,23 @@ export function makeBridge(api) {
       const sky = g.createLinearGradient(0, 0, 0, hy + 20); sky.addColorStop(0, '#4aa8ee'); sky.addColorStop(1, '#d6f3ff'); g.fillStyle = sky; g.fillRect(-10, -10, W + 20, hy + 40); }
       const top = Y(FAR), sea = g.createLinearGradient(0, top, 0, H); sea.addColorStop(0, kit ? P.sea[0] : '#8fdcf2'); if (!kit) sea.addColorStop(0.25, '#2fa9dc'); sea.addColorStop(1, kit ? P.sea[1] : '#0c63ad'); g.fillStyle = sea; g.fillRect(-10, top, W + 20, H);
       g.strokeStyle = 'rgba(255,255,255,.4)'; g.lineWidth = 1.5; for (let i = 0; i < 26; i++) { const z = ((i * 0.071 - roll) % 1.85 + 1.85) % 1.85, x = (i % 2 ? 1 : -1) * (1.3 + ((i * 37) % 10) / 9), l = 12 * S(z); g.globalAlpha = Math.min(1, S(z) * 1.4); g.beginPath(); g.moveTo(X(x, z) - l, Y(z)); g.quadraticCurveTo(X(x, z), Y(z) - l * 0.4, X(x, z) + l, Y(z)); g.stroke(); } g.globalAlpha = 1;
-      quad(-1.16, 1.16, FAR, NEAR, kit ? P.metal[0] : '#6d7480'); quad(-1.06, 1.06, FAR, NEAR, kit ? P.deck[0] : '#a9adb5');
-      for (let i = 0; i < 20; i++) { const z = ((i * 0.1 - roll) % 2 + 2) % 2 - 0.13; if (z > FAR) continue; quad(-1.06, 1.06, z + 0.05, z, kit ? P.deck[i % 2] : i % 2 ? '#9da1aa' : '#b4b8bf'); if (kit && i % 2) quad(-1.06, 1.06, z + 0.006, z, 'rgba(0,0,0,.3)'); quad(-0.03, 0.03, z + 0.05, z, kit ? P.line : 'rgba(255,255,255,.75)'); }
+      if (nice && !kit) shore(g, top, now); quad(-1.2, 1.2, FAR, NEAR, kit ? P.metal[0] : '#8c2a25'); quad(-1.06, 1.06, FAR, NEAR, kit ? P.deck[0] : '#98a4b5');
+      for (let i = 0; i < 20; i++) { const z = ((i * 0.1 - roll) % 2 + 2) % 2 - 0.13; if (z > FAR) continue; if (kit) quad(-1.06, 1.06, z + 0.05, z, P.deck[i % 2]); else { if (i % 2) quad(-1.06, 1.06, z + 0.1, z, '#9da9ba'); else { quad(-1.06, 1.06, z + 0.005, z, '#65738a'); quad(-1.06, 1.06, z, z - 0.004, '#b9c4d2'); } for (const e of [-1, 1]) { quad(e * 1.06, e * 1.17, z + 0.05, z, '#fff1dc'); quad(e * 1.06, e * 1.17, z + 0.1, z + 0.05, '#e8432a'); quad(e * 0.985, e * 1.015, z + 0.1, z, '#e6b13c'); } } if (kit && i % 2) quad(-1.06, 1.06, z + 0.006, z, 'rgba(0,0,0,.3)'); quad(-0.03, 0.03, z + 0.05, z, kit ? P.line : 'rgba(255,255,255,.75)'); }
     } else { g.strokeStyle = '#444'; g.lineWidth = 1.5; for (const e of [-1.06, 1.06]) { g.beginPath(); g.moveTo(X(e, FAR), Y(FAR)); g.lineTo(X(e, NEAR), Y(NEAR)); g.stroke(); } for (let i = 0; i < 10; i++) { const z = ((i * 0.2 - roll) % 2 + 2) % 2 - 0.13; if (z < FAR) quad(-0.015, 0.015, z + 0.06, z, '#333'); } }
-    const rail = () => { for (let i = 19; i >= 0; i--) { const z = ((i * 0.1 - roll) % 2 + 2) % 2 - 0.13; if (z > FAR) continue; const s = S(z) * HALF(); for (const e of [-1.11, 1.11]) { g.fillStyle = RAIL()[i % 2 ? 0 : 1]; g.fillRect(X(e, z) - s * 0.03, Y(z) - s * 0.2, s * 0.06, s * 0.2); } } g.lineWidth = 5; for (const e of [-1.11, 1.11]) { g.strokeStyle = RAIL()[0]; g.beginPath(); g.moveTo(X(e, FAR), Y(FAR) - S(FAR) * HALF() * 0.2); g.lineTo(X(e, NEAR), Y(NEAR) - S(NEAR) * HALF() * 0.2); g.stroke(); } }; if (loud) rail();
+    const rail = () => { cables(g); for (let i = 19; i >= 0; i--) { const z = ((i * 0.1 - roll) % 2 + 2) % 2 - 0.13; if (z > FAR) continue; const s = S(z) * HALF(); for (const e of [-1.11, 1.11]) { if (nice && !on.dressed()) { put(g, 'br_post', X(e, z), Y(z) - s * 0.13, s * 0.28); continue; } g.fillStyle = RAIL()[i % 2 ? 0 : 1]; g.fillRect(X(e, z) - s * 0.03, Y(z) - s * 0.2, s * 0.06, s * 0.2); } } g.lineWidth = 5; for (const e of [-1.11, 1.11]) { g.strokeStyle = RAIL()[0]; g.beginPath(); g.moveTo(X(e, FAR), Y(FAR) - S(FAR) * HALF() * 0.2); g.lineTo(X(e, NEAR), Y(NEAR) - S(NEAR) * HALF() * 0.2); g.stroke(); } }; if (loud) rail();
     const hatty = () => nice && document.body.dataset.hat; const troops = () => {
       const show = Math.min(60, m.n), h = HALF(), size = h * (nice ? 0.27 : 0.052) * (m.n > 30 ? 0.86 : 1), w = m.wide(), list = []; for (let i = 0; i < show; i++) { const d = Math.sqrt((i + 0.4) / Math.max(4, show)), a = i * 2.399; list.push([m.x + Math.cos(a) * d * w, -0.025 + Math.sin(a) * d * Math.min(0.075, 0.02 + show * 0.0012), i]); }
       list.sort((a, b) => b[1] - a[1]); const crown = list.length ? Y(list[0][1]) - size * S(list[0][1]) * (nice ? 0.86 : 2) : 0; for (const [x, z, i] of list) { const px = X(x, z), hop = m.end ? 0 : Math.abs(Math.sin(now / 95 + i * 1.7)) * size * 0.07, py = Y(z) - hop, s = size * S(z); if (nice) { g.fillStyle = 'rgba(0,0,0,.18)'; g.beginPath(); g.ellipse(px, Y(z), s * 0.24, s * 0.08, 0, 0, TAU); g.fill(); if (!i) { drawYou(g, px, py + s * 0.04, s * 1.12, '', m.end ? 0 : now / 190); continue; } put(g, 'troop', px, py - s * 0.38, s); hat(g, px, py - s * 0.36, s * 0.25, sway * 0.4, 0.95); } else { g.fillStyle = '#fff'; g.strokeStyle = '#000'; g.lineWidth = 1.5; g.beginPath(); g.arc(px, py - s, s, 0, TAU); g.fill(); g.stroke(); if (!i && you.body) { head(g, px, py - s, s); continue; } if (!i) face(g, px, py - s, s); hat(g, px, py - s, s); } }
       if (m.n) { const t = short(m.n), px = X(m.x, 0), py = crown - (hatty() ? 32 : 18), bw = 26 + t.length * 11; g.fillStyle = loud ? '#1f6fe0' : '#fff'; g.beginPath(); g.roundRect(px - bw / 2, py - 14, bw, 28, 14); g.fill(); if (loud) { g.strokeStyle = '#fff'; g.lineWidth = 2; g.stroke(); } digit(g, t, px, py + 1, 19, loud ? '#fff' : '#000'); }
     };
     const paint = o => {
+      if (o.k === 'tower') return tower(g, o.z, nice);
       const s = S(o.z) * HALF(), x = X(o.x, o.z), y = Y(o.z); g.globalAlpha = Math.min(1, Math.max(0, (1.12 - o.z) * 8));
       if (o.k === 'gate') {
         const bad = o.op === '+' && o.v < 0, w = s * 0.94, h = s * 0.62, c = bad ? '255,60,50' : '40,140,255', v = Math.trunc(o.v), t = o.op === '×' ? '×' + o.v : (v < 0 ? '−' : '+') + short(Math.abs(v));
-        g.fillStyle = loud ? `rgba(${c},.5)` : bad ? 'rgba(255,255,255,.07)' : 'rgba(255,255,255,.2)'; g.fillRect(x - w / 2, y - h, w, h); g.strokeStyle = loud ? `rgb(${c})` : bad ? '#777' : '#fff'; g.lineWidth = Math.max(1.5, s * 0.035); g.strokeRect(x - w / 2, y - h, w, h);
-        if (loud) { g.fillStyle = '#f2f5fa'; for (const e of [-1, 1]) g.fillRect(x + e * w / 2 - s * 0.03, y - h * 1.08, s * 0.06, h * 1.08); }
-        const size = Math.min(s * 0.34, w * 1.35 / t.length) * (1 + o.bump * 0.06); if (loud) { g.font = `${look.weight} ${size}px ${look.font}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = size * 0.16; g.strokeStyle = bad ? '#6b0a06' : '#063a7a'; g.strokeText(t, x, y - h / 2); } digit(g, t, x, y - h / 2, size / look.scale, '#fff');
+        const shiny = nice && !on.dressed(); if (shiny) { const f = g.createLinearGradient(0, y - h, 0, y); f.addColorStop(0, bad ? 'rgba(255,150,120,.85)' : 'rgba(110,226,255,.85)'); f.addColorStop(1, bad ? 'rgba(206,20,24,.85)' : 'rgba(6,92,222,.85)'); g.fillStyle = f; } else g.fillStyle = loud ? `rgba(${c},.5)` : bad ? 'rgba(255,255,255,.07)' : 'rgba(255,255,255,.2)'; g.fillRect(x - w / 2, y - h, w, h); g.strokeStyle = loud ? `rgb(${c})` : bad ? '#777' : '#fff'; g.lineWidth = Math.max(1.5, s * 0.035); g.strokeRect(x - w / 2, y - h, w, h);
+        if (loud) { g.fillStyle = '#f2f5fa'; for (const e of [-1, 1]) g.fillRect(x + e * w / 2 - s * 0.03, y - h * 1.08, s * 0.06, h * 1.08); if (shiny) { g.fillStyle = 'rgba(255,255,255,.2)'; g.beginPath(); g.moveTo(x - w * 0.46, y - h * 0.97); g.lineTo(x - w * 0.1, y - h * 0.97); g.lineTo(x - w * 0.34, y - h * 0.03); g.lineTo(x - w * 0.46, y - h * 0.03); g.fill(); g.fillStyle = '#ffb02e'; for (const e of [-1, 1]) { g.beginPath(); g.roundRect(x + e * w / 2 - s * 0.045, y - h * 1.17, s * 0.09, h * 0.12, s * 0.02); g.fill(); } } }
+        const size = Math.min(s * 0.42, w * 1.4 / t.length) * (1 + o.bump * 0.06); if (loud) { g.font = `${look.weight} ${size}px ${look.font}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = size * 0.16; g.strokeStyle = bad ? '#6b0a06' : '#063a7a'; g.strokeText(t, x, y - h / 2); } digit(g, t, x, y - h / 2, size / look.scale, '#fff');
       } else if (o.k === 'mob') {
         const z = s * (o.boss ? 0.95 : 0.34), hop = Math.abs(Math.sin(now / 130 + o.wob)) * z * 0.06, tilt = Math.sin(now / 130 + o.wob) * 0.09; if (loud) { g.fillStyle = 'rgba(0,0,0,.22)'; g.beginPath(); g.ellipse(x, y, z * 0.3, z * 0.09, 0, 0, TAU); g.fill(); }
         g.save(); g.translate(x, y - z * 0.4 - hop); g.rotate(tilt); const q = 1 + o.hurt * 0.07; g.scale(q, 2 - q); if (nice) put(g, o.boss ? 'beast' : 'ghoul', 0, 0, z); else { g.fillStyle = o.boss ? ACCENT.bridge : mix('#7ed957', 150); g.beginPath(); for (let i = 0; i < 12; i++) { const a = i / 12 * TAU, d = z * (i % 2 ? 0.27 : 0.36); g.lineTo(Math.cos(a) * d, Math.sin(a) * d); } g.fill(); } hat(g, 0, 0, z * 0.29); g.restore();
@@ -126,7 +146,7 @@ export function makeBridge(api) {
       } else if (o.k === 'crate') { const z = s * 0.42; if (nice) { put(g, 'gunbox', x, y - z * 0.42, z); } else { g.strokeStyle = '#fff'; g.lineWidth = 2; g.strokeRect(x - z * 0.36, y - z * 0.72, z * 0.72, z * 0.72); } const t = short(Math.ceil(o.hp)); if (loud) { g.font = `${look.weight} ${s * 0.17}px ${look.font}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = s * 0.03; g.strokeStyle = '#3a1c00'; g.strokeText(t, x, y - z * 0.98); } digit(g, t, x, y - z * 0.98, s * 0.17 / look.scale, '#fff'); }
       g.globalAlpha = 1;
     };
-    const order = [...m.things].filter(o => o.z < 1.12 && o.k !== 'line').sort((a, b) => b.z - a.z);
+    const order = [...m.things, ...(loud ? [{ k: 'tower', z: towerAt() }] : [])].filter(o => o.k === 'tower' ? o.z < FAR : o.z < 1.12 && o.k !== 'line').sort((a, b) => b.z - a.z);
     for (const o of order) paint(o);
     g.lineCap = 'round'; for (const s of shots) { const x = X(s.x, s.z), y = Y(s.z) - HALF() * 0.13 * S(s.z), l = 20 * S(s.z); g.strokeStyle = loud ? '#fff27a' : '#fff'; g.lineWidth = Math.max(1.6, 5 * S(s.z)); g.beginPath(); g.moveTo(x, y); g.lineTo(x + (W / 2 - x) * 0.03, y - l); g.stroke(); } g.lineCap = 'butt';
     if (loud && !m.end && shots.length && shootAt > 0.02) { const s = shots.at(-1); glow(g, X(s.x, 0.01), Y(0.01) - HALF() * 0.14, 17, '255,230,120', 0.9); }

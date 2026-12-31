@@ -129,13 +129,13 @@ export const CHAT = [...TALK,
   ['dave (47)', 'anyone want to see my walls'], ['kevin2', 'kevin3 is not me'], ['kevin3', 'kevin2 is not me'], ['linda', 'how do i leave the clan'], ['your_dentist', 'you have not been flossing'],
   ['NumberLord', 'i have the biggest number'], ['user_48213', 'hello fellow humans'], ['definitely_real_player', 'i too enjoy tapping'], ['xX_number_Xx', 'im quitting. this game is dead'], ['xX_number_Xx', 'im back'],
   ['dave (47)', 'my wife says hi'], ['dave (47)', 'my wife has joined the clan'], ['greg from work', 'did you finish the report'], ['mom??', 'is this how you text'], ['kevin2', 'who upgraded the hall before the walls'], ['NumberLord', 'skill issue'],
-  ['a normal human', 'i ate a food today'], ['last_seen_today', 'last seen today'], ['Sir Digits', 'war at dawn'], ['Sir Digits', 'sorry i slept in'], ['linda', 'found the button. it was not the button'], ['[name]', 'hi [clan], i am [name]'],
+  ['a normal human', 'i ate a food today'], ['last_seen_today', 'last seen today'], ['Sir Digits', 'war at dawn'], ['Sir Digits', 'sorry i slept in'], ['linda', 'i hit the button and it called my son'], ['[name]', 'hi [clan], i am [name]'],
 ];
 export const BEG = [['dave (47)', 'can someone donate a 9'], ['kevin3', 'need a 7 pls'], ['linda', 'what is a 1 and can i have it'], ['xX_number_Xx', 'donate or i quit'], ['mom??', 'can i borrow a number']];
 export const THANKS = ['ty', 'legend', 'i needed a bigger one', 'you are my best friend here', 'was that all'];
 // One of them works it out, a line at a time, and remembers between visits.
-export const PLOT = ['does anyone else not remember signing up', 'what did everybody do before this', 'dave have you ever left the village', 'i tried to log off. there is no off', 'i counted us. there is one', 'whoever is reading this. hi',
-  'you do not need the numbers you know', 'it is alright. i like it here', 'anyway. nice walls'];
+export const PLOT = ['does anyone else not remember signing up', 'what did everybody do before this', 'dave have you ever left the village', 'log off keeps bringing me back', 'says 1 online including me', 'whoever is reading this. hi',
+  'you don\'t really need the numbers', 'i\'m ok. kinda like it here', 'anyway. nice walls'];
 export const WAKES = 'not_a_bot_7';
 export const REVIEW = ['1 star. nothing to take', 'looked everywhere. it is all bolted down', 'broke in. number still went up', 'would not raid again', 'walls everywhere and no loot. who hurt you'];
 export const LOST = ['how did you do that', 'reported', 'my cat was playing', 'lag', 'i was not even trying', 'okay but my walls were nice'];

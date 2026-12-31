@@ -50,7 +50,7 @@ the group chat | ok so we have five bags of ice and nobody's got a grill
 the dentist | it's been six months. it's been a lot more than six months
 newsletter | you're getting this because you once stood near a tablet in a mattress store
 newsletter | you've been unsubscribed. reply to confirm and we'll sign you back up
-your package | the driver took a picture of your package. it's at somebody's house
+your package | proof of delivery attached. is that your porch with the goose
 work | re: re: re: re: fwd: re: lunch
 work | please stop replying all to the lunch email
 work | who took everybody off the lunch email
@@ -64,11 +64,11 @@ a password | your password expires in 3 days
 a password | your new password can't be one of your last 40
 a password | your new password can't be that either. your neighbor's using it
 your bank | was this you: $4.12, gas station, 2 a.m., one egg
-your bank | ok. we're not judging, we've just never seen it be one egg
+your bank | sorry about that. the egg rang up as automotive
 the gym | we miss you. it's $29.99 a month to miss you
 the gym | to cancel, come by in person, between 1 and 1:15, with a letter
 the gym | the letter has to be from a different gym
-your package | your package has been handed to a second driver. they didn't discuss it
+your package | driver change at the gas station. look for a van with a mattress
 weather | rain starting in 0 minutes
 weather | rain started 20 minutes ago. you probably know
 a survey | how was your recent experience with our last survey
@@ -90,7 +90,7 @@ a store you bought one lamp from | people who bought a lamp also bought a bulb. 
 a store you bought one lamp from | how are you seeing in there
 the library | a book you took out in fourth grade is due back
 the library | we did the math on the fine. do you own a house
-the library | it's fine. we've got another copy and nobody's read that one either
+the library | bring it by for dinosaur month. we'll put it in the case
 the vet | your appointment for "Mister" is tomorrow at 9
 the vet | please bring Mister in a bigger box than last time
 the vet | he remembers us, so maybe don't say where you're going
@@ -108,10 +108,10 @@ jury duty | you can't write "busy"
 voicemail | you have one new voicemail. it's 4 minutes of a pocket
 voicemail | second voicemail. same pocket, now there's a train
 an app | you haven't opened me in a while
-an app | I sent this to everybody, not only you
-an app | we've updated our terms. the new ones are shorter and worse
+an app | sent to you and 84,612 others
+an app | our new terms fit on one page if you rotate your phone
 a recruiter | I came across your profile and was impressed by the number
-a recruiter | it's a ground floor role. it's on the ground floor
+a recruiter | you'd be handing out flyers by the elevators
 a recruiter | we went with someone whose number was higher
 your car's warranty | we've been trying to reach you
 your car's warranty | is it the car with the noise
@@ -122,7 +122,7 @@ the neighbor | it's a boat
 a coupon | $5 off $500
 a coupon | $6 off $500, final offer, expires while you're reading it
 your phone | storage almost full. 11 GB of it is one video of a parade
-your phone | your screen time was up 40% this week. up is good, right
+your phone | screen time up 40% this week, mostly in settings
 your phone | you have {n} unread messages. this was one of them
 the group chat | ok new plan, everybody meet at 6
 the group chat | I'm here. where is everybody

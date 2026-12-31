@@ -73,7 +73,7 @@ export function makeClash(api) {
     them = { name: pick(V.NAMES) }; f = V.battle(c().b, V.might(h) * 0.85); scene = 'raided'; clock = 30; sel = null; over = null; hold = null; lift = null;
     const side = rnd() * V.N;
     while (n > 0) { const t = n >= 14 && rnd() < 0.4 ? 9 : n >= 9 && rnd() < 0.4 ? 7 : 1; n -= t; const far = rnd() < 0.5; f.send(t, far ? side : 0, far ? 0 : rnd() * V.N); }
-    api.say(`${them.name} is raiding you. tap them!`, 4000); api.sound.thud();
+    api.say(`${them.name} is raiding you. tap them now`, 4000); api.sound.thud();
   }
   function visited(beaten) {
     c().raided = 80 + rnd() * 60;
@@ -319,7 +319,7 @@ export function makeClash(api) {
   function foot(g) {
     const list = menu(), y = H - PANEL, all = list.reduce((n, b) => n + (b.w || 1), 0), gap = 6, unit = (W - 16 - gap * (list.length - 1)) / (all || 1);
     let x = 8; buttons = [];
-    if (scene === 'raided') return words(g, 'tap them!', W / 2, y + PANEL / 2, W - 20, 20, 'center', 700, '#ffd400');
+    if (scene === 'raided') return words(g, 'tap them', W / 2, y + PANEL / 2, W - 20, 20, 'center', 700, '#ffd400');
     for (const b of list) {
       const wide = unit * (b.w || 1), h = PANEL - 6, on = b.on !== false, ink = !on ? look.n ? '#d5dccb' : '#a3a3a3' : b.hot ? '#000' : '#fff', mid = x + wide / 2;
       if (look.n) {

@@ -84,7 +84,7 @@ const api = {
   win(amount, x, y, big) {
     const lucky = s.total >= 25 && Math.random() < C.luckyChance(s);
     if (lucky) { perkPays('luck'); sound.coin(); navigator.vibrate?.(25); }
-    api.gift(amount * events.mult() * (doctor ? 0.5 : 1) * (lucky ? C.luckyPays(s) : 1), x, y, big, lucky ? 'lucky! ' : '', doctor ? 'doctor' : s.mode);
+    api.gift(amount * events.mult() * (doctor ? 0.5 : 1) * (lucky ? C.luckyPays(s) : 1), x, y, big, lucky ? 'lucky ' : '', doctor ? 'doctor' : s.mode);
     if (look.n && !calm) jolt = Math.min(1, jolt + (big || lucky ? 0.8 : 0.3));
   },
   gift(amount, x, y, big = true, word = '', from = 'luck') {
@@ -179,7 +179,7 @@ $('home').innerHTML = `<i class="clouds" aria-hidden="true"><i></i><i></i><i></i
 // How far the home screen has come: black and white, then gray with a little color, then the sunset, then the good sunset.
 const step = () => louds.length ? s.total >= 1e9 ? 3 : s.total >= 1e6 ? 2 : 1 : s.total >= 1e4 ? 1 : 0;
 const apps = [...$('home').querySelectorAll('button')].filter(b => b.dataset.mode && b.id !== 'stand');
-const LOUDER = { 0: 'nothing', 11: '11!' }, showVolume = () => { for (const i of $('home').querySelectorAll('[data-vol]')) { const v = s.vol[i.dataset.vol]; i.value = v; put(i.parentNode.querySelector('output'), LOUDER[v] || String(v)); } };
+const LOUDER = { 0: 'nothing', 11: '11' }, showVolume = () => { for (const i of $('home').querySelectorAll('[data-vol]')) { const v = s.vol[i.dataset.vol]; i.value = v; put(i.parentNode.querySelector('output'), LOUDER[v] || String(v)); } };
 $('home').addEventListener('input', e => { const k = e.target.dataset.vol; if (!k) return; const v = +e.target.value, was = s.vol[k]; if (v === was) return; s.vol[k] = v; if (v > was) C.earn(s, 1, 'tap'); if (s.mute) { s.mute = false; sound.setMute(false); } sound.wake(); sound.setVolume(s.vol); if (k === 'sound') sound.coin(); if (v === 11) say('it is one louder', 2500); else if (!v) say(k === 'music' ? 'the band is miming' : 'shh', 2500); showVolume(); save(); refresh(); });
 const openHome = on => { if (on) { showVolume(); $('carrier').textContent = carrier(); $('hint').textContent = onScreen(); } $('home').hidden = !on; $('apps').setAttribute('aria-expanded', on); refresh(); };
 // How many of a game's upgrades you could buy this minute. Phones call this a notification.
@@ -414,8 +414,8 @@ const both = i => i.prize ? card(i) : i.slot === 'hat' || i.slot === 'pet' ? `<d
 const rackOf = i => i.slot ? WEAR.filter(o => o.of === i.kind && o.slot === i.slot) : [];
 const card = i => `<button data-x="${i.id}" class="r${i.rare ?? 0}"><span class="pic">${picOf(i)}${rackOf(i).length ? `<i class="more" hidden>+${rackOf(i).length} more</i>` : ''}</span><b>${i.name}</b>${i.slot ? `<em>${i.prize ? 'prestige' : RARE[i.rare]}</em>` : ''}<small>${i.desc}</small><span class="price"></span></button>`;
 const rack = i => rackOf(i).length ? `<div class="rack" data-of="${i.kind}" hidden><h4>${i.name}: the rest<small></small></h4><div class="cards">${rackOf(i).map(both).join('')}</div></div>` : '';
-const WARDROBE = `<div id="wardrobe" hidden><div id="fit"><p class="fitnum">1,234,567<i class="badge" hidden></i></p><div class="mini"></div><small></small></div>
-  <button id="deal"><em>deal</em><span class="pic"></span><span class="tx"><b></b><small></small></span><span class="price"></span></button>
+const WARDROBE = `<div id="wardrobe" hidden><div id="fit"><div class="mini"></div><div class="say"><b>your collection</b><p class="fitnum">1,234,567<i class="badge" hidden></i></p><small></small></div></div>
+  <button id="deal"><span class="when"><em>deal</em><i></i></span><span class="pic"></span><span class="tx"><b></b><small></small></span><span class="price"></span></button>
   <section><h3>bundles<small>a whole personality, 40% off</small></h3><div id="bundles">${BUNDLES.map(b => `<button data-b="${b.id}" class="t-${b.id}"><b>${b.name}</b><small>${b.desc}</small><span class="in">${b.parts.map(id => { const i = C.item(id); return `<i data-part="${id}">${KINDS[i.slot]}: ${i.name}</i>`; }).join('')}</span><span class="price"></span></button>`).join('')}</div></section>
   <section><h3>surprises<small>and the lack of them</small></h3><div class="cards">${ODD.map(card).join('')}<button data-gag class="r3"><span class="pic"><img src="art/crate.webp" alt=""></span><b>starter pack</b><em>best value</em><small>real money only</small><span class="price"><s>$199.99</s>$99.99</span></button></div></section>
   ${SLOTS.map(([slot, name, note]) => `<section><h3>${name}<small>${note}</small></h3><div class="cards">${slot === 'face' ? '<button data-photo class="r0"><span class="pic"><canvas width="168" height="168"></canvas></span><b>your own</b><em>one of a kind</em><small>a picture of you, or of anyone who said yes</small><span class="price"></span></button>' : ''}${WEAR.filter(i => i.slot === slot && !i.of).map(i => both(i) + rack(i)).join('')}</div></section>`).join('')}</div>`;
@@ -638,13 +638,13 @@ function showYou(note = '') {
   yo('[data-big]').setAttribute('aria-pressed', s.faceOn); yo('[data-big]').textContent = s.faceOn ? 'take it off the big button' : 'put it on the big button too';
   const hd = yo('[data-youhd]'), had = C.owned(s, 'hd_you') > 0; hd.hidden = !C.looked(s) || !!s.wear.body; hd.textContent = had ? C.isHd(s, 'you') ? 'swap to janky' : 'swap to hd' : `hd version: ${C.short(C.cost(s, 'hd_you'))}`; hd.disabled = !had && !C.canBuy(s, 'hd_you');
 }
-// Three rails of clothes. Whatever is in the middle is what you have on. What you do not own you can try on, until you leave.
+// Three rails of clothes. Whatever is first in sight is what you have on. What you do not own you can try on, until you leave.
 const RAILS = [['hat', 'hat', 'no hat'], ['body', 'outfit', 'the first one'], ['face', 'face', 'plain']].map(([slot, name, none]) => {
   const el = document.createElement('div'); el.className = 'rail'; el.innerHTML = `<p><b>${name}</b><span></span><button data-get="${slot}"></button></p><div tabindex="-1"></div>`; yo('.rails').append(el);
   const r = { slot, none, el, row: el.lastChild, list: [], at: 0 }; r.row.addEventListener('scroll', () => slide(r), { passive: true }); return r;
 });
 let mineOnly = false;
-const STEP = 76, thingOn = r => r.slot === 'face' && s.photo && trying.face === undefined ? 'photo' : (trying[r.slot] ?? s.wear[r.slot]) || '';
+const tile = r => (r.row.firstChild?.offsetWidth || 104) + 10, thingOn = r => r.slot === 'face' && s.photo && trying.face === undefined ? 'photo' : (trying[r.slot] ?? s.wear[r.slot]) || '';
 function rails() {
   yo('.which').hidden = !!shot || !C.looked(s); for (const b of yo('.which').children) b.setAttribute('aria-pressed', (b.dataset.which === 'mine') === mineOnly);
   for (const r of RAILS) {
@@ -652,7 +652,7 @@ function rails() {
     if (rest.length || !mineOnly && C.looked(s)) for (const i of all) if (i.of && !C.owned(s, i.id)) { const n = rest.findLastIndex(o => o.kind === i.of || o.of === i.of); if (n < 0) rest.splice(rest.findIndex(o => !C.owned(s, 'x_' + o.of)) < 0 ? rest.length : rest.findIndex(o => !C.owned(s, 'x_' + o.of)), 0, i); else rest.splice(n + 1, 0, i); }      // next to the hat it is a kind of
     r.list = [{ kind: '', name: r.none }, ...(r.slot === 'face' && you.photo ? [{ kind: 'photo', name: 'you' }] : []), ...has, ...rest];
     fill(r.row, r.list.map((i, n) => `<button data-rail="${r.slot}" data-n="${n}" aria-label="${i.name}">${r.slot === 'hat' ? i.kind ? hatTag(i.kind, fine(i), s.dip[i.id]) : '<i class="none"></i>' : `<canvas width="140" height="140" data-${r.slot}="${i.kind}"></canvas>`}</button>`).join(''));
-    r.at = Math.max(0, r.list.findIndex(i => i.kind === thingOn(r))); r.el.hidden = !!shot || r.list.length < 2; r.row.scrollLeft = r.at * STEP; label(r);
+    r.at = Math.max(0, r.list.findIndex(i => i.kind === thingOn(r))); r.el.hidden = !!shot || r.list.length < 2; r.row.scrollLeft = r.at * tile(r); label(r);
   }
 }
 function label(r) {
@@ -661,13 +661,13 @@ function label(r) {
 }
 let keepIn = 0;
 function slide(r) {
-  const n = Math.max(0, Math.min(r.list.length - 1, Math.round(r.row.scrollLeft / STEP))); if (n === r.at || r.el.hidden || $('you').hidden) return;
+  const n = Math.max(0, Math.min(r.list.length - 1, Math.round(r.row.scrollLeft / tile(r)))); if (n === r.at || r.el.hidden || $('you').hidden) return;
   r.at = n; const { id, kind } = r.list[n]; delete trying[r.slot];
   if (id && !C.owned(s, id)) trying[r.slot] = kind; else if (r.slot === 'face') { const c = cheer; useFace(kind); cheer = c; } else if (kind) s.wear[r.slot] = kind; else delete s.wear[r.slot];
   label(r); wearIt(); sound.click(0.15); clearTimeout(keepIn); keepIn = setTimeout(() => { save(); refresh(); if (!$('you').hidden) showYou(); }, 300);
 }
 // Only what can be seen on a rail is drawn.
-const paintRails = () => { for (const r of RAILS) if (!r.el.hidden && r.slot !== 'hat') { const half = r.row.clientWidth / 2 / STEP + 1, m = r.row.scrollLeft / STEP; [...r.row.children].forEach((c, n) => { if (Math.abs(n - m) < half) (r.slot === 'face' ? paintFaces : paintBodies)(c); }); } };
+const paintRails = () => { for (const r of RAILS) slide(r); for (const r of RAILS) if (!r.el.hidden && r.slot !== 'hat') { const m = r.row.scrollLeft / tile(r); [...r.row.children].forEach((c, n) => { if (n > m - 1 && n < m + 3) (r.slot === 'face' ? paintFaces : paintBodies)(c); }); } };
 // The pet that is a black hole goes over the whole screen, and what is behind it bends.
 const drift = document.createElement('i'); drift.id = 'drift'; drift.hidden = true; drift.innerHTML = '<i class="lens"></i><img src="data:," alt="">'; $('home').parentNode.append(drift);
 function roam(dt) {
@@ -695,7 +695,7 @@ $('you').onclick = async e => {
   if (d.done !== undefined) { shot = null; useFace('photo'); if (keep()) sound.fanfare(); else { save(); refresh(); showYou('no room to keep it. it is here until you leave'); return rails(); } }
   else if (d.bin !== undefined) { forget(); s.photo = false; sound.click(0.3); save(); refresh(); showYou('it is gone. from here, anyway'); return rails(); }
   else if (d.which) { mineOnly = d.which === 'mine'; trying = {}; sound.click(0.3); wearIt(); rails(); return; }
-  else if (d.rail) { const r = RAILS.find(r => r.slot === d.rail); r.row.scrollTo({ left: d.n * STEP, behavior: calm ? 'auto' : 'smooth' }); return; }
+  else if (d.rail) { const r = RAILS.find(r => r.slot === d.rail); r.row.scrollTo({ left: d.n * tile(r), behavior: calm ? 'auto' : 'smooth' }); return; }
   else if (d.get) { const r = RAILS.find(r => r.slot === d.get), { id } = r.list[r.at]; delete trying[d.get]; const had = C.owned(s, id); fashion(id); if (C.owned(s, id) > had) cheer = performance.now() + 900; else trying[d.get] = r.list[r.at].kind; label(r); }
   else if (d.big !== undefined) { s.faceOn = !s.faceOn; sound.click(0.3); }
   else if (d.youhd !== undefined) { const had = C.owned(s, 'hd_you'); if (!C.swapHd(s, 'you')) return; if (had) sound.click(0.3); else sound.fanfare(); cheer = performance.now() + 900; }
@@ -739,7 +739,7 @@ function showWardrobe() {
     const left = Math.max(0, Math.ceil((s.deal.until - Date.now()) / 1000)), gone = C.owned(s, d.id) > 0;
     deal.className = 'r' + d.rare; deal.dataset.x = d.id; deal.disabled = !gone && !C.canBuy(s, d.id);
     fill(deal.querySelector('.pic'), picOf(d)); put(deal.querySelector('b'), d.name);
-    put(deal.querySelector('small'), `${gone ? 'next deal' : 'ends'} in ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}. ${gone ? 'there is always one' : 'then there is another one'}`);
+    put(deal.querySelector('.when i'), `${gone ? 'next deal' : 'ends'} in ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`); put(deal.querySelector('small'), gone ? 'there is always one' : 'then there is another one');
     fill(deal.querySelector('.price'), gone ? 'sold to you' : `<s>${C.short(d.base * 9)}</s>${C.short(C.cost(s, d.id))}`);
   }
   for (const b of BUNDLES) {
