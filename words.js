@@ -17,6 +17,7 @@ the village voted to keep the hole and put a railing around where it was
 overnight parking extended to include cars still in the air
 quality over quantity? I don't even know the meaning of that first word
 sort of jank. might be fine
+This game never would have seen the light of day without AI and we're just as mad as you are.
 local man says it's over 9000, won't say what is
 area dog tells reporters he has no idea what he's doing
 all your numbers are belong to us
