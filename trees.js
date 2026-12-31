@@ -194,5 +194,7 @@ export const TREE = [...of('mine', [
   { id: 'y_lives', name: 'five lives', desc: 'in case you run out', said: 'you never had lives. you could always just play', base: 3000000000, grow: 3, max: 5, joke: true, at: { match: 5 }, part: 'odd' },
 ])];
 // What the last one says as you go on buying it.
+// What's really people, for the few lines the shop shouldn't put on them.
+export const PEOPLE = new Set(['t_intern', 't_call', 't_farm', 't_land', 't_month', 't_union', 't_break', 'b_crowd', 'i_double', 'k_bunk', 'k_over', 'r_men', 'r_last', 'p_bus', 'v_mum', 'v_beer', 'doctor']);
 export const WORRY = ['a sign that says keep digging', 'the sign now says it twice', 'you did not need another one', 'the sign is mostly number now', 'is everything all right?',
   'we could stop here. it would be fine', 'someone should be told about this', 'the sign is worried about you', 'please', 'it is not even a sign any more', 'okay. one more'];

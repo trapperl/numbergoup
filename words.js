@@ -890,7 +890,7 @@ not suitable for bath time
 won second place in a contest of two
 washes off
 does not wash off
-comes in black, and also in black
+comes in blue, and a worse blue
 contains one (1)
 gluten: unsure
 hypoallergenic, hyperexpensive
@@ -986,6 +986,32 @@ has been in a film. as a chair
 the cheaper one is sold out. it was always sold out
 yes, that is the price. we checked. we laughed
 `);
+
+// Things that are really people get these as well. Most of the ones above are funnier on an intern ("somebody licked it"), but not
+// anything about owning, shipping or the color of them.
+const NOT_ON_PEOPLE = /owner|imported|exported|pre-loved|comes in |wanted it in|wash(es)? off/;
+export const STAFF = [...TAGS.filter(t => !NOT_ON_PEOPLE.test(t)), ...list(`
+says they know Dale
+parked in Dave's spot
+still waiting on a badge
+can't log in yet
+asked if there's snacks
+brought their own chair
+put you down as a reference
+back from lunch any minute now
+been on mute this whole time
+only came for the free pizza
+good with computers, according to an aunt
+says the printer was like that when they got here
+keeps saying "circle back"
+has a dentist thing at two
+replied all
+knows a shortcut, it's longer
+thought this was the other building
+has a really good chili recipe, just ask
+was told there'd be a T-shirt
+left early to beat the traffic
+`)];
 
 // ---- the terms at the bottom of things ----
 export const TERMS = list(`
@@ -1677,4 +1703,4 @@ hanging it straight. no, left. your left
 pricing it
 `), pills: ["the gallery's at capacity. level N", "level N. the critics called it a pill"], hint: {"pills": "drag to move, tap to turn, swipe down. win over the critics", "park": "tap a balloon dog. please don't pop it", "flap": "tap to flap. it symbolizes flapping", "pins": "pull the pins. gold good, lava is a statement", "bridge": "slide to steer. the work is confronting", "hole": "drag anywhere. the hole is the artwork", "match": "swap two to line up three. it's called composition"} },
 };
-export const count = () => [...Object.values(LOCAL).flatMap(({ hint, car, pills, ...l }) => Object.values(l)), NEWS, ABOUT, MUTTER, ...Object.values(ASIDE), ...Object.values(EDGE), TAGS, TERMS, CARRIER, SCREEN, CASE, FOOT, COMMENTS, HANDLES, LOADS, POLLS, TALK].reduce((n, l) => n + l.length, 0);
+export const count = () => [...Object.values(LOCAL).flatMap(({ hint, car, pills, ...l }) => Object.values(l)), NEWS, ABOUT, MUTTER, ...Object.values(ASIDE), ...Object.values(EDGE), [...new Set([...TAGS, ...STAFF])], TERMS, CARRIER, SCREEN, CASE, FOOT, COMMENTS, HANDLES, LOADS, POLLS, TALK].reduce((n, l) => n + l.length, 0);

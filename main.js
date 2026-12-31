@@ -21,7 +21,7 @@ import { makeGoat } from './goat.js';
 import { makeRunner } from './runner.js';
 import { ICONS } from './home.js';
 import { paintApp } from './apps.js';
-import { TREE, PARTS, SHOPS } from './trees.js';
+import { TREE, PARTS, SHOPS, PEOPLE } from './trees.js';
 import { want, put as put3 } from './art.js';
 import { you, face as front, drawYou, recall, forget, open as openPicture, crop, keep, ready as meet } from './you.js';
 import { WEAR, DIPS, hatTag, setHat, SLOTS, ODD, RARE, BADGE, BUNDLES, worn, hatsOn, lenses, touch, drawTouch, sample } from './wear.js';
@@ -29,7 +29,7 @@ import { clanTime, KIND } from './clan.js';
 import { makeCalc, show, KEYS } from './calc.js';
 import { lie } from './ads.js';
 import { look, setLook, setTheme, THEME, face, ACCENT, SKIN } from './look.js';
-import { LOCAL, NEWS, ABOUT, MUTTER, ASIDE, EDGE, TAGS, TERMS, CARRIER, SCREEN, CASE, FOOT, deck } from './words.js';
+import { LOCAL, NEWS, ABOUT, MUTTER, ASIDE, EDGE, TAGS, STAFF, TERMS, CARRIER, SCREEN, CASE, FOOT, deck } from './words.js';
 import { makeReport, bestText, clock } from './report.js';
 
 const $ = id => document.getElementById(id);
@@ -337,7 +337,7 @@ function fillTape() {
 tapeRun.addEventListener('animationiteration', fillTape); fillTape();
 
 // ---- small print. It is on nearly everything, and none of it matters ----
-const tags = deck(TAGS), terms = deck(TERMS), carrier = deck(CARRIER), onScreen = local(SCREEN, 'screen'), onCase = deck(CASE), foots = deck(FOOT), mutters = local(MUTTER, 'mutter');
+const tags = deck(TAGS), staff = deck(STAFF), terms = deck(TERMS), carrier = deck(CARRIER), onScreen = local(SCREEN, 'screen'), onCase = deck(CASE), foots = deck(FOOT), mutters = local(MUTTER, 'mutter');
 const asides = Object.fromEntries(Object.entries(ASIDE).map(([k, l]) => [k, deck(l)])), edges = Object.fromEntries(Object.entries(EDGE).map(([k, l]) => [k, deck(l)]));
 const several = (n, f) => Array.from({ length: n }, f).join(' ');
 let refit = false; document.fonts?.addEventListener('loadingdone', () => { refit = true; numFor = 0; });      // the lettering has arrived: measure again
@@ -435,7 +435,7 @@ const general = () => C.depth(s) > 0 || feed.on;        // the general store ope
 function setTab(to) {
   painted = 0;
   if (tab !== to) putBack(); resetErase();
-  $('terms').textContent = several(7, terms); for (const b of rows) if (tabOf(C.item(b.dataset.id)) === to) b.querySelector('q').textContent = tags();
+  $('terms').textContent = several(7, terms); for (const b of rows) if (tabOf(C.item(b.dataset.id)) === to) b.querySelector('q').textContent = (PEOPLE.has(b.dataset.id) ? staff : tags)();
   tab = to; $('shop').dataset.tab = to || 'shop'; $('shop').scrollTop = 0; refresh();
 }
 let whose = '';                                         // the game whose shop the first tab is
