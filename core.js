@@ -7,6 +7,7 @@ import { WEAR, HD, DIPPED, ODD, BUNDLES, prizes } from './wear.js';
 import { fresh as newLoot, load as loadLoot } from './loot.js';
 import { fresh as newJunk, load as loadJunk } from './junk.js';
 import { newShelf, loadShelf } from './shelf.js';
+import { newSlip, loadSlip, ring } from './slip.js';
 import { newTaught, loadTaught } from './guide.js';
 import { fresh as newInbox, load as loadInbox } from './inbox.js';
 import { fresh as newAi, load as loadAi } from './ai.js';
@@ -33,22 +34,22 @@ export const ITEMS = [
   { id: 'calc', layer: 4, name: 'a calculator', desc: 'it only goes one way', base: 8000000, from: 60000000, once: true, late: true, gag: true },
   { id: 'ai', layer: 4, name: 'an AI assistant', desc: 'let it reorganize your phone', base: 20000000, from: 150000000, once: true, late: true, gag: true },
   { id: 'feed', layer: 3, name: 'the feed', desc: 'picks the next game or clip', base: 3000000, from: 25000000, once: true, late: true, gag: true },
-  { id: 'streak', layer: 2, name: 'longer streaks', desc: 'streaks multiply one step further', base: 20000, from: 50000, grow: 4, ranks: 'slow', perk: 'streaks build faster' },
-  { id: 'sleep', layer: 2, name: 'insomnia', desc: 'it taps itself while you\'re away', base: 40000, from: 130000, once: true },
-  { id: 'doctor', layer: 3, name: 'physician, play thyself', desc: 'it plays your games for you, for half pay', base: 8000000, from: 7000000, once: true },
+  { id: 'streak', layer: 2, name: 'longer streaks', desc: 'streaks multiply one step further', base: 20000, from: 41000, grow: 4, ranks: 'slow', perk: 'streaks build faster' },
+  { id: 'sleep', layer: 2, name: 'insomnia', desc: 'it taps itself while you\'re away', base: 40000, from: 190000, once: true },
+  { id: 'doctor', layer: 3, name: 'physician, play thyself', desc: 'it plays your games for you, for half pay', base: 420000, from: 7000000, once: true },
   { id: 'flap', layer: 2, name: 'wings', desc: 'one button, many gaps', base: 1100000, once: true, game: true },
-  { id: 'stack', layer: 3, name: 'height', desc: 'stack up a high-rise', base: 4400000, once: true, game: true },
+  { id: 'stack', layer: 3, name: 'height', desc: 'stack up a high-rise', base: 3000000, once: true, game: true },
   { id: 'slice', layer: 3, name: 'slice', desc: 'slice fruit in midair', base: 12000000, once: true, game: true, late: true },
   { id: 'pins', layer: 3, name: 'pins', desc: 'the game from the ad. the actual one', base: 34000000, once: true, game: true, late: true },
   { id: 'pinball', layer: 3, name: 'pinball', desc: 'two flippers and no plan', base: 57000000, once: true, game: true, late: true },
   { id: 'merge', layer: 4, name: 'addition', desc: 'two plus two, over and over', base: 96000000, once: true, game: true },
   { id: 'wheels', layer: 4, name: 'okay wheels', desc: "insurance pays even if you wipe out", base: 160000000, once: true, game: true, late: true },
-  { id: 'clans', layer: 4, name: 'cash of clans', desc: 'a village, and people who want what you have', base: 760000000, once: true, game: true },
+  { id: 'clans', layer: 4, name: 'cash of clans', desc: 'a village, and people who want what you have', base: 1100000000, once: true, game: true },
   { id: 'bridge', layer: 4, name: 'bridge', desc: 'the ad with the wrong gate', base: 2100000000, once: true, game: true, late: true },
-  { id: 'hole', layer: 4, name: 'a hole', desc: 'eat a town through a hole', base: 270000000, once: true, game: true, late: true },
+  { id: 'hole', layer: 4, name: 'a hole', desc: 'eat a town through a hole', base: 480000000, once: true, game: true, late: true },
   { id: 'pills', layer: 4, name: 'a prescription', desc: 'cure the bottle of its minuses', base: 6000000000, once: true, game: true },
   { id: 'blocks', layer: 4, name: 'falling blocks', desc: 'the long one is on its way', base: 17000000000, once: true, game: true, late: true },
-  { id: 'snake', layer: 4, name: 'hunger', desc: 'the button eats numbers', base: 46000000000, once: true, game: true },
+  { id: 'snake', layer: 4, name: 'hunger', desc: 'the button eats numbers', base: 56000000000, once: true, game: true },
   { id: 'go', layer: 4, name: 'go', desc: 'battle of the bands on a go board', base: 130000000000, once: true, game: true, late: true },
   { id: 'fling', layer: 4, name: 'fling', desc: 'launch birds at piggy banks', base: 360000000000, once: true, game: true, late: true },
   { id: 'park', layer: 5, name: 'parking', desc: 'everybody wants to leave at once', base: 1000000000000, once: true, game: true, late: true },
@@ -99,7 +100,7 @@ export const DOCTOR = ['on', 'idle', 'off'];   // always plays, plays when you s
 
 export const fresh = () => ({
   v: 1, total: 0, spent: 0, taps: 0, surprises: 0, zeros: 0, made: 0, cuts: {}, board: null, own: {}, plain: {}, wear: {}, low: {}, dip: {}, arrow: null, photo: false, faceOn: false, deal: null, best: {}, seen: {}, mode: 'tap', again: 0, floor: 0, knocked: 0, rest: 0, had: 0, fed: 0, hush: false, mute: false, noMusic: false, beatSong: '', sideOff: false, hand: 'right', doctor: 'idle', last: 0,
-  clan: newClan(), loot: newLoot(), junk: newJunk(), shelf: newShelf(), taught: newTaught(), inbox: newInbox(), ai: newAi(), vol: { music: 8, sound: 5, v: 2 },      // volumes go from 0 to 11. Sounds sit under the music
+  clan: newClan(), loot: newLoot(), junk: newJunk(), shelf: newShelf(), slip: newSlip(), ball: { out: false, n: 0 }, taught: newTaught(), inbox: newInbox(), ai: newAi(), vol: { music: 8, sound: 5, v: 2 },      // volumes go from 0 to 11. Sounds sit under the music
   coin: { n: 0, x: 1, heat: 0, off: false },      // numbercoin: how many, how it is doing, and the cards that mine it
   pass: { season: 1, xp: 0, got: [], n: 0 },      // the battle pass: playing seconds, levels claimed, and how much nothing you have
   from: {}, time: {}, hist: [],     // for the statement: points by source, seconds by game, [seconds played, total]
@@ -124,7 +125,7 @@ export function load(raw) {
   for (const i of ALL) if (o.cuts?.[i.id] === true) s.cuts[i.id] = true;
   if (Array.isArray(o.board) && o.board.length === 16 && o.board.every(v => v === 0 || (v >= 2 && v <= 2 ** 20 && Number.isInteger(Math.log2(v))))) s.board = o.board;
   s.last = num(o.last);
-  s.junk = loadJunk(o.junk); s.shelf = loadShelf(o.shelf); s.inbox = loadInbox(o.inbox); s.ai = loadAi(o.ai); s.loot = loadLoot(o.loot); for (const k of ['music', 'sound']) if (Number.isFinite(o.vol?.[k])) s.vol[k] = Math.max(0, Math.min(11, Math.round(o.vol[k])));
+  s.junk = loadJunk(o.junk); s.shelf = loadShelf(o.shelf); s.slip = loadSlip(o.slip); s.ball = { out: o.ball?.out === true, n: Math.min(5, Math.floor(num(o.ball?.n))) }; s.inbox = loadInbox(o.inbox); s.ai = loadAi(o.ai); s.loot = loadLoot(o.loot); for (const k of ['music', 'sound']) if (Number.isFinite(o.vol?.[k])) s.vol[k] = Math.max(0, Math.min(11, Math.round(o.vol[k])));
   if (o.vol && o.vol.v !== 2 && s.vol.sound === 8) s.vol.sound = 5;      // 8 was where it used to start, and it drowned the music
   s.mute = o.mute === true; s.noMusic = o.noMusic === true; if (typeof o.beatSong === 'string') s.beatSong = o.beatSong;
   s.sideOff = o.sideOff === true; s.hush = o.hush === true;
@@ -240,9 +241,9 @@ export const STOCK = { finger: [10, 5], auto: [10, 5], double: [2, 1] };
 export const stock = (s, id) => STOCK[id] ? STOCK[id][0] + STOCK[id][1] * s.again : Infinity;
 const most = (s, i) => i.once ? 1 : i.max || stock(s, i.id);
 // Anything paid for inside a game.
-export function pay(s, price) {
+export function pay(s, price, what = '') {
   if (!(price >= 0) || wallet(s) < price) return false;
-  s.spent += price;
+  s.spent += price; if (what) ring(s.slip, what, price);
   return true;
 }
 export const soldOut = (s, id) => id === 'x_box' ? !unworn(s).length : owned(s, id) >= most(s, byId[id]);
@@ -263,7 +264,7 @@ export const canBuy = (s, id) => !soldOut(s, id) && isOpen(s, id) && wallet(s) >
 
 export function buy(s, id) {
   if (!canBuy(s, id)) return false;
-  s.spent += cost(s, id);
+  ring(s.slip, byId[id].name, cost(s, id), !!s.cuts[id]); s.spent += cost(s, id);
   delete s.cuts[id];
   s.own[id] = owned(s, id) + 1;
   if (byId[id].slot) s.wear[byId[id].slot] = byId[id].kind;        // you put it on in the shop
@@ -309,7 +310,7 @@ function dressAs(s, b) {
 }
 export function buyBundle(s, b) {
   if (!canBundle(s, b)) return false;
-  s.spent += bundleCost(s, b);
+  ring(s.slip, `${b.name}, all of it`, bundleCost(s, b)); s.spent += bundleCost(s, b);
   for (const id of b.parts) s.own[id] = 1;
   dressAs(s, b);
   return true;
@@ -337,7 +338,7 @@ export function turnDeal(s, now, r) {
 
 // ---- ranks: buying enough of one thing earns its perk again ----
 export const RANKS = ['bronze', 'silver', 'gold', 'diamond', 'cosmic'];
-const STEPS = { fast: [5, 10, 25, 50, 100], slow: [2, 4, 6, 9, 12] };
+const STEPS = { fast: [5, 10, 25, 50, 65], slow: [2, 4, 6, 9, 12] };
 export const rank = (s, id) => (STEPS[byId[id].ranks] || []).filter(n => owned(s, id) >= n).length;
 // What is next: { name, need, part } or null at the top (or for things without ranks).
 export function nextRank(s, id) {
@@ -350,7 +351,7 @@ export function nextRank(s, id) {
 export const power = s => PRESTIGE.pay ** s.again * (1 + owned(s, 'finger')) * 2 ** (rank(s, 'finger') + owned(s, 'double'));
 // What one point in the game being played is worth. Later games pay better, so the new one is the one to play and the next is never far off.
 // The numbers bring each game up to a curve that climbs 8% a game, and faster at the end where the prices do; what each earned before that was measured with the doctor (tools/econ.mjs).
-export const PAYS = { catch: 1.5, flap: 1.6, stack: 1.1, slice: 2, bridge: 2.4, hole: 1.8, blocks: 2, snake: 1.3, go: 6.5, fling: 2.8, park: 4.5, match: 3, pinball: 1.6, wheels: 1.3 };
+export const PAYS = { catch: 1.5, flap: 1.6, stack: 1.1, slice: 2, bridge: 2.6, hole: 2, blocks: 2, snake: 1.3, go: 6.5, fling: 2.6, park: 4, match: 2.6, pinball: 1.45, wheels: 1.35 };
 export const worth = s => power(s) * (PAYS[s.mode] || 1);
 // The crew: everyone the button has tapping for you, and what one tap of your own is worth there.
 export const crewRate = s => TREE.reduce((n, i) => n + (i.rate || 0) * owned(s, i.id), 0) * power(s);

@@ -49,7 +49,7 @@ export const TREE = [...of('mine', [
   { id: 't_call', name: 'a call center', desc: 'six taps a second. your call is important', base: 400000, grow: 1.6, rate: 6, at: { total: 200000 }, part: 'crew' },
   { id: 't_farm', name: 'a click farm', desc: '30 taps a second. farm fresh clicks', base: 15000000, grow: 1.6, rate: 30, at: { total: 8000000 }, part: 'crew' },
   { id: 't_land', name: 'a small country', desc: '150 taps a second. they voted for it', base: 900000000, grow: 1.6, rate: 150, at: { total: 400000000 }, part: 'crew' },
-  { id: 't_moon', name: 'the moon', desc: '600 taps a second, including weekends', base: 60000000000, grow: 1.6, rate: 600, at: { total: 30000000000 }, part: 'crew' },
+  { id: 't_moon', name: 'the moon', desc: '600 taps a second, including weekends', base: 60000000000, grow: 1.42, rate: 600, at: { total: 30000000000 }, part: 'crew' },
   { id: 't_next', name: 'another universe', desc: '3,000 taps a second. you are playing there too', base: 4000000000000, grow: 1.6, rate: 3000, at: { total: 2000000000000 }, part: 'crew' },
   { id: 't_hard', name: 'press harder', desc: 'your taps on the button count double', base: 50000, grow: 12, max: 4, at: { total: 20000 }, part: 'hand' },
   { id: 't_hold', name: 'hold it down', desc: 'it keeps tapping while you do', base: 2000000, once: true, at: { total: 1000000 }, part: 'hand' },

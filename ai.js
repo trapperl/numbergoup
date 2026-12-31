@@ -54,7 +54,12 @@ I've been practicing your signature. +{pay}
 I called in sick for you. you didn't say where you work, so I called several places. +{pay}
 My {game} tutorial is ready. Step 1 of 83: open the game. +{pay}
 I set a reminder for you to remember me. +{pay}
-You're in the top 1% of players on this phone. +{pay}`);
+You're in the top 1% of players on this phone. +{pay}
+I moved your most used button a little closer to the dent in the glass. +{pay}
+I put all your appointments on the same day so you'll only need the one shirt. +{pay}
+I made a copy of your best score in case you do better. +{pay}
+I credited your fall down the mine as 62 flights of stairs. +{pay}
+I put the drill under office supplies, because you use it to get through paperwork. +{pay}`);
 const DALE = list(`
 I answered Dale for you. he's coming Saturday
 I summarized your inbox. Dale is upset about a boat. there's no boat
@@ -107,7 +112,7 @@ export function putBack(s, r = Math.random) {
 }
 export function wrong(s, r = Math.random) { say(s, fresh_(WRONG, r)); return help(s, r); }
 // The plan costs 1, then 2, then 3. It has never explained what is in it.
-export function renew(s, r = Math.random) { const n = s.ai.bill + 1; if (!C.pay(s, n)) return ''; s.ai.bill = n; return say(s, from(PAID, r).replace('{n}', C.fmt(n))); }
+export function renew(s, r = Math.random) { const n = s.ai.bill + 1; if (!C.pay(s, n, 'Uppity, renewed')) return ''; s.ai.bill = n; return say(s, from(PAID, r).replace('{n}', C.fmt(n))); }
 export function leave(s) { putBack(s); s.ai.on = false; s.ai.news = 0; s.ai.log = []; }
 export function comeBack(s) { s.ai.on = true; s.ai.wait = 70; return say(s, 'Welcome back. Reinstalling my suggestions'); }
 // While you play it helps by itself every few minutes. Every third time it also remembers to charge you.

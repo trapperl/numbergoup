@@ -8,6 +8,8 @@ export const near = s => { const p = C.climbed(s) / (C.prestigeAt(s) - s.floor);
 export const ajar = s => C.canPrestige(s) ? 5 : [0.01, 0.35, 0.65, 0.85].filter(a => near(s) >= a).length;
 // A different one each time. The last is a black hole, and nothing gets past that, so it is the only one from then on. What it says is under it.
 export const DOORS = { box: "it can go to any point in time, and it's still late", burrow: 'low clearance for wizards', wardrobe: "there's a draft, and it smells like pine", ship: 'it does its own whoosh', axe: "we've asked him to try the handle", raft: "there's room for two. we measured", stone: "it's a riddle. the answer is push", plain: "slam twice to latch", hole: "one way only, get your stuff out first" };
+// What it says instead once you've put your hand on it.
+const SURE = ["the movers need to know if the moon's coming apart", 'please fold the long numbers before coming through', 'we saved your height on the other side of the frame', 'the man with the hand truck will meet you by the new boosts', "if you're bringing the lion we'll need the freight elevator", "the hinges are on this side so we can take them with us"];
 export const which = n => Object.keys(DOORS)[Math.min(n, Object.keys(DOORS).length - 1)];
 
 export function makeDoor(el, { state, sound, calm, close, through }) {
@@ -27,11 +29,11 @@ export function makeDoor(el, { state, sound, calm, close, through }) {
   function draw() {
     if (going) return;
     const s = state(), can = C.canPrestige(s), n = s.again, got = prizes(n + 1), pay = C.PRESTIGE.pay;
-    const html = `<button data-close>close</button>
+    const html = `<div class="head"><b>prestige ${n + 1}</b><button data-close>close</button></div>
       <button class="way" data-go aria-label="the door" ${can ? '' : 'disabled'}><i class="light"></i><i class="door" style="background-image:url(art/door_${which(n)}.webp);background-position-x:${ajar(s) * 20}%"></i></button>
-      <p class="says">${DOORS[which(n)]}</p>
-      <div class="get"><b>×${pay}<small>on everything</small></b>${got.map(i => `<span><img src="art/${i.slot === 'body' ? 'me' : i.slot}_${i.kind}.webp" alt=""><small>${i.name}</small></span>`).join('')}</div>
-      <p class="terms">${n ? `×${pay ** (n + 1) < 100 ? +(pay ** (n + 1)).toFixed(1) : C.fmt(pay ** (n + 1))} altogether. ` : ''}the shop gets more boosts in. your games, cosmetics, zeros and best scores come with you. your money, boosts and helpers don't</p>
+      <p class="says">${sure ? SURE[n % SURE.length] : DOORS[which(n)]}</p>
+      <div class="get"><b>×${pay}<small>${n ? 'this time' : 'on everything'}</small></b>${got.map(i => `<span><img src="art/${i.slot === 'body' ? 'me' : i.slot}_${i.kind}.webp" alt=""><small>${i.name}</small></span>`).join('')}</div>
+      <dl class="terms"><dt>you get</dt><dd>${n ? `×${pay ** (n + 1) < 100 ? +(pay ** (n + 1)).toFixed(1) : C.fmt(pay ** (n + 1))} altogether, and` : `×${pay} on everything, and`} more boosts in the shop</dd><dt>you keep</dt><dd>your number, games, cosmetics, zeros and best scores</dd><dt>you lose</dt><dd>your money, boosts, and the helpers that do any work</dd></dl>
       <div class="do">${sure ? '<button data-no>not yet</button>' : ''}<button data-go ${can ? '' : 'disabled'}>${!can ? `opens at ${C.short(C.prestigeAt(s))}` : sure ? 'yes, go' : 'go through'}</button></div>`;
     if (html !== was) { was = html; el.innerHTML = html; el.classList.toggle('open', can); }
     const hole = which(n) === 'hole'; if (hole && !sky) { sky = document.createElement('canvas'); sky.className = 'sky'; paint = makeHole(sky, 130); }

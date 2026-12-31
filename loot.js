@@ -50,7 +50,7 @@ const pickOf = (l, r) => l[Math.min(l.length - 1, Math.floor(r * l.length))];
 export const crates = l => Object.keys(KINDS).reduce((n, k) => n + l[k], 0);
 const round = n => { const p = 10 ** Math.max(0, Math.floor(Math.log10(n)) - 1); return Math.ceil(n / p) * p; };
 export const priceOf = (s, what) => { const k = what === 'key' ? KEY : KINDS[what]; return round(Math.max(k.least, C.wallet(s) * k.share)); };
-export function sell(s, what) { if (!C.pay(s, priceOf(s, what))) return false; s.loot[what === 'key' ? 'keys' : what]++; return true; }
+export function sell(s, what) { if (!C.pay(s, priceOf(s, what), what === 'key' ? 'a key' : KINDS[what].name)) return false; s.loot[what === 'key' ? 'keys' : what]++; return true; }
 export function roll(odds, r) { let at = r * odds.reduce((a, b) => a + b, 0); for (let i = 0; i < odds.length; i++) { if (odds[i] > 0 && (at -= odds[i]) < 0) return i; } return odds.findLastIndex(o => o > 0); }
 export function thing(rarity, r = Math.random) { if (rarity === 4) return `up/${Math.floor(r() * UPS.length)}`; const f = FINISH.map((x, i) => [x[1], i]).filter(x => x[0] === rarity); return `${pickOf(THINGS, r())[0]}/${pickOf(f, r())[1]}`; }
 const WORTH = [[30, 0.0005], [120, 0.003], [500, 0.01], [2500, 0.04], [20000, 0.2]];
@@ -81,7 +81,7 @@ const HOT = [
 const STATE = deck(['factory new', 'minimal fear', 'field-tested', 'well-worn', 'battle-scarred', 'dishwasher safe', 'smells of crate', 'as seen', 'mostly there']), TILES = 46, WIN = 40;
 export function makeLoot(el, { state, sound, calm, save, close, picOf }) {
   el.innerHTML = `<div class="top"><p><small>loot crates</small><b></b></p><button data-close>close</button></div>
-  <div class="hall"><i class="rays"></i><img class="crate" alt=""><div class="reel" hidden><div class="belt"></div><i class="mark"></i></div><img class="fan" src="art/man.webp" alt=""><p class="chat" aria-live="polite"></p></div>
+  <div class="hall"><i class="rays"></i><img class="crate" alt=""><div class="reel" hidden><div class="belt"></div><i class="mark"></i></div><img class="fan" src="art/man.webp" alt=""><p class="chat" aria-live="polite"></p><i class="keyring" aria-hidden="true"></i></div>
   <div class="kinds">${Object.entries(KINDS).map(([k]) => `<button data-kind="${k}"><img src="art/loot_${k}.webp" alt=""><b></b></button>`).join('')}</div>
   <div class="tell"><div class="won" hidden></div><div class="about"><h3></h3><p></p></div></div><div class="go"><button data-open></button><button data-ten>open ten</button><button data-buy="key"><img src="art/loot_key.webp" alt=""><span></span></button><button data-buy="crate"><span></span></button></div>
   <p class="odds"></p><h3 class="shelf">the shelf<small></small></h3><p class="note">press something to be told about it</p><div class="got"></div><p class="end">no real money involved. keep your card in your wallet</p>`;
@@ -89,7 +89,7 @@ export function makeLoot(el, { state, sound, calm, save, close, picOf }) {
   const pic = i => i.wear ? `<span class="pic">${picOf(i.wear)}</span>` : `<img src="art/${i.img}.webp" style="${i.css}" alt="">`, tile = i => `<span class="tile q${i.rarity}">${pic(i)}</span>`;
   const face = n => { $('.fan').src = `art/${n}.webp`; }, chat = t => put($('.chat'), t);
   function draw() {
-    const s = state(), l = s.loot, k = KINDS[kind], n = crates(l), wait = !!busy;
+    hang(state().loot); const s = state(), l = s.loot, k = KINDS[kind], n = crates(l), wait = !!busy;
     put($('.top b'), `${n} crate${n === 1 ? '' : 's'}, ${l.keys} key${l.keys === 1 ? '' : 's'}`);
     for (const b of el.querySelectorAll('.kinds [data-kind]')) { b.setAttribute('aria-pressed', b.dataset.kind === kind); b.setAttribute('aria-label', `${KINDS[b.dataset.kind].name}: ${l[b.dataset.kind]}`); put(b.lastChild, String(l[b.dataset.kind])); b.disabled = wait; b.classList.toggle('bare', !l[b.dataset.kind]); }
     put($('.about h3'), k.name); put($('.about p'), k.desc); const o = $('[data-open]'), ten = Math.min(10, l[kind], l.keys);
@@ -99,6 +99,12 @@ export function makeLoot(el, { state, sound, calm, save, close, picOf }) {
     put($('.odds'), `odds: ${k.odds.map((x, i) => x ? `${RARITY[i]} ${x}%` : '').filter(Boolean).join(', ')}. a legendary within ${PITY - l.dry}, out of pity. prices are a share of what you have, because we looked`);
     const ids = Object.keys(l.got), key = ids.length + ':' + l.opened; put($('.shelf small'), `${ids.length} of ${ALL_LOOT.toLocaleString('en-US')}`);
     if (shown !== key) { shown = key; const all = ids.map(read).sort((a, b) => b.rarity - a.rarity), top = all.slice(0, 160); $('.got').innerHTML = top.map(i => `<button class="tile q${i.rarity}" data-id="${i.id}" aria-label="${i.name}">${pic(i)}${l.got[i.id] > 1 ? `<b>×${l.got[i.id]}</b>` : ''}</button>`).join('') + (all.length > 160 ? `<p>and ${all.length - 160} more in the garage</p>` : ''); }
+  }
+  // Your keys are on a ring. When the last one is used, there's still the ring.
+  let hung = -1; function hang(l) {
+    if (l.keys === hung) return; const box = $('.keyring'), rolled = hung > 0 && !l.keys; hung = l.keys; box.hidden = !l.keys && !l.opened;
+    box.innerHTML = Array.from({ length: Math.min(6, l.keys) }, (_, i, a) => `<img src="art/loot_key.webp" alt="" style="rotate:${(i - (Math.min(6, l.keys) - 1) / 2) * 24}deg">`).join('');
+    if (rolled && !calm) { box.animate([{ transform: 'none' }, { transform: 'translate(-46px, 6px) rotate(-240deg)' }, { transform: 'translate(-14px, -10px) rotate(-420deg)' }, { transform: 'translate(-20px, 5px) rotate(-560deg)' }, { transform: 'none' }], { duration: 1700, easing: 'ease-out' }); sound.coin(); }
   }
   const crate = open => { const c = $('.crate'); c.src = `art/loot_${kind}${open ? '_o' : ''}.webp`; };
   function rest() { $('.reel').hidden = true; $('.won').hidden = true; el.dataset.q = ''; crate(false); face('man'); chat(state().loot.opened ? 'this could be the one' : 'one key per crate. twist hard'); }
@@ -127,7 +133,7 @@ export function makeLoot(el, { state, sound, calm, save, close, picOf }) {
     if (d.kind) { kind = d.kind; last = null; sound.click(0.2); rest(); }
     else if ('open' in d) { if (busy) return busy.hurry(); const got = unbox(s, kind); if (got) { save(); start(got); } return; }
     else if ('ten' in d) return ten();
-    else if (d.buy) { if (sell(s, d.buy === 'key' ? 'key' : kind)) { sound.buySound(); save(); chat(d.buy === 'key' ? 'one key. no refunds, no ring' : 'a sealed one. it rattles'); } }
+    else if (d.buy) { if (sell(s, d.buy === 'key' ? 'key' : kind)) { sound.buySound(); save(); chat(d.buy === 'key' ? 'one key. the ring is yours to keep' : 'a sealed one. it rattles'); } }
     else if (d.id) { const i = read(d.id); put($('.note'), `${stop(i.name)} ${i.line}`); sound.click(0.2); }
     draw();
   };

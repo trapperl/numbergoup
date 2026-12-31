@@ -5,7 +5,7 @@ import { digit } from './games.js';
 import { look, ACCENT, face as type } from './look.js';
 import * as on from './guise.js';
 import { head } from './you.js';
-import { want, put, glow, pic } from './art.js';
+import { want, put, glow, pic, decal, stickers } from './art.js';
 import { MACHINES, makeMachine, drawMachine, ready } from './machines.js';
 
 const TAU = Math.PI * 2, rnd = Math.random, G = 92, R = 2.7, FAST = 215, STEP = 1 / 480;
@@ -126,7 +126,7 @@ export function makePinball(api) {
     else if (what === 'tilt') { shake = 1; api.sound.boom(); api.say('tilt. easy on the glass', 2600); }
     else if (what === 'again') api.say(!m.used && (m.used = m.free) ? "that one didn't count" : 'the string pulled it back', 1800);
     else if (what === 'drop') { api.sound.thud(); if (!o.more) { api.streak = Math.floor(api.streak / 2); api.say(m.T.say[2], 2200); } }
-    else if (what === 'end') { over = 3; api.streak = 0; api.sound.boom(); api.say(m.T.say[3], 3000); }
+    else if (what === 'end') { api.s.ball.out = true; over = 3; api.streak = 0; api.sound.boom(); api.say(m.T.say[3], 3000); }
   }
   const NEWS = {
     wind(o) { api.sound.thud(); if (o.n && o.n % 6 === 0) show(['third largest, if you ask them', "it's getting a bit of a lean"][o.n / 6 - 1]); }, gas() { api.sound.crack(); }, pump(o) { api.sound.click(0.3); if (o.n % 4 === 0) show(`${o.n} gallons`); }, sign() { api.sound.crack(); }, signs() { api.sound.fanfare(); show("SLOW DOWN STRING AHEAD · NEXT EXIT 12 FEET"); }, raise() { api.sound.thud(); },
@@ -174,6 +174,7 @@ export function makePinball(api) {
     },
     draw(g) {
       if (worn !== (look.n ? look.theme || 'old' : '')) fresh();           // the skin can change from the shop, with the game standing still behind it
+      decal.n = api.s.ball.out ? 0 : api.s.ball.n;
       if (m) { g.save(); if (shake) g.translate((rnd() - 0.5) * 7 * shake, (rnd() - 0.5) * 5 * shake); scene(g); g.restore(); } },
   };
   const words = (g, t, x, y, size, c, edge) => { g.font = type(size); g.textAlign = 'center'; g.textBaseline = 'middle'; if (edge) { g.lineJoin = 'round'; g.lineWidth = size * 0.22; g.strokeStyle = edge; g.strokeText(t, x, y); } g.fillStyle = c; g.fillText(t, x, y); };
@@ -229,7 +230,7 @@ export function makePinball(api) {
     });
     for (const q of m.balls) {
       const small = q === h.held ? 0.7 : 1; if (loud) { g.fillStyle = 'rgba(0,0,0,.4)'; g.beginPath(); g.ellipse(q.x + 0.9, q.y + 1.5, R, R * 0.9, 0, 0, TAU); g.fill(); }
-      if (q === m.balls[0] || !nice) { g.save(); g.translate(q.x, q.y); g.rotate(Math.sin(q.spin) * 0.5); head(g, 0, 0, R * small * 1.02, m.tilt ? 'sad' : ''); g.restore(); } else put(g, 'pb_ball', q.x, q.y, R * 2.3 * small);
+      if (q === m.balls[0] || !nice) { g.save(); g.translate(q.x, q.y); g.rotate(Math.sin(q.spin) * 0.5); head(g, 0, 0, R * small * 1.02, m.tilt ? 'sad' : ''); if (q === m.balls[0]) stickers(g, R * small); g.restore(); } else put(g, 'pb_ball', q.x, q.y, R * 2.3 * small);
     }
     g.restore();
     after(g, ox, oy, k, P, loud);

@@ -9,6 +9,12 @@ export function deck(lines, r = Math.random) {
 
 // ---- the tape along the bottom ----
 export const NEWS = list(`
+town approves second lane for carrying the one
+the mine's down escalator is now the deepest working part of the mine
+crews painting the finish line have been passed twice this morning
+county buys longer ribbon after measuring the new scissors
+the village voted to keep the hole and put a railing around where it was
+overnight parking extended to include cars still in the air
 quality over quantity? I don't even know the meaning of that first word
 sort of jank. might be fine
 local man says it's over 9000, won't say what is
@@ -810,7 +816,12 @@ PAY INSIDE · SLOT FULL OF DIMES
 YOU PARKED IN THE GREEN ZONE. THEY ARE ALL GREEN
 EXIT ← · EXIT → · GOOD LUCK
 HEIGHT LIMIT MARKED BY SCRAPES`,
-  pinball: `1 PLAY 25¢ · 1 PLAY 25¢ · THE SIGN IS ALSO 25¢
+  pinball: `PLEASE DRAIN ONE AT A TIME
+NO LEFT TURNS DURING MULTIBALL
+TILT INSPECTOR ON LOWER LEVEL
+BALL RETURN VIA GIFT SHOP
+KEEP BOTH FLIPPERS INSIDE THE TABLE
+1 PLAY 25¢ · 1 PLAY 25¢ · THE SIGN IS ALSO 25¢
 NO DRINKS ON THE GLASS · THAT MEANS YOU, DALE
 SPECIAL BULB ON BACK ORDER
 MADE IN CHICAGO · DROPPED IN TOLEDO
@@ -847,6 +858,11 @@ DENTISTS HATE THIS · DENTISTS FUND THIS`,
 
 // ---- on the tags in the shops, one to a thing, dealt again every visit ----
 export const TAGS = list(`
+price includes the little bag the button is sold in
+floor model has been pressed about 40,000 times
+limit one per customer per finger
+we'll match any price you can get the goat to say out loud
+comes assembled if you count the rubber band
 floor model, kids have been on it
 the last guy wanted it in blue
 Dale knows how it works but he's off Tuesdays
@@ -1085,6 +1101,12 @@ dial tone & sons
 elsewhere
 `);
 export const SCREEN = list(`
+the doctor has played through lunch and would like to know what we're having
+your calculator has requested a wider phone
+the second screen has finished watching the first one
+parking validation is available at the exit behind the blue bus
+your shopping cart has been spotted at mile 6
+the mine has reached the bottom of your phone again
 always has been
 900 tabs, 8 are maps
 there are dozens of us. dozens

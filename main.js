@@ -27,6 +27,7 @@ import { you, face as front, drawYou, recall, forget, open as openPicture, crop,
 import { WEAR, DIPS, hatTag, setHat, SLOTS, ODD, RARE, BADGE, BUNDLES, worn, hatsOn, lenses, touch, drawTouch, sample } from './wear.js';
 import { clanTime, KIND } from './clan.js';
 import { makeCalc, show, KEYS } from './calc.js';
+import { makeSlip } from './slip.js';
 import { lie } from './ads.js';
 import { MACHINES } from './machines.js';
 import { look, setLook, setTheme, THEME, face, ACCENT, SKIN } from './look.js';
@@ -219,7 +220,7 @@ function tellTime() {
 }
 $('panic').onclick = () => openTime(true);
 $('time').onclick = () => openTime(false);
-const sums = makeCalc();
+const sums = makeCalc(); let coats = 0;
 $('c-keys').innerHTML = KEYS.map(k => `<button data-k="${k}" class="${/[÷×−+=]/.test(k) ? 'op' : /[C±%]/.test(k) ? 'top' : ''}">${k}</button>`).join('');
 function openCalc(on) { $('calc').hidden = !on; if (on) showSum(); else $('c-close').blur(); }
 function showSum() { const t = show(sums.value); put($('c-out'), t); put($('c-line'), sums.line); $('c-out').style.fontSize = Math.min(76, 520 / Math.max(6, t.length)) + 'px'; }
@@ -227,6 +228,7 @@ $('c-close').onclick = () => openCalc(false);
 $('c-keys').onclick = e => {
   const k = e.target.closest('button')?.dataset.k; if (!k) return;
   sound.wake(); sound.click(0.2);
+  coats = k === 'C' ? Math.min(8, coats + 1) : 0; $('c-out').dataset.coats = coats; $('c-out').style.setProperty('--coat', coats / 8);      // pressing clear adds a clear coat
   if (sums.press(k)) { C.earn(s, 1, 'tap'); sound.coin(); }                   // it has to go up somewhere
   showSum();
 };
@@ -245,7 +247,8 @@ function swell(b, n) {
 }
 const ai = AI.makeAi($('ai'), { state: () => s, sound, calm, save: () => { save(); refresh(); }, close: () => openAi(false) });
 function openAi(on) { $('ai').hidden = !on; if (on) { ai.show(); $('ai').querySelector('[data-close]').focus({ preventScroll: true }); } else document.activeElement?.blur?.(); refresh(); }
-const shelf = Shelf.makeShelf($('shelf'), { state: () => s, sound, calm, save: () => { save(); refresh(); }, close: () => openShelf(false) });
+const shelf = Shelf.makeShelf($('shelf'), { state: () => s, sound, calm, save: () => { save(); refresh(); }, close: () => openShelf(false), icon: id => ICONS[id] || '', play: id => { openShelf(false); if (!$('home').hidden) openHome(false); if (id !== s.mode || feed.on) go(id); } });
+const slip = makeSlip($('slip'), { state: () => s, sound, calm });
 function openShelf(on) { $('shelf').hidden = !on; if (on) { shelf.show(); $('shelf').querySelector('[data-close]').focus({ preventScroll: true }); } else { document.activeElement?.blur?.(); refresh(); } }
 const GAG = { ai: () => openAi(true), inbox: () => openInbox(true), junk: () => openJunk(true), crates: () => openLoot(true), feed: () => next(), calc: () => openCalc(true), panic: () => openTime(true), pass: () => openPass(true), gold: () => openPass(true) };
 // ---- the feed ----
@@ -450,7 +453,7 @@ const mainTree = () => feed.on ? '' : s.mode;           // what the shop opens a
 const general = () => C.depth(s) > 0 || feed.on;        // the general store opens a little later
 function setTab(to) {
   painted = 0;
-  if (tab !== to) putBack(); resetErase();
+  if (tab !== to) putBack(); resetErase(); slip.shut();
   $('terms').textContent = several(7, terms); for (const b of rows) if (tabOf(C.item(b.dataset.id)) === to) b.querySelector('q').textContent = (PEOPLE.has(b.dataset.id) ? staff : tags)();
   tab = to; $('shop').dataset.tab = to || 'shop'; $('shop').scrollTop = 0; refresh();
 }
@@ -478,6 +481,10 @@ grab.onpointercancel = () => { pull = null; $('shop').style.translate = ''; };
 grab.onclick = e => { if (!e.detail) lip(!tall); };                  // from a keyboard
 // Touching the game puts the drawer away, except the button, which you may go on pressing.
 $('mid').addEventListener('pointerdown', e => { if ($('shop').hidden || (s.mode === 'tap' && !feed.on && !e.target.closest('#side'))) return; e.stopPropagation(); e.preventDefault(); sound.wake(); leaveShop(); }, true);
+$('jump').onclick = e => {
+  const k = e.target.closest('button')?.dataset.jump; if (!k) return; sound.wake(); sound.click(0.2); const box = $('shop'), shelf = $('items').querySelector('.layer.' + k); if (!shelf) return;
+  const to = k === 'games' && [...shelf.querySelectorAll('[data-id]')].find(b => !b.hidden && !C.owned(s, b.dataset.id)) || shelf, top = box.querySelector('.top').offsetHeight; box.scrollTo({ top: box.scrollTop + to.getBoundingClientRect().top - box.getBoundingClientRect().top - top - (to === shelf ? 14 : 30), behavior: calm ? 'auto' : 'smooth' });
+};
 $('tabs').onclick = e => { const b = e.target.closest('button'); if (b) { sound.wake(); sound.click(0.2); setTab(b.dataset.tab); } };
 $('items').onclick = e => {
   const pack = e.target.closest('[data-b]')?.dataset.b; if (pack) return picked ? putBack() : wholeLook(BUNDLES.find(b => b.id === pack));
@@ -984,7 +991,8 @@ function refresh() {
   first.dataset.tab = whose || 'none'; put(first, whose === 'tap' ? 'button' : whose); if (whose !== mine && C.todo(s, whose).length) fresh.push(whose);
   $('tabs').hidden = !many; $('shop').querySelector('h2').hidden = many;
   for (const b of $('tabs').children) { const to = b.dataset.tab; b.hidden = to === 'looks' ? !C.looked(s) : to ? !whose : !general(); b.classList.toggle('new', to !== tab && fresh.includes(to)); b.setAttribute('aria-pressed', b.dataset.tab === tab); }
-  $('erase').hidden = !!tab; $('copies').hidden = general() ? !!tab : tab !== 'tap'; showEnough(); if (!$('beyond').hidden) beyond.tick();
+  $('erase').hidden = !!tab; if (tab) $('slip').hidden = true; else slip.draw();
+  $('jump').hidden = !!tab || layers.filter(l => !l.hidden && !l.classList.contains('looks')).length < 2; $('copies').hidden = general() ? !!tab : tab !== 'tap'; showEnough(); if (!$('beyond').hidden) beyond.tick();
   $('shop').classList.toggle('dressed', !!tab && louds.includes(tab) && !worn.skin);
   const wears = dressOf(tab, louds.includes(tab), worn.skin), key = wears ? JSON.stringify(wears) : ''; $('shop').classList.toggle('painted', !!wears);
   if ($('shop').dataset.key !== key) { $('shop').dataset.key = key; for (const k of ['--sheet', '--sink', '--card', '--buy', '--on-buy', '--face', '--heavy', '--size']) if (wears) $('shop').style.setProperty(k, wears[k]); else $('shop').style.removeProperty(k); }
@@ -1002,6 +1010,7 @@ function refresh() {
   put($('level').querySelector('b'), C.LAYERS[deep].name);
   put($('level').querySelector('small'), soon ? `next: ${soon.name}, at ${C.short(soon.at)}` : 'that is everything');
   $('level').querySelector('u').hidden = !soon;
+  if (general() && !tab) { put($('sign').querySelector('small'), C.LAYERS[deep].name); $('level').hidden = !soon; }
   if (soon) $('level').querySelector('i').style.width = Math.min(100, s.total / soon.at * 100) + '%';
   const hiddenIn = Object.fromEntries(C.SHELVES.map(g => [g.id, g.items.filter(i => C.opensAt(i) > s.total && !C.owned(s, i.id)).slice(1)]));
   for (const b of rows) {

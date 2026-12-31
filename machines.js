@@ -1,7 +1,7 @@
 // The pinball machines that are each a different machine. pinball.js has the coin slot; this is what is under the glass.
 // A table is 100 wide and 150 tall. Nothing before drawMachine touches the page. tools/blender/tables.py builds the pictures, and the places have to match.
 import { PART } from './machineart.js';
-import { want, pics, glow } from './art.js';
+import { want, pics, glow, stickers } from './art.js';
 import { face as type } from './look.js';
 import { head } from './you.js';
 const TAU = Math.PI * 2, G = 92, R = 2.7, FAST = 215, STEP = 1 / 480, MID = 46, TH = 150, REST = 0.5, UP = -0.52, SWING = 17;
@@ -395,7 +395,7 @@ export function drawMachine(g, m, v) {
   for (const p of m.bumps) stand(p.y + 3, () => { const s = 1 + p.hit * 0.1; g.save(); g.translate(p.x + p.dx, p.y + p.dy); g.scale(s, s); part(p.name, 0, 0); flash(p.name, 0, 0, p.hit); g.restore(); if (p.hit) lamp(p.x, p.y, 16, p.hit * 0.7); });
   for (const s of m.slings) if (s.hit > 0.05) { const f = x => s.e < 0 ? x : MID * 2 - x; g.strokeStyle = kind === 'art' ? '#e0405c' : '#fff'; g.lineWidth = 0.9; g.beginPath(); g.moveTo(f(18.6), 98); g.quadraticCurveTo(f(23.5 + s.hit * 3), 108 - s.hit, f(27.4), 118); g.stroke(); lamp(f(22), 109, 11, s.hit * 0.8); }
   m.fl.forEach((f, i) => stand(f.y + 1, () => { const e = f.e ? -1 : 1, n = f.long / PART_LONG[kind][f.pic]; g.save(); g.translate(f.x, f.y); g.scale(e, 1); g.rotate(f.a); g.scale(n, 1); if (m.tilt) g.globalAlpha = 0.6; part(f.pic, 0, 0); g.restore(); }));
-  const balls = up => m.balls.forEach((b, i) => { if (!!b.ride !== up || b.held) return; const z = b.z || 0, f = () => { if (!up) { g.fillStyle = 'rgba(0,0,0,.38)'; g.beginPath(); g.ellipse(b.x + 0.9, b.y + 1.3, R, R * 0.85, 0, 0, TAU); g.fill(); } if (i && want('pinball')) { const q = R * 2.3; g.drawImage(pics.pb_ball, b.x - q / 2, b.y - q / 2 - 0.5 - z * 0.51, q, q); return; } g.save(); g.translate(b.x, b.y - 0.5 - z * 0.51); g.rotate(Math.sin(b.spin) * 0.5); head(g, 0, 0, R * 1.04, m.tilt ? 'sad' : ''); g.restore(); }; up ? f() : stand(b.y, f); });
+  const balls = up => m.balls.forEach((b, i) => { if (!!b.ride !== up || b.held) return; const z = b.z || 0, f = () => { if (!up) { g.fillStyle = 'rgba(0,0,0,.38)'; g.beginPath(); g.ellipse(b.x + 0.9, b.y + 1.3, R, R * 0.85, 0, 0, TAU); g.fill(); } if (i && want('pinball')) { const q = R * 2.3; g.drawImage(pics.pb_ball, b.x - q / 2, b.y - q / 2 - 0.5 - z * 0.51, q, q); return; } g.save(); g.translate(b.x, b.y - 0.5 - z * 0.51); g.rotate(Math.sin(b.spin) * 0.5); head(g, 0, 0, R * 1.04, m.tilt ? 'sad' : ''); if (!i) stickers(g, R); g.restore(); }; up ? f() : stand(b.y, f); });
   balls(false); tall.sort((a, b) => a[0] - b[0]); for (const [, f] of tall) f(); balls(true); v.over?.(); if (kind === 'biz') part('tube', 46, 55);
   if (m.bits) for (const p of m.bits) { g.globalAlpha = 1 - p.t / 0.6; g.fillStyle = CHIP[p.c]; g.fillRect(p.x - 0.8, p.y - 0.8, 1.6, 1.6); g.globalAlpha = 1; }
   for (const p of v.pops) { g.globalAlpha = (1 - p.t) * 0.9; g.strokeStyle = hot; g.lineWidth = 1.3 * (1 - p.t); g.beginPath(); g.arc(p.x, p.y, (p.r || 6) + 1 + p.t * 8, 0, TAU); g.stroke(); g.globalAlpha = 1; }

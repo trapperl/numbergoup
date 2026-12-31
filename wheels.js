@@ -101,7 +101,7 @@ export function makeRun(level = 1, tell = () => {}, r = rnd, o = {}) {
 
 const TOWN = { sky: ['#5cc4f2', '#e4f7ff'], hill: '#9fd6a0', near: '#6fbf6a', turf: '#58b948', dirt: '#9a6a3f', deep: '#7a4f2d' }, FORM = '#fdf6dc';
 export function makeWheels(api) {
-  let W = 360, H = 400, m = null, level = 0, held = new Map(), key = 0, keyT = 0, cam = { x: 0, y: 0 }, bits = [], paid = [], total = 0, shake = 0, form = 0, stop = 0, plan = 0;
+  let W = 360, H = 400, m = null, level = 0, held = new Map(), key = 0, keyT = 0, cam = { x: 0, y: 0 }, bits = [], paid = [], total = 0, shake = 0, form = 0, stop = 0, plan = 0, peel = 0, pinch = null;
   const own = id => owned(api.s, id), pay = () => worth(api.s) * extra(api.s, 'wh_pay') * api.mult(), K = () => Math.max(27, Math.min(46, W / 10.5, H / 10.5)), at = (x, y) => [W * 0.36 + (x - cam.x) * K(), H * 0.56 + (y - cam.y) * K()];
   const spray = (x, y, n, c) => { const [a, b] = at(x, y); for (let i = 0; i < n; i++) bits.push({ x: a, y: b, vx: (rnd() - 0.5) * 340, vy: -90 - rnd() * 260, t: 0, n: 1 + Math.floor(rnd() * 9), c, a: rnd() * 6 }); if (bits.length > 70) bits = bits.slice(-70); };
   function tell(what, o) {
@@ -116,21 +116,22 @@ export function makeWheels(api) {
     else if (what === 'thump') { api.sound.boom(); shake = 0.8; }
     else if (what === 'done') { api.record('wheels', level); api.win(pay() * (150 + 12 * Math.min(20, level)) * (o.whole ? 1.5 : 1), x, y - 40, true); api.sound.fanfare(); spray(o.x, o.y, 24, '#ffd23f'); api.say(o.whole ? RIDES[look.theme]?.[1] || RIDES[''][1] : 'finished under warranty', 3200); }
   }
-  const fresh = () => { m = makeRun(level, tell, rnd, { helmet: own('wh_hat'), grip: own('wh_grip') }); paid = []; total = 0; bits = []; cam = { x: m.seat.x + 1.5, y: m.seat.y }; stop = 0; };
+  const fresh = () => { peel = 0; pinch = null; m = makeRun(level, tell, rnd, { helmet: own('wh_hat'), grip: own('wh_grip') }); paid = []; total = 0; bits = []; cam = { x: m.seat.x + 1.5, y: m.seat.y }; stop = 0; };
   const leave = () => { if (m.done) level++; fresh(); };
   const game = {
     hint: 'hold right to go, left to stop. in the air they tip you',
     get busy() { return !!m && m.over > 0; },
     get run() { return m; },              // for looking at from a test
     enter() { if (!level) level = (api.s.best.wheels || 0) + 1; if (!m || m.over) fresh(); held.clear(); },
-    down(x, y, now, id = 0) { if (m.over > 1.1) return leave(); held.set(id, x < W * 0.42 ? -1 : 1); },
-    up(id) { if (id === undefined) held.clear(); else held.delete(id); },
+    down(x, y, now, id = 0) { if (!m.on && m.over > 1.1 && corner(x, y)) { pinch = { x, y, id }; return; } if (m.over > 1.1) return leave(); held.set(id, x < W * 0.42 ? -1 : 1); },
+    move(x, y, now, id = 0) { if (pinch && pinch.id === id) peel = Math.max(0, pinch.x - x, pinch.y - y) * 1.2; },
+    up(id) { if (pinch && (id === undefined || pinch.id === id)) { pinch = null; peel = 0; } if (id === undefined) held.clear(); else held.delete(id); },
     turn(dx) { if (dx) { key = dx; keyT = 0.25; } else { key = 1; keyT = 0.25; } },
     fire() { if (m.over > 1.1) leave(); else { key = 1; keyT = 0.4; } },
     tick(dt) {
       keyT -= dt; m.gas = [...held.values()].at(-1) || (keyT > 0 ? key : 0); m.step(Math.min(dt, 0.05)); const f = m.on ? m.seat : m.top; cam.x += (f.x + 1.5 + (m.on ? Math.min(2.2, m.speed * 0.2) : 0) - cam.x) * Math.min(1, dt * 6); cam.y += (f.y - cam.y) * Math.min(1, dt * 7);
       shake = Math.max(0, shake - dt * 3); for (const b of bits) { b.t += dt * 1.1; b.vy += 640 * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.a += dt * 5; } bits = bits.filter(b => b.t < 1); if (!m.on) form = Math.min(1, form + dt * 1.2);
-      if (m.over > (m.done ? 3.2 : 5)) leave();
+      if (pinch) m.over = Math.min(m.over, 4); if (m.over > (m.done ? 3.2 : 5)) leave();
     },
     // It goes, and it tries to land on its wheels. It has never once looked up.
     bot(dt) {
@@ -192,13 +193,24 @@ export function makeWheels(api) {
     else if (q.k === 'saw') { const [, sy] = at(0, q.sy ?? q.y + 1); g.save(); g.beginPath(); g.rect(x - k * 2, y - k * 4, k * 4, k * 4 + 2); g.clip(); g.translate(x, sy); g.rotate(performance.now() / 90); if (nice) put(g, 'wh_saw', 0, 0, k * 1.95); else { g.fillStyle = '#fff'; g.beginPath(); for (let i = 0; i < 24; i++) g.lineTo(Math.cos(i / 24 * TAU) * k * (i % 2 ? 0.7 : 0.9), Math.sin(i / 24 * TAU) * k * (i % 2 ? 0.7 : 0.9)); g.fill(); } g.restore(); g.fillStyle = loud ? '#2a2f3a' : '#fff'; g.fillRect(x - k, y - 2, k * 2, 5); }
   }
   // The insurance. Nobody is hurt; everybody is paid.
+  // The form. There's a pink copy underneath: pull the bottom corner. Whatever hit you hardest went through both.
+  const ASKS = ['nearest cross street at time of landing', 'number of wheels heard rolling away', 'circle the first part of the cart to arrive', 'estimated speed of the ground', 'was the ramp there on the way to work', "where you'd like the rest of the vehicle sent"];
+  const size = () => [Math.min(310, W - 24), 124 + Math.min(6, paid.length) * 21], corner = (x, y) => { const [w, h] = size(); return x > W / 2 + w / 2 - 62 && x < W / 2 + w / 2 + 16 && y > H / 2 + h / 2 - 62 && y < H / 2 + h / 2 + 16; };
   function claimForm(g, k) {
-    const loud = look.n, t = Math.min(1, (m.over - 1) * 3.5), w = Math.min(310, W - 24), rows = paid.slice(0, 6), h = 96 + rows.length * 21, x = W / 2, y = H * 0.5 + (1 - t) * (1 - t) * H, ink = loud ? '#3a2d1c' : '#fff', plain = s => `${s}px "Courier New", "DejaVu Sans Mono", monospace`;
-    g.save(); g.translate(x, y); g.rotate(-0.025); g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(-w / 2 + 5, -h / 2 + 7, w, h); g.fillStyle = loud ? FORM : '#000'; g.strokeStyle = loud ? '#d9c99a' : '#fff'; g.lineWidth = 2; g.fillRect(-w / 2, -h / 2, w, h); g.strokeRect(-w / 2, -h / 2, w, h);
-    g.textBaseline = 'middle'; g.fillStyle = ink; g.textAlign = 'left'; g.font = '700 ' + plain(16); g.fillText('CLAIM FORM', -w / 2 + 14, -h / 2 + 21); g.textAlign = 'right'; g.font = plain(12); g.fillText('page 1 of 40', w / 2 - 14, -h / 2 + 21); g.fillRect(-w / 2 + 14, -h / 2 + 34, w - 28, 1.5);
-    rows.forEach((c, i) => { const v = -h / 2 + 50 + i * 21, tag = '+' + short(c.n); g.font = plain(13); g.textAlign = 'right'; g.fillText(tag, w / 2 - 14, v); const room = w - 40 - g.measureText(tag).width; g.textAlign = 'left'; g.fillText(CLAIM[c.k] + (c.x > 1 ? ` ×${c.x}` : ''), -w / 2 + 14, v, room); });
-    const v = h / 2 - 32; g.fillRect(-w / 2 + 14, v - 13, w - 28, 1.5); g.font = '700 ' + plain(16); g.textAlign = 'left'; g.fillText('paid', -w / 2 + 14, v + 2); g.textAlign = 'right'; g.fillText('+' + short(total), w / 2 - 14, v + 2); g.font = plain(11.5); g.textAlign = 'center'; g.fillText('tap to do it again', 0, h / 2 - 11);
-    if (m.over > 1.7) { g.save(); g.translate(w * 0.05, -h * 0.02); g.rotate(-0.3); g.globalAlpha = 0.75; g.strokeStyle = g.fillStyle = loud ? '#d3202a' : ACCENT.wheels; g.lineWidth = 3; g.font = '700 ' + plain(24); g.strokeRect(-72, -20, 144, 40); g.fillText('APPROVED', 0, 1); g.restore(); } g.restore();
+    const loud = look.n, t = Math.min(1, (m.over - 1) * 3.5), rows = paid.slice(0, 6), [w, h] = size(), x = W / 2, y = H * 0.5 + (1 - t) * (1 - t) * H, ink = loud ? '#3a2d1c' : '#fff', plain = s => `${s}px "Courier New", "DejaVu Sans Mono", monospace`;
+    const worst = rows.reduce((b, c, i) => c.n / c.x > (rows[b]?.n ?? 0) / (rows[b]?.x ?? 1) ? i : b, 0), p = Math.max(20, Math.min(Math.min(w, h) - 6, peel));
+    const sheet = pink => {
+      const c = pink && loud ? '#8f3a5c' : ink; g.fillStyle = pink ? loud ? '#f9c3d3' : '#222' : loud ? FORM : '#000'; g.fillRect(-w / 2, -h / 2, w, h); g.strokeStyle = loud ? pink ? '#d98fa8' : '#d9c99a' : '#fff'; g.lineWidth = 2; g.strokeRect(-w / 2, -h / 2, w, h);
+      g.textBaseline = 'middle'; g.fillStyle = c; g.textAlign = 'left'; g.font = '700 ' + plain(16); g.fillText('CLAIM FORM', -w / 2 + 14, -h / 2 + 21); g.textAlign = 'right'; g.font = plain(12); g.fillText(pink ? 'your copy' : 'page 1 of 40', w / 2 - 14, -h / 2 + 21); g.fillRect(-w / 2 + 14, -h / 2 + 34, w - 28, 1.5);
+      rows.forEach((r, i) => { const v = -h / 2 + 50 + i * 21, tag = '+' + short(r.n); g.font = plain(13); g.textAlign = 'right'; g.fillText(tag, w / 2 - 14, v); const room = w - 40 - g.measureText(tag).width; g.textAlign = 'left'; g.fillText(CLAIM[r.k] + (r.x > 1 ? ` ×${r.x}` : ''), -w / 2 + 14, v, room); });
+      const v = h / 2 - 32, q = v - 30; g.font = plain(11.5); g.textAlign = 'left'; g.globalAlpha = 0.8; g.fillText(ASKS[(level + rows.length) % ASKS.length] + ':', -w / 2 + 14, q, w - 28); g.globalAlpha = 1; g.fillRect(-w / 2 + 14, v - 13, w - 28, 1.5);
+      g.font = '700 ' + plain(16); g.fillText('paid', -w / 2 + 14, v + 2); g.textAlign = 'right'; g.fillText('+' + short(total), w / 2 - 14, v + 2); g.font = plain(11.5); g.textAlign = 'center'; g.fillText('tap to do it again', 0, h / 2 - 11);
+      if (rows.length) { const hx = w * 0.22, hy = -h / 2 + 50 + worst * 21; g.fillStyle = loud ? '#17131f' : '#000'; g.strokeStyle = pink ? '#fff' : loud ? '#fffaf0' : '#fff'; g.lineWidth = 1.6; g.beginPath(); for (let i = 0; i < 14; i++) { const a = i / 14 * TAU, r = 8 + (i * 37 % 5) * 1.1 - (i % 2) * 3; g.lineTo(hx + Math.cos(a) * r, hy + Math.sin(a) * r * 0.85); } g.closePath(); g.fill(); g.stroke(); }
+    };
+    g.save(); g.translate(x, y); g.rotate(-0.025); g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(-w / 2 + 5, -h / 2 + 7, w, h); sheet(true);
+    g.save(); g.beginPath(); g.moveTo(-w / 2 - 2, -h / 2 - 2); g.lineTo(w / 2 + 2, -h / 2 - 2); g.lineTo(w / 2 + 2, h / 2 - p); g.lineTo(w / 2 - p, h / 2 + 2); g.lineTo(-w / 2 - 2, h / 2 + 2); g.closePath(); g.clip(); sheet(false);
+    if (m.over > 1.7) { g.save(); g.translate(w * 0.05, -h * 0.02); g.rotate(-0.3); g.globalAlpha = 0.75; g.strokeStyle = g.fillStyle = loud ? '#d3202a' : ACCENT.wheels; g.lineWidth = 3; g.font = '700 ' + plain(24); g.textAlign = 'center'; g.strokeRect(-72, -20, 144, 40); g.fillText('APPROVED', 0, 1); g.restore(); }
+    g.restore(); g.fillStyle = 'rgba(0,0,0,.18)'; g.beginPath(); g.moveTo(w / 2, h / 2 - p); g.lineTo(w / 2 - p, h / 2); g.lineTo(w / 2 - p - 5, h / 2 - p - 5); g.fill(); g.fillStyle = loud ? '#fff6dc' : '#333'; g.strokeStyle = loud ? '#d9c99a' : '#fff'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(w / 2, h / 2 - p); g.lineTo(w / 2 - p, h / 2); g.lineTo(w / 2 - p, h / 2 - p); g.closePath(); g.fill(); g.stroke(); g.restore();
   }
   return { games: { wheels: game }, resize(a, b) { W = a; H = b; } };
 }

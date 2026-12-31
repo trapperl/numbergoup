@@ -41,6 +41,11 @@ export function want(set) {
   return all.every(n => pics[worn(n)]);
 }
 export const put = (g, name, x, y, size) => g.drawImage(pic(name), x - size / 2, y - size / 2, size, size);
+// Every time the pinball comes back it has another sticker on it.
+export const decal = { n: 0 };
+export function stickers(g, r) {
+  for (let i = 0; i < decal.n; i++) { const a = 0.75 + i * 1.25; g.save(); g.translate(Math.cos(a) * r * 0.6, Math.sin(a) * r * 0.6); g.rotate(a * 1.7); g.scale(r * 0.3, r * 0.3); g.fillStyle = '#fff'; g.beginPath(); g.arc(0, 0, 1.15, 0, 7); g.fill(); g.fillStyle = '#e8622a'; g.beginPath(); g.moveTo(-0.85, -0.35); g.lineTo(0.85, -0.35); g.lineTo(0.5, 0.7); g.lineTo(-0.5, 0.7); g.fill(); g.strokeStyle = '#8a2f0c'; g.lineWidth = 0.2; g.beginPath(); g.arc(0, -0.35, 0.6, Math.PI, 0); g.stroke(); g.restore(); }
+}
 // A small canvas for pixel art, drawn once and kept.
 const kept = new Map();
 export function pixels(key, w, h, paint) {

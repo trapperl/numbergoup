@@ -141,6 +141,12 @@ tech support | we're closing your ticket, since you can't write back
 the committee | thank you for agreeing to be on the committee
 the committee | you're the committee
 the committee | please second your own motion
+Doug, from the corner | hey it's Doug, can you measure the inside of your mailbox for me
+Doug, from the corner | go ahead and take the tape measure out of the envelope, I need that figure with the box empty
+Doug, from the corner | the post office says if we put a handle on it they'll take the whole mailbox
+Doug, from the corner | yours is the one with the little red flag still up, right
+Doug, from the corner | I'll be by after work to read you your mail through the slot
+Doug, from the corner | you've got a letter here about putting your mailbox back up
 a wedding | you're invited. please pick chicken or fish
 a wedding | we're out of chicken. and Kevin's not coming, so there's a lot of room up front
 a wedding | would you be willing to be Kevin
@@ -175,8 +181,14 @@ export function makeInbox(el, { state, sound, calm, save, close }) {
   el.innerHTML = `<div class="top"><b>inbox</b><em></em><button data-close>close</button></div><div class="mail" aria-live="polite"></div><p class="said" aria-live="polite"></p><div class="do"><button data-all>mark all as read</button><button data-next>next message</button></div>`;
   const $ = q => el.querySelector(q), put = (e, t) => { if (e.textContent !== t) e.textContent = t; }; let turn = 0, opened = false;
   const count = () => put($('em'), digits(state().inbox.n)), bump = () => { if (!calm) $('em').animate([{ transform: 'scale(1.25)' }, {}], 180); };
+  // The first letter comes with a drawing, and an account of how the number got there. After that there's enough in here to look at.
+  const ENVELOPE = '<svg class="env" viewBox="0 0 220 130" aria-hidden="true"><ellipse cx="110" cy="120" rx="82" ry="7" fill="#e4e4ea"/><path d="M42 52L104 14q6-4 12 0l62 38z" fill="#c22a24" stroke="#17171b" stroke-width="3" stroke-linejoin="round"/><g transform="rotate(-6 110 50)"><rect x="60" y="22" width="100" height="70" rx="3" fill="#fff" stroke="#17171b" stroke-width="3"/><path d="M72 40h42M72 52h56M72 64h30" stroke="#b4b4c0" stroke-width="4" stroke-linecap="round"/><rect x="130" y="31" width="21" height="23" fill="#ffd873" stroke="#17171b" stroke-width="2" stroke-dasharray="3 2"/></g><path d="M42 52v58q0 6 6 6h124q6 0 6-6V52l-68 44z" fill="#ff5a4d" stroke="#17171b" stroke-width="3" stroke-linejoin="round"/><path d="M45 114l46-31M175 114l-46-31" stroke="#17171b" stroke-width="3" stroke-linecap="round"/></svg>';
+  let had = 1;
+  const slip = () => { const d = document.createElement('div'), n = state().inbox.n; d.className = 'slip'; d.innerHTML = `<h4>where the ${digits(n)} came from</h4>${[['already here', digits(had)], ['opened the inbox', '+1'], ['read "no messages"', '+1']].map(([a, b]) => `<p><span>${a}</span><b>${b}</b></p>`).join('')}<p class="sum"><span>new count</span><em>${digits(n)}</em></p>`; return d; };
+  // What you've read is still in there.
+  function thread() { const box = $('.mail'), n = state().inbox.read; box.innerHTML = ''; for (let k = Math.max(0, n - 6); k < n; k++) { const a = document.createElement('article'), [from, text] = message(k); a.innerHTML = '<h3></h3><p></p>'; put(a.children[0], from); put(a.children[1], text.replace('{n}', digits(state().inbox.n))); box.append(a); } }
   function next() {
-    const m = read(state()); opened = true; const a = document.createElement('article'), box = $('.mail'); a.innerHTML = '<h3></h3><p></p><small></small>'; put(a.children[0], m.from); put(a.children[1], m.text); put(a.children[2], `+${C.short(m.pay)} for your time`); box.append(a); while (box.children.length > 9) box.firstChild.remove(); put($('.said'), ''); el.classList.toggle('found', m.found);
+    const m = read(state()), first = state().inbox.read === 1; opened = true; const a = document.createElement('article'), box = $('.mail'); a.innerHTML = '<h3></h3><p></p><small></small>'; put(a.children[0], m.from); put(a.children[1], m.text); put(a.children[2], `+${C.short(m.pay)} for your time`); box.append(a); while (box.children.length > 9) box.firstChild.remove(); if (first) { a.insertAdjacentHTML('afterbegin', ENVELOPE); a.append(slip()); a.className = 'first'; } put($('.said'), ''); el.classList.toggle('found', m.found);
     if (m.found) { sound.fanfare(); navigator.vibrate?.(40); } else sound.pop(); if (!calm) a.animate([{ transform: 'translateY(26px)', opacity: 0 }, {}], { duration: 170, easing: 'ease-out' }); box.scrollTop = box.scrollHeight; count(); bump(); save();
   }
   el.onclick = e => {
@@ -184,5 +196,5 @@ export function makeInbox(el, { state, sound, calm, save, close }) {
     more(state(), 10); sound.coin(); put($('.said'), ALL[turn++ % ALL.length]); count(); bump(); save();
   };
   // Opening it is one more, and so is leaving it.
-  return { count, show() { more(state()); next(); }, stop() { if (opened) more(state()); opened = false; save(); } };
+  return { count, show() { had = state().inbox.n; more(state()); thread(); next(); }, stop() { if (opened) more(state()); opened = false; save(); } };
 }

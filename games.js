@@ -21,6 +21,7 @@ import { makeHole } from './hole.js';
 import { mix, look, face as type, ACCENT, lift } from './look.js';
 import { hat } from './wear.js';
 import * as LOUD from './skins.js';
+import { want, put } from './art.js';
 
 const TAU = Math.PI * 2, rnd = Math.random;
 
@@ -118,7 +119,7 @@ export function makeGames(api) {
 
   // ---- catch: numbers fall, the button is the basket ----
   let drops, px, wait, W = 360, H = 400, bump;
-  let PW = 92, grip = null;
+  let PW = 92, grip = null, dry = 0;      // dry: how many have come down since you got here, or since the lost ball did
   const fall = {
     hint: 'drag to catch. dodge the minuses',
     enter() { drops = []; wait = 0.3; px = W / 2; bump = 0; grip = null; },
@@ -130,6 +131,7 @@ export function makeGames(api) {
         wait = 0.85 - 0.45 * level;
         const bad = rnd() < 0.14 + 0.14 * level;
         drops.push({ x: 28 + rnd() * (W - 56), y: -20, n: bad ? 0 : 1 + Math.floor(rnd() * 9), spin: rnd() - 0.5 });
+        if (api.s.ball?.out && !bad && ++dry > 7 && rnd() < 0.25) { drops.at(-1).ball = true; dry = 0; }        // the last ball you lost at pinball has to come down somewhere
       }
       const line = H - 54 - lift(H);
       drops = drops.filter(d => {
@@ -141,7 +143,7 @@ export function makeGames(api) {
           if (!d.n) { api.streak = 0; api.sound.thud(); api.say('ouch. number still go up'); return false; }
           api.streak++; bump = 1;
           api.record('catch', api.streak);
-          api.sound.note(d.n);
+          api.sound.note(d.n); if (d.ball) { const b = api.s.ball; b.out = false; b.n = Math.min(5, b.n + 1); api.sound.coin(); api.sound.note(4); setTimeout(() => api.sound.note(8), 110); }
           api.win(P() * d.n * 2 * pays('g_big') * api.mult(), d.x, line - 20, d.n > 6);
           return false;
         }
@@ -162,9 +164,10 @@ export function makeGames(api) {
     },
     turn(dx) { px = Math.max(PW / 2, Math.min(W - PW / 2, px + dx * 44)); },
     draw(g) {
-      if (look.n) return LOUD.fall(g, W, H, drops, Math.max(PW / 2, Math.min(W - PW / 2, px)), bump, PW, api.streak, api.s.best.catch || 0);
-      for (const d of drops) {
-        g.save(); g.translate(d.x, d.y); g.rotate(d.spin * 0.5);
+      const ball = drops.find(d => d.ball), own_ = () => { if (!ball) return; g.save(); g.translate(ball.x, ball.y); if (look.n && want('pinball')) put(g, 'pb_ball', 0, 0, 56); else { g.fillStyle = '#c9ced8'; g.beginPath(); g.arc(0, 0, 23, 0, 7); g.fill(); g.strokeStyle = '#000'; g.lineWidth = 2; g.stroke(); } g.restore(); g.save(); if (look.n) { g.font = `${look.weight} 27px ${look.font}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 5; g.lineJoin = 'round'; g.strokeStyle = '#17171d'; g.strokeText(ball.n, ball.x, ball.y + 1); g.fillStyle = '#fff'; g.fillText(ball.n, ball.x, ball.y + 1); } else digit(g, ball.n, ball.x, ball.y, 26, '#000'); g.restore(); };
+      if (look.n) { LOUD.fall(g, W, H, drops.filter(d => !d.ball), Math.max(PW / 2, Math.min(W - PW / 2, px)), bump, PW, api.streak, api.s.best.catch || 0); return own_(); }
+      own_(); for (const d of drops) {
+        if (d.ball) continue; g.save(); g.translate(d.x, d.y); g.rotate(d.spin * 0.5);
         if (d.n) digit(g, d.n, 0, 0, 30 + d.n * 3, d.n > 6 ? ACCENT.catch : '#fff');
         else { block(g, -20, -4, 40, 8, 0, '#ff3b3b'); }
         g.restore();

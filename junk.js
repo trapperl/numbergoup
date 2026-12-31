@@ -186,7 +186,7 @@ export function find(s, r = Math.random) {
 }
 export const BAG = { share: 0.02, least: 500, holds: 3 };
 export const bagPrice = s => { const n = Math.max(BAG.least, C.wallet(s) * BAG.share), p = 10 ** Math.max(0, Math.floor(Math.log10(n)) - 1); return Math.ceil(n / p) * p; };
-export function buyBag(s, r = Math.random) { return C.pay(s, bagPrice(s)) ? Array.from({ length: BAG.holds }, () => find(s, r)) : null; }
+export function buyBag(s, r = Math.random) { return C.pay(s, bagPrice(s), 'a bag from a yard sale') ? Array.from({ length: BAG.holds }, () => find(s, r)) : null; }
 // Things turn up while you play. Says what, or nothing.
 export function turnUp(s, dt, r = Math.random) {
   const j = s.junk; if ((j.wait -= dt) > 0) return ''; j.wait = 100 + r() * 120;
