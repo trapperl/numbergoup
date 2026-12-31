@@ -8,6 +8,7 @@ import { makePass } from './pass.js';
 import { makeLoot, drop, crates } from './loot.js';
 import { makeJunk, turnUp, unseen } from './junk.js';
 import * as Shelf from './shelf.js';
+import * as Deeds from './deeds.js';
 import { makeCopies } from './copy.js';
 import { makeDoor } from './door.js';
 import { makeInbox, arrive, digits as every } from './inbox.js';
@@ -66,6 +67,8 @@ const mirrored = () => s.hand === 'mirror';                      // then left is
 const api = {
   get s() { return s; }, sound, say, streak: 0, get squeezed() { return !$('shop').hidden; },
   release: () => { if (!held) pad.classList.remove('down'); },
+  // Small tallies for the achievements. Yours only. `most` keeps the highest instead of adding up.
+  tally(k, by = 1, most = false) { if (!doctor) (most ? Deeds.reach : Deeds.bump)(s, k, by); },
   // Bests are yours to set. The doctor's do not count, nor does its share of a run you took over.
   record(game, value) {
     if (doctor) { if (RUNS.includes(game)) runs[game] = C.inherit(value); return; }
@@ -217,7 +220,7 @@ $('home').onclick = e => {
 // ---- the emergency button: a very ordinary clock. And a calculator that only goes one way ----
 let hint = '';                                         // where the button is, the first time
 function openTime(on) {
-  $('time').hidden = !on; document.title = on ? 'Clock' : 'Number go up';
+  if (on) Deeds.bump(s, 'panic'); $('time').hidden = !on; document.title = on ? 'Clock' : 'Number go up';
   if (on) { sound.hush(); sound.stopMusic(); tellTime(); $('time').focus({ preventScroll: true }); } else { $('time').blur(); say(hint || 'nobody saw anything', hint ? 5000 : 3000); hint = ''; }
 }
 function tellTime() {
@@ -235,7 +238,8 @@ $('c-keys').onclick = e => {
   const k = e.target.closest('button')?.dataset.k; if (!k) return;
   sound.wake(); sound.click(0.2);
   coats = k === 'C' ? Math.min(8, coats + 1) : 0; $('c-out').dataset.coats = coats; $('c-out').style.setProperty('--coat', coats / 8);      // pressing clear adds a clear coat
-  if (sums.press(k)) { C.earn(s, 1, 'tap'); sound.coin(); }                   // it has to go up somewhere
+  Deeds.reach(s, 'coats', coats);
+  if (sums.press(k)) { Deeds.bump(s, 'sum'); C.earn(s, 1, 'tap'); sound.coin(); }                   // it has to go up somewhere
   showSum();
 };
 const pass = makePass($('pass'), { state: () => s, buy: () => C.buy(s, 'gold'), sound, close: () => openPass(false), done: text => { if (text) say(text, 4000); save(); } });
@@ -263,7 +267,7 @@ const feed = makeFeed($('bit'), {
   // The shopping channel sells what the cosmetics shop does, for the same money. It says otherwise.
   stock: () => { const l = C.unworn(s), near = l.filter(i => C.cost(s, i.id) < C.wallet(s) * 5); return (near.length > 2 ? near : l).map(i => i.id); },
   goods(id) { const i = C.item(id), cost = C.cost(s, id), { was, off } = lie(cost, i.rare); return { name: i.name, desc: i.desc, pic: picOf(i), kind: KINDS[i.slot] || 'nothing', price: C.short(cost), was: C.short(was), off, can: C.canBuy(s, id), short: C.short(Math.max(0, cost - C.wallet(s))) }; },
-  buy(id) { const i = C.item(id), had = C.owned(s, id); fashion(id); return C.owned(s, id) > had ? (i.slot ? 'sold. it\'s on you now' : 'receipt for nothing') : ''; },
+  buy(id) { const i = C.item(id), had = C.owned(s, id); fashion(id); if (C.owned(s, id) > had) Deeds.bump(s, 'tv'); return C.owned(s, id) > had ? (i.slot ? 'sold. it\'s on you now' : 'receipt for nothing') : ''; },
   sample: box => paintGoods(box),
   video(g, w, h, i, t) { const skin = look.skin; setLook(louds.length ? 'side' : ''); drawVideo(g, w, h, i, t); setLook(skin); },
   pay(n, e, small) {
@@ -287,7 +291,9 @@ $('next').onclick = () => { sound.wake(); s.rest = 0; if (!$('home').hidden) ope
 $('bit').addEventListener('pointerdown', e => { e.stopPropagation(); sound.wake(); touched = performance.now(); if (his) takeOver(); });
 { let from = null; const head = document.querySelector('header'); head.addEventListener('pointerdown', e => { from = [e.clientX, e.clientY]; });
   addEventListener('pointerup', e => { if (!from) return; const dx = e.clientX - from[0], dy = e.clientY - from[1]; from = null; if (C.owned(s, 'feed') && !paused() && dy < -35 && Math.abs(dy) > Math.abs(dx)) { s.rest = 0; next(); } }); addEventListener('pointercancel', () => { from = null; }); }
+const visits = [];               // the last few games you went to, and when
 function go(mode) {
+  visits.push([mode, performance.now()]); if (visits.length > 5) visits.shift(); if (visits.length === 5 && visits[4][1] - visits[0][1] < 60000 && new Set(visits.map(v => v[0])).size === 5 && !feed.on) Deeds.bump(s, 'five');
   if (feed.on) { feed.hide(); document.body.classList.remove('bit'); }
   s.mode = mode; his = false; runs = {}; sound.hush(); tune(); if (THEME[worn.skin]?.px) fitStage();
   api.streak = 0; floats = [];
@@ -314,7 +320,7 @@ report.begin(s);
 function openReport(on) {
   if (on && s.total < C.SHOP_AT) return;
   $('report').hidden = !on;
-  if (!on) return;
+  if (!on) return; Deeds.bump(s, 'stats');
   $('s-date').textContent = new Date().toLocaleDateString([], { day: 'numeric', month: 'long', year: 'numeric' });
   $('report').scrollTop = 0; $('s-foot').innerHTML = Array.from({ length: 5 }, () => `<li>${foots()}</li>`).join(''); report.draw(s); $('s-close').focus({ preventScroll: true });
 }
@@ -581,8 +587,8 @@ function market(dt) {                                   // goes on whatever you 
   ticks.push(s.coin.x); if (ticks.length > 60) ticks.shift();
 }
 function cash() {
-  const n = s.coin.n, got = C.cashIn(s);
-  if (!got) return;
+  const n = s.coin.n, at = s.coin.x, got = C.cashIn(s);
+  if (!got) return; if (n >= 1) { if (at < 0.35) Deeds.bump(s, 'low'); if (at > 5) Deeds.bump(s, 'high'); }
   sound.wake(); sound.fanfare(); navigator.vibrate?.(40); save(); refresh();
   say(`${C.tiny(n)} numbercoin became ${C.short(got)}`, 4000);
 }
@@ -837,7 +843,7 @@ $('now').onclick = e => {
 // Drag it, or press it and then press where it goes. Buying asks first, since that is when the zero is gone.
 let picked = false, over = '', asked = '', coinAt = -1e9, hinted = -1e9, choosing = '', chooseTimer = 0, nagged = -1e9;
 const goat = makeGoat({ sound, calm, small: () => s.mode !== 'tap' || feed.on, stop() { s.hush = true; choose(''); save(); refresh(); } });
-function nag(now) { const t = performance.now(); if (!now && t - nagged < 45000) return; const words = C.nagZeros(s, Math.random, now); if (words) { nagged = t; goat.nag(words); } }
+function nag(now) { const t = performance.now(); if (!now && t - nagged < 45000) return; const words = C.nagZeros(s, Math.random, now); if (words) { nagged = t; Deeds.bump(s, 'nag'); goat.nag(words); } }
 const hintDone = id => { if (!C.item(id).game) hinted = performance.now() / 1000; };
 // The button at the bottom becomes two prices for a bit. Left alone, it goes back to how it was.
 function choose(id) { choosing = id; clearTimeout(chooseTimer); if (id) { hintDone(id); chooseTimer = setTimeout(() => { choose(''); refresh(); }, 9000); } }
@@ -870,7 +876,7 @@ askBox.onclick = e => {
   const id = asked, does = askBox.dataset.does;
   sound.wake(); putBack();
   if (does === 'buy' || does === 'hint' && C.cutPrice(s, id)) purchase(id);
-  else if (does === 'lift') { C.liftZero(s, id); sound.click(0.3); }
+  else if (does === 'lift') { C.liftZero(s, id); Deeds.bump(s, 'lift'); sound.click(0.3); }
   save(); refresh();
 };
 const token = $('token');
@@ -911,8 +917,8 @@ for (const kind of ['pointerup', 'pointercancel']) addEventListener(kind, e => {
   const d = drag; drag = null; ghost?.remove(); ghost = null;
   if (d.from) coinAt = performance.now();
   if (kind === 'pointercancel') { if (d.moved && d.from) C.cutPrice(s, d.from); putBack(); }     // interrupted: as it was
-  else if (d.moved) { if (over) place(over); else { putBack(); save(); } }                        // let go anywhere else: back in the tray
-  else if (d.from) { C.liftZero(s, d.from); askBox.remove(); asked = ''; picked = true; refresh(); }
+  else if (d.moved) { if (over) place(over); else { if (d.from) Deeds.bump(s, 'lift'); putBack(); save(); } }                        // let go anywhere else: back in the tray
+  else if (d.from) { C.liftZero(s, d.from); Deeds.bump(s, 'lift'); askBox.remove(); asked = ''; picked = true; refresh(); }
   else if (picked || asked) putBack();
   else { picked = true; refresh(); }
 });
@@ -921,13 +927,13 @@ token.onclick = e => { if (!e.detail && s.zeros > 0) { if (picked) putBack(); el
 const goalText = mode => mode === 'pinball' ? `${C.goal(s, mode).toLocaleString('en-US')} points` : ['pills', 'fling', 'pins', 'park', 'wheels'].includes(mode) ? `level ${C.goal(s, mode)}` : mode === 'tap' ? C.short(C.goal(s, 'tap')) : bestText(mode, C.goal(s, mode));
 $('zeros').onclick = () => { sound.wake(); $('zeros').blur(); if (s.hush) { s.hush = false; save(); return goat.nag('you called?', true); } say(`takes a 0 off a price. next one at ${goalText(s.mode)}`, 6000); };
 // ---- a copy of the save, to keep somewhere else ----
-const copies = makeCopies($('copies'), { state: () => s, sound, phone, face: () => { try { return localStorage.getItem('number-go-up-face') || ''; } catch { return ''; } },
+const copies = makeCopies($('copies'), { saved: () => Deeds.bump(s, 'copy'), state: () => s, sound, phone, face: () => { try { return localStorage.getItem('number-go-up-face') || ''; } catch { return ''; } },
   use({ s: n, face }) { n.last = Date.now(); stale = true; if (face) localStorage.setItem('number-go-up-face', face); else forget(); localStorage.setItem(KEY, JSON.stringify(n)); location.reload(); } });      // nothing may save over it on the way out
 let armed = false, rankTimer = 0;
-const resetErase = () => { armed = false; $('erase').textContent = 'start over from zero'; };
+const resetErase = () => { if (armed) Deeds.bump(s, 'cold'); armed = false; $('erase').textContent = 'start over from zero'; };
 $('erase').onclick = () => {
   if (!armed) { armed = true; $('erase').textContent = 'tap again to erase everything'; return; }
-  const { mute, hand, vol } = s; sound.setMusic('', false);
+  armed = false; const { mute, hand, vol } = s; sound.setMusic('', false);
   forget(); s = C.fresh(); s.vol = vol; s.mute = mute; s.hand = hand; shown = 0; message = ''; madeSeen = 0; events.reset(); wander.reset(); freshGames();
   report.begin(s); told.clear(); save(); openShop(false); go('tap'); drawDefinition(); refresh();
 };
@@ -938,7 +944,7 @@ const beyond = makeDoor($('beyond'), { state: () => s, sound, calm, close: () =>
   say(`you're ${/^[aeiou]/.test(C.titleAt(s.again)) ? 'an' : 'a'} ${C.titleAt(s.again)} now${got.length ? '. look in cosmetics' : ''}`, 8000);
   for (let i = 0; i < 9; i++) floats.push({ text: '★', gold: true, big: true, x: w * (0.1 + 0.1 * i), y: h * (0.55 + 0.1 * Math.sin(i * 2)), t: -0.1 * i });
 } });
-function openDoor(on) { $('beyond').hidden = !on; if (on) { beyond.show(); save(); $('beyond').querySelector('[data-close]').focus({ preventScroll: true }); } else document.activeElement?.blur?.(); remind(); refresh(); }
+function openDoor(on) { if (!on) Deeds.bump(s, 'door'); $('beyond').hidden = !on; if (on) { beyond.show(); save(); $('beyond').querySelector('[data-close]').focus({ preventScroll: true }); } else document.activeElement?.blur?.(); remind(); refresh(); }
 // ---- enough ----
 function showEnough() {
   const b = $('enough'), can = C.hasEnough(s); b.hidden = !!tab; if (tab) return;
@@ -1026,10 +1032,10 @@ function refresh() {
       const tool = TOOLS.includes(id), have = id === 'tap' || id === 'hand' || id === 'prestige' || id === 'shelf' || C.owned(s, id) > 0, name = have ? AI.nameOf(s, id, id === 'side' ? 'screen' : id === 'ai' ? 'uppity' : id === 'shelf' ? 'trophies' : id) : id === 'side' ? 'screen' : id;
       b.style.order = sort ? name.toLowerCase().charCodeAt(1) : '';
       const can = !have && C.canBuy(s, id), loud = have && (tool && id !== 'side' ? step() > 1 : louds.includes(id)), art = (loud ? 'x' : 'o') + worn.skin + sheet + (worn.skin === 'mini' ? Math.round(coated(id) * 8) : '');
-      b.hidden = id === 'shelf' ? !Shelf.won(s).length : id === 'prestige' ? !s.again && C.depth(s) < 2 : !have && C.opensAt(C.item(id)) > s.total;
+      b.hidden = id === 'shelf' ? !Shelf.won(s).length && !(s.taught.done && Deeds.count(s) > 2) : id === 'prestige' ? !s.again && C.depth(s) < 2 : !have && C.opensAt(C.item(id)) > s.total;
       b.classList.toggle('locked', !have); b.classList.toggle('can', can); b.classList.toggle('mine', have);
       if (have && !b.hidden && b.dataset.done !== art && paintApp(b.querySelector('canvas'), id, worn.skin, +b.dataset.n, !loud, sheet)) b.dataset.done = art;
-      const n = have && !b.hidden ? id === 'prestige' ? +C.canPrestige(s) : id === 'crates' ? crates(s.loot) : id === 'junk' ? unseen(s.junk) : id === 'shelf' ? Shelf.unseen(s) : id === 'inbox' ? s.inbox.n : id === 'ai' ? s.ai.news : tool ? 0 : nagging(id) : 0, badge = b.querySelector('em'); badge.hidden = !n; if (id === 'inbox') { if (n && badge.textContent !== every(n)) { put(badge, every(n)); swell(b, n); } } else put(badge, String(n));
+      const n = have && !b.hidden ? id === 'prestige' ? +C.canPrestige(s) : id === 'crates' ? crates(s.loot) : id === 'junk' ? unseen(s.junk) : id === 'shelf' ? Shelf.unseen(s) + Deeds.fresh(s) : id === 'inbox' ? s.inbox.n : id === 'ai' ? s.ai.news : tool ? 0 : nagging(id) : 0, badge = b.querySelector('em'); badge.hidden = !n; if (id === 'inbox') { if (n && badge.textContent !== every(n)) { put(badge, every(n)); swell(b, n); } } else put(badge, String(n));
       put(b.lastChild, id === 'prestige' ? `${name}\n${C.canPrestige(s) ? 'now' : C.short(C.prestigeAt(s))}` : !have ? `${name}\n${can ? 'buy now' : C.short(C.cost(s, id))}` : id === 'hand' && !(s.ai.on && 'hand' in s.ai.names) ? { right: 'right hand', mirror: 'left hand', left: 'real left hand' }[s.hand] : SWITCH[id] ? `${name} ${SWITCH[id].state()}` : name);
     }
   }
@@ -1109,7 +1115,7 @@ stage.addEventListener('pointerdown', e => {
   const took = !his && takeOver();
   if (!his) held = true;
   sound.wake();
-  wander.poke(...at(e));
+  { const who = wander.kind; if (wander.poke(...at(e))) Deeds.bump(s, 'by.' + who); }
   if (events.down(...at(e))) { e.preventDefault(); return; }
   if (took) { e.preventDefault(); return; }
   if (his && s.mode !== 'tap') { e.preventDefault(); return handsOff(); }
@@ -1124,6 +1130,7 @@ addEventListener('contextmenu', e => e.preventDefault());
 
 const ARROWS = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
 addEventListener('keydown', e => {
+  if (ARROWS[e.key] || e.key === ' ' && e.target === document.body) Deeds.reach(s, 'keys', 1);
   if (!$('time').hidden) return openTime(false);
   if (!$('still').hidden) { if (e.key === 'Escape') openStill(false); return; }
   if (e.key === 'Escape' && !$('beyond').hidden) return openDoor(false);
@@ -1293,13 +1300,23 @@ function beat(now) {
   }
   g.globalAlpha = 1;
 
-  if ((slow += dt) > 0.2) { slow = 0; if (!open) { const t = Shelf.news(s); if (t) { say(t, 6000); sound.coin(); save(); } } if (C.looked(s)) C.turnDeal(s, Date.now(), Math.random()); C.chart(s); report.sample(s); remind(); refresh(); showPerks(); if (!$('report').hidden) report.draw(s); }
+  if ((slow += dt) > 0.2) { deeds(slow, open); slow = 0; if (!open) { const t = Shelf.news(s); if (t) { say(t, 6000); sound.coin(); save(); } } if (C.looked(s)) C.turnDeal(s, Date.now(), Math.random()); C.chart(s); report.sample(s); remind(); refresh(); showPerks(); if (!$('report').hidden) report.draw(s); }
+}
+
+// ---- achievements: looked for five times a second, and said when there's a moment to say it ----
+let newDeeds = [];
+function deeds(dt, open) {
+  const c = s.deeds.n, add = k => { c[k] = (c[k] || 0) + dt; };
+  if (['rock', 'snail'].includes(worn.pet) && !open) add(worn.pet); if (s.quiet && !open) add('quiet'); if (mirrored() && !open) add('mirror'); if (!$('still').hidden) add('still');
+  newDeeds.push(...Deeds.earned(s)); if (!newDeeds.length || open || !s.taught.done || performance.now() < messageUntil) return;
+  say(Deeds.tellOf(newDeeds), 6000); newDeeds = []; sound.coin(); save();
 }
 
 // ---- coming and going ----
 function back() {
   const away = s.last ? (Date.now() - s.last) / 1000 : 0, got = C.comeBack(s, Date.now());
   pressed();
+  Deeds.reach(s, 'away', away);
   if (!got || away < 20) return;           // paid either way, but only worth mentioning after a while
   welcome = performance.now() + 2500;               // let them watch the number climb
   showPerks(); perkPays('sleep', 6000); sound.coin();

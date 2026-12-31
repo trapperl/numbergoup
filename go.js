@@ -90,7 +90,7 @@ export function makeGo(api) {
   function finish(good) {
     won = good; over = 2.6; const [x, y] = [W / 2, H * 0.4];
     if (good) { api.record('go', level); api.win(P() * (90 + 14 * Math.min(level, 20)) * extra(api.s, 'v_pay') * api.mult(), x, y, true); api.sound.fanfare(); mosh = 1; api.say(pick(boardWords().won), 3000); }
-    else { api.streak = 0; api.sound.thud(); api.say(pick(boardWords().lost) + (kind() === 'synth' ? '. again' : ''), 3000); }
+    else { api.tally?.('go0'); api.streak = 0; api.sound.thud(); api.say(pick(boardWords().lost) + (kind() === 'synth' ? '. again' : ''), 3000); }
   }
   // After every stone: has somebody won, and can anybody still move?
   function settle(who) {

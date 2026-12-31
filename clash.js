@@ -78,7 +78,7 @@ export function makeClash(api) {
   function visited(beaten) {
     c().raided = 80 + rnd() * 60;
     if (beaten) { tell(them.name, pick(V.LOST)); win(400 * V.hall(c()), V.N / 2, V.N / 2, true); api.say(`you saw off ${them.name}`, 3000); api.sound.fanfare(); }
-    else { tell(them.name, pick(V.REVIEW)); api.say('raiders left empty-handed', 4000); }
+    else { api.tally?.('raid'); tell(them.name, pick(V.REVIEW)); api.say('raiders left empty-handed', 4000); }
     go(true);
   }
   function talk(dt) {

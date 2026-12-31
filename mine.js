@@ -140,7 +140,7 @@ export function makeMine(api) {
     api.record('mine', r);
     if (cell.k === 'minus') {
       if (own('plus')) { battery = Math.min(full(), battery + 2.5); api.sound.coin(); }
-      else { battery -= 2.5; api.streak = 0; api.sound.thud(); api.say('battery hit, no points lost'); }
+      else { api.tally?.('batt'); battery -= 2.5; api.streak = 0; api.sound.thud(); api.say('battery hit, no points lost'); }
     } else if (cell.k === 'rock' && own('boom')) {
       flash = 0.6; api.sound.thud();
       for (let i = -1; i < 2; i++) for (let j = 0; j < 2; j++) take(c + i, r + (across ? -j : j), true);   // going sideways, leave the floor in

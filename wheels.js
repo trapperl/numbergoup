@@ -126,13 +126,13 @@ export function makeWheels(api) {
     const [x, y] = o.x === undefined ? [W / 2, H / 2] : at(o.x, o.y);
     if (what === 'coin') { api.win(pay() * o.n * 1.6, x, y - 10); api.sound.note(o.n); }
     else if (what === 'far') { api.streak++; api.win(pay() * 14, x, y - 40); }
-    else if (what === 'claim') { const n = pay() * (o.k === 'bump' ? 9 : 18) * (own('wh_bone') && /arm|leg/.test(o.k) ? 2 : 1) * o.n; total += n; const l = paid.at(-1); if (l?.k === o.k) { l.n += n; l.x++; } else paid.push({ k: o.k, n, x: 1 }); api.win(n, x, y - 20, o.n > 1); spray(o.x, o.y, o.k === 'bump' ? 3 : 7, '#fff'); shake = Math.max(shake, 0.5); if (o.k === 'bump') api.sound.thud(); else if (/arm|leg/.test(o.k)) { api.sound.pop(); api.sound.crack(); } navigator.vibrate?.(20); }
+    else if (what === 'claim') { if (/^(arm|leg)/.test(o.k)) api.tally?.('limb'); if (o.k === 'rake') api.tally?.('rake'); const n = pay() * (o.k === 'bump' ? 9 : 18) * (own('wh_bone') && /arm|leg/.test(o.k) ? 2 : 1) * o.n; total += n; const l = paid.at(-1); if (l?.k === o.k) { l.n += n; l.x++; } else paid.push({ k: o.k, n, x: 1 }); api.win(n, x, y - 20, o.n > 1); spray(o.x, o.y, o.k === 'bump' ? 3 : 7, '#fff'); shake = Math.max(shake, 0.5); if (o.k === 'bump') api.sound.thud(); else if (/arm|leg/.test(o.k)) { api.sound.pop(); api.sound.crack(); } navigator.vibrate?.(20); }
     else if (what === 'crash') { api.sound.boom(); shake = 1; api.streak = Math.floor(api.streak / 2); form = 0; }
     else if (what === 'rake') { api.sound.crack(); }
     else if (what === 'spring') { api.sound.twang(); }
     else if (what === 'weight') api.sound.woosh();
     else if (what === 'thump') { api.sound.boom(); shake = 0.8; }
-    else if (what === 'done') { api.record('wheels', level); api.win(pay() * (routes[level - 1] ? 110 + 8 * level : 150 + 12 * Math.min(20, level)) * (o.whole ? 1.5 : 1), x, y - 40, true); api.sound.fanfare(); spray(o.x, o.y, 24, '#ffd23f'); api.say(o.whole ? RIDES[look.theme]?.[1] || RIDES[''][1] : 'finished under warranty', 3200); }
+    else if (what === 'done') { if (o.whole) api.tally?.('whole'); api.record('wheels', level); api.win(pay() * (routes[level - 1] ? 110 + 8 * level : 150 + 12 * Math.min(20, level)) * (o.whole ? 1.5 : 1), x, y - 40, true); api.sound.fanfare(); spray(o.x, o.y, 24, '#ffd23f'); api.say(o.whole ? RIDES[look.theme]?.[1] || RIDES[''][1] : 'finished under warranty', 3200); }
   }
   const fresh = () => { peel = 0; pinch = null; m = makeRun(level, tell, rnd, { helmet: own('wh_hat'), grip: own('wh_grip') }); paid = []; total = 0; bits = []; cam = { x: m.seat.x + 1.5, y: m.seat.y }; stop = routes[level - 1] && m.track.things.some(o => o.k === 'ball' || o.k === 'saw') ? rnd() * 3.3 : 0; };
   const leave = () => { if (m.done) level++; fresh(); };

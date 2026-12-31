@@ -2,8 +2,16 @@
 // Touching one never takes the touch away from the game underneath.
 import { power } from './core.js';
 import { look } from './look.js';
-import { want, put, glow } from './art.js';
-const rnd = Math.random, TAU = Math.PI * 2, pic = (g, n, x, y, size, flip = 1, a = 0, k = 1) => { if (!want('go_by')) return; n = 'go_by_' + n; g.save(); g.translate(x, y); g.rotate(a); g.scale(flip, k); put(g, n, 0, 0, size); g.restore(); };
+import { want, put } from './art.js';
+import { loop } from './loops.js';
+import { reduced } from './motion.js';
+const rnd = Math.random, TAU = Math.PI * 2;
+const wrap = (n, count) => (n % count + count) % count;
+// Lower the head through four poses and come back to double support.
+function dip(phase) {
+  const n = Math.round(4 * Math.sin(Math.PI * (phase % 1)));
+  return n ? 7 + n : 0;
+}
 // home: the skin it lives in, where it would not be strange. pics: its poses, on the sheet art/go_by.webp.
 export const GUESTS = {
   printer: { home: 'biz', pics: ['printer0', 'printer1'] },
@@ -44,13 +52,14 @@ export function makeWander(api) {
     printer(dt) { if (v.hit) { if (v.hit < 2.2) { if (rnd() < dt * 9) paper(1, v.x, v.y - 14); return; } } v.x += v.dir * 46 * dt; if (!v.hit && rnd() < dt * 0.7) paper(1, v.x - v.dir * 24, v.y); },
     chair(dt) { v.go = Math.max(v.go ?? 120, 30); v.go -= dt * 14; v.x += v.dir * v.go * dt; v.turn = (v.turn || 0) + dt * (v.go / 22 + (v.hit ? 26 / (1 + v.hit * 2) : 0)); },
     fin(dt) { if (v.hit && v.hit < 2.4) return; v.x += v.dir * 58 * dt; },
-    tire(dt) { v.x += v.dir * (v.hit ? 420 : 120) * dt; v.roll = (v.roll || 0) + v.dir * (v.hit ? 420 : 120) * dt / (v.size * 0.36); },
-    goat(dt) { const there = v.dir > 0 ? v.x >= v.stop : v.x <= v.stop; if (there && (v.rest = (v.rest || 0) + dt) < 4 && !v.hit) return; v.x += v.dir * (v.hit ? 170 : 42) * dt; v.walk = (v.walk || 0) + dt * (v.hit ? 14 : 4); },
-    pigeon(dt) { v.beat = (v.beat || 0) + dt; if (v.hit) { v.x += v.dir * 190 * dt; v.fly = (v.fly || 0) + 230 * dt; return; } const c = v.beat % 3.4; if (c > 2.2) return; v.x += v.dir * 48 * dt; },
+    tire(dt) { v.x += v.dir * (v.hit ? 420 : 120) * dt; v.roll = (v.roll || 0) + v.dir * (v.hit ? 420 : 120) * dt / (v.size * 0.86 * 0.882 / 2.35); },
+    goat(dt) { const there = v.dir > 0 ? v.x >= v.stop : v.x <= v.stop; if (there && (v.rest = (v.rest || 0) + dt) < 4 && !v.hit) return; v.x += v.dir * (v.hit ? 170 : 42) * dt; },
+    pigeon(dt) { v.beat = (v.beat || 0) + dt; if (v.hit) { v.x += v.dir * 190 * dt; v.fly = (v.fly || 0) + 230 * dt; return; } const c = v.beat % 3.4; v.x += v.dir * 48 * Math.max(0, Math.min(c, 2.2) - Math.max(0, c - dt)); },
     vacuum(dt) { v.x += v.dir * 62 * dt; if (v.hit && !v.back) { v.back = true; v.dir *= -1; } },
     ufo(dt) { const near = Math.abs(v.x - v.stop) < 6; if (near && v.got < 3.6 && !v.hit) { v.got += dt; return; } v.x += v.dir * (v.got ? 260 : 90) * dt; if (v.got) v.y -= 130 * dt; },
     gnome(dt) { v.stay += dt; if (v.on !== mode) { v.on = mode; v.times = (v.times || 0) + 1; v.x = v.x > W / 2 ? 34 : W - 34; v.size += 16; if (v.times > 4) over(); } else if (v.stay > 150) v.x += 9999; },
     moth(dt) {
+      v.flap = (v.flap || 0) + dt * (v.land && !v.hit ? 6 : 32);
       const l = mode === 'tap' && !document.body.dataset.event ? hats() : [], fx = document.getElementById('fx').getBoundingClientRect();
       if (v.hit) { v.x += v.dir * 150 * dt; v.y -= 110 * dt; if (v.hit > 0.7) mend(); return; }
       if (l.length && v.t < 40) {
@@ -59,23 +68,70 @@ export function makeWander(api) {
       } else { v.land = false; if (eaten) mend(); v.x += v.dir * 60 * dt; v.y = H * 0.25 + Math.sin(v.t * 1.7) * H * 0.1; }
     },
   };
+  // Same camera and center as go_by. Only the extra transparent border
+  // changes the destination rectangle. A null frame selects a special still.
+  function pic(g, still, index, y = v.y, size = v.size, flip = 1, angle = 0) {
+    const im = index !== null && loop('visitor', 'by_' + v.kind);
+    if (!im && !want('go_by')) return false;
+    g.save(); g.translate(v.x, y); g.scale(flip, 1);
+    if (im) {
+      const w = im.naturalWidth / 6, d = size * 1.08, i = wrap(index, 12);
+      // The tread follows distance even between the twelve rendered angles.
+      g.rotate(v.kind === 'tire' ? angle - index * TAU / 12 : angle);
+      g.drawImage(im, i % 6 * w, Math.floor(i / 6) * w, w, w, -d / 2, -d / 2, d, d);
+    } else {
+      if (!reduced()) g.rotate(angle);
+      put(g, 'go_by_' + still, 0, 0, size);
+    }
+    g.restore();
+    return !!im;
+  }
   const DRAW = {
-    printer(g) { const j = v.hit && v.hit < 2.2; pic(g, j ? 'printer1' : 'printer0', v.x + (j ? Math.sin(v.t * 60) * 2 : 0), v.y - Math.abs(Math.sin(v.t * 9)), v.size); },
-    chair(g) { pic(g, 'chair' + Math.floor(((v.turn % 8) + 8) % 8), v.x, v.y, v.size); },
-    fin(g) { const up = v.hit && v.hit < 2.4; if (up) { const k = Math.min(1, v.hit * 5, (2.4 - v.hit) * 5); g.save(); g.beginPath(); g.rect(0, 0, W, H); g.clip(); pic(g, 'fin1', v.x, H - v.size * 0.4 * k + (1 - k) * v.size * 0.4, v.size * 1.1); g.restore(); } else pic(g, 'fin0', v.x, H - 14 + Math.sin(v.t * 3) * 4, v.size, v.dir < 0 ? 1 : -1); },
-    tire(g) { pic(g, 'tire0', v.x, v.y - Math.abs(Math.sin(v.x / 46)) * 9, v.size * 0.86, 1, v.roll || 0); },
-    goat(g) { const still = v.rest > 0 && v.rest < 4 && !v.hit; pic(g, still ? (Math.floor(v.t * 3) % 4 ? 'goat2' : 'goat1') : Math.floor(v.walk || 0) % 2 ? 'goat0' : 'goat1', v.x, v.y - (v.hit ? Math.abs(Math.sin(v.t * 12)) * 14 : 0), v.size * 1.1, v.dir); },
-    pigeon(g) { const c = (v.beat || 0) % 3.4; pic(g, v.hit ? 'pigeon0' : c > 2.2 ? (Math.floor(c * 6) % 2 ? 'pigeon2' : 'pigeon0') : Math.floor(c * 7) % 2 ? 'pigeon0' : 'pigeon1', v.x, v.y + 6 - (v.fly || 0), v.size * 0.72, v.dir, v.hit ? -0.35 * v.dir : 0, v.hit ? 1 + Math.sin(v.t * 40) * 0.12 : 1); },
-    vacuum(g) { pic(g, 'vacuum0', v.x, v.y, v.size * 1.1); if (want('hd/pet_cat')) { g.save(); g.translate(v.x, v.y - v.size * 0.14); g.scale(v.dir, 1); put(g, 'hd/pet_cat', 0, 0, v.size * 0.78); g.restore(); } },
+    printer(g) {
+      const jam = v.hit && v.hit < 2.2;
+      if (jam && !reduced()) {
+        g.save(); g.translate(Math.sin(v.t * 60) * 2, 0);
+        pic(g, 'printer1', null); g.restore();
+      } else pic(g, jam ? 'printer1' : 'printer0', jam ? null : Math.floor(v.t * 13));
+    },
+    chair(g) { pic(g, 'chair0', Math.floor((v.turn || 0) * 1.5)); },
+    fin(g) {
+      const up = v.hit && v.hit < 2.4; if (up) { const k = Math.min(1, v.hit * 5, (2.4 - v.hit) * 5); g.save(); g.beginPath(); g.rect(0, 0, W, H); g.clip(); pic(g, 'fin1', null, H + v.size * 0.4 * (1 - 2 * k), v.size * 1.1); g.restore(); } else pic(g, 'fin0', Math.floor(v.t * 12), H - 14, v.size, -v.dir);
+    },
+    tire(g) {
+      const a = v.roll || 0;
+      pic(g, 'tire0', Math.round(a * 12 / TAU), v.y, v.size * 0.86, 1, a);
+    },
+    goat(g) {
+      const grazing = v.rest > 0 && v.rest < 4 && !v.hit;
+      const stride = v.size * 1.1 * 0.88 / 2.35;
+      const walk = wrap(Math.round((v.x - v.stop) * v.dir * 8 / stride), 8);
+      pic(g, grazing ? 'goat2' : 'goat0', grazing ? dip(v.rest * 0.75) : walk, v.y, v.size * 1.1, v.dir);
+    },
+    pigeon(g) {
+      const c = (v.beat || 0) % 3.4, peck = !v.hit && c > 2.2;
+      const walk = wrap(Math.round(c * 32 / 2.2), 8);
+      pic(g, peck ? 'pigeon2' : 'pigeon0', v.hit ? 0 : peck ? dip((c - 2.2) / 0.6) : walk,
+        v.y + 6 - (v.fly || 0), v.size * 0.72, v.dir, v.hit ? -0.35 : 0);
+    },
+    vacuum(g) {
+      if (pic(g, 'vacuum0', Math.floor(v.t * 9), v.y, v.size * 1.1, v.dir)) return;
+      if (want('hd/pet_cat')) { g.save(); g.translate(v.x, v.y - v.size * 0.14); g.scale(v.dir, 1); put(g, 'hd/pet_cat', 0, 0, v.size * 0.78); g.restore(); }
+    },
     ufo(g) {
       if (v.got > 0 && v.got < 3.6 && !v.hit) {
         const a = Math.min(1, v.got * 3, (3.6 - v.got) * 3), s = g.createLinearGradient(0, v.y, 0, H); s.addColorStop(0, `rgba(217,255,176,${0.55 * a})`); s.addColorStop(1, 'rgba(217,255,176,0)'); g.fillStyle = s; g.beginPath(); g.moveTo(v.x - 12, v.y + 8); g.lineTo(v.x + 12, v.y + 8); g.lineTo(v.x + 46, H); g.lineTo(v.x - 46, H); g.fill();
         const k = Math.max(0, v.got - 0.5) / 3.1; if (want('hd/hat_cowboy_cow')) { g.save(); g.translate(v.x + Math.sin(v.t * 3) * 5, H - 30 + (v.y + 20 - H + 30) * k * k); g.rotate(Math.sin(v.t * 2.2) * 0.4); put(g, 'hd/hat_cowboy_cow', 0, 0, 92 * (1 - k * 0.75)); g.restore(); }
       }
-      pic(g, 'ufo0', v.x, v.y + Math.sin(v.t * 4) * 3, v.size, 1, v.hit ? Math.sin(v.t * 18) * 0.2 : 0);
+      pic(g, 'ufo0', Math.floor(v.t * 11), v.y, v.size, 1, v.hit && !reduced() ? Math.sin(v.t * 18) * 0.2 : 0);
     },
-    gnome(g) { pic(g, 'gnome0', v.x, H - v.size * 0.46, v.size, v.x > W / 2 ? 1 : -1); },
-    moth(g) { const q = v.land ? Math.floor(v.t * 2) % 5 === 0 : Math.floor(v.t * 14) % 2; pic(g, q ? 'moth1' : 'moth0', v.x, v.y + (v.land ? Math.sin(v.t * 22) * 0.8 : Math.sin(v.t * 9) * 5), v.size); },
+    gnome(g) {
+      const i = v.hit && v.hit < 1 ? Math.floor(v.hit * 12) : null;
+      pic(g, 'gnome0', i, H - v.size * 0.46, v.size, v.x > W / 2 ? 1 : -1);
+    },
+    moth(g) {
+      pic(g, 'moth0', Math.floor(v.flap || 0), v.y + (v.land || reduced() ? 0 : Math.sin(v.t * 9) * 5));
+    },
   };
   const POKED = { printer: () => api.sound.crumb(), chair: () => api.sound.woosh(), tire: () => api.sound.woosh(), goat: () => api.sound.bleat(), pigeon: () => api.sound.woosh(), gnome: () => api.sound.thud(), moth: () => api.sound.woosh(), fin: () => api.sound.pop(), vacuum: () => api.sound.thud(), ufo: () => api.sound.woosh() };
   return {
@@ -96,7 +152,7 @@ export function makeWander(api) {
     },
     poke(x, y) {                                           // true if it was there. Whatever is under it still gets the touch
       if (!v || v.hit && v.kind !== 'gnome' || Math.hypot(x - v.x, y - (v.kind === 'gnome' ? H - v.size * 0.46 : v.y)) > 40) return false;
-      const first = !v.hit; v.hit = v.hit || 0.001; POKED[v.kind](); if (v.kind === 'printer') paper(9, v.x, v.y); if (first) gift(v.x, v.y - 30); return true;
+      const first = !v.hit; if (first || v.hit >= 1) v.hit = 0.001; POKED[v.kind](); if (v.kind === 'printer') paper(9, v.x, v.y); if (first) gift(v.x, v.y - 30); return true;
     },
   };
 }

@@ -2,6 +2,7 @@
 //
 // The one law: `total` never goes down. Buying things adds to `spent`,
 // and what you can spend is the difference.
+import { newDeeds, loadDeeds } from './deeds.js';
 import { TREE, WORRY } from './trees.js';
 import { WEAR, HD, DIPPED, ODD, BUNDLES, prizes } from './wear.js';
 import { fresh as newLoot, load as loadLoot } from './loot.js';
@@ -101,7 +102,7 @@ export const DOCTOR = ['on', 'idle', 'off'];   // always plays, plays when you s
 
 export const fresh = () => ({
   v: 1, total: 0, spent: 0, taps: 0, surprises: 0, zeros: 0, made: 0, cuts: {}, board: null, own: {}, plain: {}, wear: {}, low: {}, dip: {}, arrow: null, photo: false, faceOn: false, quiet: false, deal: null, best: {}, seen: {}, mode: 'tap', again: 0, floor: 0, knocked: 0, rest: 0, had: 0, fed: 0, hush: false, mute: false, noMusic: false, beatSong: '', sideOff: false, hand: 'right', doctor: 'idle', last: 0,
-  clan: newClan(), loot: newLoot(), junk: newJunk(), shelf: newShelf(), slip: newSlip(), ball: { out: false, n: 0 }, taught: newTaught(), inbox: newInbox(), ai: newAi(), vol: { music: 8, sound: 5, v: 2 },      // volumes go from 0 to 11. Sounds sit under the music
+  clan: newClan(), loot: newLoot(), junk: newJunk(), shelf: newShelf(), deeds: newDeeds(), slip: newSlip(), ball: { out: false, n: 0 }, taught: newTaught(), inbox: newInbox(), ai: newAi(), vol: { music: 8, sound: 5, v: 2 },      // volumes go from 0 to 11. Sounds sit under the music
   coin: { n: 0, x: 1, heat: 0, off: false },      // numbercoin: how many, how it is doing, and the cards that mine it
   paint: {},                                      // seconds played in each game with the painting club's skin on. Kept for good
   pass: { at: 0, looks: 0 },      // the battle pass: when you first looked, and how many times since
@@ -148,7 +149,7 @@ export function load(raw) {
   if (o.arrow && typeof o.arrow === 'object') { const { on, x, y, at } = o.arrow; if (typeof on === 'string' && on.length < 80) s.arrow = { on }; else if (typeof at === 'string' && [x, y].every(v => v >= 0 && v <= 1)) s.arrow = { x, y, at }; }
   if (o.deal && WEAR.some(i => i.id === o.deal.id) && num(o.deal.until)) s.deal = { id: o.deal.id, until: num(o.deal.until) };
   s.clan = loadClan(o.clan);
-  s.pass = loadPass(o.pass);
+  s.pass = loadPass(o.pass); s.deeds = loadDeeds(o.deeds);
   s.coin.n = num(o.coin?.n); s.coin.heat = Math.min(1, num(o.coin?.heat)); s.coin.off = o.coin?.off === true;
   if (num(o.coin?.x)) s.coin.x = Math.max(COIN.low, Math.min(COIN.high, o.coin.x));
   if (num(o.best?.sky)) s.best.sky = num(o.best.sky);

@@ -102,6 +102,7 @@ export function makeMore(api) {
       }
       gates = gates.filter(g => g.x > -GW - 10);
       if (dead) {
+        if (!score) api.tally?.('bonk');
         api.say(!score ? 'bonk' : score > prior ? `${score} gaps. your best` : score === 1 ? '1 gap' : `${score} gaps`);
         api.sound.thud(); api.streak = 0; this.enter(); rest = 0.5;
       }
@@ -191,7 +192,7 @@ export function makeMore(api) {
         api.win(P() * made * 2 * pays('j_pay') * api.mult(), c.x + c.k / 2, c.y, top >= 64);
       } else { api.streak = 0; api.sound.click(0.15); }
       fresh = drop(board(), fours());
-      if (isStuck()) { api.say(`board full. top tile ${Math.max(...board())}`); api.sound.thud(); api.streak = 0; newBoard(); }
+      if (isStuck()) { api.tally?.('stuck'); api.say(`board full. top tile ${Math.max(...board())}`); api.sound.thud(); api.streak = 0; newBoard(); }
     },
     down(x, y) { sx = x; sy = y; used = false; },
     move(x, y) {
@@ -237,6 +238,7 @@ export function makeMore(api) {
     chain++; phase = 'clear'; clock = 0;
     const sum = [...hits].reduce((n, i) => n + grid[i], 0), c = cell(), [first] = hits;
     api.sound.note(chain * 2 + 2);
+    if (chain > 1) api.tally?.('chain', chain, true);
     if (chain > 1) api.say(CHEER[Math.min(chain, CHEER.length - 1)]);
     api.win(P() * sum * 4 * chain * (1 + 0.35 * own('y_fizz') * (chain - 1)) * pays('y_pay') * api.mult(), c.x + (first % COLS + 1) * c.k, c.y + Math.floor(first / COLS) * c.k + 20, chain > 1 || hits.size > 3);
   };

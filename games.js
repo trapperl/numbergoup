@@ -140,7 +140,7 @@ export function makeGames(api) {
         if (d.n && pull && d.y > H * 0.35) d.x += Math.sign(px - d.x) * Math.min(Math.abs(px - d.x), pull * dt);
         if (was < line && d.y >= line - 10 && Math.abs(d.x - px) < PW / 2 + 14) {
           if (!d.n && own('g_shred') && rnd() < 0.5) { bump = 1; api.sound.slash(); api.say('shredded'); api.win(P() * 10 * pays('g_big') * api.mult(), d.x, line - 20); return false; }
-          if (!d.n) { api.streak = 0; api.sound.thud(); api.say('ouch. number still go up'); return false; }
+          if (!d.n) { api.tally?.('ouch'); api.streak = 0; api.sound.thud(); api.say('ouch. number still go up'); return false; }
           api.streak++; bump = 1;
           api.record('catch', api.streak);
           api.sound.note(d.n); if (d.ball) { const b = api.s.ball; b.out = false; b.n = Math.min(5, b.n + 1); api.sound.coin(); api.sound.note(4); setTimeout(() => api.sound.note(8), 110); }
@@ -221,7 +221,7 @@ export function makeGames(api) {
       const top = tower.at(-1), y = H - 30 - (tower.length + 1) * BH + cam;
       const a = Math.max(cur.x, top.x), b = Math.min(cur.x + cur.w, top.x + top.w);
       if (b - a < 4) {
-        const high = tower.length - 1;
+        const high = tower.length - 1; if (high < 2) api.tally?.('flat');
         api.say(high > prior ? `${high} high. your best` : `${high} high`);
         api.sound.thud(); api.streak = 0;
         scraps = tower.map((t, i) => ({ ...t, layer: i, y: H - 30 - (i + 1) * BH + cam, vy: -rnd() * 300 }));
@@ -318,7 +318,7 @@ export function makeGames(api) {
       const bit = body.findIndex(b => b.x === head.x && b.y === head.y);
       if (bit > 2 && tail) { tail = 0; body.length = bit; api.sound.thud(); api.say('tail off, still in play'); }
       else if (bit >= 0) {
-        const long = body.length;
+        const long = body.length; api.tally?.('bite');
         api.say(long > was ? `${long} long. your best` : `${long} long`);
         api.sound.thud(); api.streak = 0;
         return this.enter();

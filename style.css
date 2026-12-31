@@ -985,3 +985,15 @@ body[data-theme] #ai { --halo: #18083738; --floor: var(--ink); }
   #ai[data-level="0"][data-mood=thinking] .star { animation: up-type .24s steps(1) infinite; }
 }
 @keyframes up-type { 50% { background-position: 66.667% 0; } }
+
+/* Achievements: enamel pins on felt, on the back of the trophy shelf. */
+#shelf .tabs { flex: none; display: flex; gap: 8px; padding: 4px 0 2px; }
+#shelf .tabs button { color: #f6ead0; position: relative; flex: 1; min-height: 44px; border-radius: 12px; background: rgb(0 0 0 / .26); font-size: 17px; }
+#shelf .tabs [aria-pressed=true] { background: #f3e3bd; color: #35200f; }
+#shelf .tabs em { top: -5px; }
+#shelf .felt { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; padding: 10px; border-radius: 14px; background: #20443a radial-gradient(rgb(255 255 255 / .05) 1px, transparent 1.5px) 0 0 / 5px 5px; box-shadow: inset 0 2px 9px rgb(0 0 0 / .5); }
+#shelf .felt button { position: relative; aspect-ratio: 1; padding: 0; }
+#shelf .felt i { display: block; width: 100%; height: 100%; background: url(art/deeds.webp) 0 0 / 1600% auto no-repeat; }
+#shelf .felt .on i { filter: drop-shadow(0 0 7px rgb(255 226 150 / .9)); }
+#shelf .next { list-style: none; margin: 4px 0 0; padding: 0; } #shelf .next li { padding: 11px 14px; margin-top: 6px; border-radius: 12px; border: 2px dashed rgb(246 234 208 / .4); font-size: 17px; }
+#shelf .more { margin: 12px 0 0; text-align: center; font: 400 14px/1.4 var(--plain); opacity: .8; }

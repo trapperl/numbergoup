@@ -37,25 +37,37 @@ export function makePet() {
     const k = PET[worn.pet]; if (!k) { p.kind = ''; return; }
     const home = [k.size * 0.55, h - k.size * 0.45 - 26];
     if (k.roam) { if (p.kind !== worn.pet) { p.kind = worn.pet; p.walk = 0; } p.walk += dt; const a = p.walk, m = k.size * 0.4; p.x = w / 2 - (w / 2 - m) * Math.cos(a * 0.19) * (0.86 + 0.14 * Math.cos(a * 0.53)); p.y = h / 2 + (h / 2 - m) * Math.sin(a * 0.27 + 0.9) * (0.86 + 0.14 * Math.sin(a * 0.41)); return; }
-    if (p.kind !== worn.pet) { p.kind = worn.pet; p.still = 9; p.met = false; p.distance = p.rest = p.walk = 0; p.loops = 10 + Math.floor(Math.random() * 10); } if (!p.met) [p.x, p.y] = home;      // waits at home until you do something, however the screen is still settling
+    if (p.kind !== worn.pet) { p.kind = worn.pet; p.still = 9; p.met = false; p.wing = p.distance = p.rest = p.walk = 0; p.loops = 10 + Math.floor(Math.random() * 10); } if (!p.met) [p.x, p.y] = home;      // waits at home until you do something, however the screen is still settling
     p.still += dt; p.rest += dt; if ((p.mood -= dt) < 0) p.mood = 6 + Math.random() * 8;
     let [x, y] = home; const away = k.shy && p.mood > 4;            // a cat comes when it feels like it
     if (p.still < 2.5) { const side = p.tx > p.x ? -1 : 1; if (away) { x = p.tx > w / 2 ? home[0] : w - home[0]; y = home[1]; } else { x = p.tx + side * 58; y = p.ty + 34; } }
     if (!k.speed) { p.y = home[1]; p.x = home[0]; if (p.still < 2.5) p.face = p.tx > p.x ? 1 : -1; p.moving = false; return; }
     x = Math.max(home[0], Math.min(w - home[0], x)); y = Math.max(k.size * 0.6, Math.min(home[1], y));
     const dx = x - p.x, dy = y - p.y, d = Math.hypot(dx, dy); p.moving = d > 5;
-    if (p.moving) { const s = Math.min(d, k.speed * dt * Math.min(1, d / 26 + 0.25)); p.x += dx / d * s; p.y += dy / d * s; if (Math.abs(dx) > 3) p.face = Math.sign(dx); p.walk += dt; p.distance += s; p.rest = 0; }
+    let speed = k.speed;
+    if (k.hurt && !reduced()) {
+      // Fold the wing before setting off, including when the target changes mid-display.
+      const show = !p.moving && p.still < 1.48 && want('pet_killdeer_broken');
+      p.wing = Math.min(3, Math.max(0, p.wing + (show ? 1 : -1) * dt / 0.06));
+      if (p.wing > 0) { p.moving = false; p.rest = 0; }
+      // Two fast strides, then check the ground. Keep the feet tied to distance.
+      speed *= Math.min(1.35, 0.14 + 2.3 * Math.cos(p.walk * Math.PI / 0.44) ** 2);
+    }
+    if (p.moving) { const s = Math.min(d, speed * dt * Math.min(1, d / 26 + 0.25)); p.x += dx / d * s; p.y += dy / d * s; if (Math.abs(dx) > 3) p.face = Math.sign(dx); p.walk += dt; p.distance += s; p.rest = 0; }
     p.x = Math.min(p.x, w - home[0]); p.y = Math.min(p.y, home[1]);
   };
   p.draw = (g, now) => {
     const k = PET[p.kind]; if (!k || k.roam || p.kind !== worn.pet) return;
-    const hurt = k.hurt && p.still < 1.6 && !p.moving && want('pet_killdeer_broken'), n = hurt ? 'pet_killdeer_broken' : model('pet'), at = hurt ? k.hurt : k.hat, ready = want(n);
-    const key = (worn.hd?.pet ? 'hd_' : '') + 'pet_' + p.kind, im = sheet('pet', key), calm = reduced();
+    const key = (worn.hd?.pet ? 'hd_' : '') + 'pet_' + p.kind, motion = sheet('pet', key), calm = reduced();
+    const wing = k.hurt && motion ? Math.round(p.wing) : 0;
+    const hurt = k.hurt && (motion ? wing === 3 : p.still < 1.6 && !p.moving) && want('pet_killdeer_broken');
+    const n = hurt ? 'pet_killdeer_broken' : model('pet'), at = hurt ? k.hurt : k.hat, ready = want(n);
+    const im = hurt ? null : motion;
     if (!im && !ready) return;
-    const up = calm || im ? 0 : k.float ? Math.sin(now / 420) * 5 : p.moving && k.hop ? Math.abs(Math.sin(p.walk * 11)) * k.hop : 0, squash = calm || im ? 1 : p.kind === 'snail' && p.moving ? 1 + Math.sin(p.walk * 5) * 0.06 : 1 + Math.sin(now / 700) * 0.012, s = k.size;
+    const up = calm || motion ? 0 : k.float ? Math.sin(now / 420) * 5 : p.moving && k.hop ? Math.abs(Math.sin(p.walk * 11)) * k.hop : 0, squash = calm || motion ? 1 : p.kind === 'snail' && p.moving ? 1 + Math.sin(p.walk * 5) * 0.06 : 1 + Math.sin(now / 700) * 0.012, s = k.size;
     g.save(); if (!k.float) { g.fillStyle = 'rgba(0,0,0,.25)'; g.beginPath(); g.ellipse(p.x, p.y + s * 0.4, s * 0.34, s * 0.08, 0, 0, 7); g.fill(); }
     g.translate(p.x, p.y - up); g.scale((k.plain ? 1 : p.face) * squash, 2 - squash); if (k.float) g.globalAlpha = 0.86; if (k.flop && !im && !calm) g.rotate(p.moving ? Math.sin(p.walk * 22) * 0.16 : now % 5200 < 700 ? Math.sin(now % 5200 / 700 * 19) * 0.1 : 0);      // flops along, and now and then on the spot
-    const [dx, dy, tilt] = im ? frame(g, im, key, petFrame(p, s), 0, 0, s) : [0, 0, 0];
+    const [dx, dy, tilt] = im ? frame(g, im, key, wing ? 33 + wing : petFrame(p, s), 0, 0, s) : [0, 0, wing === 3 ? 0.242 : 0];
     if (!im) put(g, n, 0, 0, s);
     hat(g, at[0] * s + dx, at[1] * s + dy, at[2] * s, 0.08 + tilt); g.restore();
   };

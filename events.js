@@ -67,7 +67,7 @@ export function makeEvents(api) {
     down(x, y) {
       const i = gold.findIndex(c => Math.hypot(c.x - x, c.y - y) < c.r + 16);
       if (i < 0) return false;
-      const [c] = gold.splice(i, 1);
+      const [c] = gold.splice(i, 1); api.tally?.('gold');
       api.gift(power(api.s) * (c.r > 30 ? 60 : 40) * goldPays(api.s), c.x, c.y);
       api.sound.coin(); burst(c.x, c.y, 26);
       if (c.r > 30 && rnd() < 0.35) {        // sometimes it breaks into three

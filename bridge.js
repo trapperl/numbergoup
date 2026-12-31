@@ -68,7 +68,7 @@ export function makeBridge(api) {
     if (what === 'kill') { api.streak++; const x = X(o.x, o.z), y = Y(o.z); api.win(P() * (o.boss ? 70 : 3) * api.mult(), x, y - 20, o.boss); for (let i = 0; i < (o.boss ? 30 : 7); i++) bits.push({ x, y: y - 10 * S(o.z), vx: (rnd() - 0.5) * 220, vy: -60 - rnd() * 190, t: 0, c: o.boss ? '#a04dff' : '#7ed957' }); if (bits.length > 140) bits = bits.slice(-140); if (o.boss) { api.sound.boom(); shake = 1; } else api.sound.click(0.3); }
     else if (what === 'gun') { api.sound.fanfare(); api.say('bigger guns'); words.push({ t: 0, text: 'UPGRADE', c: '#ffe14d' }); }
     else if (what === 'more') { api.sound.coin(); navigator.vibrate?.(15); words.push({ t: 0, text: o.op + short(Math.trunc(o.v)), c: '#7dffb0' }); }
-    else if (what === 'less') { api.sound.thud(); api.say('99% pick that one'); words.push({ t: 0, text: '−' + short(Math.abs(Math.trunc(o.v))), c: '#ff7a6b' }); }
+    else if (what === 'less') { api.tally?.('gate'); api.sound.thud(); api.say('99% pick that one'); words.push({ t: 0, text: '−' + short(Math.abs(Math.trunc(o.v))), c: '#ff7a6b' }); }
     else if (what === 'lost') { if (shake < 0.4) api.sound.click(0.4); shake = Math.max(shake, 0.5); api.streak = 0; }
     else if (what === 'spare') { api.sound.fanfare(); api.say('here come the last 12'); words.push({ t: 0, text: '+12', c: '#7dffb0' }); }
     else if (what === 'wave') { api.record('bridge', o.w); api.win(P() * 70, W / 2, H * 0.4, true); api.say(`wave ${o.w}. ${short(m.n)} troops`, 1800); }

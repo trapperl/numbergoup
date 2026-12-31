@@ -94,9 +94,9 @@ export function makeFling(api) {
         if ((flown > 1.3 && slow) || flown > 5 || bird.x < -1 || bird.x > WIDE + 1) { const [x, y] = at(bird.x, bird.y); dust.push({ x, y, t: 0 }); world.drop(bird); bird = null; }
       }
       if (!over && !banks().length) {
-        over = 1.7; const left = birds; api.record('fling', level); api.say(left ? `level ${level}. ${left} ${left === 1 ? 'bird' : 'birds'} to spare` : `level ${level}`, 3000); api.sound.fanfare();
+        over = 1.7; const left = birds; api.tally?.('spare', left, true); api.record('fling', level); api.say(left ? `level ${level}. ${left} ${left === 1 ? 'bird' : 'birds'} to spare` : `level ${level}`, 3000); api.sound.fanfare();
         api.win(worth(api.s) * ((25 + 15 * left) * api.mult() + (towers[level - 1] ? 48 : 0)), W * 0.5, H * 0.35, true); level++;
-      } else if (!over && !bird && !birds && !world.awake) { over = 1.7; api.streak = 0; api.say(`the banks won. level ${level} again`, 3000); api.sound.thud(); }
+      } else if (!over && !bird && !birds && !world.awake) { api.tally?.('bank0'); over = 1.7; api.streak = 0; api.say(`the banks won. level ${level} again`, 3000); api.sound.thud(); }
       if (over) { over -= dt; if (over <= 0) build(); }
       for (const o of bits) { o.t += dt * 0.9; o.vy += 900 * dt; o.x += o.vx * dt; o.y += o.vy * dt; o.a += o.va * dt; if (o.y > base() && o.vy > 0) { o.y = base(); o.vy *= -0.35; o.vx *= 0.6; } } bits = bits.filter(o => o.t < 1);
       for (const o of dust) o.t += dt * 2.5; dust = dust.filter(o => o.t < 1);

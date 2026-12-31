@@ -14,7 +14,7 @@ export const about = ({ s, made }) => `${C.short(s.total)}${s.again ? `, ${s.aga
 
 const BEFORE = SIGN + '-before', BIG = 8e6;
 // `use` puts a save and a picture in place and starts the game again with them.
-export function makeCopies(el, { state, face, use, sound, phone }) {
+export function makeCopies(el, { state, face, use, sound, phone, saved }) {
   el.innerHTML = `<div class="copyrow"><button data-save>save a copy</button><button data-open>open a copy</button></div><p role="status"></p><div class="copyrow" hidden><button data-yes>use it</button><button data-no>never mind</button></div><button data-undo hidden></button><input type="file" accept="application/json,.json" hidden>`;
   const $ = q => el.querySelector(q), say = t => { $('p').textContent = t; }; let got = null;
   const ask = on => { el.querySelectorAll('.copyrow')[0].hidden = on; el.querySelectorAll('.copyrow')[1].hidden = !on; $('[data-undo]').hidden = on || !kept(); };
@@ -25,12 +25,12 @@ export function makeCopies(el, { state, face, use, sound, phone }) {
     try { localStorage.setItem(BEFORE, now); } catch { return say("there's no room to keep the one you have, so nothing was changed"); }        // never throw one away without a way back
     use(it);
   }
-  window.copied = ok => say(ok ? "saved. put it somewhere you'll remember" : "it wasn't saved");
+  window.copied = ok => { if (ok) saved?.(); say(ok ? "saved. put it somewhere you'll remember" : "it wasn't saved"); };
   $('[data-save]').onclick = () => {
     const now = Date.now(), text = pack(state(), face(), now), name = fileName(now); sound.click(0.3);
     if (phone?.file) { say(''); return phone.file(name, text); }
     if (window.shareFile) return void window.shareFile(name, text).then(window.copied);
-    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: 'application/json' })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); say('saved. it went wherever your downloads go');
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: 'application/json' })); a.download = name; a.click(); saved?.(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); say('saved. it went wherever your downloads go');
   };
   $('[data-open]').onclick = () => { say(''); $('input').value = ''; $('input').click(); };
   $('input').onchange = async () => {

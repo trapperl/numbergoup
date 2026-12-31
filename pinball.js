@@ -121,10 +121,10 @@ export function makePinball(api) {
     else if (what === 'out') api.sound.woosh();
     else if (what === 'many') { api.sound.fanfare(); lit = 1; m.kind ? show(m.T.say[1]) : api.say(m.T.say[1], 2800); }
     else if (what === 'kick') { api.sound.boom(); shake = 0.6; pops.push({ x: o.x, y: 140, t: 0 }); }
-    else if (what === 'launch') api.sound.twang();
+    else if (what === 'launch') { api.tally?.('table.' + (look.theme || (look.n ? 'loud' : 'plain'))); api.sound.twang(); }
     else if (what === 'stuck') { shake = 0.5; api.sound.thud(); }
     else if (what === 'shove') { shake = 1; api.sound.thud(); navigator.vibrate?.(20); }
-    else if (what === 'tilt') { shake = 1; api.sound.boom(); api.say('tilt. easy on the glass', 2600); }
+    else if (what === 'tilt') { api.tally?.('tilt'); shake = 1; api.sound.boom(); api.say('tilt. easy on the glass', 2600); }
     else if (what === 'again') api.say(!m.used && (m.used = m.free) ? "that one didn't count" : 'the string pulled it back', 1800);
     else if (what === 'drop') { api.sound.thud(); if (!o.more) { api.streak = Math.floor(api.streak / 2); api.say(m.T.say[2], 2200); } }
     else if (what === 'end') { api.s.ball.out = true; over = 3; api.streak = 0; api.sound.boom(); api.say(m.T.say[3], 3000); }

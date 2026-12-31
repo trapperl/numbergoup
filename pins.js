@@ -130,7 +130,7 @@ export function makePins(api) {
       if (run.end && !over) {
         over = 1.7;
         if (run.end === 'win') { api.streak++; api.record('pins', level); api.win(worth(api.s) * (110 + run.got + (caves[last][2] ? 33 * (run.p.solve.length - 1) : 0)) * extra(api.s, 'i_rich') * api.mult(), W / 2, H * 0.45, true); api.sound.fanfare(); api.say(run.wet ? 'saved and rinsed' : level % 4 === 3 ? 'only 3% of people get this far' : `level ${level}. he's loaded`, 2600); }
-        else { if (!own('i_double')) api.streak = 0; shake = 1; api.sound.thud(); api.say(run.why, 2600); }
+        else { api.tally?.('pinl'); if (!own('i_double')) api.streak = 0; shake = 1; api.sound.thud(); api.say(run.why, 2600); }
       } else if (over) { over -= dt; if (over <= 0) { if (run.end === 'win') { level++; if (level % 5 === 1) { over = 0; return advert(); } } else { const again = run.p; run = makeRun(again, heard, share()); idle = 0; over = 0; plan = 0; picked = -1; since = 9; return; } build(); } }
     },
     bot(dt) {
@@ -165,7 +165,7 @@ export function makePins(api) {
         hat(g, x, y - 0.23 * k, 0.45 * k);
         return;
       }
-      drawYou(g, mx + (!run.end ? Math.sin(now / 40) * 0.8 : 0), my - hop + k * 0.56, k * 1.5, run.end === 'win' ? 'win' : fail ? 'sad' : '');
+      drawYou(g, mx + (!run.end ? Math.sin(now / 40) * 0.8 : 0), my + k * 0.56, k * 1.5, run.end === 'win' ? 'win' : fail ? 'sad' : '');
     };
     const c = run.beast; if (c && c.dead < 0.7) { const [x, y] = at(c.x, c.y), q = 1 - c.dead / 0.7; g.save(); g.globalAlpha = q; g.translate(x, y + (1 - q) * k * 0.4); g.scale(1 + (1 - q) * 0.5, q); if (nice) put(g, 'beast', 0, Math.sin(now / 130) * k * 0.03 - k * (themed ? 0.15 : 0.05), k * 1.45); else { g.fillStyle = plainInk(ACCENT.pins, WARNING); g.beginPath(); for (let i = 0; i < 18; i++) { const a = i / 18 * TAU, d = k * (i % 2 ? 0.42 : 0.56); g.lineTo(Math.cos(a) * d, Math.sin(a) * d); } g.fill(); g.fillStyle = '#000'; g.beginPath(); g.arc(0, -k * 0.05, k * 0.14, 0, TAU); g.fill(); } hat(g, 0, 0, k * 0.44); g.restore(); }
     drawMan();

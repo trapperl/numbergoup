@@ -1,5 +1,7 @@
 // You. The button, after it got up and left. It has your hat on, and a face: one from the shop, or your own picture.
 import { sheet, frame, reduced } from './motion.js';
+import { cheers } from './cheers.js';
+import { loop } from './loops.js';
 import { want, put } from './art.js';
 import { hat, worn } from './wear.js';
 import { bend } from './gravity.js';
@@ -60,16 +62,31 @@ export function head(g, x, y, r, mood = '') {
 }
 // The whole of you, standing on y. `size` is how big the picture is; you are about nine tenths of it tall.
 const UP = 0.402, WIDE = 0.222;              // how far the feet are below the middle of the picture, and the size of the front
+// Start at the arms-up still when the sheet arrives. Each canvas has its own clock.
+const dancing = new WeakMap();
+function winFrame(g, key) {
+  const now = performance.now();
+  let dance = dancing.get(g);
+  if (dance?.key !== key || now - dance.last > 250) {
+    dance = { key, start: now };
+    dancing.set(g, dance);
+  }
+  dance.last = now;
+  return Math.floor((now - dance.start) / 72) % 12;
+}
+
 export function drawYou(g, x, y, size, mood = '', step = 0, body = you.body) {
   const calm = reduced();
   if (calm) step = 0;
   let cy = y - size * (UP + 0.074);
   const key = body ? 'me_' + body : !you.nice ? 'quiet' : you.hd ? 'hd_you' : 'you';
-  const im = body === you.body && mood !== 'win' && sheet('body', key);
+  const win = mood === 'win';
+  const im = body === you.body && (win ? cheers[key] && loop('win', 'win_' + key) : sheet('body', key));
+  if (!win || !im) dancing.delete(g);
   if (im) {
     // The bridge passes time in 190 ms units. Each walk lasts 600 ms.
-    const i = step ? 12 + Math.floor(step * 3.8) % 12 : Math.floor(performance.now() / 180) % 12;
-    const [dx, dy, tilt] = frame(g, im, key, i, x, y - size * UP, size), r = size * WIDE;
+    const i = win ? winFrame(g, key) : step ? 12 + Math.floor(step * 3.8) % 12 : Math.floor(performance.now() / 180) % 12;
+    const [dx, dy, tilt] = frame(g, im, key, i, x, y - size * UP, size, win ? cheers[key] : undefined), r = size * WIDE;
     g.save(); g.translate(x + dx, cy + dy); g.rotate(tilt);
     face(g, 0, 0, r * 0.93, mood);
     hat(g, 0, -(BODY[body] || 0) * r, r * 1.08, 0, 0.95);

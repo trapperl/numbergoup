@@ -51,7 +51,7 @@ export function makePark(api) {
   function go(c) {
     if (!c || c.out || c.bump !== undefined || over) return; let { n, by } = lot.ahead(c); wait = 0; if (by && tow) { tow = 0; by = null; api.say('towed at owner\'s expense'); }
     if (!by) { lot.leave(c); c.gone = 0; api.streak++; const [x, y] = at(...mid(c)); api.win(P() * (c.len > 2 ? 16 * (owned(api.s, 'p_bus') ? 3 : 1) : 10) * extra(api.s, 'p_pay') * api.mult(), x, y - 12); api.sound.slash(); navigator.vibrate?.(10); if (!lot.left().length) { over = 1.5; api.record('park', level); api.win(P() * (50 + lot.cars.length * 3) * api.mult(), W / 2, H * 0.45, true); api.sound.fanfare(); api.say(level % 5 ? `level ${level}. lot's empty` : 'nobody even said thank you', 2600); } }
-    else { c.bump = 0; c.far = n; c.hit = by; }
+    else { api.tally?.('bump'); c.bump = 0; c.far = n; c.hit = by; }
   }
   const nearest = (x, y) => { let top = 0.75, pick = null; for (const c of lot.left()) for (const [a, b] of lot.cells(c)) { const [px, py] = at(a + 0.5, b + 0.45), d = Math.hypot(x - px, (y - py) / TILT) / K(); if (d < top) { top = d; pick = c; } } return pick; };
   const game = {

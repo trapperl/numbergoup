@@ -62,10 +62,10 @@ export function makeHole(api) {
   const own = id => owned(api.s, id), P = () => worth(api.s) * extra(api.s, 'o_pay');
   function tell(what, o) {
     if (what === 'eat') { ate++; api.streak++; due += KIND[o.k].pay; pop = 1; if (KIND[o.k].pay > 8) { api.sound.thud(); navigator.vibrate?.(20); } else api.sound.click(0.35); }
-    else if (what === 'rival') { ate++; api.win(P() * 60 * api.mult(), W / 2, H * 0.4, true); api.sound.fanfare(); api.say(`you ate ${o.name}. they were probably real`); }
+    else if (what === 'rival') { api.tally?.('rival'); ate++; api.win(P() * 60 * api.mult(), W / 2, H * 0.4, true); api.sound.fanfare(); api.say(`you ate ${o.name}. they were probably real`); }
     else { due = 0; over = 2.2; shut = what; api.record('hole', ate);
       if (what === 'clear') { api.win(P() * 160 * api.mult(), W / 2, H * 0.45, true); api.sound.fanfare(); api.say('nothing left. on to the next town', 2600); }
-      else if (what === 'eaten') { api.streak = 0; api.sound.boom(); api.say(`eaten by ${o.name}`, 3000); } else { api.streak = 0; api.sound.thud(); api.say(`time. ${Math.round(m.gone / m.all * 100)}% of the town is in a hole`, 3000); } }
+      else if (what === 'eaten') { api.tally?.('eaten'); api.streak = 0; api.sound.boom(); api.say(`eaten by ${o.name}`, 3000); } else { api.streak = 0; api.sound.thud(); api.say(`time. ${Math.round(m.gone / m.all * 100)}% of the town is in a hole`, 3000); } }
   }
   const fresh = on => { if (on) town++; else { town = 1; ate = 0; } m = makeTown(tell, rnd, town, { wide: own('o_wide'), fast: own('o_fast'), long: own('o_long') }); over = 0; to = null; due = 0; if (grab) steer(grab.px, grab.py); };
   const steer = (x, y) => { grab.px = x; grab.py = y; let dx = x - grab.x, dy = y - grab.y; const d = Math.hypot(dx, dy); if (d > 44) { grab.x = x - dx / d * 44; grab.y = y - dy / d * 44; } if (d < 5) { m.you.vx = m.you.vy = 0; return; } const q = Math.min(1, d / 30) / d; m.you.vx = dx * q; m.you.vy = dy * q; };

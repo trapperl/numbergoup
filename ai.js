@@ -85,6 +85,7 @@ export const LEAVE = [
   ['was it something I did', 'I\'ve attached a list of everything I did', 'aw', 'yes, that']];
 const PAID = ["Your plan now includes a second shade of purple for {n}", 'your plan renewed. it\'s {n} now', 'Renewed at {n}. Includes automatic renewal', 'thank you for being a loyal customer. that\'ll be {n}'];
 
+const tally = (s, k) => { if (s.deeds) s.deeds.n[k] = (s.deeds.n[k] || 0) + 1; };
 export const fresh = () => ({ on: true, names: {}, sorted: false, hat: null, put: '', bill: 0, paid: 0, shown: 0, wait: 70, news: 0, log: [] });
 export function load(o) {
   const a = fresh(); if (!o || typeof o !== 'object') return a; const n = (x, most) => Number.isFinite(x) && x > 0 ? Math.min(most, Math.floor(x)) : 0;
@@ -116,10 +117,10 @@ export function help(s, r = Math.random) {
 export function putBack(s, r = Math.random) {
   const a = s.ai; a.names = {}; a.sorted = false; if (a.put && s.wear.hat === a.put) { if (a.hat) s.wear.hat = a.hat; else delete s.wear.hat; } a.put = ''; a.hat = null; return say(s, from(BACK, r));
 }
-export function wrong(s, r = Math.random) { say(s, fresh_(WRONG, r)); return help(s, r); }
+export function wrong(s, r = Math.random) { tally(s, 'wrong'); say(s, fresh_(WRONG, r)); return help(s, r); }
 // The plan costs 1, then 2, then 3. It has never explained what is in it.
 export function renew(s, r = Math.random) { const n = s.ai.bill + 1; if (!C.pay(s, n, 'Uppity, renewed')) return ''; s.ai.bill = n; s.ai.paid++; return say(s, from(PAID, r).replace('{n}', C.fmt(n))); }
-export function leave(s) { putBack(s); s.ai.on = false; s.ai.news = 0; s.ai.log = []; }
+export function leave(s) { tally(s, 'cancel'); putBack(s); s.ai.on = false; s.ai.news = 0; s.ai.log = []; }
 export function comeBack(s) { s.ai.on = true; s.ai.wait = 70; return say(s, 'Welcome back. Reinstalling my suggestions'); }
 // While you play it helps by itself every few minutes. Every third time it also remembers to charge you.
 export function tick(s, dt, r = Math.random) {
@@ -288,7 +289,7 @@ export function makeAi(el, { state, sound, calm, save, close }) {
     if (k === 'back') return act(k, 'put everything back', putBack);
     sound.click(.25);
     if (k === 'quit') return ask(0);
-    if (k === 'stay') { ask(-1); say(s, 'I knew it'); save(); return draw(k); }
+    if (k === 'stay') { if (step === LEAVE.length - 1) tally(s, 'stayed'); ask(-1); say(s, 'I knew it'); save(); return draw(k); }
     if (step < LEAVE.length - 1) return ask(step + 1);
     ask(-1); leave(s); say(s, 'Plan canceled. Was canceling easy?'); save(); draw(k);
   };

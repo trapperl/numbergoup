@@ -84,7 +84,7 @@ export function makePills(api) {
   const begin = n => { level = n; second = own('q_two'); b = germs(level); next = pill(); spawn(); };
   const over = () => {
     if (second) { second = 0; for (let i = 0; i < PW * 6; i++) if (b[i] && !b[i].germ) { const m = b[i].mate; if (m !== undefined && b[m]) delete b[m].mate; b[i] = null; } if (fits(cur)) { api.say('second opinion: room at the top'); api.sound.coin(); return; } }
-    api.say(told(0, `bottle full on level ${level}`)); api.sound.thud(); api.streak = 0; begin(own('q_again') ? Math.max(1, Math.ceil(level / 2)) : 1);
+    api.tally?.('pill0'); api.say(told(0, `bottle full on level ${level}`)); api.sound.thud(); api.streak = 0; begin(own('q_again') ? Math.max(1, Math.ceil(level / 2)) : 1);
   };
   const check = () => {
     hit = fours(b);

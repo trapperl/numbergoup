@@ -1,6 +1,7 @@
 // The trophy shelf. Nothing is kept about what you won: it follows from your bests and how often you prestiged. Rules first, then the page.
 import * as C from './core.js';
 import { bestText } from './report.js';
+import * as D from './deeds.js';
 
 export const TIERS = ['bronze', 'silver', 'gold'];
 // game: [what it takes for bronze, silver, gold], what it is called, what there is to say about it
@@ -57,16 +58,25 @@ export function news(s) {
 const CUP = ['everybody got one', 'closest to the pin, including the three people who pulled it', 'first place in the division for people holding the phone this way', 'for service to the town prior to swallowing it', 'perfect attendance at both ends of the bridge', 'awarded for holding the record while we engraved it', 'for getting the whole bus out without waking the guy in the back'];
 const THUMB = ([x, y]) => `<svg class="thumb" viewBox="0 0 20 26" style="left:${x}%;top:${y}%" aria-hidden="true"><g fill="none" stroke="#6b4a08" stroke-width="1.1"><path d="M10 9c-2 0-3 1.500-3 4s1 5 3 5 3-2.500 3-5-1-4-3-4zM10 12v4M5 19c-1.500-6-1-13 5-13s6.500 7 5 13M3 17C1.500 9 3 3 10 3s8.500 6 7 14M7 21.500q3 1.500 6 0"/></g></svg>`;
 export function makeShelf(el, { state, sound, calm, save, close, icon = () => '', play = () => {} }) {
-  el.innerHTML = `<div class="top"><p><small>the trophy shelf</small><b></b></p><button data-close>close</button></div><div class="case"></div><div class="plate" role="status"><p><b></b><em></em></p><span></span><u hidden><i></i></u><button data-play hidden></button></div>`;
-  const $ = q => el.querySelector(q), put = (e, t) => { if (e.textContent !== t) e.textContent = t; }; let at = '';
+  el.innerHTML = `<div class="top"><p><small>the trophy shelf</small><b></b></p><button data-close>close</button></div><div class="tabs"><button data-tab="cups">trophies<em hidden></em></button><button data-tab="pins">achievements<em hidden></em></button></div><div class="case"></div><div class="plate" role="status"><p><b></b><em></em></p><span></span><u hidden><i></i></u><button data-play hidden></button></div>`;
+  const $ = q => el.querySelector(q), put = (e, t) => { if (e.textContent !== t) e.textContent = t; }; let at = '', tab = 'cups';
   const spot = id => { const i = ORDER.indexOf(id), rows = Math.ceil(ORDER.length / ACROSS); return `background-position:${i % ACROSS / (ACROSS - 1) * 100}% ${Math.floor(i / ACROSS) / (rows - 1) * 100}%`; };
   function shown(s) {
     const next = DOORS[s.again], globes = [...been(s).map(d => ['globe.' + d, true]), ...(next && next !== 'hole' ? [['globe.' + next, false]] : [])];         // the last one is not given away
     return [["where you've been", globes], ['what you did there', [['cup', true], ...GAMES.filter(g => C.hasGame(s, g)).map(g => { const t = tier(s, g); return [`${g}.${Math.max(0, t)}`, t >= 0]; })]]];
   }
   const fresh = (s, id) => { const [g, t] = id.split('.'); return g === 'cup' ? false : g === 'globe' ? !s.shelf.seen[id] : TIERS.slice(0, +t + 1).some((_, k) => !s.shelf.seen[`${g}.${k}`]); };
+  const pin = d => { const i = D.ID[d.id].i, rows = Math.ceil(D.DEEDS.length / D.ACROSS); return `background-position:${i % D.ACROSS / (D.ACROSS - 1) * 100}% ${Math.floor(i / D.ACROSS) / (rows - 1) * 100}%`; };
+  // Only what you have, newest kind of thing first come. The three at the end have a name and that's all you get.
+  function pins(s) {
+    put($('.top b'), `${D.count(s)} so far`);
+    const l = Object.entries(D.KINDS).map(([k, [name]]) => [name, D.DEEDS.filter(d => d.kind === k && s.deeds.got[d.id])]).filter(x => x[1].length), next = D.hints(s);
+    $('.case').innerHTML = l.map(([name, l]) => `<h3>${name}</h3><div class="felt">${l.map(d => `<button data-pin="${d.id}" class="${at === d.id ? 'on' : ''}" aria-label="${d.name}"><i style="${pin(d)}"></i>${s.deeds.seen[d.id] ? '' : '<em>new</em>'}</button>`).join('')}</div>`).join('') + (next.length ? `<h3>you don't have these</h3><ul class="next">${next.map(d => `<li>${d.name}</li>`).join('')}</ul><p class="more">there are others. we're not saying how many</p>` : '');
+  }
   function draw() {
-    const s = state(), n = won(s).length; put($('.top b'), n === 1 ? '1 thing to dust' : `${n} things to dust`);
+    const s = state(), n = won(s).length, cups = tab === 'cups'; put($('.top small'), cups ? 'the trophy shelf' : 'achievements'); put($('.top b'), n === 1 ? '1 thing to dust' : `${n} things to dust`);
+    for (const [k, c] of [['cups', unseen(s)], ['pins', D.fresh(s)]]) { const b = $(`[data-tab=${k}]`), e = b.lastChild; b.setAttribute('aria-pressed', tab === k); e.hidden = !c; put(e, String(c)); }
+    el.classList.toggle('pins', !cups); if (!cups) return pins(s);
     $('.case').innerHTML = shown(s).filter(([, l]) => l.length).map(([name, l]) => `<h3>${name}</h3><div class="row">${l.map(([id, have]) => `<button data-id="${id}" class="${have ? '' : 'gap'}${at === id ? ' on' : ''}" aria-label="${have ? id === 'cup' ? 'you were there' : nameOf(id) : 'an empty spot'}">${!have && !id.startsWith('globe') ? `<i class="sketch">${icon(id.split('.')[0])}</i>` : `<i style="${spot(id)}">${id === 'cup' && s.shelf.print ? THUMB(s.shelf.print) : ''}</i>`}${id.startsWith('globe') ? '' : `<s>${id === 'cup' ? 'cup' : id.startsWith('tap') ? 'button' : id.split('.')[0]}</s>`}${have && fresh(s, id) ? '<em>new</em>' : ''}</button>`).join('')}${'<u></u>'.repeat((4 - l.length % 4) % 4)}</div>`).join('');
   }
   function plate(a, b, far = '', part = -1, game = '') { put($('.plate b'), a); put($('.plate span'), b); put($('.plate em'), far); $('.plate u').hidden = part < 0; $('.plate i').style.width = Math.min(100, part * 100) + '%'; const p = $('[data-play]'); p.hidden = !game; p.dataset.play = game; put(p, game === 'tap' ? 'go press the button' : `play ${game}`); }
@@ -79,6 +89,11 @@ export function makeShelf(el, { state, sound, calm, save, close, icon = () => ''
     if (!calm && have) el.querySelector(`[data-id="${id}"] i`).animate(g === 'globe' ? [{}, { transform: 'rotate(-9deg)' }, { transform: 'rotate(8deg)' }, { transform: 'rotate(-5deg)' }, {}] : [{}, { transform: 'translateY(-9px) scale(1.06)' }, {}], { duration: g === 'globe' ? 520 : 260, easing: 'ease-out' });
     el.querySelector(`[data-id="${id}"]`).focus({ preventScroll: true });
   }
-  el.onclick = e => { const b = e.target.closest('button'); if (!b) return; if ('close' in b.dataset) return close(); if (b.dataset.play) return play(b.dataset.play); if (b.dataset.id) look(b.dataset.id, b, e); };
-  return { draw, show() { at = ''; plate('souvenirs, mostly', 'pick one up'); el.scrollTop = 0; draw(); } };
+  function hold(id) {
+    const s = state(), d = D.ID[id]; at = id; D.bump(s, 'poke'); s.deeds.seen[id] = 1; sound.coin(); save(); plate(d.name, d.how); draw();
+    const b = el.querySelector(`[data-pin="${id}"]`); if (!calm) b.firstChild.animate([{}, { transform: 'rotate(-14deg) scale(1.12)' }, { transform: 'rotate(9deg)' }, {}], { duration: 380, easing: 'ease-out' }); b.focus({ preventScroll: true });
+  }
+  function turn(to) { tab = to; at = ''; el.scrollTop = 0; if (to === 'pins') { D.bump(state(), 'page'); plate('achievements', 'press one to see what you did'); } else plate('souvenirs, mostly', 'pick one up'); draw(); }
+  el.onclick = e => { const b = e.target.closest('button'); if (!b) return; if ('close' in b.dataset) return close(); if (b.dataset.tab) { sound.click(0.2); return turn(b.dataset.tab); } if (b.dataset.pin) return hold(b.dataset.pin); if (b.dataset.play) return play(b.dataset.play); if (b.dataset.id) look(b.dataset.id, b, e); };
+  return { draw, show() { const s = state(); turn(!won(s).length || !unseen(s) && D.fresh(s) ? 'pins' : 'cups'); } };
 }
