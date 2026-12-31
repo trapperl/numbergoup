@@ -4,7 +4,7 @@ import { routes } from './levels.js';
 // makeRun does not touch the page. x goes right and y goes down; one unit is a bit more than half of you.
 import { worth, owned, extra, short } from './core.js';
 import { digit } from './games.js';
-import { look, ACCENT, face as type } from './look.js';
+import { look, ACCENT, face as type, plainInk } from './look.js';
 import * as on from './guise.js';
 import { head } from './you.js';
 import { want, put, glow, pic } from './art.js';
@@ -187,11 +187,11 @@ export function makeWheels(api) {
     land(); if (loud) { if (kit) { on.pave(g, 'k_road', ox, oy, k * 3, 1, 0.1); land(); } else { const s = g.createLinearGradient(0, H * 0.5, 0, H); s.addColorStop(0, TOWN.dirt); s.addColorStop(1, TOWN.deep); g.fillStyle = s; g.fill(); } } else { g.fillStyle = '#000'; g.fill(); }
     const top = (dy, c, w) => { g.strokeStyle = c; g.lineWidth = w; g.lineJoin = g.lineCap = 'round'; g.beginPath(); for (let x = Math.floor(x0 / CELL) * CELL, up = false; x <= x1 + CELL; x += CELL) { const pit = T.pits.some(([a, b]) => x > a - 0.05 && x < b - CELL - 0.05); const [p, q] = at(x, T.at(x)); if (pit) up = false; else if (up) g.lineTo(p, q + dy); else { g.moveTo(p, q + dy); up = true; } } g.stroke(); };
     if (loud) { top(5, kit ? P.edge : '#2f6e2a', 13); top(3, kit ? P.kerb : TOWN.turf, 9); top(0, 'rgba(255,255,255,.35)', 2); } else top(1.5, '#fff', 3);
-    for (const [a, b] of T.boost) for (let x = a + 0.8; x < b - 1.1; x += 1.3) if (x > x0 && x < x1) { const lit = (now / 90 + 90 - x) % 6 < 2, [p, q] = at(x, T.at(x)), [p2, q2] = at(x + 0.7, T.at(x + 0.7)); g.strokeStyle = lit ? (loud ? kit ? P.hot : '#ffd23f' : ACCENT.wheels) : loud ? 'rgba(255,255,255,.55)' : '#555'; g.lineWidth = 6; g.beginPath(); g.moveTo(p, q + 2); g.lineTo(p2, q2 + 2); g.stroke(); }
+    for (const [a, b] of T.boost) for (let x = a + 0.8; x < b - 1.1; x += 1.3) if (x > x0 && x < x1) { const lit = (now / 90 + 90 - x) % 6 < 2, [p, q] = at(x, T.at(x)), [p2, q2] = at(x + 0.7, T.at(x + 0.7)); g.strokeStyle = lit ? (loud ? kit ? P.hot : '#ffd23f' : plainInk(ACCENT.wheels)) : loud ? 'rgba(255,255,255,.55)' : '#555'; g.lineWidth = 6; g.beginPath(); g.moveTo(p, q + 2); g.lineTo(p2, q2 + 2); g.stroke(); }
     for (const [a] of T.pits) if (a > x0 && a - 11 < x1) { const [x, y] = at(a - 9, T.at(a - 9)); g.fillStyle = loud ? '#8a5a30' : '#777'; g.fillRect(x - 2, y - k * 1.5, 4, k * 1.5); g.save(); g.translate(x, y - k * 1.6); g.rotate(-0.06); g.fillStyle = loud ? '#ffd23f' : '#000'; g.strokeStyle = loud ? '#17171d' : '#fff'; g.lineWidth = 2; g.beginPath(); g.roundRect(-k * 0.95, -k * 0.42, k * 1.9, k * 0.84, 4); g.fill(); g.stroke(); words(g, 'HOLE →', 0, 1, k * 0.42, loud ? '#17171d' : '#fff'); g.restore(); }
     // the end of it
     { const [x, y] = at(T.end, T.at(T.end)); if (x < W + 60) { for (let i = 0; i < 2; i++) for (let j = 0; j < 8; j++) { g.fillStyle = (i + j) % 2 ? '#fff' : '#111'; g.fillRect(x + i * k * 0.3, y - k * 4.4 + j * k * 0.3, k * 0.3, k * 0.3); } g.fillStyle = loud ? (kit ? P.rail[0] : '#e23b2e') : '#fff'; g.fillRect(x - 3, y - k * 4.5, 5, k * 4.5); words(g, 'okay', x + k * 1.6, y - k * 3.2, k * 0.6, '#fff', '#000'); } }
-    for (const c of T.coins) if (!c.got && c.x > x0 && c.x < x1) { const [x, y] = at(c.x, c.y + Math.sin(now / 300 + c.x) * 0.08); if (loud && want('gold')) put(g, 'g' + c.n, x, y, k * 0.95); else digit(g, c.n, x, y, k * 0.6, loud ? '#ffd23f' : ACCENT.wheels); }
+    for (const c of T.coins) if (!c.got && c.x > x0 && c.x < x1) { const [x, y] = at(c.x, c.y + Math.sin(now / 300 + c.x) * 0.08); if (loud && want('gold')) put(g, 'g' + c.n, x, y, k * 0.95); else digit(g, c.n, x, y, k * 0.6, loud ? '#ffd23f' : plainInk(ACCENT.wheels)); }
     for (const q of T.things) thing(g, q, k, nice, loud, x0, x1);
     // you, and it
     const pt = p => at(p.x, p.y), f = m.frame(), h = pt(m.top), wrap = (l, far) => { const a = pt(l.a), b = pt(l.b), foot = l.id.startsWith('leg'); if (l.off) limb(g, a[0] + (a[0] - b[0]) * 0.8, a[1] + (a[1] - b[1]) * 0.8, a, b, k, foot); else { const c = Math.cos(tilt), s = Math.sin(tilt), u = l.ax * k * 1.3, v = l.ay * k; limb(g, h[0] + u * c - v * s, h[1] + u * s + v * c, a, b, k, foot); } };
@@ -234,7 +234,7 @@ export function makeWheels(api) {
     };
     g.save(); g.translate(x, y); g.rotate(-0.025); g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(-w / 2 + 5, -h / 2 + 7, w, h); sheet(true);
     g.save(); g.beginPath(); g.moveTo(-w / 2 - 2, -h / 2 - 2); g.lineTo(w / 2 + 2, -h / 2 - 2); g.lineTo(w / 2 + 2, h / 2 - p); g.lineTo(w / 2 - p, h / 2 + 2); g.lineTo(-w / 2 - 2, h / 2 + 2); g.closePath(); g.clip(); sheet(false);
-    if (m.over > 1.7) { g.save(); g.translate(w * 0.05, -h * 0.02); g.rotate(-0.3); g.globalAlpha = 0.75; g.strokeStyle = g.fillStyle = loud ? '#d3202a' : ACCENT.wheels; g.lineWidth = 3; g.font = '700 ' + plain(24); g.textAlign = 'center'; g.strokeRect(-72, -20, 144, 40); g.fillText('APPROVED', 0, 1); g.restore(); }
+    if (m.over > 1.7) { g.save(); g.translate(w * 0.05, -h * 0.02); g.rotate(-0.3); g.globalAlpha = 0.75; g.strokeStyle = g.fillStyle = loud ? '#d3202a' : plainInk(ACCENT.wheels); g.lineWidth = 3; g.font = '700 ' + plain(24); g.textAlign = 'center'; g.strokeRect(-72, -20, 144, 40); g.fillText('APPROVED', 0, 1); g.restore(); }
     g.restore(); g.fillStyle = 'rgba(0,0,0,.18)'; g.beginPath(); g.moveTo(w / 2, h / 2 - p); g.lineTo(w / 2 - p, h / 2); g.lineTo(w / 2 - p - 5, h / 2 - p - 5); g.fill(); g.fillStyle = loud ? '#fff6dc' : '#333'; g.strokeStyle = loud ? '#d9c99a' : '#fff'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(w / 2, h / 2 - p); g.lineTo(w / 2 - p, h / 2); g.lineTo(w / 2 - p, h / 2 - p); g.closePath(); g.fill(); g.stroke(); g.restore();
   }
   return { games: { wheels: game }, resize(a, b) { W = a; H = b; } };

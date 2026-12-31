@@ -2,7 +2,7 @@
 // The table is 100 wide and 150 tall. Nothing in makeTable touches the page, so it can be played in a test.
 import { worth, owned, extra, short } from './core.js';
 import { digit } from './games.js';
-import { look, ACCENT, face as type } from './look.js';
+import { look, ACCENT, face as type, plainInk } from './look.js';
 import * as on from './guise.js';
 import { head } from './you.js';
 import { want, put, glow, pic, decal, stickers } from './art.js';
@@ -211,7 +211,7 @@ export function makePinball(api) {
     const kit = on.dressed(), P = kit ? on.pal() : PAINT, k = K(), loud = look.n, nice = loud && want('pinball'), now = performance.now(), [ox, oy] = at(0, 0);
     if (loud) { if (kit) on.wall(g, W, H, 0.45); else { const s = g.createLinearGradient(0, 0, 0, H); s.addColorStop(0, '#0d0a2e'); s.addColorStop(1, '#3a0f4e'); g.fillStyle = s; g.fillRect(-10, -10, W + 20, H + 20); } }
     const b = board(kit, P, k); g.drawImage(b, ox - k, oy, (TW + 2) * k, (TH + 2) * k); g.save(); g.translate(ox, oy); g.scale(k, k);
-    const on_ = loud ? P.hot : ACCENT.pinball, dim = loud ? 'rgba(0,0,0,.4)' : '#2b2b2b', blink = Math.sin(now / 130) > 0;
+    const on_ = loud ? P.hot : plainInk(ACCENT.pinball), dim = loud ? 'rgba(0,0,0,.4)' : '#2b2b2b', blink = Math.sin(now / 130) > 0;
     // lamps set into the wood
     for (const l of m.lanes) { const y = l.on || m.quick && blink; if (y && loud) glow(g, l.x, 28, 8, P.glow, 0.8); g.fillStyle = y ? on_ : dim; g.beginPath(); g.arc(l.x, 28, 3.2, 0, TAU); g.fill(); words(g, l.c, l.x, 28.2, 4.4, y ? '#1a1030' : '#fff'); }
     for (let i = 2; i <= 5; i++) { const x = MID + (i - 3.5) * 8, y = m.bonus >= i; g.fillStyle = y ? on_ : dim; g.beginPath(); g.roundRect(x - 3.4, 107, 6.8, 4.6, 2); g.fill(); words(g, '×' + i, x, 109.5, 3.4, y ? '#1a1030' : '#fff'); }
@@ -243,7 +243,7 @@ export function makePinball(api) {
     after(g, ox, oy, k, P, loud);
   }
   function after(g, ox, oy, k, P, loud) {
-    const on_ = loud ? P.hot : ACCENT.pinball;
+    const on_ = loud ? P.hot : plainInk(ACCENT.pinball);
     const tag = (t, x, y, right) => { const z = Math.max(12, Math.min(16, k * 5)); g.font = type(z); const w = g.measureText(t).width + 16; x = right ? x - w / 2 : x + w / 2; if (loud) { g.fillStyle = 'rgba(10,8,30,.82)'; g.beginPath(); g.roundRect(x - w / 2, y - 12, w, 24, 12); g.fill(); } digit(g, t, x, y + 1, z, '#fff'); };
     if (!m.kind || !loud) { tag(m.score.toLocaleString('en-US'), 4, 38); tag(m.left === 1 ? 'last ball' : `${m.left} balls`, W - 4, 38, true); }
     if (m.waiting() && !over) words(g, pulling ? 'let go' : 'hold, then let go', ox + MID * k, oy + 84 * k, Math.max(14, k * 5.4), '#fff', loud ? P.edge : '#000');

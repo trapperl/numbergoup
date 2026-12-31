@@ -165,3 +165,37 @@
 }
 [data-theme=mini] .volume label { background: #152323; border: 2px solid #101517; box-shadow: inset 0 2px #526259; border-radius: 8px; }
 @media (forced-colors: active) { .volume input { appearance: auto; } }
+
+/* Before the sunset. Purchased pictures keep their color. */
+body:not([data-theme]) #home:is([data-step="0"], [data-step="1"]) {
+  --round: 12px; --tray: #202020; --hush: #d0d0d0;
+  &[data-step="1"] {
+    --sky: radial-gradient(ellipse 105% 35% at 0% 110%, #262626 70%, transparent 70.5%),
+           radial-gradient(ellipse 120% 40% at 100% 112%, #333 70%, transparent 70.5%),
+           linear-gradient(#101010, #1b1b1b);
+  }
+  & .bars b { background: #fff; }
+  & .widgets button, & .volume label { background: #282828; border-radius: 8px; }
+  & .widgets path { stroke: #ddd; opacity: 1; stroke-width: 2px; }
+  & .widgets svg { left: auto; right: 0; width: calc(100% - 110px); }
+  & .widgets { margin-bottom: 16px; }
+  & .grid :is(svg, canvas) { width: min(100%, 60px); }
+  & .grid button { gap: 4px; }
+  & .volume { margin-top: 8px; }
+  & .grid button { font-weight: 600; font-size: 14px; }
+  & .grid span { font-weight: inherit; text-shadow: none; }
+  & .grid .locked svg { color: #ddd; outline: 2px dashed #888; background: #151515; }
+  & .grid .can svg { background: white; color: black; outline: none; }
+  & .grid [data-done^="o"] canvas, & .disc { filter: grayscale(1) contrast(1.12); }
+  & .grid [data-done^="o"]:active canvas { filter: grayscale(1) brightness(.7); }
+  & .grid [aria-current=true] canvas { outline: 2px solid white; outline-offset: 3px; }
+  & .grid em { box-shadow: 0 0 0 2px #111; }
+  & .tools { padding-block: 10px; border-radius: 12px; backdrop-filter: none; }
+  & .grid .can span { color: #fff; }
+  & h3 { margin-top: 6px; }
+  & .grid { row-gap: 12px; }
+  & .volume input { accent-color: white; }
+  & #hint, & #carrier { font-size: 13px; }
+  /* Leave a space for the existing hand between the graph and the first two games. */
+  &.pointing .widgets { margin-bottom: 108px; }
+}

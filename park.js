@@ -2,7 +2,7 @@ import { lots } from './levels.js';
 // Parking: everybody wants to leave and somebody is always in the way. Tap a car and it goes where it is pointing.
 import { worth, owned, extra } from './core.js';
 import { LOCAL } from './words.js';
-import { look, ACCENT, face } from './look.js';
+import { look, ACCENT, face, plainInk, WARNING } from './look.js';
 import * as on from './guise.js';
 import { hat } from './wear.js';
 import { head } from './you.js';
@@ -101,7 +101,7 @@ export function makePark(api) {
       if (mine) { g.strokeStyle = '#fff'; g.lineWidth = 3; const [a, b] = d % 2 ? [k * 0.5, c.len / 2 * k * TILT] : [c.len / 2 * k, k * 0.45]; g.beginPath(); g.roundRect(-a, -b - k * 0.1, a * 2, b * 2 + k * 0.1, 8); g.stroke(); }
       const free = !c.out && c.bump === undefined;
       if (nice) put(g, c.c === 'bus' ? 'bus' + d : `car_${c.c}${d}`, 0, 0, k * 3.2);
-      else { const [a, b] = d % 2 ? [k * 0.36, (c.len / 2 - 0.1) * k * TILT] : [(c.len / 2 - 0.1) * k, k * 0.33]; g.fillStyle = loud ? FLAT[c.c] : c.out ? '#fff' : c.bump !== undefined ? ACCENT.park : c.c === 'bus' ? '#8d8d8d' : '#d6d6d6'; g.beginPath(); g.roundRect(-a, -b, a * 2, b * 2, k * 0.14); g.fill(); }
+      else { const [a, b] = d % 2 ? [k * 0.36, (c.len / 2 - 0.1) * k * TILT] : [(c.len / 2 - 0.1) * k, k * 0.33]; g.fillStyle = loud ? FLAT[c.c] : c.out ? '#fff' : c.bump !== undefined ? plainInk(ACCENT.park, WARNING) : c.c === 'bus' ? '#8d8d8d' : '#d6d6d6'; g.beginPath(); g.roundRect(-a, -b, a * 2, b * 2, k * 0.14); g.fill(); }
       if (free || !nice) { const u = k * (nice ? 0.15 : 0.2), lift = nice ? (c.len > 2 ? -k * 0.47 : -k * 0.37) : 0; g.save(); g.translate(0, lift); if (d % 2) g.translate(0, nice ? k * 0.02 : 0); g.rotate(d * Math.PI / 2); g.fillStyle = nice ? '#fff' : '#000'; if (nice) { g.strokeStyle = 'rgba(0,0,0,.55)'; g.lineWidth = 2.5; } g.beginPath(); for (const [a, b] of [[1.25, 0], [0.1, -1], [0.1, -0.4], [-1.2, -0.4], [-1.2, 0.4], [0.1, 0.4], [0.1, 1]]) g.lineTo(a * u, b * u); g.closePath(); if (nice) g.stroke(); g.fill(); g.restore(); }
       g.restore(); g.globalAlpha = 1; const [fx, fy] = WAY[d]; if (c.out || c.bump !== undefined) head(g, px + shake - fx * k * 0.42, py + drop - fy * k * 0.42 - (nice ? k * 0.2 : 0), k * 0.27, c.bump !== undefined ? 'sad' : ''); else hat(g, px + shake - fx * k * 0.42, py + drop - fy * k * 0.42 - (nice ? k * 0.16 : 0), k * 0.3, 0, 0.95);
     }

@@ -2,7 +2,7 @@
 // Nobody can take anything from you. They can only find that out for themselves.
 import { worth, pay, wallet, tiny, spendZero, owned, extra } from './core.js';
 import { digit } from './games.js';
-import { mix, tone, look, face } from './look.js';
+import { mix, tone, look, face, plainInk, WARNING } from './look.js';
 import * as on from './guise.js';
 import { want, pic } from './art.js';
 import * as V from './clan.js';
@@ -141,7 +141,7 @@ export function makeClash(api) {
       for (const e of f.log) {
         if (e.what === 'hit') { e.h.jolt = 1; if (wait <= 0) { wait = 0.08; api.sound.click(0.12); } }
         if (e.what === 'shot') { e.h.aim = Math.atan2(e.m.x - e.h.x, e.m.y - e.h.y); sparks.push({ x: e.h.x, y: e.h.y, to: [e.m.x, e.m.y], color: '#fff', t: 0.75, vx: 0, vy: 0 }); }
-        if (e.what === 'died') spark(e.m.x, e.m.y, '', scene === 'raid' ? '#8a8a8a' : '#ff6a5c', 5);
+        if (e.what === 'died') spark(e.m.x, e.m.y, '', scene === 'raid' ? '#8a8a8a' : plainInk('#ff6a5c', WARNING), 5);
         if (e.what === 'fell') {
           spark(e.h.x, e.h.y, '', '#ffd400', 9); shake = 1; api.sound.thud();
           if (scene === 'raid' && e.h.k !== 'wall') { const all = V.loot(them.lvl) * extra(api.s, 'k_cart') * 2 / 3, n = f.homes.filter(h => h.k !== 'wall').length; win(e.h.k === 'hall' ? all * 0.4 : all * 0.6 / (n - 1), e.h.x, e.h.y, e.h.k === 'hall'); }
@@ -213,27 +213,27 @@ export function makeClash(api) {
         if (!held) house(g, i.b, x, y, k, now, i.b.k === 'wall' && [joined(i.x + 1, i.y), joined(i.x, i.y + 1)]);
         if (scene === 'home') {
           if (i.b.t > 0) { bar(g, x, y + k * 0.32, k * 0.8, 1 - i.b.t / Math.max(i.b.t, V.KIND[i.b.k].secs * (i.b.l ? 1 + 0.35 * i.b.l : 0.5)), '#58c4f6'); label(g, V.clock(i.b.t), x, y - k * 0.36, Math.max(11, k * 0.22)); }
-          else if (i.b.k === 'pump' && i.b.p > 20 && !held) { const up = Math.sin(now * 3 + i.x) * k * 0.05; g.fillStyle = '#ffd400'; g.strokeStyle = '#000'; g.lineWidth = 1.5; g.beginPath(); g.arc(x, y - k * 0.4 + up, k * 0.2, 0, TAU); g.fill(); g.stroke(); digit(g, i.b.p >= V.FULL ? '!' : '+', x, y - k * 0.39 + up, k * 0.3, '#000'); }
-        } else if (i.hp < 1) bar(g, x, y - k * 0.42, k * 0.7, i.hp, i.hp > 0.4 ? '#5ff07f' : '#ff5a3c');
+          else if (i.b.k === 'pump' && i.b.p > 20 && !held) { const up = Math.sin(now * 3 + i.x) * k * 0.05; g.fillStyle = plainInk('#ffd400'); g.strokeStyle = '#000'; g.lineWidth = 1.5; g.beginPath(); g.arc(x, y - k * 0.4 + up, k * 0.2, 0, TAU); g.fill(); g.stroke(); digit(g, i.b.p >= V.FULL ? '!' : '+', x, y - k * 0.39 + up, k * 0.3, '#000'); }
+        } else if (i.hp < 1) bar(g, x, y - k * 0.42, k * 0.7, i.hp, i.hp > 0.4 ? plainInk('#5ff07f') : plainInk('#ff5a3c', WARNING));
       }
       if (scene !== 'home') for (const m of [...f.men].sort((a, b) => a.y - b.y)) {
         if (art) {
           const s = { 1: 0.72, 7: 0.85, 9: 1.15 }[m.n]; stamp(g, (scene === 'raid' ? 't' : 'f') + m.n, X(m.x), Y(m.y) - Math.abs(Math.sin(m.bob)) * k * 0.09, k, s, m.aim && m.aim.x < m.x - 0.2);
-          if (m.hp < m.full) bar(g, X(m.x), Y(m.y) - k * s * 0.85, k * 0.42, m.hp / m.full, '#5ff07f'); continue;
+          if (m.hp < m.full) bar(g, X(m.x), Y(m.y) - k * s * 0.85, k * 0.42, m.hp / m.full, plainInk('#5ff07f')); continue;
         }
         const hop = Math.abs(Math.sin(m.bob)) * k * 0.1, size = k * { 1: 0.42, 7: 0.56, 9: 0.82 }[m.n];
         g.lineWidth = k * 0.09; g.lineJoin = 'round'; g.strokeStyle = '#000'; g.font = face(size); g.textAlign = 'center'; g.textBaseline = 'middle'; g.strokeText(m.n, X(m.x), Y(m.y) - hop);
-        digit(g, m.n, X(m.x), Y(m.y) - hop, size, scene === 'raid' ? m.n === 9 ? '#ffd400' : '#fff' : '#ff6a5c');
-        if (m.hp < m.full) bar(g, X(m.x), Y(m.y) - size * 0.7, k * 0.4, m.hp / m.full, '#5ff07f');
+        digit(g, m.n, X(m.x), Y(m.y) - hop, size, scene === 'raid' ? m.n === 9 ? plainInk('#ffd400') : '#fff' : plainInk('#ff6a5c', WARNING));
+        if (m.hp < m.full) bar(g, X(m.x), Y(m.y) - size * 0.7, k * 0.4, m.hp / m.full, plainInk('#5ff07f'));
       }
       if (lift?.moved) house(g, lift.it, lift.x, lift.y - k * 0.2, k * 1.15, now);
       for (const q of sparks) {
         g.globalAlpha = 1 - q.t;
         if (q.to && art) { const t = (q.t - 0.75) * 4, x = X(q.x + (q.to[0] - q.x) * t), y = Y(q.y + (q.to[1] - q.y) * t) - k * 0.35 - Math.sin(t * Math.PI) * k * 0.25; g.globalAlpha = 1; glow(g, X(q.x), Y(q.y) - k * 0.4, k * 0.45 * (1 - t), '255,190,60'); g.fillStyle = '#1b1d22'; g.beginPath(); g.arc(x, y, k * 0.1, 0, TAU); g.fill(); g.fillStyle = '#ffffff88'; g.beginPath(); g.arc(x - k * 0.03, y - k * 0.03, k * 0.03, 0, TAU); g.fill(); }
         else if (q.to) { g.strokeStyle = loud ? '#ffb02e' : '#fff'; g.lineWidth = 3; g.globalAlpha = 1; g.beginPath(); g.moveTo(X(q.x), Y(q.y)); g.lineTo(X(q.to[0]), Y(q.to[1])); g.stroke(); }
-        else if (q.text) digit(g, q.text, X(q.x), Y(q.y), Math.max(14, k * 0.36), q.color);
+        else if (q.text) digit(g, q.text, X(q.x), Y(q.y), Math.max(14, k * 0.36), plainInk(q.color));
         else if (art) { glow(g, X(q.x), Y(q.y) - k * 0.2, k * (0.14 + q.t * 0.3), q.color === '#ffd400' ? '222,196,150' : '235,235,225'); if (q.color === '#ffd400') { g.fillStyle = '#e8a80e'; g.beginPath(); g.ellipse(X(q.x), Y(q.y) - k * 0.2, k * 0.07, k * 0.07 * Math.abs(Math.cos(q.t * 14 + q.x)), 0, 0, TAU); g.fill(); g.strokeStyle = '#fff0a0'; g.lineWidth = 1; g.stroke(); } }
-        else { g.fillStyle = q.color; g.fillRect(X(q.x) - 3, Y(q.y) - 3, 6, 6); }
+        else { g.fillStyle = plainInk(q.color); g.fillRect(X(q.x) - 3, Y(q.y) - 3, 6, 6); }
       }
       g.globalAlpha = 1; g.restore();
 
@@ -261,7 +261,7 @@ export function makeClash(api) {
     g.fillStyle = color; g.fillText(text, x, y);
   };
   const label = (g, text, x, y, size) => { g.font = `600 ${size}px ${PLAINFACE}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.strokeStyle = '#000'; g.lineWidth = 3; g.lineJoin = 'round'; g.strokeText(text, x, y); g.fillStyle = '#fff'; g.fillText(text, x, y); };
-  const star = (g, x, y, r, on) => { g.beginPath(); for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5 - Math.PI / 2, q = i % 2 ? r * 0.45 : r; g.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); } g.closePath(); g.fillStyle = on ? '#ffd400' : '#3a3a3a'; g.fill(); };
+  const star = (g, x, y, r, on) => { g.beginPath(); for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5 - Math.PI / 2, q = i % 2 ? r * 0.45 : r; g.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); } g.closePath(); g.fillStyle = on ? plainInk('#ffd400') : '#3a3a3a'; g.fill(); };
   const glow = (g, x, y, r, rgb) => { if (r <= 0) return; const s = g.createRadialGradient(x, y, 0, x, y, r); s.addColorStop(0, `rgba(${rgb},.95)`); s.addColorStop(1, `rgba(${rgb},0)`); g.fillStyle = s; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); };
   function lawn(g, p) {                                   // the grass goes on past the village, with trees along the far side
     const { k, ky, ox, oy } = p, w = k * 10, h = ky * 10;
@@ -293,7 +293,7 @@ export function makeClash(api) {
       g.beginPath(); g.moveTo(x, y - k * 0.4); g.lineTo(x, y - k * 0.52); g.stroke(); shape(tone('#e33b3b'), [[0, -0.54], [0.2, -0.48], [0, -0.42]]);
     } else if (b.k === 'pump') {
       shape(mix('#8d5a2b', 95), [[-0.34, 0.1], [0.34, 0.1], [0.28, 0.38], [-0.28, 0.38]]);
-      const full = Math.min(1, (b.p || 0) / 120); g.fillStyle = '#ffd400'; if (full) for (let i = 0; i < 3; i++) { g.beginPath(); g.arc(x + (i - 1) * k * 0.17, y + k * 0.1 - full * k * 0.06, k * 0.12 * full, 0, TAU); g.fill(); g.stroke(); }
+      const full = Math.min(1, (b.p || 0) / 120); g.fillStyle = plainInk('#ffd400'); if (full) for (let i = 0; i < 3; i++) { g.beginPath(); g.arc(x + (i - 1) * k * 0.17, y + k * 0.1 - full * k * 0.06, k * 0.12 * full, 0, TAU); g.fill(); g.stroke(); }
       const s = Math.sin(now * 3 + b.x * 2) * 0.05; shape(mix('#c9ced6', 225), [[-0.09, -0.34 + s], [0.09, -0.34 + s], [0.09, 0.02 + s], [-0.09, 0.02 + s]]); shape(mix('#e33b3b', 160), [[-0.24, -0.4 + s], [0.24, -0.4 + s], [0.24, -0.27 + s], [-0.24, -0.27 + s]]);
     } else if (b.k === 'cannon') {
       shape(mix('#8d5a2b', 95), [[-0.3, 0.12], [0.3, 0.12], [0.36, 0.38], [-0.36, 0.38]]); shape(mix('#4a4f5c', 200), [[-0.24, 0.02], [0.2, -0.36], [0.4, -0.14], [-0.02, 0.24]]);
@@ -310,16 +310,16 @@ export function makeClash(api) {
     chat.slice(-n).forEach((l, i, all) => {
       const yy = y + 10 + (n - all.length + i) * LINE, ask = beg && l === chat.findLast(q => V.BEG.some(([, t]) => t === q.text));
       g.font = `600 13px ${PLAINFACE}`; g.textAlign = 'left'; g.textBaseline = 'middle';
-      const who = l.who + ' '; g.fillStyle = l.who === 'you' ? '#ffd400' : l.who === V.WAKES ? '#8fe3ff' : '#c6ff3d'; g.fillText(who, 14, yy); const x = 14 + g.measureText(who).width;
+      const who = l.who + ' '; g.fillStyle = look.plain ? '#ccc' : l.who === 'you' ? '#ffd400' : l.who === V.WAKES ? '#8fe3ff' : '#c6ff3d'; g.fillText(who, 14, yy); const x = 14 + g.measureText(who).width;
       const room = W - 22 - x - (ask ? 56 : 0); g.font = `400 13px ${PLAINFACE}`; const w = g.measureText(l.text).width; if (w > room) g.font = `400 ${Math.max(9, 13 * room / w).toFixed(1)}px ${PLAINFACE}`;
       g.fillStyle = '#fff'; g.fillText(l.text, x, yy);
-      if (ask) { g.fillStyle = '#ffd400'; g.fillRect(W - 68, yy - 8, 56, 16); g.fillStyle = '#000'; g.font = `600 12px ${PLAINFACE}`; g.textAlign = 'center'; g.fillText('donate', W - 40, yy); }
+      if (ask) { g.fillStyle = plainInk('#ffd400'); g.fillRect(W - 68, yy - 8, 56, 16); g.fillStyle = '#000'; g.font = `600 12px ${PLAINFACE}`; g.textAlign = 'center'; g.fillText('donate', W - 40, yy); }
     });
   }
   function foot(g) {
     const list = menu(), y = H - PANEL, all = list.reduce((n, b) => n + (b.w || 1), 0), gap = 6, unit = (W - 16 - gap * (list.length - 1)) / (all || 1);
     let x = 8; buttons = [];
-    if (scene === 'raided') return words(g, 'tap them', W / 2, y + PANEL / 2, W - 20, 20, 'center', 700, '#ffd400');
+    if (scene === 'raided') return words(g, 'tap them', W / 2, y + PANEL / 2, W - 20, 20, 'center', 700, plainInk('#ffd400'));
     for (const b of list) {
       const wide = unit * (b.w || 1), h = PANEL - 6, on = b.on !== false, ink = !on ? look.n ? '#d5dccb' : '#a3a3a3' : b.hot ? '#000' : '#fff', mid = x + wide / 2;
       if (look.n) {

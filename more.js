@@ -2,7 +2,7 @@
 // flap (one button, many gaps), merge (slide equal tiles together), match (three digits in a row).
 import { worth, owned, extra } from './core.js';
 import { block, digit } from './games.js';
-import { mix, inkOn, look, ACCENT } from './look.js';
+import { mix, inkOn, look, ACCENT, plainInk } from './look.js';
 import { hat } from './wear.js';
 import * as LOUD from './skins.js';
 
@@ -121,18 +121,32 @@ export function makeMore(api) {
         if (score) LOUD.flapScore(g, score, W / 2, 58, 50); else if (!live && !rest) LOUD.flapScore(g, 'tap', W / 2, H * 0.28, 36);
         return;
       }
+      if (look.plain) {
+        g.fillStyle = '#777';
+        for (let x = -far % 22; x < W; x += 22) g.fillRect(x, H - 12, 12, 2);
+      }
       for (const t of gates) {
         const a = t.top * H, b = (t.top + t.gap) * H;
         g.fillStyle = mix('#7cff3a', 58); g.fillRect(t.x, 0, GW, a); g.fillRect(t.x, b, GW, H - b);
-        g.fillStyle = t.done ? mix('#7cff3a', 58) : ACCENT.flap; g.fillRect(t.x, a - 20, GW, 20); g.fillRect(t.x, b, GW, 20);
+        g.fillStyle = t.done ? plainInk(mix('#7cff3a', 58), '#888') : plainInk(ACCENT.flap, '#eee');
+        g.fillRect(t.x, a - 20, GW, 20); g.fillRect(t.x, b, GW, 20);
+        if (look.plain) {
+          g.fillStyle = '#383838';
+          g.fillRect(t.x + 8, a - 11, GW - 16, 2); g.fillRect(t.x + 8, b + 9, GW - 16, 2);
+        }
         if (!t.done) digit(g, '+', t.x + GW / 2, (a + b) / 2, 26, 'rgba(255,255,255,.75)');
       }
       const r = R(), x = FX(), py = y * H;
       g.save(); g.translate(x, py); g.rotate(Math.max(-0.4, Math.min(0.9, vy * 0.7)));
       g.fillStyle = '#fff'; g.beginPath(); g.moveTo(0, -r * 0.7); g.lineTo(-r * 1.9, -r * 0.9 + wing * r * 1.8); g.lineTo(-r * 0.3, r * 0.6); g.fill();     // a wing, technically
-      g.beginPath(); g.arc(0, 0, r, 0, TAU); g.fill(); hat(g, 0, 0, r);
+      g.beginPath(); g.arc(0, 0, r, 0, TAU); g.fill();
+      if (look.plain) {
+        g.beginPath(); g.moveTo(r * .8, -r * .16); g.lineTo(r * 1.36, r * .08); g.lineTo(r * .8, r * .26); g.fill();
+        g.fillStyle = '#111'; g.beginPath(); g.arc(r * .44, -r * .24, r * .15, 0, TAU); g.fill();
+      }
+      hat(g, 0, 0, r);
       g.restore();
-      if (score) digit(g, score, W / 2, 54, 46, 'rgba(255,255,255,.6)');
+      if (score) digit(g, score, W / 2, 54, 46, look.plain ? '#fff' : 'rgba(255,255,255,.6)');
       else if (!live && !rest) digit(g, 'tap', W / 2, H * 0.28, 30, '#fff');
     },
   };
@@ -188,10 +202,10 @@ export function makeMore(api) {
     },
     draw(g) {
             if (look.n) LOUD.mergeBoard(g, Array.from({ length: 16 }, (_, i) => cellAt(i)));
-      else for (let i = 0; i < 16; i++) { const c = cellAt(i); g.fillStyle = 'rgba(255,255,255,.07)'; g.fillRect(c.x, c.y, c.k, c.k); }
+      else for (let i = 0; i < 16; i++) { const c = cellAt(i); g.fillStyle = look.plain ? '#292929' : 'rgba(255,255,255,.07)'; g.fillRect(c.x, c.y, c.k, c.k); }
       const tile = (v, x, y, k, grow = 1) => {
         if (look.n) return LOUD.mergeTile(g, v, x, y, k, grow);
-        const s = k * grow, off = (k - s) / 2, t = String(v), up = Math.min(TILE.length - 1, Math.log2(v) - 1), color = mix(TILE[up], 44 + up * 21);     // the bigger, the brighter
+        const s = k * grow, off = (k - s) / 2, t = String(v), up = Math.min(TILE.length - 1, Math.log2(v) - 1), color = mix(TILE[up], look.plain ? (up < 4 ? 56 + up * 11 : 170 + (up - 4) * 14) : 44 + up * 21);     // the bigger, the brighter
         block(g, x + off, y + off, s, s, 0, color);
         digit(g, t, x + k / 2, y + k / 2, s * (t.length < 3 ? 0.46 : 1.25 / t.length), inkOn(color));
       };
@@ -208,6 +222,7 @@ export function makeMore(api) {
   }
 
   // ---- match ----
+  const INK = ['', '#383838', '#d0d0d0', '#666', '#fff', '#191919'];
   const GEM = ['', '#ff2e4d', '#ffe600', '#2ee66b', '#2eb8ff', '#ffffff'];
   const CHEER = ['', '', 'double dip', 'triple scoop', 'four deep', 'NUMBER GO UP'];
   let grid, off, phase, clock, pair, chain, hits, pick, idle, hint;
@@ -287,6 +302,22 @@ export function makeMore(api) {
         if (phase === 'clear' && hits.has(i)) { const q = Math.min(1, clock / 0.2); r *= look.n ? 1 + q * 0.25 - q * q * 1.25 : 1 - q; if (look.n) LOUD.sweet(g, n, x, y, r); if (look.n) return LOUD.pop(g, n, x, y, c.k, q); }
         if (hint && hint.includes(i)) r *= 1 + Math.sin(performance.now() / 120) * 0.09;
         if (look.n) return LOUD.sweet(g, n, x, y, r, i === pick);
+        if (look.plain) {
+          // Keep each family distinct even when the numbers are too small to read.
+          g.save(); g.translate(x, y); g.fillStyle = INK[n];
+          g.lineWidth = 2; g.strokeStyle = '#bbb';
+          g.beginPath();
+          if (n === 3) { g.moveTo(0, -r); g.lineTo(r, 0); g.lineTo(0, r); g.lineTo(-r, 0); g.closePath(); }
+          else if (n === 1 || n === 4) g.roundRect(-r * .9, -r * .9, 1.8 * r, 1.8 * r, r * .2);
+          else g.arc(0, 0, r, 0, TAU);
+          g.fill(); if (n % 2) g.stroke();
+          if (i === pick) {
+            g.strokeStyle = '#000'; g.lineWidth = 6; g.stroke();
+            g.strokeStyle = '#fff'; g.lineWidth = 3; g.strokeRect(-r, -r, 2 * r, 2 * r);
+          }
+          digit(g, n, 0, 1, r * 1.12, n % 2 ? '#fff' : '#000');
+          g.restore(); return;
+        }
         g.fillStyle = GEM[n]; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill();
         if (i === pick) { g.strokeStyle = '#fff'; g.lineWidth = 4; g.beginPath(); g.arc(x, y, r + 1, 0, TAU); g.stroke(); }
         digit(g, n, x, y + 1, r * 1.15, '#000');

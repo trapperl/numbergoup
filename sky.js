@@ -1,5 +1,5 @@
 // Above the mine, for those who bought "dig up". It starts as clouds. Then it is the cloud.
-import { tone, mix, look } from './look.js';
+import { tone, mix, look, plainInk, WARNING } from './look.js';
 import { digit } from './games.js';
 
 const TAU = Math.PI * 2, rnd = Math.random;
@@ -32,7 +32,7 @@ export const backdrop = h => {
   return mix(c, h >= CLOUD ? 6 : 14);
 };
 export function coin(g, x, y, r) {
-  g.fillStyle = '#ffd400'; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill();
+  g.fillStyle = plainInk('#ffd400'); g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill();
   g.strokeStyle = '#000'; g.lineWidth = Math.max(1, r * 0.1); g.beginPath(); g.arc(x, y, r * 0.8, 0, TAU); g.stroke();
   digit(g, 'N', x, y + r * 0.06, r * 1.05, '#000');
 }
@@ -56,7 +56,7 @@ export function drawSky(g, cell, x, y, k, col, h, turn) {
   if (cell.k === 'storm' || cell.k === 'bolt') {
     puff(g, x, y, k, mix('#7d869c', 62), '#5f6880');
     if (cell.k === 'bolt') {
-      g.fillStyle = '#ffe14d'; g.beginPath();
+      g.fillStyle = plainInk('#ffe14d', WARNING); g.beginPath();
       [[0.56, 0.2], [0.3, 0.56], [0.48, 0.56], [0.4, 0.86], [0.72, 0.44], [0.53, 0.44]].forEach(([a, b], i) => g[i ? 'lineTo' : 'moveTo'](x + k * a, y + k * b)); g.fill();
     }
     return;
@@ -78,8 +78,8 @@ export function drawSky(g, cell, x, y, k, col, h, turn) {
     g.fillStyle = tone('#c9ced6');
     for (const p of [0.26, 0.42, 0.58, 0.74]) { g.fillRect(x + k * 0.1, y + k * p - k * 0.03, k * 0.8, k * 0.06); g.fillRect(x + k * p - k * 0.03, y + k * 0.1, k * 0.06, k * 0.8); }
     g.fillStyle = '#0c0c0e'; g.fillRect(x + k * 0.17, y + k * 0.17, k * 0.66, k * 0.66);
-    digit(g, cell.n, mid, my + k * 0.02, k * 0.5, cell.n > 6 ? '#ffd400' : '#fff');
-  } else if (cell.k === 'fan') { g.fillStyle = '#0c0c0e'; g.beginPath(); g.arc(mid, my, k * 0.42, 0, TAU); g.fill(); fan(g, mid, my, k * 0.36, turn, '#5ff07f'); }
+    digit(g, cell.n, mid, my + k * 0.02, k * 0.5, cell.n > 6 ? plainInk('#ffd400') : '#fff');
+  } else if (cell.k === 'fan') { g.fillStyle = '#0c0c0e'; g.beginPath(); g.arc(mid, my, k * 0.42, 0, TAU); g.fill(); fan(g, mid, my, k * 0.36, turn, plainInk('#5ff07f')); }
   else if (cell.k === 'coin') coin(g, mid, my, k * 0.4);
   else if (cell.k === 'cable') ['#e33b3b', '#f0c419', '#3b7be3', '#e8e8e8'].forEach((c, i) => { g.fillStyle = tone(c); g.fillRect(x, y + k * (0.14 + i * 0.2), k, k * 0.13); });
 }

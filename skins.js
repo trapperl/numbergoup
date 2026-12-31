@@ -150,7 +150,7 @@ export function stackBlock(g, x, y, w, h, i, alpha = 1, shade = 0, piece) {
 }
 // Something floats past, and a perfect drop sends a ring out from under the block.
 export function stackAir(g, w, h, now, cam) {
-  if (on.dressed()) on.wall(g, w, h, 0.25);
+  if (on.dressed()) on.hushed(g, w, h, 0.2);
   print = courses();
   if (print) passing(g, print, w, h, now, cam);
   for (let i = 0; i < 26; i++) { const r = 1 + hash(i, 4) * 3, y = h - (now / (30 + hash(i, 7) * 60) + hash(i, 9) * h * 2) % (h + 20); g.fillStyle = `rgba(255,255,255,${0.12 + hash(i, 2) * 0.35})`; g.beginPath(); g.arc(hash(i, 5) * w + Math.sin(now / 1400 + i) * 8, y, r, 0, TAU); g.fill(); } }

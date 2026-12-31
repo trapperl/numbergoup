@@ -2,7 +2,7 @@
 // Drilling uses battery; when it runs out you are back on the grass. Rows above the grass are negative.
 import { worth, owned, cards, tiny } from './core.js';
 import { digit } from './games.js';
-import { tone, scene, mix, look as style, ACCENT } from './look.js';
+import { tone, scene, mix, look as style, ACCENT, plainInk, WARNING } from './look.js';
 import { hat } from './wear.js';
 import { you, head as noggin, face as front } from './you.js';
 import * as LOUD from './skins.js';
@@ -110,14 +110,14 @@ export function makeMine(api) {
     clear(cc, rr);
     if (rr < 0) {
       const pays = skyPays(cell, up(rr));
-      crumbs(cc, rr, bitColor(cell.k), loose ? 3 : 7);
+      crumbs(cc, rr, plainInk(bitColor(cell.k)), loose ? 3 : 7);
       if (cell.k === 'chip') { api.streak++; api.sound.note(cell.n); }
       if (pays) api.win(worth(api.s) / PACE * pays * (cell.k === 'chip' || cell.k === 'moon' ? api.mult() : 1), x, y, cell.n > 6);
       if (cell.k === 'coin') { api.s.coin.n += 1 + Math.floor(up(rr) / 100); api.sound.coin(); api.say(`numbercoin. you have ${tiny(api.s.coin.n)}. cash in at the hardware store`, 3000); }
       if (cell.k === 'fan') { battery = Math.min(full(), battery + 4); api.sound.coin(); }
       return cell;
     }
-    crumbs(cc, rr, cell.k === 'ore' ? ACCENT.mine : mix(ground(rr).face, 70), loose ? 4 : 7);
+    crumbs(cc, rr, cell.k === 'ore' ? plainInk(ACCENT.mine) : mix(ground(rr).face, 70), loose ? 4 : 7);
     if (cell.k === 'ore') {
       api.streak++; api.sound.note(cell.n);
       api.win(worth(api.s) / PACE * cell.n * (1 + Math.min(rr, 100) / 20 + Math.max(0, rr - 100) / 60) * api.mult(), x, y, cell.n > 6);
@@ -222,16 +222,16 @@ export function makeMine(api) {
           if (style.n) LOUD.dirt(g, col, row, x, y, k, look, cell.k === 'rock');
           else g.fillStyle = mix(look.face, cell.k === 'rock' ? 92 : 38), g.fillRect(x + 0.5, y + 0.5, k - 1, k - 1);
           if (cell.k === 'ore' && style.n) LOUD.ore(g, cell.n, x + k / 2, y + k * 0.5, k);
-          else if (cell.k === 'ore') digit(g, cell.n, x + k / 2, y + k * 0.48, k * (0.5 + cell.n * 0.03), cell.n > 6 ? ACCENT.mine : '#fff');
+          else if (cell.k === 'ore') digit(g, cell.n, x + k / 2, y + k * 0.48, k * (0.5 + cell.n * 0.03), cell.n > 6 ? plainInk(ACCENT.mine) : plainInk('#fff', '#dedede'));
           if (cell.k === 'rock' && !style.n) {
             g.strokeStyle = 'rgba(0,0,0,.55)'; g.lineWidth = 2; g.beginPath();      // hatched: slow going
             for (const a of [0.25, 0.5, 0.75]) { g.moveTo(x + k * a, y + 1); g.lineTo(x + 1, y + k * a); g.moveTo(x + k - 1, y + k * a); g.lineTo(x + k * a, y + k - 1); }
             g.stroke();
           }
-          if (cell.k === 'minus') { g.fillStyle = own('plus') ? '#5ff07f' : '#ff3b3b'; g.fillRect(x + k * 0.22, y + k * 0.42, k * 0.56, k * 0.16); if (own('plus')) g.fillRect(x + k * 0.42, y + k * 0.22, k * 0.16, k * 0.56); }
+          if (cell.k === 'minus') { g.fillStyle = own('plus') ? plainInk('#5ff07f') : plainInk('#ff3b3b', WARNING); g.fillRect(x + k * 0.22, y + k * 0.42, k * 0.56, k * 0.16); if (own('plus')) g.fillRect(x + k * 0.42, y + k * 0.22, k * 0.16, k * 0.56); }
           if (cell.k === 'battery') {
-            g.strokeStyle = '#5ff07f'; g.lineWidth = 2; g.strokeRect(x + k * 0.33, y + k * 0.25, k * 0.34, k * 0.54);
-            g.fillStyle = '#5ff07f'; g.fillRect(x + k * 0.42, y + k * 0.15, k * 0.16, k * 0.07); g.fillRect(x + k * 0.41, y + k * 0.45, k * 0.18, k * 0.26);
+            g.strokeStyle = plainInk('#5ff07f'); g.lineWidth = 2; g.strokeRect(x + k * 0.33, y + k * 0.25, k * 0.34, k * 0.54);
+            g.fillStyle = plainInk('#5ff07f'); g.fillRect(x + k * 0.42, y + k * 0.15, k * 0.16, k * 0.07); g.fillRect(x + k * 0.41, y + k * 0.45, k * 0.18, k * 0.26);
           }
         }
         if (row === 0) { if (style.n) LOUD.turf(g, W, Y(0), k); else { g.fillStyle = tone('#5fae3a'); g.fillRect(0, Y(0) - 2, W, 3); } }
@@ -251,13 +251,13 @@ export function makeMine(api) {
       if (own('scoop')) { g.strokeStyle = '#fff'; g.lineWidth = 3; for (const a of [-1, 1]) { g.beginPath(); g.arc(a * R * 1.05, 0, R * 0.42, a > 0 ? -1.2 : Math.PI - 1.2, a > 0 ? 1.2 : Math.PI + 1.2); g.stroke(); } }
       if (style.n) LOUD.drill(g, R, tip, face, spin); else {
       g.save(); g.rotate(face);
-      g.fillStyle = ACCENT.mine; g.strokeStyle = '#000'; g.lineWidth = 2;
+      g.fillStyle = plainInk(ACCENT.mine); g.strokeStyle = '#000'; g.lineWidth = 2;
       g.beginPath(); g.moveTo(R * 0.7, -R * 0.62); g.lineTo(R * tip, 0); g.lineTo(R * 0.7, R * 0.62); g.closePath(); g.fill(); g.stroke();
       for (let i = 0; i < 3; i++) { const a = 0.78 + ((i / 3 + spin * 0.15) % 1) * 0.75, h = R * 0.62 * (1.6 - a) / 0.9; g.beginPath(); g.moveTo(R * a, -h); g.lineTo(R * (a + 0.08), h); g.stroke(); }
       g.restore();
       g.fillStyle = '#fff'; g.beginPath(); g.arc(0, 0, R, 0, TAU); g.fill();
       }
-      if (own('hat')) { g.fillStyle = '#ffd400'; g.strokeStyle = '#000'; g.lineWidth = 1.5; g.beginPath(); g.arc(0, -R * 0.45, R * 0.72, Math.PI, 0); g.closePath(); g.fill(); g.stroke(); g.fillRect(-R, -R * 0.5, R * 2, R * 0.17); }
+      if (own('hat')) { g.fillStyle = plainInk('#ffd400', '#aaa'); g.strokeStyle = '#000'; g.lineWidth = 1.5; g.beginPath(); g.arc(0, -R * 0.45, R * 0.72, Math.PI, 0); g.closePath(); g.fill(); g.stroke(); g.fillRect(-R, -R * 0.5, R * 2, R * 0.17); }
       if (style.n || you.body) noggin(g, 0, -R * 0.62, R * 0.66); else { front(g, 0, 0, R * 0.9); hat(g, 0, own('hat') ? -R * 0.3 : 0, R); }             // over the hard hat, if there is one. safety first
       g.restore();
 
@@ -271,8 +271,8 @@ export function makeMine(api) {
 
       const left = Math.max(0, battery / full()), bw = Math.min(150, W * 0.3 * (1 + 0.1 * own('battery')));
       g.fillStyle = '#000'; g.fillRect(8, 8, bw + 4, 16); g.fillRect(W - 84, 6, 74, 32);
-      g.fillStyle = left > 0.3 ? '#fff' : '#ff3b3b'; g.fillRect(12, 12, Math.max(0, (bw - 4) * left), 8);
-      if (spare) { g.fillStyle = '#000'; g.fillRect(bw + 16, 8, 16, 16); g.fillStyle = '#5ff07f'; g.fillRect(bw + 20, 12, 8, 8); }
+      g.fillStyle = left > 0.3 ? '#fff' : plainInk('#ff3b3b', WARNING); g.fillRect(12, 12, Math.max(0, (bw - 4) * left), 8);
+      if (spare) { g.fillStyle = '#000'; g.fillRect(bw + 16, 8, 16, 16); g.fillStyle = plainInk('#5ff07f'); g.fillRect(bw + 20, 12, 8, 8); }
       digit(g, r > 0 ? '−' + r : r < -1 ? '+' + up(r) : 0, W - 47, 23, 20, '#fff');
       const cn = api.s.coin;
       if (cn.n > 0 || cards(api.s)) {                      // the coins, and what they are doing
@@ -287,9 +287,9 @@ export function makeMine(api) {
     for (let i = 0; i < n; i++) {
       const x = W - k * 0.12 - (Math.floor(i / 3) + 1) * k * 0.52, yy = y + k - ((i % 3) + 1) * k * 0.3;
       g.fillStyle = own('farm') ? tone('#d8b26a') : '#111'; g.fillRect(x - 1, yy - 1, k * 0.5 + 2, k * 0.27 + 2);
-      g.fillStyle = hot > 0.6 ? '#ff5a3c' : mix('#1f8f4d', 90); g.fillRect(x, yy, k * 0.5, k * 0.26);
+      g.fillStyle = hot > 0.6 ? plainInk('#ff5a3c', WARNING) : mix('#1f8f4d', 90); g.fillRect(x, yy, k * 0.5, k * 0.26);
       fan(g, x + k * 0.14, yy + k * 0.13, k * 0.09, off ? 0 : now * 9 + i, '#fff');
-      if (!off && Math.sin(now * 7 + i * 2) > 0) { g.fillStyle = '#5ff07f'; g.fillRect(x + k * 0.36, yy + k * 0.09, k * 0.07, k * 0.07); }
+      if (!off && Math.sin(now * 7 + i * 2) > 0) { g.fillStyle = plainInk('#5ff07f'); g.fillRect(x + k * 0.36, yy + k * 0.09, k * 0.07, k * 0.07); }
     }
     if (off) for (let i = 0; i < 4; i++) { const t = (now * 0.5 + i / 4) % 1; g.globalAlpha = 0.6 * (1 - t); g.fillStyle = '#bbb'; g.beginPath(); g.arc(W - k * 0.7 + Math.sin(t * 6 + i) * k * 0.2, y + k * 0.1 - t * k * 1.4, k * (0.1 + t * 0.2), 0, TAU); g.fill(); }
     g.globalAlpha = 1;

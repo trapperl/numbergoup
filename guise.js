@@ -50,6 +50,13 @@ const PAVE = new WeakMap();
 export function wall(g, w, h, dim = 0.3) {
   const name = `sl_${look.theme}_wall`; if (!want(name) || look.theme === 'mini' && !want('sl_mini0_wall')) { sky(g, w, h, h); return; } const im = pic(name), k = Math.max((w + 20) / im.width, (h + 20) / im.height); g.drawImage(im, (w - im.width * k) / 2, (h - im.height * k) * 0.4, im.width * k, im.height * k); if (dim) { g.fillStyle = `rgba(0,0,0,${dim})`; g.fillRect(-10, -10, w + 20, h + 20); }
 }
+// The same wall with the pattern turned down, for games where the pieces have to stand out.
+const MEAN = new WeakMap();
+const mean = im => { if (!MEAN.has(im)) { const c = document.createElement('canvas'); c.width = c.height = 1; const g = c.getContext('2d'); g.drawImage(im, 0, 0, 1, 1); MEAN.set(im, g.getImageData(0, 0, 1, 1).data); } return MEAN.get(im); };
+export function hushed(g, w, h, dim = 0.3) {
+  wall(g, w, h, 0); const name = `sl_${look.theme}_wall`, im = want(name) && pic(name); if (im) { const [r, a, b] = mean(im); g.fillStyle = `rgba(${r},${a},${b},.62)`; g.fillRect(-10, -10, w + 20, h + 20); }
+  g.fillStyle = `rgba(0,0,0,${dim})`; g.fillRect(-10, -10, w + 20, h + 20);
+}
 // The same, behind whatever is about to be drawn, however big the screen is.
 const behind = (g, dim) => { g.save(); wall(g, g.canvas.clientWidth, g.canvas.clientHeight, dim); g.restore(); };
 export function sky(g, w, to, h = to) {
@@ -163,7 +170,7 @@ const STEPS = [15, 12, 2, 1, 0, 11, 10, 9, 8, 7, 6, 5, 4, 3];
 let prizes;
 export function mergeBoard(g, cells) {
   prizes = want('0_prize');
-  behind(g, 0.2); const a = cells[0], z = cells[15], c = pal(); slab(g, 14, a.x - 12, a.y - 12, z.x + z.k - a.x + 24, z.y + z.k - a.y + 24); for (const q of cells) { g.fillStyle = c.cell; g.beginPath(); g.roundRect(q.x, q.y, q.k, q.k, 7); g.fill(); g.fillStyle = 'rgba(0,0,0,.22)'; g.fillRect(q.x + 3, q.y, q.k - 6, 3); } }
+  g.save(); hushed(g, g.canvas.clientWidth, g.canvas.clientHeight, 0.2); g.restore(); const a = cells[0], z = cells[15], c = pal(); for (const f of [c.cell, 'rgba(0,0,0,.38)']) { g.fillStyle = f; g.beginPath(); g.roundRect(a.x - 9, a.y - 9, z.x + z.k - a.x + 18, z.y + z.k - a.y + 18, 12); g.fill(); } for (const q of cells) { g.fillStyle = c.cell; g.beginPath(); g.roundRect(q.x, q.y, q.k, q.k, 7); g.fill(); } }
 export function mergeTile(g, v, x, y, k, grow = 1) { const up = Math.log2(v) - 1, t = String(v), s = k * grow; x += (k - s) / 2; y += (k - s) / 2; if (!prizes && up > 5) glow(g, x + s / 2, y + s / 2, s * (0.8 + up * 0.03), pal().glow, 0.7); g.fillStyle = 'rgba(0,0,0,.3)'; g.beginPath(); g.roundRect(x + 1, y + 4, s, s, 8); g.fill();
   if (prizes) {
     g.drawImage(pic(Math.min(up, 11) + '_prize'), x, y, s, s);

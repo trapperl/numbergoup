@@ -1,7 +1,7 @@
 // Blocks: they fall, you make rows, the rows go away. The long one is always on its way.
 import { worth, owned, extra } from './core.js';
 import { digit } from './games.js';
-import { look, mix, ACCENT } from './look.js';
+import { look, mix, ACCENT, plainInk, WARNING } from './look.js';
 import * as on from './guise.js';
 import { hat } from './wear.js';
 import { pixels, glow } from './art.js';
@@ -97,7 +97,7 @@ export function makeBlocks(api) {
   };
   // Somewhere cold, with domes.
   function sky(g) {
-    if (on.dressed()) return on.wall(g, W, H, 0.35);
+    if (on.dressed()) return on.hushed(g, W, H, 0.3);
     g.drawImage(pixels(`domes${W}x${H}`, Math.max(1, Math.ceil(W)), Math.max(1, Math.ceil(H)), (c, a, b) => {
       const s = c.createLinearGradient(0, 0, 0, b); s.addColorStop(0, '#1b1147'); s.addColorStop(0.55, '#7a2468'); s.addColorStop(1, '#ff7a45'); c.fillStyle = s; c.fillRect(0, 0, a, b);
       for (let i = 0; i < 50; i++) { const v = Math.abs(Math.sin(i * 91.7) * 9999) % 1, u = Math.abs(Math.sin(i * 37.3) * 9999) % 1; c.fillStyle = `rgba(255,255,255,${0.2 + v * 0.6})`; c.fillRect(u * a, v * b * 0.5, 2, 2); }
@@ -115,12 +115,12 @@ export function makeBlocks(api) {
   function scene(g) {
     const { k, x: ox, y } = box(), oy = y + thump * 2, w0 = k * COLS, h0 = k * ROWS, loud = look.n;
     if (on.dressed()) on.well(g, ox, oy, w0, h0, k); else if (loud) { g.fillStyle = '#e9ecf5'; g.beginPath(); g.roundRect(ox - 7, oy - 7, w0 + 14, h0 + 14, 6); g.fill(); g.fillStyle = '#7b83a3'; g.fillRect(ox - 3, oy - 3, w0 + 6, h0 + 6); g.fillStyle = '#0d0a24'; g.fillRect(ox, oy, w0, h0); g.strokeStyle = 'rgba(255,255,255,.055)'; g.lineWidth = 1; g.beginPath(); for (let i = 1; i < COLS; i++) { g.moveTo(ox + i * k + 0.5, oy); g.lineTo(ox + i * k + 0.5, oy + h0); } for (let i = 1; i < ROWS; i++) { g.moveTo(ox, oy + i * k + 0.5); g.lineTo(ox + w0, oy + i * k + 0.5); } g.stroke(); }
-    else { g.strokeStyle = '#555'; g.lineWidth = 2; g.beginPath(); g.moveTo(ox - 3, oy); g.lineTo(ox - 3, oy + h0 + 3); g.lineTo(ox + w0 + 3, oy + h0 + 3); g.lineTo(ox + w0 + 3, oy); g.stroke(); }
+    else { g.strokeStyle = plainInk('#555', '#999'); g.lineWidth = 2; g.beginPath(); g.moveTo(ox - 3, oy); g.lineTo(ox - 3, oy + h0 + 3); g.lineTo(ox + w0 + 3, oy + h0 + 3); g.lineTo(ox + w0 + 3, oy); g.stroke(); }
     g.save(); g.beginPath(); g.rect(ox - 2, oy - k, w0 + 4, h0 + k + 2); g.clip();
     const q = w.rows.length ? 1 - Math.max(0, w.wait) / 0.3 : 0;
     for (let i = 0; i < w.b.length; i++) if (w.b[i]) { const cx = i % COLS, cy = Math.floor(i / COLS), hot = w.rows.includes(cy); if (hot && Math.abs(cx - 4.5) < q * 5.2) continue; tile(g, ox + cx * k, oy + cy * k, k, w.b[i] - 1); if (hot) { g.fillStyle = 'rgba(255,255,255,.6)'; g.fillRect(ox + cx * k, oy + cy * k, k, k); } }
     if (w.cur) {
-      const f = w.floor(); for (const [a, c] of f.at) { const x = ox + (f.x + a) * k, yy = oy + (f.y + c) * k; g.strokeStyle = loud ? HOT[f.k] : '#777'; g.globalAlpha = 0.75; g.lineWidth = 1.5; g.strokeRect(x + 2, yy + 2, k - 4, k - 4); g.globalAlpha = 1; }
+      const f = w.floor(); for (const [a, c] of f.at) { const x = ox + (f.x + a) * k, yy = oy + (f.y + c) * k; g.strokeStyle = loud ? HOT[f.k] : plainInk('#777', '#ccc'); g.globalAlpha = 0.75; g.lineWidth = 1.5; g.strokeRect(x + 2, yy + 2, k - 4, k - 4); g.globalAlpha = 1; }
       for (const [a, c] of w.cur.at) if (w.cur.y + c >= 0) tile(g, ox + (w.cur.x + a) * k, oy + (w.cur.y + c) * k, k, loud ? w.cur.k : -1);
     }
     g.restore(); if (w.cur) { const [a, c] = [...w.cur.at].sort((p, q) => p[1] - q[1] || Math.abs(p[0] - w.cur.n / 2 + 0.5) - Math.abs(q[0] - w.cur.n / 2 + 0.5))[0]; hat(g, ox + (w.cur.x + a + 0.5) * k, oy + (w.cur.y + c + 0.5) * k, k * 0.52); }
@@ -130,7 +130,7 @@ export function makeBlocks(api) {
     if (!small()) { if (loud) { g.fillStyle = 'rgba(13,10,36,.82)'; for (const [cx, hh] of [[nx, 84], [ox / 2 - 3, 84]]) { g.beginPath(); g.roundRect(cx - 27, oy, 54, hh, 8); g.fill(); } } digit(g, 'next', nx, oy + 16, 13, '#fff'); digit(g, 'rows', ox / 2 - 3, oy + 16, 13, '#fff'); digit(g, String(w.lines), ox / 2 - 3, oy + 52, 22, loud ? '#ffe14d' : '#fff'); }
     else digit(g, `${w.lines} rows`, 40, 46, 15, '#fff');
     for (const [a, c] of n.at) tile(g, nx + (a - mx) * s, ny + (c - my) * s, s, loud ? n.k : -1);
-    if (over) { g.fillStyle = 'rgba(0,0,0,.55)'; g.fillRect(ox, oy, w0, h0); digit(g, 'full', W / 2, oy + h0 * 0.42, 44, loud ? '#ff5a4d' : ACCENT.blocks); }
+    if (over) { g.fillStyle = 'rgba(0,0,0,.55)'; g.fillRect(ox, oy, w0, h0); digit(g, 'full', W / 2, oy + h0 * 0.42, 44, loud ? '#ff5a4d' : plainInk(ACCENT.blocks, WARNING)); }
     if (big) { g.save(); g.globalAlpha = Math.min(1, big * 2); g.translate(W / 2, oy + h0 * 0.4); g.rotate(-0.08); const z = 1 + (1 - big) * 0.3; g.scale(z, z); g.font = `${loud ? look.weight : 800} 58px ${look.font}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = 10; g.strokeStyle = '#000'; g.strokeText('FOUR', 0, 0); g.fillStyle = mix('#ffe14d', 255); g.fillText('FOUR', 0, 0); g.restore(); }
   }
   return { games: { blocks: game }, resize(a, b) { W = a; H = b; } };

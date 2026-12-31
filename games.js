@@ -18,7 +18,7 @@ import { makePinball } from './pinball.js';
 import { makeWheels } from './wheels.js';
 import { makeGo } from './go.js';
 import { makeHole } from './hole.js';
-import { mix, look, face as type, ACCENT, lift } from './look.js';
+import { mix, look, face as type, ACCENT, lift, WARNING } from './look.js';
 import { hat } from './wear.js';
 import * as LOUD from './skins.js';
 import { want, put } from './art.js';
@@ -111,7 +111,7 @@ export function makeGames(api) {
         g.beginPath(); g.arc(p.x, p.y, r + g.lineWidth / 2, 0, TAU); g.stroke();
       }
       if (flash > 0) {
-        g.strokeStyle = `rgba(255,46,99,${flash})`; g.lineWidth = 16 * flash;
+        g.strokeStyle = look.plain ? `rgba(255,255,255,${flash})` : `rgba(255,46,99,${flash})`; g.lineWidth = 16 * flash;
         g.beginPath(); g.arc(p.x, p.y, p.r + 14 + 50 * (1 - flash), 0, TAU); g.stroke();
       }
     },
@@ -166,14 +166,23 @@ export function makeGames(api) {
     draw(g) {
       const ball = drops.find(d => d.ball), own_ = () => { if (!ball) return; g.save(); g.translate(ball.x, ball.y); if (look.n && want('pinball')) put(g, 'pb_ball', 0, 0, 56); else { g.fillStyle = '#c9ced8'; g.beginPath(); g.arc(0, 0, 23, 0, 7); g.fill(); g.strokeStyle = '#000'; g.lineWidth = 2; g.stroke(); } g.restore(); g.save(); if (look.n) { g.font = `${look.weight} 27px ${look.font}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 5; g.lineJoin = 'round'; g.strokeStyle = '#17171d'; g.strokeText(ball.n, ball.x, ball.y + 1); g.fillStyle = '#fff'; g.fillText(ball.n, ball.x, ball.y + 1); } else digit(g, ball.n, ball.x, ball.y, 26, '#000'); g.restore(); };
       if (look.n) { LOUD.fall(g, W, H, drops.filter(d => !d.ball), Math.max(PW / 2, Math.min(W - PW / 2, px)), bump, PW, api.streak, api.s.best.catch || 0); return own_(); }
+      const line = H - 54 - lift(H);
+      if (look.plain) {
+        g.fillStyle = '#646464';
+        for (let x = W / 2 % 16; x < W; x += 16) g.fillRect(x - 4, line, 8, 2);
+      }
       own_(); for (const d of drops) {
         if (d.ball) continue; g.save(); g.translate(d.x, d.y); g.rotate(d.spin * 0.5);
-        if (d.n) digit(g, d.n, 0, 0, 30 + d.n * 3, d.n > 6 ? ACCENT.catch : '#fff');
-        else { block(g, -20, -4, 40, 8, 0, '#ff3b3b'); }
+        if (d.n) digit(g, d.n, 0, 0, 30 + d.n * 3, !look.plain && d.n > 6 ? ACCENT.catch : '#fff');
+        else if (look.plain) {
+          g.strokeStyle = WARNING; g.lineWidth = 2; g.beginPath(); g.arc(0, 0, 20, 0, TAU); g.stroke();
+          block(g, -12, -3, 24, 6, 2, WARNING);
+        } else block(g, -20, -4, 40, 8, 0, '#ff3b3b');
         g.restore();
       }
       const x = Math.max(PW / 2, Math.min(W - PW / 2, px));
-      block(g, x - PW / 2, H - 54 - lift(H) + bump * 5, PW, 14, 7);
+      block(g, x - PW / 2, line + bump * 5, PW, 14, look.plain ? 4 : 7);
+      if (look.plain) block(g, x - 14, line + bump * 5 + 6, 28, 2, 1, '#444');
       hat(g, x, H - 34 - lift(H) + bump * 5, 22);
     },
   };
@@ -245,13 +254,29 @@ export function makeGames(api) {
         if (tower.length > 1) digit(g, tower.length - 1, W / 2, 62, 58, '#fff');
         return;
       }
+      if (look.plain) {
+        g.fillStyle = '#777';
+        for (let i = 0; y(i) > -BH; i++) {
+          const len = i % 5 ? 6 : 14;
+          g.fillRect(0, y(i) + BH, len, 2); g.fillRect(W - len, y(i) + BH, len, 2);
+        }
+        g.fillRect(0, y(0) + BH, W, 2);
+      }
       tower.forEach((t, i) => {
         if (y(i) > H + 40) return;
         block(g, t.x, y(i), t.w, BH - 2, 0, i === tower.length - 1 ? '#fff' : mix(['#ffb18a', '#ffd9c4', '#ff8f57'][i % 3], Math.max(60, 190 - (tower.length - i) * 16)));
       });
       for (const c of scraps) block(g, c.x, c.y, c.w, BH - 2, 0, 'rgba(255,255,255,.4)');
-      block(g, cur.x, y(tower.length), cur.w, BH - 2, 0, ACCENT.stack); hat(g, cur.x + cur.w / 2, y(tower.length) + 20, Math.min(26, cur.w / 2));
-      if (tower.length > 1) digit(g, tower.length - 1, W / 2, 52, 44, 'rgba(255,255,255,.55)');
+      const top = y(tower.length);
+      block(g, cur.x, top, cur.w, BH - 2, 0, look.plain ? '#fff' : ACCENT.stack);
+      if (look.plain && cur.w > 6) {
+        g.save(); g.beginPath(); g.rect(cur.x + 2, top + 2, cur.w - 4, BH - 6); g.clip();
+        g.strokeStyle = '#333'; g.lineWidth = 6; g.beginPath();
+        for (let x = cur.x; x < cur.x + cur.w + BH; x += 14) { g.moveTo(x, top); g.lineTo(x - BH, top + BH); }
+        g.stroke(); g.restore();
+      }
+      hat(g, cur.x + cur.w / 2, y(tower.length) + 20, Math.min(26, cur.w / 2));
+      if (tower.length > 1) digit(g, tower.length - 1, W / 2, 52, 44, look.plain ? '#fff' : 'rgba(255,255,255,.55)');
     },
   };
 
@@ -336,7 +361,7 @@ export function makeGames(api) {
       if (look.n) return LOUD.snake(g, { ox, oy, cell, cols, rows, body, food, dir });
       g.fillStyle = 'rgba(255,255,255,.16)';
       for (let i = 0; i <= cols; i++) for (let j = 0; j <= rows; j++) g.fillRect(ox + i * cell - 1, oy + j * cell - 1, 2, 2);
-      digit(g, food.n, ox + (food.x + .5) * cell, oy + (food.y + .55) * cell, cell * 0.95, ACCENT.snake);
+      digit(g, food.n, ox + (food.x + .5) * cell, oy + (food.y + .55) * cell, cell * 0.95, look.plain ? '#fff' : ACCENT.snake);
       for (let i = body.length - 1; i >= 0; i--) {
         const b = body[i], pad = i ? 2 : 1, k = cell - pad * 2;
         block(g, ox + b.x * cell + pad, oy + b.y * cell + pad, k, k, i ? 0 : k / 2, i ? mix('#8dffb8', Math.max(80, 200 - i * 9)) : '#fff');

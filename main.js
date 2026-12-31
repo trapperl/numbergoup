@@ -92,7 +92,7 @@ const api = {
     C.earn(s, amount, from);
     s.seen[s.mode] = true;
     if (word || big || C.definition(s) > 0.2) {
-      floats.push({ text: word + '+' + C.short(amount), gold: !!word, tilt: (Math.random() - .5) * look.n, color: C.noise(s) > 0.6 && !calm ? PARTY[Math.floor(Math.random() * PARTY.length)] : '#fff', x: x + (Math.random() - .5) * (s.mode === 'tap' ? padBox.r * 1.8 : 40), y: y - 20, t: 0, big: big || !!word });
+      floats.push({ text: word + '+' + C.short(amount), gold: !!word, tilt: (Math.random() - .5) * look.n, color: (!look.plain || feed.on) && C.noise(s) > 0.6 && !calm ? PARTY[Math.floor(Math.random() * PARTY.length)] : '#fff', x: x + (Math.random() - .5) * (s.mode === 'tap' ? padBox.r * 1.8 : 40), y: y - 20, t: 0, big: big || !!word });
       if (floats.length > 24) floats.shift();
     }
   },
@@ -957,6 +957,11 @@ function showCrew() {
 }
 function refresh() {
   wearIt();
+  const sunset = !$('home').hidden && step() >= 2;
+  if (document.body.classList.contains('sunset') !== sunset) {
+    document.body.classList.toggle('sunset', sunset);
+    numFor = 0;
+  }
   const purse = C.fmt(C.wallet(s)) + ' to spend';
   const brief = `${C.wallet(s) < 1e5 ? C.fmt(C.wallet(s)) : C.tiny(C.wallet(s))} to spend`;       // where there is less room
   const mine = mainTree(), many = general() || C.looked(s); put($('purse'), brief); put($('purse2'), many ? brief.replace(' to spend', '') : purse); $('purse2').title = purse;
@@ -965,7 +970,11 @@ function refresh() {
   if (choosing && (choosing !== offer || !s.zeros)) choose('');
   const two = !!choosing; document.body.classList.toggle('choosing', two); $('now').children[1].hidden = !two;
   if (two) { put($('now').firstChild, 'use a zero'); put($('now').lastChild, C.tiny(C.withZero(s, offer))); put($('now').querySelector('em b'), C.tiny(C.cost(s, offer))); }
-  else if (offer && offer !== 'door') { put($('now').firstChild, C.item(offer).name); put($('now').lastChild, `buy: ${C.tiny(C.cost(s, offer))}`); }
+  else if (offer && offer !== 'door') {
+    const item = C.item(offer);
+    put($('now').firstChild, look.plain && !sunset && !feed.on && item.game ? `game · ${item.name}` : item.name);
+    put($('now').lastChild, `buy: ${C.tiny(C.cost(s, offer))}`);
+  }
   document.body.classList.toggle('lefty', s.hand === 'left');
   document.documentElement.classList.toggle('mirror', mirrored());
   side.hidden = !sideOn(); tiny.hidden = !C.owned(s, 'screens'); side.classList.toggle('many', !tiny.hidden); side.dataset.n = C.owned(s, 'screens');
@@ -991,7 +1000,7 @@ function refresh() {
   if (!$('home').hidden) {
     $('clock').textContent = new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
     put($('battery'), `${100 + C.digits(s.total)}%`);
-    const lit = louds.length > 0; { const h = $('home'), k = String(step()); h.classList.toggle('lit', lit); if (h.dataset.step !== k) h.dataset.step = k; }
+    const lit = louds.length > 0; { const h = $('home'), k = String(step()); h.classList.toggle('lit', lit); h.classList.toggle('pointing', !s.taught.icon && C.GAMES.some(id => id !== 'tap' && C.hasGame(s, id))); if (h.dataset.step !== k) h.dataset.step = k; }
     $('home').classList.toggle('covered', covered() || !$('shop').hidden || document.hidden);
     const sort = AI.sorted(s), sheet = homeSheet(worn.skin);
     for (const b of apps) {
@@ -1212,7 +1221,7 @@ function beat(now) {
   jolt = Math.max(0, jolt - dt * 3);
   if (s.made > madeSeen) {
     const n = s.made - madeSeen; madeSeen = s.made;
-    floats.push({ text: n === 1 ? '+1 zero' : `+${n} zeros`, gold: true, big: true, x: w / 2, y: h * 0.2, t: -0.6 });
+    floats.push({ text: n === 1 ? '+1 zero' : `+${n} zeros`, zero: true, gold: true, big: true, x: w / 2, y: h * 0.2, t: -0.6 });
     if (now > welcome + 4500) say(s.taught.zero ? `${why || C.digits(s.total) + ' digits'}: you get ${n === 1 ? 'a zero' : n + ' zeros'}` : `you get ${n === 1 ? 'a zero. it takes' : n + ' zeros. each takes'} a 0 off a price in the shop`, s.taught.zero ? 3000 : 6000);
     why = ''; sound.coin(); refresh();
   }
@@ -1234,11 +1243,12 @@ function beat(now) {
   const beside = $('unit').textContent + $('stars').textContent;                     // what shares the line with it
   if (wide !== numWide || innerWidth !== numFor || beside !== numBy) {
     numWide = wide; numFor = innerWidth; numBy = beside;
-    const most = (p.unit ? 40 : 46) * (FIT[worn.num] ? 1 : Math.max(1, look.scale));
+    const plain = look.plain && !worn.num && !bit && !document.body.classList.contains('sunset');
+    const most = (plain ? (p.unit ? 44 : 52) : (p.unit ? 40 : 46)) * (FIT[worn.num] ? 1 : Math.max(1, look.scale));
     num.style.fontSize = Math.min(most, (Math.min(innerWidth, 520) * 0.94 - 8 - ($('unit').offsetWidth + $('stars').offsetWidth) * 1.05) / (Math.max(1, wide) * 0.76 * (FIT[worn.num] || look.wide))) + 'px';
   }
   num.style.transform = jolt > 0.02 ? `rotate(${(Math.sin(now / 28) * jolt * 2.5).toFixed(2)}deg) scale(${(1 + jolt * 0.07).toFixed(3)})` : '';
-  const words = now < messageUntil ? message : open && !$('shop').hidden ? 'waiting for you' : events.kind && !bit ? events.title : doctor ? always() ? 'the doctor is playing' : 'doctor playing. touch to take over' : !bit && !s.seen[s.mode] && game.hint ? LOCAL[look.theme]?.hint[s.mode] || game.hint : perkNow ? perkNow.text : mutter;
+  const words = now < messageUntil ? message : open && !$('shop').hidden ? 'waiting for you' : events.kind && !bit ? events.title : doctor ? always() ? 'the doctor is playing' : 'doctor playing. touch to take over' : !bit && (!look.plain || $('home').hidden || step() >= 2) && !s.seen[s.mode] && game.hint ? LOCAL[look.theme]?.hint[s.mode] || game.hint : perkNow ? perkNow.text : mutter;
   if (refit || line.textContent !== words) { refit = false;                  // always one line: a second would push the game down and restart it
     line.textContent = words; line.style.fontSize = '';
     if (line.scrollWidth > line.clientWidth) line.style.fontSize = Math.floor(parseFloat(getComputedStyle(line).fontSize) * 0.94 * line.clientWidth / line.scrollWidth * 10) / 10 + 'px';
@@ -1268,7 +1278,7 @@ function beat(now) {
     const y = f.y - (calm ? 0 : f.t * 90);
     g.save(); g.translate(f.x, y); g.rotate(calm ? 0 : f.tilt || 0);
     g.lineWidth = 5; g.lineJoin = 'round'; g.strokeStyle = '#000';
-    g.strokeText(f.text, 0, 0); g.fillStyle = f.gold ? '#ffd400' : f.color || '#fff'; g.fillText(f.text, 0, 0); g.restore();
+    g.strokeText(f.text, 0, 0); g.fillStyle = f.gold && (!look.plain || bit || f.zero) ? '#ffd400' : f.color || '#fff'; g.fillText(f.text, 0, 0); g.restore();
   }
   g.globalAlpha = 1;
 

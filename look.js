@@ -14,9 +14,11 @@ export const THEME = {
   art: { font: '"Jost", "Century Gothic", sans-serif', weight: 400, scale: 1.05, wide: 0.85 },
 };
 let theme = null;
-export const look = { n: 0, skin: '', font: PLAIN, weight: 500, scale: 1, wide: 1 };
+export const look = { get plain() { return !this.n && !theme; }, n: 0, skin: '', font: PLAIN, weight: 500, scale: 1, wide: 1 };
 
-// The one accent each game has while it is quiet.
+// A warning is the one shared game color. Purchased art and themes keep their own palettes.
+export const WARNING = '#ff7878';
+export const plainInk = (color, ink = '#fff') => look.plain ? ink : color;
 export const ACCENT = {
   tap: '#ffffff', beat: '#ff2e63', catch: '#7d97ff', mine: '#ffb000', flap: '#00d5c8', stack: '#ff6a1a',
   feed: '#ff4f9a', music: '#c084ff', pass: '#ffc53d', crates: '#e0a04a', junk: '#c98f5c', inbox: '#4f9dff', ai: '#b98cff', hole: '#ff7a9c', blocks: '#22d3ee', park: '#ffd23f', pinball: '#ff5a6e', wheels: '#5fd0ff', go: '#ff4fc0', bridge: '#4fb3ff', pins: '#ff7a1a', panic: '#ff3b3b', calc: '#ff9f0a', merge: '#ffc400', pills: '#a97bff', clans: '#c6ff3d', slice: '#ff8f8f', fling: '#ff4b3e', snake: '#2ee66b', match: '#ff5fe2', side: '#58c4f6', doctor: '#ff5a5a', stats: '#ffffff', hand: '#ffffff',
@@ -61,6 +63,6 @@ export const tone = hex => look.n ? hex : grey(cache.get(hex) ?? cache.set(hex, 
 export const scene = hex => look.n ? hex : grey(14);
 export const mix = (hex, v) => look.n ? hex : grey(Math.round(v));
 export const inkOn = c => light(c[0] === '#' ? rgb(c) : c.match(/\d+/g).map(Number)) > 125 ? '#000' : '#fff';
-export const face = (size, extra = 0) => `${look.n || theme ? look.weight : Math.min(900, 500 + extra)} ${(size * look.scale).toFixed(1)}px ${look.font}`;
+export const face = (size, extra = 0) => `${look.plain ? Math.min(900, 650 + extra) : look.weight} ${(size * look.scale).toFixed(1)}px ${look.font}`;
 // How far off the bottom the catcher sits, so a thumb fits underneath and covers nothing.
 export const lift = h => Math.min(120, h * 0.21);

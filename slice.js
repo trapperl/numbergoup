@@ -1,7 +1,7 @@
 // Slice: fruit goes up, a finger goes through it. Three dropped or one too many bombs and the run is over.
 import { worth, owned } from './core.js';
 import { digit } from './games.js';
-import { look, mix, ACCENT } from './look.js';
+import { look, mix, ACCENT, plainInk, WARNING } from './look.js';
 import { hat } from './wear.js';
 import * as LOUD from './skins.js';
 
@@ -97,14 +97,14 @@ export function makeSlice(api) {
       for (const o of things) {
         if (o.in > 0) continue;
         g.save(); g.translate(o.x, o.y); g.rotate(o.a * 0.3);
-        g.fillStyle = o.f ? '#fff' : ACCENT.slice; g.beginPath(); g.arc(0, 0, o.r, 0, TAU); g.fill();
+        g.fillStyle = o.f ? '#fff' : plainInk(ACCENT.slice, WARNING); g.beginPath(); g.arc(0, 0, o.r, 0, TAU); g.fill();
         if (o.f) digit(g, o.f.n, 0, o.r * 0.06, o.r * 1.15, '#000'); else { g.fillStyle = '#000'; g.fillRect(-o.r * 0.5, -o.r * 0.13, o.r, o.r * 0.26); } if (o.f) hat(g, 0, 0, o.r, 0, 0.85); g.restore();
       }
       for (const o of halves) { g.save(); g.translate(o.x, o.y); g.rotate(o.a); g.fillStyle = '#fff'; g.beginPath(); g.arc(0, 0, o.r, 0, Math.PI); g.fill(); g.restore(); }
       for (const o of juice) { g.globalAlpha = 1 - o.t; g.fillStyle = mix('#ffffff', 170); g.fillRect(o.x - o.r, o.y - o.r, o.r * 2, o.r * 2); } g.globalAlpha = 1;
-      g.strokeStyle = ACCENT.slice; g.lineCap = 'round'; for (let i = 1; i < trail.length; i++) { g.lineWidth = 7 * (1 - trail[i].t); g.beginPath(); g.moveTo(trail[i - 1].x, trail[i - 1].y); g.lineTo(trail[i].x, trail[i].y); g.stroke(); } g.lineCap = 'butt';
+      g.strokeStyle = plainInk(ACCENT.slice); g.lineCap = 'round'; for (let i = 1; i < trail.length; i++) { g.lineWidth = 7 * (1 - trail[i].t); g.beginPath(); g.moveTo(trail[i - 1].x, trail[i - 1].y); g.lineTo(trail[i].x, trail[i].y); g.stroke(); } g.lineCap = 'butt';
       if (own('two')) { g.strokeStyle = '#777'; for (let i = 1; i < trail.length; i++) { g.lineWidth = 6 * (1 - trail[i].t); g.beginPath(); g.moveTo(W - trail[i - 1].x, trail[i - 1].y); g.lineTo(W - trail[i].x, trail[i].y); g.stroke(); } }
-      for (let i = 0; i < lives(); i++) digit(g, '×', W - 22 * lives() + i * 22, 44, 26, i < lost ? ACCENT.slice : '#444'); digit(g, cut, 28, 44, 26, '#fff');
+      for (let i = 0; i < lives(); i++) digit(g, '×', W - 22 * lives() + i * 22, 44, 26, i < lost ? plainInk(ACCENT.slice, WARNING) : plainInk('#444', '#999')); digit(g, cut, 28, 44, 26, '#fff');
     },
   };
   return { games: { slice: game }, resize(w, h) { W = w; H = h; } };

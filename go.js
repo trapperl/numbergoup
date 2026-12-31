@@ -1,7 +1,7 @@
 import { gigs } from './levels.js';
 // First capture race. The graphics and vocabulary follow the current look.
 import { worth, owned, extra } from './core.js';
-import { look } from './look.js';
+import { look, plainInk } from './look.js';
 import { boardWords } from './goWords.js';
 import { kind, surface, scores, burst } from './goBoard.js';
 import { hat } from './wear.js';
@@ -146,7 +146,7 @@ export function makeGo(api) {
   }
   function lines(g, p) {
     const n = b.n, go = () => { g.beginPath(); for (let i = 0; i < n; i++) { g.moveTo(p.x + i * p.k, p.y); g.lineTo(p.x + i * p.k, p.y + (n - 1) * p.ky); g.moveTo(p.x, p.y + i * p.ky); g.lineTo(p.x + (n - 1) * p.k, p.y + i * p.ky); } g.stroke(); };
-    if (look.n) { g.strokeStyle = 'rgba(255,47,208,.25)'; g.lineWidth = 6; go(); g.strokeStyle = '#ff7ae0'; g.lineWidth = 1.6; go(); } else { g.strokeStyle = '#6a6a6a'; g.lineWidth = 1.5; go(); }
+    if (look.n) { g.strokeStyle = 'rgba(255,47,208,.25)'; g.lineWidth = 6; go(); g.strokeStyle = '#ff7ae0'; g.lineWidth = 1.6; go(); } else { g.strokeStyle = plainInk('#6a6a6a', '#999'); g.lineWidth = look.plain ? 2 : 1.5; go(); }
   }
   function stone(g, who, h, x, y, k, o = {}) {
     const synth = kind() === 'synth', plain = kind() === 'plain';
@@ -184,7 +184,7 @@ export function makeGo(api) {
     const seen = new Map(); for (let i = 0; i < b.at.length; i++) if (b.at[i] && !seen.has(i)) { const q = b.group(i); for (const j of q.stones) seen.set(j, q.gaps.length); }
     // where a rival group is down to one gap, the gap is lit
     if (turn === YOU && !over) for (const [i, n] of seen) if (n === 1 && b.at[i] === THEM) { const [x, y] = spot(b.group(i).gaps[0]); g.beginPath(); g.arc(x, y, p.k * 0.2, 0, TAU); g.strokeStyle = loud ? '#15121c' : '#000'; g.lineWidth = 5; g.stroke();
-      g.strokeStyle = loud ? '#fff23a' : '#fff'; g.lineWidth = 3; g.globalAlpha = 0.55 + 0.45 * Math.sin(age * 7); g.beginPath(); g.arc(x, y, p.k * 0.2, 0, TAU); g.stroke(); g.globalAlpha = 1; }
+      g.strokeStyle = loud ? '#fff23a' : '#fff'; g.lineWidth = 3; g.globalAlpha = (look.plain ? 0.8 : 0.55) + (look.plain ? 0.2 : 0.45) * Math.sin(age * 7); g.beginPath(); g.arc(x, y, p.k * 0.2, 0, TAU); g.stroke(); g.globalAlpha = 1; }
     for (const o of rings) { const [x, y] = spot(o.i); g.strokeStyle = o.big && loud ? '#fff23a' : loud ? '#fff' : '#999'; g.globalAlpha = 1 - o.t; g.lineWidth = o.big ? 7 : 2.5; g.beginPath(); g.arc(x, y, p.k * (o.big ? 0.4 + o.t * 1.6 : 0.36 + o.t * 0.4), 0, TAU); g.stroke(); g.globalAlpha = 1; }
     for (let i = 0; i < b.at.length; i++) if (b.at[i]) { const [x, y] = spot(i); stone(g, b.at[i], look_[i], x, y, p.k, { nice, pop: born[i] ?? 1, danger: seen.get(i) === 1, mad: seen.get(i) === 1 || mosh > 0.25 || (i === last && born[i] < 1), hop: synth || kind() === 'rave' ? Math.abs(Math.sin(beat * 5.3 + i)) * p.k * (0.02 + mosh * 0.16) : 0 }); }
     if (cur >= 0 && turn === YOU && !over) { const [x, y] = spot(cur); g.strokeStyle = '#000'; g.lineWidth = 4.5; g.beginPath(); g.arc(x, y, p.k * 0.46, 0, TAU); g.stroke(); g.strokeStyle = '#fff'; g.lineWidth = 2.5; g.setLineDash([5, 4]); g.beginPath(); g.arc(x, y, p.k * 0.46, 0, TAU); g.stroke(); g.setLineDash([]); }

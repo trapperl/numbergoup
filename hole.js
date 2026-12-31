@@ -1,7 +1,7 @@
 // The hole: it is a hole. Small things fall in, it gets bigger, so bigger things fall in.
 import { worth, owned, extra } from './core.js';
 import { digit } from './games.js';
-import { look, ACCENT } from './look.js';
+import { look, ACCENT, plainInk, WARNING } from './look.js';
 import * as on from './guise.js';
 import { hat } from './wear.js';
 import { want, put } from './art.js';
@@ -103,9 +103,9 @@ export function makeHole(api) {
     }
     const near = m.list.filter(o => { if (o.fall) return false; const x = X(o.x), y = Y(o.y), q = KIND[o.k].wide * k; return x > -q && x < W + q && y > -q && y < H + q; }).sort((a, b) => a.y - b.y);
     for (const o of near) { const behind = o.y > you.y && Math.abs(o.x - you.x) < 1.6 + you.R * 0.6 && o.y - you.y < KIND[o.k].h * 0.95 + you.R; g.globalAlpha = behind && KIND[o.k].h > 1.5 ? 0.45 : 1; thing(g, o, k, X(o.x), Y(o.y), nice, now, 1); } g.globalAlpha = 1;
-    for (const h of m.holes) { const x = X(h.x), y = Y(h.y) - h.R * k * TILT; if (x < -60 || x > W + 60 || y < -10 || y > H + 20) continue; if (h.you) { hat(g, x, y + k * 0.45, k * 0.5); continue; } const size = 14, bad = h.R > you.R * 1.12; g.font = `${loud ? look.weight : 600} ${size}px ${look.font}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = 4; g.strokeStyle = '#000'; g.strokeText(h.name, x, y - 12); g.fillStyle = bad ? (loud ? '#ff9a8a' : ACCENT.hole) : '#fff'; g.fillText(h.name, x, y - 12); }
+    for (const h of m.holes) { const x = X(h.x), y = Y(h.y) - h.R * k * TILT; if (x < -60 || x > W + 60 || y < -10 || y > H + 20) continue; if (h.you) { hat(g, x, y + k * 0.45, k * 0.5); continue; } const size = 14, bad = h.R > you.R * 1.12; g.font = `${loud ? look.weight : 600} ${size}px ${look.font}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = 4; g.strokeStyle = '#000'; g.strokeText(h.name, x, y - 12); g.fillStyle = bad ? (loud ? '#ff9a8a' : plainInk(ACCENT.hole, WARNING)) : '#fff'; g.fillText(h.name, x, y - 12); }
     if (grab && !over) { g.strokeStyle = 'rgba(255,255,255,.45)'; g.lineWidth = 2; g.beginPath(); g.arc(grab.x, grab.y, 34, 0, TAU); g.stroke(); g.fillStyle = 'rgba(255,255,255,.45)'; g.beginPath(); g.arc(grab.px, grab.py, 13, 0, TAU); g.fill(); }
-    const tag = (t, x, w = 84, c = '#fff') => { if (loud) { g.fillStyle = 'rgba(24,30,48,.82)'; g.beginPath(); g.roundRect(x - w / 2, 27, w, 28, 14); g.fill(); } digit(g, t, x, 41.5, 17, c); }; const s = Math.max(0, Math.ceil(m.left)); tag(`${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`, W / 2, 66, s < 11 ? (loud ? '#ff8a7a' : ACCENT.hole) : '#fff'); if (W > 280) { tag(`${ate} eaten`, 54, 92); tag(`${Math.min(100, Math.floor(m.gone / m.all / ENOUGH * 100))}%`, W - 42, 66); }
+    const tag = (t, x, w = 84, c = '#fff') => { if (loud) { g.fillStyle = 'rgba(24,30,48,.82)'; g.beginPath(); g.roundRect(x - w / 2, 27, w, 28, 14); g.fill(); } digit(g, t, x, 41.5, 17, c); }; const s = Math.max(0, Math.ceil(m.left)); tag(`${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`, W / 2, 66, s < 11 ? (loud ? '#ff8a7a' : plainInk(ACCENT.hole, WARNING)) : '#fff'); if (W > 280) { tag(`${ate} eaten`, 54, 92); tag(`${Math.min(100, Math.floor(m.gone / m.all / ENOUGH * 100))}%`, W - 42, 66); }
     if (over) { g.fillStyle = 'rgba(0,0,0,.5)'; g.fillRect(0, 0, W, H); const t = shut === 'clear' ? 'ALL GONE' : shut === 'eaten' ? 'EATEN' : 'TIME'; g.font = `${loud ? look.weight : 800} 50px ${look.font}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = 9; g.strokeStyle = '#000'; g.strokeText(t, W / 2, H * 0.42); g.fillStyle = loud ? '#ffe14d' : '#fff'; g.fillText(t, W / 2, H * 0.42); digit(g, `${ate} things eaten`, W / 2, H * 0.42 + 46, 20, '#fff'); }
   }
   function thing(g, o, k, x, y, nice, now, q) {

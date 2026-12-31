@@ -8,6 +8,8 @@ import { LOCAL } from './words.js';
 
 export const PW = 8, PH = 12;
 const TAU = Math.PI * 2, rnd = Math.random;
+// The three colors here are the matching rule, including the next pair.
+const COURT = ['#f29bd3', '#fff', '#66cbff'];
 const QUIET = ['#ff2e4d', '#ffe600', '#2eb8ff'], CART = ['#e8213c', '#f8c81c', '#2c5cf0'];
 
 // A bottle is PW * PH cells, null or { c: colour, germ, mate: index of the other half }.
@@ -162,7 +164,7 @@ export function makePills(api) {
       else fast = true;
     },
     draw(g) {
-      const { k, x: ox, y: oy } = cell(), w = k * PW, h = k * PH, COLOR = look.n ? CART : QUIET;
+      const { k, x: ox, y: oy } = cell(), w = k * PW, h = k * PH, COLOR = look.n ? CART : look.plain ? COURT : QUIET;
       const half = (x, y, c, dx, dy, grow = 1) => {        // dx, dy: which way its other half lies
         if (look.n) return LOUD.capsule(g, ox + x * k, oy + y * k, k, COLOR[c], dx, dy, grow);
         const px = ox + x * k, py = oy + y * k, r = k * 0.46 * grow, mx = px + k / 2, my = py + k / 2;

@@ -2,7 +2,7 @@ import { towers } from './levels.js';
 // Fling: pull back, let go, and something falls over. Break every piggy bank before you run out of birds.
 import { worth, owned } from './core.js';
 import { digit } from './games.js';
-import { look, mix, ACCENT, face } from './look.js';
+import { look, mix, ACCENT, face, plainInk } from './look.js';
 import { makeWorld } from './bodies.js';
 import { hat } from './wear.js';
 import * as LOUD from './skins.js';
@@ -131,14 +131,14 @@ export function makeFling(api) {
       g.fillStyle = '#fff'; g.fillRect(0, base(), W, 2);
       for (const b of world.list) {
         const [x, y] = at(b.x, b.y); g.save(); g.translate(x, y); g.rotate(b.a);
-        if (b.r) { g.fillStyle = b.k === 'bank' ? ACCENT.fling : '#fff'; g.beginPath(); g.arc(0, 0, b.r * k, 0, TAU); g.fill(); if (b.k === 'bank') { g.fillStyle = '#000'; g.fillRect(-b.r * k * 0.4, -b.r * k * 0.55, b.r * k * 0.8, 3); } hat(g, 0, 0, b.r * k); }
+        if (b.r) { g.fillStyle = b.k === 'bank' ? plainInk(ACCENT.fling, '#ccc') : '#fff'; g.beginPath(); g.arc(0, 0, b.r * k, 0, TAU); g.fill(); if (b.k === 'bank') { g.fillStyle = '#000'; g.fillRect(-b.r * k * 0.4, -b.r * k * 0.55, b.r * k * 0.8, 3); } hat(g, 0, 0, b.r * k); }
         else { g.fillStyle = mix('#ffffff', STUFF[b.k].grey); g.fillRect(-b.w * k / 2 + 0.5, -b.h * k / 2 + 0.5, b.w * k - 1, b.h * k - 1); } g.restore();
       }
       const [sx, sy] = at(SLING.x, SLING.y); g.fillStyle = '#777'; g.fillRect(sx - 2, sy, 4, base() - sy);
       if (!bird && birds) { const p = pull || { x: 0, y: 0 }, [x, y] = at(SLING.x + p.x, SLING.y + p.y); g.strokeStyle = '#777'; g.lineWidth = 3; g.beginPath(); g.moveTo(sx, sy); g.lineTo(x, y); g.stroke(); path(g, o); g.fillStyle = '#fff'; g.beginPath(); g.arc(x, y, BIRD * k, 0, TAU); g.fill(); hat(g, x, y, BIRD * k); }
       if (own('no')) { g.fillStyle = '#999'; g.beginPath(); g.arc(W - 16, base() - 9, 7, 0, TAU); g.fill(); digit(g, 'no', W - 16, base() - 28, 14, '#999'); }
       for (let i = 0; i < birds - (bird ? 0 : 1); i++) { g.fillStyle = '#999'; g.beginPath(); g.arc(14 + i * 20, base() - 9, 7, 0, TAU); g.fill(); }
-      for (const b of bits) { g.globalAlpha = 1 - b.t; g.fillStyle = b.coin ? ACCENT.fling : '#aaa'; g.fillRect(b.x - 3, b.y - 3, 6, 6); } g.globalAlpha = 1;
+      for (const b of bits) { g.globalAlpha = 1 - b.t; g.fillStyle = b.coin ? plainInk(ACCENT.fling, '#ccc') : '#aaa'; g.fillRect(b.x - 3, b.y - 3, 6, 6); } g.globalAlpha = 1;
       label();
     },
   };

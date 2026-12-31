@@ -1,7 +1,7 @@
 // Surprises: things that happen on their own, in any game, and only ever help.
 // Gifts go through api.gift(amount, x, y); mult() boosts what the player earns.
 import { power, rolls, goldPays, nextSurprise, pickSurprise } from './core.js';
-import { face, look } from './look.js';
+import { face, look, plainInk } from './look.js';
 import { want, put, glow } from './art.js';
 
 const TAU = Math.PI * 2, rnd = Math.random;
@@ -38,7 +38,7 @@ export function makeEvents(api) {
 
   return {
     get kind() { return kind; },
-    get title() { return TITLE[kind] || ''; },
+    get title() { return look.plain && kind === 'gold' ? 'tap the plus' : TITLE[kind] || ''; },
     mult: () => kind === 'frenzy' ? 5 : kind === 'giant' ? 4 : 1,
     // Changing game keeps a surprise going, unless it needs the big button.
     moved(mode) { if (kind === 'giant' && mode !== 'tap' && mode !== 'beat') stop(); },
@@ -80,17 +80,17 @@ export function makeEvents(api) {
       const nice = look.n && want('events');
       for (const r of rain) {
         if (nice) { put(g, 'g' + r.n, r.x, r.y, 46); continue; }
-        g.fillStyle = '#ffd400'; g.font = face(26); g.textAlign = 'center'; g.textBaseline = 'middle';
+        g.fillStyle = plainInk('#ffd400'); g.font = face(26); g.textAlign = 'center'; g.textBaseline = 'middle';
         g.fillText(r.n, r.x, r.y);
       }
       for (const c of gold) {
         if (nice) { const turn = Math.cos(c.t * 2.4); glow(g, c.x, c.y, c.r * 2.1, '255,220,90', 0.7); g.save(); g.translate(c.x, c.y); g.scale(Math.sign(turn) * Math.max(0.28, Math.abs(turn)) * (turn < 0 ? -1 : 1), 1); put(g, 'gcoin', 0, 0, c.r * 2.5); g.restore(); continue; }
-        g.fillStyle = '#ffd400'; g.beginPath(); g.arc(c.x, c.y, c.r, 0, TAU); g.fill();
+        g.fillStyle = plainInk('#ffd400'); g.beginPath(); g.arc(c.x, c.y, c.r, 0, TAU); g.fill();
         g.strokeStyle = '#000'; g.lineWidth = 1.5; g.beginPath(); g.arc(c.x, c.y, c.r * 0.78, 0, TAU); g.stroke();
         g.fillStyle = '#000'; g.fillRect(c.x - c.r * 0.35, c.y - 2, c.r * 0.7, 4); g.fillRect(c.x - 2, c.y - c.r * 0.35, 4, c.r * 0.7);
       }
       for (const p of sparks) {
-        g.globalAlpha = 1 - p.t; g.fillStyle = '#ffd400'; g.fillRect(p.x - 3, p.y - 3, 6, 6);
+        g.globalAlpha = 1 - p.t; g.fillStyle = plainInk('#ffd400'); g.fillRect(p.x - 3, p.y - 3, 6, 6);
       }
       g.globalAlpha = 1;
     },
