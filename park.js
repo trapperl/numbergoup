@@ -1,8 +1,8 @@
+import { lots } from './levels.js';
 // Parking: everybody wants to leave and somebody is always in the way. Tap a car and it goes where it is pointing.
 import { worth, owned, extra } from './core.js';
-import { digit } from './games.js';
 import { LOCAL } from './words.js';
-import { look, ACCENT } from './look.js';
+import { look, ACCENT, face } from './look.js';
 import * as on from './guise.js';
 import { hat } from './wear.js';
 import { head } from './you.js';
@@ -14,19 +14,31 @@ const RUDE = ['hey', 'excuse me', 'i\'m parked here', 'my good bumper', 'i have 
 
 // A lot is filled backwards: every car put in could drive straight out past the ones before it. So there is always a way.
 export function makeLot(level, r = rnd) {
-  const C = Math.min(7, 4 + Math.floor(level / 2)), R = Math.min(9, 5 + Math.floor((level + 1) / 2)), room = new Array(C * R).fill(null), cars = [], cones = [];
+  const rows = lots[level - 1]?.[1].split(' ');
+  const C = rows?.[0].length ?? Math.min(7, 4 + Math.floor(level / 2)), R = rows?.length ?? Math.min(9, 5 + Math.floor((level + 1) / 2)), room = new Array(C * R).fill(null), cars = [], cones = [];
   const in_ = (x, y) => x >= 0 && y >= 0 && x < C && y < R, at = (x, y) => room[y * C + x];
   const cells = c => Array.from({ length: c.len }, (_, i) => [c.x + (c.d % 2 ? 0 : i), c.y + (c.d % 2 ? i : 0)]);
   // How many squares there are in front of it, and what is there.
   const ahead = c => { const [dx, dy] = WAY[c.d]; let x = c.x + (c.d === 0 ? c.len : c.d === 2 ? -1 : 0), y = c.y + (c.d === 1 ? c.len : c.d === 3 ? -1 : 0), n = 0; while (in_(x, y)) { if (at(x, y)) return { n, by: at(x, y) }; x += dx; y += dy; n++; } return { n, by: null }; };
   const fill = (c, v) => { for (const [x, y] of cells(c)) room[y * C + x] = v; };
-  for (let i = 0; i < Math.min(4, Math.floor((level - 2) / 2)); i++) { const k = { cone: true, x: Math.floor(r() * C), y: Math.floor(r() * R) }; if (!at(k.x, k.y)) { room[k.y * C + k.x] = k; cones.push(k); } }
-  const most = Math.min(26, 5 + level * 2);
-  const make = () => { const len = level > 2 && r() < 0.2 ? 3 : 2; return { len, d: Math.floor(r() * 4), x: Math.floor(r() * C), y: Math.floor(r() * R), c: len > 2 ? 'bus' : PAINT[Math.floor(r() * 4)] }; };
-  // Of a few places it could go, the one that annoys the most people.
-  while (cars.length < most) {
-    let pick = null, top = -1; for (let i = 0, good = 0; i < 400 && good < 6 + level * 3; i++) { const c = make(); if (!cells(c).every(([x, y]) => in_(x, y) && !at(x, y)) || ahead(c).by) continue; good++; const was = cars.filter(o => !ahead(o).by).length; fill(c, c); const v = was - cars.filter(o => !ahead(o).by).length + ahead(c).n * 0.35; fill(c, null); if (v > top) { top = v; pick = c; } }
-    if (!pick) break; fill(pick, pick); cars.push(pick);
+  if (rows) {
+    rows.forEach((row, y) => [...row].forEach((letter, x) => {
+      if (letter === '#') { const cone = { cone: true, x, y }; cones.push(cone); room[y * C + x] = cone; }
+      const d = 'rvlu'.indexOf(letter.toLowerCase());
+      if (d < 0) return;
+      const len = letter === letter.toUpperCase() ? 3 : 2;
+      const c = { x, y, d, len, c: len === 3 ? 'bus' : PAINT[(cars.length + y + d) % 4] };
+      cars.push(c); fill(c, c);
+    }));
+  } else {
+    for (let i = 0; i < Math.min(4, Math.floor((level - 2) / 2)); i++) { const k = { cone: true, x: Math.floor(r() * C), y: Math.floor(r() * R) }; if (!at(k.x, k.y)) { room[k.y * C + k.x] = k; cones.push(k); } }
+    const most = Math.min(26, 5 + level * 2);
+    const make = () => { const len = level > 2 && r() < 0.2 ? 3 : 2; return { len, d: Math.floor(r() * 4), x: Math.floor(r() * C), y: Math.floor(r() * R), c: len > 2 ? 'bus' : PAINT[Math.floor(r() * 4)] }; };
+    // Of a few places it could go, the one that annoys the most people.
+    while (cars.length < most) {
+      let pick = null, top = -1; for (let i = 0, good = 0; i < 400 && good < 6 + level * 3; i++) { const c = make(); if (!cells(c).every(([x, y]) => in_(x, y) && !at(x, y)) || ahead(c).by) continue; good++; const was = cars.filter(o => !ahead(o).by).length; fill(c, c); const v = was - cars.filter(o => !ahead(o).by).length + ahead(c).n * 0.35; fill(c, null); if (v > top) { top = v; pick = c; } }
+      if (!pick) break; fill(pick, pick); cars.push(pick);
+    }
   }
   return { C, R, cars, cones, ahead, cells, leave(c) { fill(c, null); c.out = true; }, left: () => cars.filter(c => !c.out), free: () => cars.filter(c => !c.out && !ahead(c).by) };
 }
@@ -94,7 +106,15 @@ export function makePark(api) {
       g.restore(); g.globalAlpha = 1; const [fx, fy] = WAY[d]; if (c.out || c.bump !== undefined) head(g, px + shake - fx * k * 0.42, py + drop - fy * k * 0.42 - (nice ? k * 0.2 : 0), k * 0.27, c.bump !== undefined ? 'sad' : ''); else hat(g, px + shake - fx * k * 0.42, py + drop - fy * k * 0.42 - (nice ? k * 0.16 : 0), k * 0.3, 0, 0.95);
     }
     for (const o of words) { const size = 16; g.font = `${loud ? look.weight : 600} ${size}px ${look.font}`; const bw = g.measureText(o.text).width + 22, x = Math.max(bw / 2 + 4, Math.min(W - bw / 2 - 4, o.x)), y = Math.max(20, o.y - 12); g.globalAlpha = Math.min(1, (1 - o.t) * 4); g.fillStyle = '#fff'; g.beginPath(); g.roundRect(x - bw / 2, y - 15, bw, 30, 15); g.fill(); g.beginPath(); g.moveTo(o.x - 6, y + 13); g.lineTo(o.x + 6, y + 13); g.lineTo(o.x, y + 23); g.fill(); g.fillStyle = '#111'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(o.text, x, y + 1); g.globalAlpha = 1; }
-    const tag = (t, x) => { if (loud) { g.fillStyle = 'rgba(30,36,52,.85)'; g.beginPath(); g.roundRect(x - 40, 27, 80, 27, 14); g.fill(); } digit(g, t, x, 41.5, loud ? 17 : 16, '#fff'); }; tag(`level ${level}`, 48); const n = lot.left().length; tag(`${n} ${LOCAL[look.theme]?.car || 'car'}${n === 1 ? '' : 's'}`, W - 48);
+    const name = lots[level - 1]?.[0];
+    if (name && W >= 340) {
+      if (loud) {
+        g.fillStyle = 'rgba(30,36,52,.85)'; g.beginPath(); g.roundRect(W / 2 - 74, 27, 148, 27, 14); g.fill();
+      }
+      g.font = `600 14px ${look.font}`; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillStyle = '#fff'; g.fillText(name, W / 2, 41.5, 132);
+    }
+    const tag = (t, x) => { if (loud) { g.fillStyle = 'rgba(30,36,52,.85)'; g.beginPath(); g.roundRect(x - 40, 27, 80, 27, 14); g.fill(); } g.fillStyle = '#fff'; g.font = face(loud ? 17 : 16); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t, x, 41.5, 72); }; tag(`level ${level}`, 48); const n = lot.left().length; tag(`${n} ${LOCAL[look.theme]?.car || 'car'}${n === 1 ? '' : 's'}`, W - 48);
   }
   return { games: { park: game }, resize(a, b) { W = a; H = b; } };
 }

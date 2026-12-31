@@ -133,6 +133,7 @@ export const WEAR = [
     ['s_soft', 'soft keys', 'for tapping in a library', 100000, 0],
     ['s_vroom', 'vroom', 'rev it in neutral', 30000000, 2],
     ['s_horn', 'air horn', 'we are sorry', 200000000, 2],
+    ['s_mini', 'paint pots', "the rinse cup's the one without a handle", 300000, 0],
     ['s_none', 'premium silence', 'no sound at all, in high quality', 3000000000, 3],
   ]),
   ...make('music', [
@@ -145,6 +146,12 @@ export const WEAR = [
     ['m_wub', 'wub', 'wub wub wub', 600000000, 2],
     ['m_dnb', 'too fast', 'good luck clapping along', 2500000000, 3],
     ['m_up', 'the key change', 'it goes up. it never comes back down', 7000000000, 3],
+    ['m_mini', 'second coat', "we've got time to do the other eyebrow", 650000, 0],
+    ['m_surf', 'low tide', "the solo's shorter than the walk to the water", 2200000, 1],
+    ['m_spy', 'room service', "your usual alias, sir?", 15000000, 1],
+    ['m_march', 'third place', "we've asked the band to take just one lap", 65000000, 2],
+    ['m_drive', 'next exit', "we can make it to the coast on side b", 8500000, 1],
+    ['m_skate', 'size nine', "leave one shoe at the rental counter", 850000000, 2],
     ['m_cage', 'four minutes, thirty-three', 'a cover. it is silent', 433000000, 3],
   ]),
   ...make('num', [
@@ -207,7 +214,7 @@ export const BUNDLES = [
   ['synth', 'synthwave', 'the sun never finishes setting', ['k_synth', 'm_night', 's_synth', 'neon', 'tri', 'record', 'b_sunset']],
   ['fish', 'gone fishing', "should've been here yesterday", ['k_fish', 'm_porch', 's_bloop', 'bucket', 'bubbles', 'p_bass', 'b_puffer']],
   ['drift', 'street race', 'no cars were included', ['k_drift', 'm_bell', 's_vroom', 'glitch', 'fire', 'vip', 'b_tire']],
-  ['mini', 'mini painting', 'two thin coats', ['k_mini', 'b_mini', 'shako', 'rotary']],
+  ['mini', 'mini painting', 'two thin coats', ['k_mini', 'm_mini', 's_mini', 'b_mini', 'shako', 'rotary']],
   ['rave', 'rave', 'drink some water', ['k_rave', 'm_wub', 's_horn', 'rainbow', 'confetti', 'b_disco']],
   ['art', 'modern art', 'your kid could make this number', ['k_art', 'm_cage', 's_none', 'top', 'bw', 'b_frame']],
 ].map(([id, name, desc, parts]) => ({ id, name, desc, parts: parts.map(p => 'x_' + p) }));

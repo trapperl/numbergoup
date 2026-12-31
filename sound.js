@@ -33,15 +33,52 @@ function sing(type, line, throat, loud, len, vol, t, q = 5) {
   const go = (p, list) => list.forEach(([u, v], i) => i ? p.exponentialRampToValueAtTime(v, t + u * len) : p.setValueAtTime(v, t));
   go(o.frequency, line); go(f.frequency, throat); go(g.gain, loud.map(([u, v]) => [u, Math.max(0.001, v * vol)])); o.connect(f).connect(g).connect(out); o.start(t); o.stop(t + len + 0.02);
 }
+// A short plastic snap and the hollow lid behind it. The cup rings longer,
+// with a second, rising pitch as the water settles.
+function mini(f0, f1, len, vol, t, action) {
+  const hit = (late, start, end, time, strength, type = 'sine') => {
+    const at = t + late, o = ac.createOscillator(), g = ac.createGain();
+    o.type = type;
+    o.frequency.setValueAtTime(start, at);
+    o.frequency.exponentialRampToValueAtTime(end, at + time * 0.44);
+    g.gain.setValueAtTime(0, at);
+    g.gain.linearRampToValueAtTime(vol * strength, at + 0.0016);
+    g.gain.exponentialRampToValueAtTime(0.0001, at + time);
+    g.gain.linearRampToValueAtTime(0, at + time + 0.003);
+    o.connect(g).connect(out); o.start(at); o.stop(at + time + 0.004);
+  };
+  const lid = (at, f, v) => {
+    hit(at, f * 1.24, f, 0.086, v, 'triangle');
+    hit(at, f * 2.15, f * 2.06, 0.038, v * 0.46);
+    hit(at + 0.014, f * 0.83, f * 0.6, 0.061, v * 0.43);
+  };
+  if (action === 'tap') {
+    hit(0, 1090, 580, 0.019, 0.62, 'triangle');
+    lid(0.008, 326, 0.85);
+  } else if (action === 'fail') {
+    lid(0, 238, 0.82); lid(0.092, 173, 0.39);
+    hit(0.026, 166, 91, 0.24, 0.56);
+  } else if (action === 'buy') {
+    lid(0, f0 * 0.56, 1.23);
+    hit(0.006, f0 * 1.38, f0, 0.03, 0.34, 'triangle');
+  } else {
+    const p = Math.min(820, f0 * (action === 'coin' ? 0.5 : 0.82));
+    hit(0, p, p, 0.29, 0.83);
+    hit(0, p * 2.23, p * 2.19, 0.103, 0.22);
+    hit(0.021, p * 0.52, p * 0.96, 0.095, 0.35);
+    if (action === 'win') lid(0.009, p / 2, 0.42);
+  }
+}
 const PACK = {
+  mini,
   synth(f0, f1, len, vol, t) {                         // two saws and a filter that shuts behind them
-    const f = ac.createBiquadFilter(), g = ac.createGain(), l = Math.max(0.16, len * 1.4); f.type = 'lowpass'; f.Q.value = 7; f.frequency.setValueAtTime(5200, t); f.frequency.exponentialRampToValueAtTime(240, t + l);
+    const f = ac.createBiquadFilter(), g = ac.createGain(), l = Math.max(0.16, len * 1.4); f.type = 'lowpass'; f.Q.value = 2; f.frequency.setValueAtTime(2200, t); f.frequency.exponentialRampToValueAtTime(240, t + l);
     g.gain.setValueAtTime(vol * 0.42, t); g.gain.exponentialRampToValueAtTime(0.001, t + l); f.connect(g).connect(out);
     for (const d of [-14, 14]) { const o = ac.createOscillator(); o.type = 'sawtooth'; o.detune.value = d; o.frequency.setValueAtTime(f0 * 1.5, t); o.frequency.exponentialRampToValueAtTime(Math.max(30, f1 / 2), t + l); o.connect(f); o.start(t); o.stop(t + l + 0.02); }
   },
   office(f0, f1, len, vol, t) {                         // keys; and a small bell when it is good news
     if (f0 < 430) return clack(t, vol, f0);
-    for (const [m, v] of [[1, 0.5], [2.76, 0.2]]) { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = Math.min(2400, f0 * 1.5) * m; g.gain.setValueAtTime(vol * v, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.5); o.connect(g).connect(out); o.start(t); o.stop(t + 0.52); }
+    for (const [m, v] of [[1, 0.5], [2, 0.12]]) { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = Math.min(1100, f0 * 1.04) * m; g.gain.setValueAtTime(vol * v, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.5); o.connect(g).connect(out); o.start(t); o.stop(t + 0.52); }
   },
   soft(f0, f1, len, vol, t) { const o = ac.createOscillator(), g = ac.createGain(), f = Math.max(110, Math.min(700, f0 / 2)); o.type = 'sine'; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(Math.max(80, f * (f1 < f0 ? 0.8 : 1)), t + 0.1); g.gain.setValueAtTime(0.001, t); g.gain.linearRampToValueAtTime(vol * 1.1, t + 0.012); g.gain.exponentialRampToValueAtTime(0.001, t + Math.max(0.2, len)); o.connect(g).connect(out); o.start(t); o.stop(t + Math.max(0.2, len) + 0.02); },
   vroom(f0, f1, len, vol, t) { const f = 50 + Math.min(1200, f0) * 0.12, l = Math.max(0.16, len * 1.3); sing('sawtooth', [[0, f], [0.55, f * 2.1], [1, f * 1.5]], [[0, 260], [0.55, 1100], [1, 500]], [[0, 0.05], [0.15, 1.5], [0.7, 1.15], [1, 0]], l, vol, t, 1.2); },
@@ -61,11 +98,29 @@ const PACK = {
 function clack(t, vol, f0) {
   const n = Math.floor(ac.sampleRate * 0.03), b = ac.createBuffer(1, n, ac.sampleRate), d = b.getChannelData(0), o = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
   for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n) ** 3;
-  o.buffer = b; f.type = 'bandpass'; f.frequency.value = 900 + f0 * 4 + Math.random() * 500; f.Q.value = 1.2; g.gain.value = vol * 2; o.connect(f).connect(g).connect(out); o.start(t);
+  o.buffer = b; f.type = 'bandpass'; f.frequency.value = 580 + f0 * 1.6 + Math.random() * 260; f.Q.value = 1.2; g.gain.value = vol * 2; o.connect(f).connect(g).connect(out); o.start(t);
 }
-function tone(type, f0, f1, len, vol, at) {
+// Every effect goes through one of these on its way out: how much of the top to take off, and how loud. Chosen by ear, from a page of pairs.
+const EASE = {
+  plain: { coin: { gain: 1.4 } },
+  synth: { all: { cut: 2600 } }, bit: { all: { cut: 2600 }, coin: { cut: 2300 } }, cat: { coin: { cut: 1800 }, high: { cut: 1800 } },
+  office: { all: { cut: 2200 }, tap: { cut: 1800, gain: 2.5 }, fail: { cut: 1800, gain: 2.2 } }, horn: { all: { cut: 2200, gain: 0.45 } }, vroom: { all: { gain: 0.71 } },
+};
+let easing = false; const ways = new Map();
+function eased(e, play) {
+  if (!e || easing || !ac || !out) return play();
+  const key = `${e.cut || 0} ${e.gain || 1}`; let to = ways.get(key), main = out;
+  if (!to) { ways.set(key, to = ac.createGain()); to.gain.value = e.gain || 1; if (e.cut) { const f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = e.cut; f.Q.value = -3; to.connect(f).connect(main); } else to.connect(main); }
+  easing = true; out = to; try { return play(); } finally { easing = false; out = main; }
+}
+const LOW_COIN = ['', 'synth', 'bit', 'cat'];               // these ring their coins an octave down
+function tone(type, f0, f1, len, vol, at, action) {
   if (!ac || ac.state !== 'running' || pack === 'none') return;
-  if (PACK[pack]) return PACK[pack](f0, f1, len, vol, when(at));
+  if (action === 'coin' && LOW_COIN.includes(pack)) { f0 /= 2; f1 /= 2; if (!pack) type = 'triangle'; }
+  const e = EASE[pack || 'plain']; return eased(e && (e[action] || e.all), () => ring(type, f0, f1, len, vol, at, action));
+}
+function ring(type, f0, f1, len, vol, at, action) {
+  if (PACK[pack]) return PACK[pack](f0, f1, len, vol, when(at), action);
   const t = when(at), o = ac.createOscillator(), g = ac.createGain();
   o.type = type;
   o.frequency.setValueAtTime(f0, t);
@@ -78,17 +133,18 @@ function tone(type, f0, f1, len, vol, at) {
 const SCALE = [0, 2, 4, 7, 9];
 const pitch = n => 262 * 2 ** ((SCALE[n % 5] + 12 * Math.floor(n / 5)) / 12);
 
-export const click = vol => tone('triangle', 420, 160, 0.05, vol);
-export const note = n => tone('triangle', pitch(Math.min(n, 14)), pitch(Math.min(n, 14)), 0.22, 0.45);
-export const thud = () => tone('sine', 180, 50, 0.25, 0.6);
-export const coin = () => [0, 1, 2].forEach(i => tone('square', pitch(8 + i * 2), pitch(8 + i * 2), 0.14, 0.12, performance.now() + i * 55));
+export const click = vol => tone('triangle', 420, 160, 0.05, vol, 0, 'tap');
+// A long streak goes round in the middle instead of climbing out of the top.
+export const note = n => { const k = n > 9 ? 5 + n % 5 : n, p = pitch(k); tone('triangle', p, p, 0.22, 0.45, 0, n > 9 ? 'high' : 'note'); };
+export const thud = () => tone('sine', 180, 50, 0.25, 0.6, 0, 'fail');
+export const coin = () => [0, 1, 2].forEach(i => tone('square', pitch(8 + i * 2), pitch(8 + i * 2), 0.14, 0.12, performance.now() + i * 55, 'coin'));
 // Meh. A low voice with a shake in it.
 export function goat() {
   if (!ac || !out) return; const len = 0.72, at = ac.currentTime, loud = [[0, 0.02]]; for (let i = 0; i <= 12; i++) loud.push([0.06 + i * 0.07, (i % 2 ? 0.55 : 1.7) * (1 - i / 22)]); loud.push([1, 0]);
   sing('sawtooth', [[0, 205], [0.15, 262], [0.7, 236], [1, 178]], [[0, 420], [0.14, 1150], [0.7, 900], [1, 520]], loud, len, 0.5, at, 2.2);
 }
-export const fanfare = () => [0, 2, 3, 5].forEach((n, i) => tone('triangle', pitch(n + 3), pitch(n + 3), 0.18, 0.3, performance.now() + i * 80));
-export const buySound = () => [0, 1, 2, 4].forEach((n, i) => tone('triangle', pitch(n + 5), pitch(n + 5), 0.2, 0.3, performance.now() + i * 70));
+export const fanfare = () => [0, 2, 3, 5].forEach((n, i) => tone('triangle', pitch(n + 3), pitch(n + 3), 0.18, 0.3, performance.now() + i * 80, 'win'));
+export const buySound = () => [0, 1, 2, 4].forEach((n, i) => tone('triangle', pitch(n + 5), pitch(n + 5), 0.2, 0.3, performance.now() + i * 70, 'buy'));
 
 // Breath, splashes and splinters: noise, pushed through a filter that moves.
 let fuzz = null;
@@ -100,16 +156,16 @@ function noise(type, f0, f1, len, vol, q = 1, late = 0) {
   g.gain.setValueAtTime(0.001, t); g.gain.linearRampToValueAtTime(vol, t + Math.min(0.02, len / 4)); g.gain.exponentialRampToValueAtTime(0.001, t + len);
   s.connect(f).connect(g).connect(out); s.start(t, Math.random() * 0.4, len + 0.02);
 }
-export const slash = () => noise('bandpass', 900, 4200, 0.16, 0.3, 1.4);
-export const splat = n => { noise('lowpass', 2600 - n * 120, 260, 0.17, 0.8, 2); noise('highpass', 3500, 6500, 0.05, 0.2); tone('sine', 230 + n * 22, 90, 0.1, 0.35); };
+export const slash = () => eased({ gain: 1.25, cut: 2700 }, () => noise('bandpass', 900, 4200, 0.16, 0.3, 1.4));
+export const splat = n => eased({ cut: 2200 }, () => { noise('lowpass', 2600 - n * 120, 260, 0.17, 0.8, 2); noise('highpass', 3500, 6500, 0.05, 0.2); tone('sine', 230 + n * 22, 90, 0.1, 0.35); });
 // Things passing through.
-export const crumb = () => noise('bandpass', 2600 + Math.random() * 900, 1500, 0.05, 0.12, 3);
-export const woosh = () => noise('bandpass', 400, 1700, 0.3, 0.3, 1);
+export const crumb = () => eased({ gain: 2.3, cut: 2100 }, () => noise('bandpass', 2600 + Math.random() * 900, 1500, 0.05, 0.12, 3));
+export const woosh = () => eased({ gain: 1.25, cut: 2700 }, () => noise('bandpass', 400, 1700, 0.3, 0.3, 1));
 export const pop = () => tone('sine', 300, 780, 0.09, 0.4);
-export const bleat = () => { for (let i = 0; i < 7; i++) tone('sawtooth', 410 - i * 12 + (i % 2) * 45, 390 - i * 12, 0.075, 0.13, i * 0.062); };
-export const boom = () => { tone('sine', 120, 28, 0.7, 0.9); noise('lowpass', 1900, 80, 0.8, 0.9); };
+export const bleat = () => eased({ gain: 1.25, cut: 2100 }, () => { for (let i = 0; i < 7; i++) tone('sawtooth', 410 - i * 12 + (i % 2) * 45, 390 - i * 12, 0.075, 0.13, performance.now() + i * 62); });
+export const boom = () => eased({ gain: 0.56 }, () => { tone('sine', 120, 28, 0.7, 0.9); noise('lowpass', 1900, 80, 0.8, 0.9); });
 export const twang = () => { tone('sawtooth', 130, 95, 0.16, 0.12); tone('triangle', 420, 190, 0.22, 0.35); noise('bandpass', 500, 1700, 0.3, 0.28, 1.5, 0.04); };
-export const crack = bank => { if (bank) { for (let i = 0; i < 4; i++) noise('bandpass', 5200 - i * 700, 3000, 0.07, 0.3, 5, i * 0.03); tone('triangle', 900, 300, 0.12, 0.25); } else { noise('bandpass', 1500, 380, 0.1, 0.6, 1.2); tone('square', 170, 70, 0.05, 0.12); } };
+export const crack = bank => eased({ cut: 2400, gain: 1.13 }, () => { if (bank) { for (let i = 0; i < 4; i++) noise('bandpass', 5200 - i * 700, 3000, 0.07, 0.3, 5, i * 0.03); tone('triangle', 900, 300, 0.12, 0.25); } else { noise('bandpass', 1500, 380, 0.1, 0.6, 1.2); tone('square', 170, 70, 0.05, 0.12); } });
 
 // ---- the music you bought. It plays wherever you are; in the rhythm game it is what you tap along to ----
 let track = '', quiet = false, dj = null;          // dj: what is playing by itself, and up to where it is lined up
@@ -134,11 +190,16 @@ export function music(on, heat) {                   // every frame: lines up the
 function onBeat(at) {
   const d = ac.currentTime - performance.now() / 1000;
   gap = Math.abs(d - gap) > 0.05 ? d : Math.max(d, gap - 1e-6);
-  return Math.max(ac.currentTime, at / 1000 + gap - (ac.outputLatency || ac.baseLatency || 0));
+  return at / 1000 + gap - (ac.outputLatency || ac.baseLatency || 0);
 }
 const ready = () => { if (muted || quiet || !ac || ac.state !== 'running') return null; return band ||= track ? makeTrack(ac, tunes, track) : makeBand(ac, tunes); };
 export const play = (step, at, heat) => { const b = ready(); if (b) { const t = onBeat(at); if (t > ac.currentTime) b.play(step, t, heat); } };
-export const lead = (step, at, perfect) => ready()?.lead(step, onBeat(at), perfect);
+export function lead(step, at, perfect) {
+  const b = ready();
+  if (!b) return;
+  const due = onBeat(at), t = Math.max(ac.currentTime, due);
+  b.lead(step, t, perfect, t - due);
+}
 export const sour = () => ready()?.sour(ac.currentTime);
 export function hush() {           // leaving the game: the band stops, including what it had lined up
   if (!band) return;

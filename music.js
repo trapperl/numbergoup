@@ -1,6 +1,7 @@
 // The music in the cosmetics shop. All of it is made up on the spot, by the same instruments as the rhythm game's band.
 // Works on any audio context, so a track can also be rendered and looked at.
 import { makeKit, makeBand, tuneNote } from './band.js';
+import { songs } from './songs.js';
 const hz = m => 440 * 2 ** ((m - 69) / 12);
 
 // bpm: how fast it goes. game: the beat the rhythm game taps along to, the same or half. swing: how late every other 16th is.
@@ -35,7 +36,10 @@ export const TRACKS = {
       if (n % 8 === 4 || fill) k.crunch(t, 0.13, fill ? 0.16 : 0.24, fill ? 2500 + (n - 12) * 1500 : 7000);
       else if (heat && n % 2 === 0) k.crunch(t, 0.03, 0.06, 14000);
     },
-    lead: (k, m, t, good) => k.pulse({ m: m - 12, t, len: good ? 0.2 : 0.1, vol: 0.18, duty: good ? 0.25 : 0.5, arp: good ? [0, 4, 7, 12] : null }),
+    lead(k, m, t, good, chord) {
+      const arp = chord.slice(1).map(p => (p - m + 48) % 12).sort((a, b) => a - b);
+      k.pulse({ m: m - 12, t, len: good ? 0.2 : 0.1, vol: 0.18, duty: good ? 0.25 : 0.5, arp: good ? [...arp, 12] : null });
+    },
   },
   lift: {
     bpm: 116, game: 116, chords: [[41, 57, 60, 64], [41, 57, 60, 64], [43, 58, 62, 65], [36, 58, 64, 67], [41, 57, 60, 64], [38, 57, 60, 65], [43, 58, 62, 65], [36, 58, 64, 69]],
@@ -48,14 +52,14 @@ export const TRACKS = {
       if ([0, 3, 6, 10, 12].includes(n)) up.forEach((m, i) => k.bell({ m, t: t + i * 0.011, len: 0.3, vol: 0.06, ratio: 2, bite: 0.7, out: k.duck, sends: [[k.hall, 0.2]] }));
       const c = this.tune[bar % 8][n];
       if (heat && c !== '.') k.synth({ m: 65 + parseInt(c, 16), t, len: S * 3.6, vol: 0.11, type: 'sine', spread: 3, attack: 0.05, from: 5000, to: 3000, out: k.duck, sends: [[k.hall, 0.5], [k.echo, 0.15]] });
-      if (bar % 16 === 15 && n === 8) [72, 68].forEach((m, i) => k.bell({ m, t: t + i * 0.45, len: 1.6, vol: 0.12, ratio: 3.5, bite: 0.6, out: k.glue, sends: [[k.hall, 0.5]] }));      // your floor
+      if (bar % 16 === 15 && n === 8) [72, 69].forEach((m, i) => k.bell({ m, t: t + i * 0.45, len: 1.6, vol: 0.12, ratio: 3.5, bite: 0.6, out: k.glue, sends: [[k.hall, 0.5]] }));      // your floor
     },
     lead: (k, m, t, good) => k.synth({ m: m - 12, t, len: good ? 0.4 : 0.2, vol: 0.24, type: 'sine', spread: 4, attack: 0.02, from: 6000, to: 3000, out: k.glue, sends: [[k.hall, 0.5]] }),
   },
   // A banjo, a bass, and a harmonica that knows one thing.
   porch: {
     bpm: 98, game: 98, swing: 0.16, chords: [[43, 55, 59, 62, 67], [43, 55, 59, 62, 67], [36, 55, 60, 64, 67], [43, 55, 59, 62, 67], [43, 55, 59, 62, 67], [40, 55, 59, 64, 67], [38, 57, 62, 66, 69], [43, 55, 59, 62, 67]],
-    tune: ['b...9.7.....4...', '7.......4...2...', '0...4...7...9...', '7...............', 'b...9.7.....4...', '4...2...4...7...', '9.....7.6...2...', '7...............'],
+    tune: ['b...9.7.....4...', '7.......4...2...', '0...4...7...9...', '7...............', 'b...9.7.....4...', '4...2...4...7...', '9.....7.5...2...', '7...............'],
     play({ k, n, bar, t, S, heat, chord: [low, ...up] }) {
       if (n % 8 === 0) { k.thump(t, 95, 55, 0.04, 0.16, 0.42, k.drums); k.synth({ m: n ? low - 5 : low, t, len: S * 5, vol: 0.34, type: 'triangle', spread: 0, attack: 0.012, from: 750, to: 180, out: k.duck }); }
       if (n % 8 === 4) k.hiss(t, 0.09, 0.13, 'bandpass', 2600, k.drums, [[k.hall, 0.12]]); if (heat && n % 2 === 0) k.hiss(t, 0.03, n % 4 ? 0.06 : 0.025, 'highpass', 7000, k.drums);
@@ -71,7 +75,7 @@ export const TRACKS = {
     tune: ['0..0..0.3.3.5.3.', '0..0..0.3...7.7.', '8..8..3.5.5.3.0.', '7..7..5.2.2.7.b.'],
     play({ k, n, bar, t, S, heat, chord: [low] }) {
       const c = this.tune[bar % 4][n];
-      if (c !== '.') k.cowbell(t, 66 + parseInt(c, 16), heat ? 0.3 : 0.2, k.glue, [[k.hall, 0.2], [k.echo, 0.18]]);
+      if (c !== '.') k.cowbell(t, 66 + parseInt(c, 16), heat ? 0.3 : 0.2, k.glue, c === 'b' ? [] : [[k.hall, 0.2], [k.echo, 0.18]], Math.min(0.34, (16 - n) * S - 0.02));
       const kick = heat ? [0, 3, 6, 8, 11, 14].includes(n) : n % 8 === 0;
       if (kick) { k.thump(t, 190, 48, 0.05, 0.2, 0.95, k.drums); k.drop(t, low, S * (n === 14 ? 2 : 3), n === 14 && bar % 2 ? 12 : 0, 0.5, k.duck); }
       if (n === 4 || n === 12) { k.hiss(t, 0.14, 0.5, 'bandpass', 1500, k.drums, [[k.gate, 0.4]]); k.hiss(t + 0.012, 0.09, 0.3, 'bandpass', 1300, k.drums); }
@@ -125,13 +129,17 @@ export const TRACKS = {
       if (bar % 8 === 7 && n >= 8) k.hiss(t, 0.06, 0.12 + (n - 8) * 0.04, 'bandpass', 1200 + n * 150, k.drums, [[k.gate, 0.2]]);       // everybody knows what is coming
       if (bar % 8 === 0 && bar && n === 0) k.hiss(t, 1.4, 0.35, 'highpass', 5000, k.glue, [[k.hall, 0.2]]);
     },
-    lead: (k, m, t, good) => k.synth({ m: m - 12, t, len: good ? 0.35 : 0.2, vol: 0.2, spread: 7, attack: 0.003, from: good ? 4200 : 2000, to: 1100, wide: 0.6, out: k.glue, sends: [[k.echo, 0.4], [k.hall, 0.3]] }),
+    lead(k, m, t, good, chord, left, change) {
+      const len = Math.min(good ? 0.35 : 0.2, change ? left : Infinity);
+      k.synth({ m: m - 12, t, len, vol: 0.2, spread: 7, attack: 0.003, from: good ? 4200 : 2000, to: 1100, wide: 0.6, out: k.glue, sends: change ? [] : [[k.echo, 0.4], [k.hall, 0.3]] });
+    },
   },
+  ...songs,
   cage: { bpm: 104, game: 104, silent: true },
 };
 // How a track builds when nobody is playing along: a quiet start, all of it, a breath, and round again.
 export const shape = bar => { const b = bar % 32; return b < 4 ? 0 : b < 8 ? 1 : b < 16 ? 2 : b < 18 ? 0 : b < 28 ? 2 : 1; };
-const LEVEL = { porch: 1.1, lofi: 1.35, chip: 1.05, lift: 1.1, night: 0.8, bell: 1, wub: 0.68, dnb: 1, up: 1 };
+const LEVEL = { porch: 1.1, lofi: 1.35, chip: 1.05, lift: 1.1, night: 0.8, bell: 1, wub: 0.68, dnb: 1, up: 1, surf: 0.96, skate: 0.93 };
 
 // The same shape as the band: play(eighth note, when, heat) and lead(). With `alone`, the track looks after its own heat.
 export function makeTrack(ac, dest, name) {
@@ -144,17 +152,26 @@ export function makeTrack(ac, dest, name) {
       if (alone && h > 1) { const p = 'x.xxx.x.'[step % 8]; if (p === 'x') b.lead(step, t, step % 3 > 0); }
     } };
   }
-  const k = kit(ac, level, T.bpm), S = 15 / T.bpm, many = 2 * T.bpm / T.game;       // sixteenths to one of the game's eighths
+  const steps = T.steps || 16, k = kit(ac, level, T.bpm), S = 15 / T.bpm, many = 2 * T.bpm / T.game;       // sixteenths to one of the game's eighths
   const at = bar => { const key = T.key?.(bar) || 0, [low, ...up] = T.chords[bar % T.chords.length]; return { key, chord: [low + (key > 6 ? key - 12 : key), ...up.map(m => m + (key > 6 ? key - 12 : key))] }; };
   return {
     bus: k.bus,
     play(step, t, heat, alone) {
       for (let j = 0; j < many; j++) {
-        const i = step * many + j, bar = Math.floor(i / 16), n = i % 16;
+        const i = step * many + j, bar = Math.floor(i / steps), n = i % steps;
         T.play({ k, n, bar, S, t: t + j * S + (n % 2 ? S * (T.swing || 0) : 0), heat: alone ? shape(bar) : heat, ...at(bar) });
       }
     },
-    lead(step, t, good) { const up = at(Math.floor(step * many / 16)).chord.slice(1), n = tuneNote(step, true); T.lead(k, up[n % 3] + 12 * (1 + Math.floor(n / 3)), t, good); },
+    lead(step, t, good, late = 0) {
+      const bar = Math.floor(step * many / steps), { key, chord } = at(bar);
+      // A hit can be accepted after its beat. Keep the release in its own key.
+      const left = (steps - step * many % steps) * S - late - 0.021;
+      const change = T.key && T.key(bar + 1) !== key;
+      if ((T.tap || change) && left < 0.035) return this.lead((bar + 1) * steps / many, t + Math.max(0, left + 0.021), good);
+      if (T.tap) return T.tap(k, step, t, good, bar, chord, key, left);
+      const n = tuneNote(step, true);
+      T.lead(k, chord[1 + n % 3] + 12 * (1 + Math.floor(n / 3)), t, good, chord, left, change);
+    },
     sour(t) { k.thump(t, 150, 62, 0.16, 0.2, 0.45, k.glue); k.hiss(t, 0.07, 0.14, 'lowpass', 700, k.glue); },
   };
 }
@@ -168,8 +185,8 @@ function kit(ac, dest, bpm) {
     d.gain.setValueAtTime(f * bite, t); d.gain.exponentialRampToValueAtTime(f * bite * 0.08 + 0.01, t + len * 0.5); q.connect(d).connect(o.frequency); o.connect(g);
   };
   // The one from the drum machine: two squares that do not quite agree when they are hit, and then do.
-  k.cowbell = (t, m, vol, out, sends) => {
-    const f = ac.createBiquadFilter(), g = amp(t, 0.34, vol, out, sends, 0.001), end = t + 0.36; f.type = 'bandpass'; f.frequency.value = hz(m) * 2.2; f.Q.value = 1.1;
+  k.cowbell = (t, m, vol, out, sends, len) => {
+    const f = ac.createBiquadFilter(), g = amp(t, len, vol, out, sends, 0.001), end = t + len + 0.02; f.type = 'bandpass'; f.frequency.value = hz(m) * 2.2; f.Q.value = 1.1;
     osc('square', hz(m), t, end).connect(f); const clang = osc('square', hz(m) * 1.482, t, end); clang.frequency.setValueAtTime(hz(m) * 2, t + 0.022); clang.connect(f); f.connect(g);
   };
   // A rounder one, for your thumb.

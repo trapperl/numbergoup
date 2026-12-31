@@ -1,7 +1,8 @@
+import { caves, cave } from './levels.js';
 // Pins: the game from the advert, as promised. Pull them in the right order, get the gold to the man, keep everything else off him.
 import { worth, owned, extra } from './core.js';
 import { digit } from './games.js';
-import { look, mix, ACCENT } from './look.js';
+import { look, mix, ACCENT, face } from './look.js';
 import * as on from './guise.js';
 import { hat } from './wear.js';
 import { drawYou } from './you.js';
@@ -26,18 +27,24 @@ export function place(name, flip = false) {
     walls: [...p.walls.map(line), [0, 0, 0, TALL], [WIDE, 0, WIDE, TALL], [0, TALL, WIDE, TALL]], fill: p.fill.map(([k, x, y, w, n]) => [k, flip ? WIDE - x - w : x, y, w, n]) };
 }
 // ---- what happens in there. No drawing, so it can be tested ----
-export function makeRun(p, heard = () => {}, share = 0.6) {
+export function makeRun(p, heard = () => {}, share = 0.6, random = rnd) {
   const balls = [], pins = p.pins.map(at => ({ at, out: 0, gone: false })), puffs = [];
-  for (const [k, x, y, w, n] of p.fill) { const r = k === 'rock' ? 0.27 : R, per = Math.max(1, Math.floor(w / (r * 2.04))); for (let i = 0; i < n; i++) { const row = Math.floor(i / per); balls.push({ k, r, x: x + r + (i % per) * r * 2.04 + (row % 2) * 0.03 + rnd() * 0.01, y: y + r + row * r * 2.02, px: 0, py: 0, a: rnd() * TAU, t: 0 }); } }
+  for (const [k, x, y, w, n] of p.fill) { const r = k === 'rock' ? 0.27 : R, per = Math.max(1, Math.floor(w / (r * 2.04))); for (let i = 0; i < n; i++) { const row = Math.floor(i / per); balls.push({ k, r, x: x + r + (i % per) * r * 2.04 + (row % 2) * 0.03 + random() * 0.01, y: y + r + row * r * 2.02, px: 0, py: 0, a: random() * TAU, t: 0 }); } }
   for (const b of balls) { b.px = b.x; b.py = b.y; }
   const total = balls.filter(b => b.k === 'gold').length, need = Math.ceil(total * share);
   const run = { p, balls, pins, puffs, got: 0, need, total, end: '', why: '', quiet: 0, beast: p.beast === null ? null : { x: p.beast, y: 7, vy: 0, dead: 0 },
     pull(i) { if (run.end || !pins[i] || pins[i].gone) return false; pins[i].gone = true; run.quiet = 0; heard('slash'); return true; },
     step(dt) { const n = Math.max(1, Math.round(dt / (1 / 180))); for (let i = 0; i < n; i++) tick(dt / n); for (const q of pins) if (q.gone) q.out = Math.min(1, q.out + dt * 6); for (const f of puffs) f.t += dt * 1.6; for (let i = puffs.length; i--;) if (puffs[i].t >= 1) puffs.splice(i, 1); } };
   const finish = (end, why) => { if (!run.end) { run.end = end; run.why = why; } };
+  const edges = [...p.walls, ...p.pins].map(([x, y, x2, y2], i) => ({
+    x, y, dx: x2 - x, dy: y2 - y, pin: pins[i - p.walls.length],
+    left: Math.min(x, x2), right: Math.max(x, x2), top: Math.min(y, y2), bottom: Math.max(y, y2),
+  }));
   const hold = (o, r, bounce) => {                     // keeps a round thing out of the walls and the pins still in
-    for (const l of [...p.walls, ...pins.filter(q => !q.gone).map(q => q.at)]) {
-      const [x1, y1, x2, y2] = l, dx = x2 - x1, dy = y2 - y1, q = Math.max(0, Math.min(1, ((o.x - x1) * dx + (o.y - y1) * dy) / (dx * dx + dy * dy))), ex = o.x - x1 - dx * q, ey = o.y - y1 - dy * q, d = Math.hypot(ex, ey), min = r + 0.07;
+    const min = r + 0.07;
+    for (const edge of edges) {
+      if (edge.pin?.gone || o.x + min < edge.left || o.x - min > edge.right || o.y + min < edge.top || o.y - min > edge.bottom) continue;
+      const { x: x1, y: y1, dx, dy } = edge, q = Math.max(0, Math.min(1, ((o.x - x1) * dx + (o.y - y1) * dy) / (dx * dx + dy * dy))), ex = o.x - x1 - dx * q, ey = o.y - y1 - dy * q, d = Math.hypot(ex, ey);
       if (d < min && d > 1e-6) { o.x += ex / d * (min - d); o.y += ey / d * (min - d); bounce?.(ey / d); }
     }
   };
@@ -86,14 +93,19 @@ export function makeRun(p, heard = () => {}, share = 0.6) {
 }
 
 export function makePins(api) {
-  let W = 360, H = 400, level = 0, run = null, last = '', over = 0, ad = null, picked = -1, plan = 0, since = 9, shake = 0, hiss = 0, coins = 0, clock = 0, idle = 0;
+  let W = 360, H = 400, level = 0, run = null, last = -1, over = 0, ad = null, picked = -1, plan = 0, since = 9, shake = 0, hiss = 0, coins = 0, clock = 0, idle = 0;
   const own = id => owned(api.s, id), share = () => 0.6 - 0.12 * own('i_low');
   const tipped = () => own('i_hint') && !ad && !over && idle > 3 && run.quiet > 0.3 ? run.p.solve.find(i => !run.pins[i].gone) : -1;
   const K = () => Math.min(W / (WIDE + 0.9), (H - 40) / (TALL + 0.5)), X0 = () => (W - WIDE * K()) / 2, Y0 = () => H - 12 - TALL * K(), at = (x, y) => [X0() + x * K(), Y0() + y * K()];
   const heard = what => { if (what === 'coin') { if (clock - coins > 0.06) { coins = clock; api.sound.click(0.3); } } else if (what === 'hiss') { if (clock - hiss > 0.12) { hiss = clock; api.sound.splat(3); } } else api.sound[what]?.(); };
   function build() {
-    let name = FIRST[level - 1]; if (!name) do name = FIRST[1 + Math.floor(rnd() * (FIRST.length - 1))]; while (name === last);
-    last = name; run = makeRun(place(name, rnd() < 0.5), heard, share()); idle = 0; over = 0; picked = -1; plan = 0; since = 9;
+    let index = level - 1;
+    if (index >= caves.length) {
+      do index = 8 + Math.floor(rnd() * (caves.length - 8)); while (index === last);
+    }
+    const room = cave(index);
+    last = index;
+    run = makeRun(typeof room === 'string' ? place(room, rnd() < .5) : room, heard, share()); idle = 0; over = 0; picked = -1; plan = 0; since = 9;
   }
   function advert() { ad = { t: 0, run: makeRun(place('two', rnd() < 0.5)) }; }
   function closeAd() {
@@ -117,15 +129,28 @@ export function makePins(api) {
       run.step(dt);
       if (run.end && !over) {
         over = 1.7;
-        if (run.end === 'win') { api.streak++; api.record('pins', level); api.win(worth(api.s) * (110 + run.got) * extra(api.s, 'i_rich') * api.mult(), W / 2, H * 0.45, true); api.sound.fanfare(); api.say(run.wet ? 'saved and rinsed' : level % 4 === 3 ? 'only 3% of people get this far' : `level ${level}. he's loaded`, 2600); }
+        if (run.end === 'win') { api.streak++; api.record('pins', level); api.win(worth(api.s) * (110 + run.got + (caves[last][2] ? 33 * (run.p.solve.length - 1) : 0)) * extra(api.s, 'i_rich') * api.mult(), W / 2, H * 0.45, true); api.sound.fanfare(); api.say(run.wet ? 'saved and rinsed' : level % 4 === 3 ? 'only 3% of people get this far' : `level ${level}. he's loaded`, 2600); }
         else { if (!own('i_double')) api.streak = 0; shake = 1; api.sound.thud(); api.say(run.why, 2600); }
       } else if (over) { over -= dt; if (over <= 0) { if (run.end === 'win') { level++; if (level % 5 === 1) { over = 0; return advert(); } } else { const again = run.p; run = makeRun(again, heard, share()); idle = 0; over = 0; plan = 0; picked = -1; since = 9; return; } build(); } }
     },
-    bot(dt) { if (ad) { if (ad.t > 5) closeAd(); return; } if (over || since < 1 || (run.quiet < 0.3 && since < 5)) return; const i = run.p.solve.find(i => !run.pins[i].gone); if (i !== undefined && run.pull(i)) since = 0; },
+    bot(dt) {
+      if (ad) { if (ad.t > 5) closeAd(); return; } if (over || since < 1 || (run.quiet < 0.3 && since < 5)) return; const i = run.p.solve.find(i => !run.pins[i].gone); if (i === undefined) return;
+      // A rock can be still for a moment before it crumbles. Keep the gate shut until then.
+      const [x, , end] = run.pins[i].at;
+      if (run.beast && x === end && since < 5 && run.balls.some(b => b.k === 'rock' && b.y > 5)) return;
+      if (run.pull(i)) since = 0;
+    },
     draw(g) { if (!run) return; g.save(); if (shake) g.translate((rnd() - 0.5) * 10 * shake, 0); scene(g, ad ? ad.run : run); g.restore(); if (ad) return poster(g); label(g); },
   };
   const loud = () => look.n && want('pins') && want('events');
-  function label(g) { digit(g, `level ${level}`, W - 48, 34, look.n ? 20 : 17, '#fff'); if (run.got || over) digit(g, `${Math.min(100, Math.round(run.got / run.need * 100))}%`, 36, 34, look.n ? 20 : 17, look.n ? '#ffe14d' : '#fff'); }
+  function label(g) {
+    if (level <= caves.length && Y0() > 46 && W >= 325) {
+      g.font = `600 15px ${look.font}`; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillStyle = '#fff'; g.fillText(caves[last][0], W / 2, 34, W - 196);
+    }
+    g.font = face(look.n ? 20 : 17); g.textAlign = 'right'; g.textBaseline = 'middle';
+    g.fillStyle = '#fff'; g.fillText(`level ${level}`, W - 10, 34, 84);
+    if (run.got || over) digit(g, `${Math.min(100, Math.round(run.got / run.need * 100))}%`, 36, 34, look.n ? 20 : 17, look.n ? '#ffe14d' : '#fff'); }
   function scene(g, run) {
     const k = K(), nice = loud(), [x0, y0] = at(0, 0), now = performance.now(), p = run.p;
     const kit = on.dressed(), P = kit && on.pal(); if (kit) on.wall(g, W, H, 0.3); else if (look.n) { g.drawImage(pixels(`cave${Math.round(k * 10)}`, Math.ceil(WIDE * k), Math.ceil(TALL * k), (c, w, h) => { c.fillStyle = '#5b3a63'; c.fillRect(0, 0, w, h); const b = k * 0.5; for (let r = 0; r * b < h; r++) for (let i = -1; i * b * 2 < w; i++) { const v = Math.abs(Math.sin(r * 12.9 + i * 78.2) * 43758) % 1; c.fillStyle = `hsl(${288 + v * 12} 26% ${27 + v * 7}%)`; c.beginPath(); c.roundRect(i * b * 2 + (r % 2) * b + 1.5, r * b + 1.5, b * 2 - 3, b - 3, 3); c.fill(); } const s = c.createRadialGradient(w / 2, h * 0.45, 0, w / 2, h * 0.45, h * 0.7); s.addColorStop(0, 'rgba(255,190,120,.22)'); s.addColorStop(1, 'rgba(10,0,20,.55)'); c.fillStyle = s; c.fillRect(0, 0, w, h); }), x0, y0); }

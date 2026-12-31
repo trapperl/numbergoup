@@ -1,3 +1,4 @@
+import { gigs } from './levels.js';
 // Go, but punk: the pieces are rocks, so this is punk rock. The rules are the old ones, played to first blood:
 // a group with no gaps left around it is carried off, and whoever carries off enough first has won the gig.
 import { worth, owned, extra } from './core.js';
@@ -53,11 +54,13 @@ const pick = l => l[Math.floor(Math.random() * l.length)];
 
 export function makeGo(api) {
   let W = 360, H = 400, level = 0, b = null, turn = YOU, wait = 0, got = 0, lost = 0, over = 0, won = false, born = [], look_ = [], gone = [], words = [], amp = 0, mosh = 0, cur = -1, think_ = 0, age = 0, last = -1, beat = 0, rings = [], passed = 0;
-  const P = () => worth(api.s), need = () => NEED(level), full = 4;
+  const P = () => worth(api.s) * (gigs[level - 1] ? .85 : 1), need = () => NEED(level), full = 4;
   const lay = () => { const n = b.n, side = Math.min(W - 40, H - 118), k = side / (n - 0.1), x = (W - k * (n - 1)) / 2, y = 66 + (H - 118 - k * (n - 1) * 0.94) / 2 + k * 0.14; return { k, x, y, ky: k * 0.94 }; };
   const spot = i => { const p = lay(); return [p.x + (i % b.n) * p.k, p.y + Math.floor(i / b.n) * p.ky]; };
   const shout = (text, i, c) => { const [x, y] = spot(i); words.push({ text, x, y: y - lay().k * 0.6, c, t: 0 }); if (words.length > 3) words.shift(); };
   function build() { b = makeBoard(SIZE(level)); turn = YOU; got = lost = over = passed = 0; amp = owned(api.s, 'v_amp') ? 2 : 0; born = []; look_ = Array.from({ length: b.n * b.n }, () => 0); gone = []; words = []; cur = -1; last = -1; age = 0; rings = []; wait = 0;
+    const opening = gigs[level - 1];
+    if (opening) [...opening[1].replaceAll(' ', '')].forEach((c, i) => { b.at[i] = '.xo'.indexOf(c); look_[i] = (i + level) % 4; });
     if (owned(api.s, 'v_early')) for (const i of [b.n + 1, b.n * b.n - b.n - 2]) { b.at[i] = YOU; look_[i] = Math.floor(Math.random() * 4); } }
   function take(list, who) {
     for (const i of list) { const [x, y] = spot(i); gone.push({ who, h: look_[i], x, y, vx: (Math.random() - 0.5) * 220, vy: -330 - Math.random() * 160, r: 0, t: 0 }); }

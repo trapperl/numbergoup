@@ -1,7 +1,8 @@
+import { towers } from './levels.js';
 // Fling: pull back, let go, and something falls over. Break every piggy bank before you run out of birds.
 import { worth, owned } from './core.js';
 import { digit } from './games.js';
-import { look, mix, ACCENT } from './look.js';
+import { look, mix, ACCENT, face } from './look.js';
 import { makeWorld } from './bodies.js';
 import { hat } from './wear.js';
 import * as LOUD from './skins.js';
@@ -10,6 +11,7 @@ const TAU = Math.PI * 2, rnd = Math.random, WIDE = 9.6, SLING = { x: 2.35, y: -1
 export const STUFF = { pane: { hp: 3, dense: 0.7, grey: 150 }, plank: { hp: 7.5, dense: 0.8, grey: 105 }, crate: { hp: 8, dense: 0.6, grey: 90 }, beam: { hp: 16, dense: 1.7, grey: 62 } };
 // A tower for each level: rooms side by side and on top of each other, a bank in most of them.
 export function plan(level, r = rnd) {
+  if (towers[level - 1]) return towers[level - 1][1].map(piece => ({ ...piece }));
   const out = [], T = 0.36, L = 1.5, mats = level < 3 ? ['pane', 'plank'] : level < 6 ? ['pane', 'plank', 'plank'] : ['pane', 'plank', 'beam'], pick = () => mats[Math.floor(r() * mats.length)];
   const cols = level < 2 ? 1 : level < 7 || r() < 0.7 ? 2 : 1, x0 = 8.5 - (cols - 1) * 1.9; let banks = 0;
   for (let c = 0; c < cols; c++) {
@@ -93,7 +95,7 @@ export function makeFling(api) {
       }
       if (!over && !banks().length) {
         over = 1.7; const left = birds; api.record('fling', level); api.say(left ? `level ${level}. ${left} ${left === 1 ? 'bird' : 'birds'} to spare` : `level ${level}`, 3000); api.sound.fanfare();
-        api.win(worth(api.s) * (25 + 15 * left) * api.mult(), W * 0.5, H * 0.35, true); level++;
+        api.win(worth(api.s) * ((25 + 15 * left) * api.mult() + (towers[level - 1] ? 48 : 0)), W * 0.5, H * 0.35, true); level++;
       } else if (!over && !bird && !birds && !world.awake) { over = 1.7; api.streak = 0; api.say(`the banks won. level ${level} again`, 3000); api.sound.thud(); }
       if (over) { over -= dt; if (over <= 0) build(); }
       for (const o of bits) { o.t += dt * 0.9; o.vy += 900 * dt; o.x += o.vx * dt; o.y += o.vy * dt; o.a += o.va * dt; if (o.y > base() && o.vy > 0) { o.y = base(); o.vy *= -0.35; o.vx *= 0.6; } } bits = bits.filter(o => o.t < 1);
@@ -108,8 +110,24 @@ export function makeFling(api) {
       bot.t += dt; const q = Math.min(1, bot.t / 0.7); pull = { x: bot.x * q, y: Math.min(bot.y * q, -SLING.y - BIRD) }; from = null; if (bot.t > 1) { launch(); bot = null; }
     },
     draw(g) {
-      const k = K(), o = { W, H, k, at, base: base(), world, bird, birds, pull, bits, dust, trail: trailOf, level, SLING, BIRD, BANK, PULL, SPEED, FALL, big, over, far: own('line'), no: own('no') };
-      if (look.n) return LOUD.fling(g, o);
+      const k = K(), o = { W, H, k, at, base: base(), world, bird, birds, pull, bits, dust, trail: trailOf, SLING, BIRD, BANK, PULL, SPEED, FALL, big, over, far: own('line'), no: own('no') };
+      const label = () => {
+        const name = towers[level - 1]?.[0];
+        g.save(); g.textAlign = 'right'; g.textBaseline = 'middle';
+        g.lineWidth = 4; g.lineJoin = 'round'; g.strokeStyle = '#28323a'; g.fillStyle = '#fff';
+        const write = (text, x, limit) => {
+          if (look.n) g.strokeText(text, x, 45, limit);
+          g.fillText(text, x, 45, limit);
+        };
+        g.font = face(look.n ? 21 : 18);
+        write(`level ${level}`, W - 14, 86);
+        if (name && !over && W >= 320 && base() - 6.5 * k >= 65) {
+          g.font = `600 15px ${look.font}`;
+          write(name, W - 118, W - 158);
+        }
+        g.restore();
+      };
+      if (look.n) { LOUD.fling(g, o); return label(); }
       g.fillStyle = '#fff'; g.fillRect(0, base(), W, 2);
       for (const b of world.list) {
         const [x, y] = at(b.x, b.y); g.save(); g.translate(x, y); g.rotate(b.a);
@@ -121,7 +139,7 @@ export function makeFling(api) {
       if (own('no')) { g.fillStyle = '#999'; g.beginPath(); g.arc(W - 16, base() - 9, 7, 0, TAU); g.fill(); digit(g, 'no', W - 16, base() - 28, 14, '#999'); }
       for (let i = 0; i < birds - (bird ? 0 : 1); i++) { g.fillStyle = '#999'; g.beginPath(); g.arc(14 + i * 20, base() - 9, 7, 0, TAU); g.fill(); }
       for (const b of bits) { g.globalAlpha = 1 - b.t; g.fillStyle = b.coin ? ACCENT.fling : '#aaa'; g.fillRect(b.x - 3, b.y - 3, 6, 6); } g.globalAlpha = 1;
-      digit(g, `level ${level}`, W - 44, 44, 18, '#fff');
+      label();
     },
   };
   return { games: { fling: game }, resize(w, h) { W = w; H = h; } };

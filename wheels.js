@@ -1,3 +1,4 @@
+import { routes } from './levels.js';
 // Okay wheels. You, on something with wheels that should not have them. Getting there pays. So does not getting there: you are insured.
 // Everything is points held apart by sticks. When it goes wrong the sticks between you and it are taken away.
 // makeRun does not touch the page. x goes right and y goes down; one unit is a bit more than half of you.
@@ -23,10 +24,26 @@ export function makeTrack(level, r = rnd) {
   const h = [], things = [], coins = [], pits = [], boost = []; let y = 0; const x = () => h.length * CELL, run = (l, f) => { const n = Math.round(l / CELL), y0 = y; for (let i = 1; i <= n; i++) h.push(y = y0 + f(i / n)); };
   const flat = l => run(l, () => 0), hill = (l, up) => run(l, t => -up * (1 - Math.cos(t * TAU)) / 2), slope = (l, d) => run(l, t => d * (1 - Math.cos(t * Math.PI)) / 2), line = (n, high) => { for (let i = 0; i < n; i++) coins.push({ x: x() + i * 1.3, up: high, n: 1 + Math.floor(r() * 9) }); };
   const KINDS = ['rake', 'spring', 'weight', 'ball', 'saw'].slice(0, Math.min(5, 1 + level)), long = 80 + Math.min(90, level * 8), put_ = k => things.push({ k, x: x(), t: 0, lead: 2.5 + r() * 7.5 }); flat(12); let last = '';
-  while (x() < long) {
+  const jump = w => {
+    flat(4); const from = x(); slope(6, 1); const low = y; run(3.4, t => -1.05 * t * t); const lip = x(); boost.push([from, lip]); for (let i = 0; i < 4; i++) coins.push({ x: lip + w * (i + 0.5) / 4, up: 2.6, n: 5 + Math.floor(r() * 5), y: low - 1 }); pits.push([lip, lip + w]); h.push(y = low + 9); run(w - CELL * 2, () => 0); y = low + 0.9; h.push(y); flat(7);
+  };
+  const route = routes[level - 1];
+  if (route) {
+    for (const token of route[1].split(' ')) {
+      const [part, param] = token.split('/'), n = Number(part.slice(1));
+      if (+part) flat(+part);
+      else if (part === 'weight') things.push({ k: part, x: x(), t: 0, lead: +param });
+      else if (KINDS.includes(part)) { put_(part); if (part === 'spring') line(4, 4.2); }
+      else if (part[0] === 'h') hill(n, +param);
+      else if (part[0] === 's') slope(n, +param);
+      else if (part[0] === 'j') jump(n);
+      else if (part[0] === 'c') line(n, 1.6);
+      else if (part[0] === 'b') { boost.push([x(), x() + n]); flat(n); }
+    }
+  } else while (x() < long) {
     const q = r(); if (q < 0.2) { line(3, 1.6); hill(9 + r() * 5, 1 + r() * (1 + Math.min(1.4, level * 0.15))); } else if (q < 0.4) slope(8 + r() * 5, 1.5 + r() * 2.5); else if (q < 0.5) slope(9, -1.2 - r()); else if (q < 0.62) for (let i = 0; i < 3; i++) hill(3.4, 0.35 + r() * 0.3);
     else if (q < 0.76 && level > 1) {                 // up a ramp, over a hole
-      flat(4); const w = 2.4 + Math.min(2.4, level * 0.2) * r(), y0 = y, from = x(); slope(6, 1); const low = y; run(3.4, t => -1.05 * t * t); const lip = x(); boost.push([from, lip]); for (let i = 0; i < 4; i++) coins.push({ x: lip + w * (i + 0.5) / 4, up: 2.6, n: 5 + Math.floor(r() * 5), y: low - 1 }); pits.push([lip, lip + w]); h.push(y = low + 9); run(w - CELL * 2, () => 0); y = low + 0.9; h.push(y); flat(7);
+      jump(2.4 + Math.min(2.4, level * 0.2) * r());
     } else { const k = KINDS.filter(k => k !== last)[Math.floor(r() * Math.max(1, KINDS.length - (KINDS.includes(last) ? 1 : 0)))] || KINDS[0]; last = k; flat(5); put_(k); if (k === 'spring') line(4, 4.2); flat(k === 'spring' ? 9 : 6); }
   }
   const end = x() + 5; flat(26);
@@ -114,9 +131,9 @@ export function makeWheels(api) {
     else if (what === 'spring') { api.sound.twang(); }
     else if (what === 'weight') api.sound.woosh();
     else if (what === 'thump') { api.sound.boom(); shake = 0.8; }
-    else if (what === 'done') { api.record('wheels', level); api.win(pay() * (150 + 12 * Math.min(20, level)) * (o.whole ? 1.5 : 1), x, y - 40, true); api.sound.fanfare(); spray(o.x, o.y, 24, '#ffd23f'); api.say(o.whole ? RIDES[look.theme]?.[1] || RIDES[''][1] : 'finished under warranty', 3200); }
+    else if (what === 'done') { api.record('wheels', level); api.win(pay() * (routes[level - 1] ? 110 + 8 * level : 150 + 12 * Math.min(20, level)) * (o.whole ? 1.5 : 1), x, y - 40, true); api.sound.fanfare(); spray(o.x, o.y, 24, '#ffd23f'); api.say(o.whole ? RIDES[look.theme]?.[1] || RIDES[''][1] : 'finished under warranty', 3200); }
   }
-  const fresh = () => { peel = 0; pinch = null; m = makeRun(level, tell, rnd, { helmet: own('wh_hat'), grip: own('wh_grip') }); paid = []; total = 0; bits = []; cam = { x: m.seat.x + 1.5, y: m.seat.y }; stop = 0; };
+  const fresh = () => { peel = 0; pinch = null; m = makeRun(level, tell, rnd, { helmet: own('wh_hat'), grip: own('wh_grip') }); paid = []; total = 0; bits = []; cam = { x: m.seat.x + 1.5, y: m.seat.y }; stop = routes[level - 1] && m.track.things.some(o => o.k === 'ball' || o.k === 'saw') ? rnd() * 3.3 : 0; };
   const leave = () => { if (m.done) level++; fresh(); };
   const game = {
     hint: 'hold right to go, left to stop. in the air they tip you',
@@ -129,13 +146,17 @@ export function makeWheels(api) {
     turn(dx) { if (dx) { key = dx; keyT = 0.25; } else { key = 1; keyT = 0.25; } },
     fire() { if (m.over > 1.1) leave(); else { key = 1; keyT = 0.4; } },
     tick(dt) {
-      keyT -= dt; m.gas = [...held.values()].at(-1) || (keyT > 0 ? key : 0); m.step(Math.min(dt, 0.05)); const f = m.on ? m.seat : m.top; cam.x += (f.x + 1.5 + (m.on ? Math.min(2.2, m.speed * 0.2) : 0) - cam.x) * Math.min(1, dt * 6); cam.y += (f.y - cam.y) * Math.min(1, dt * 7);
+      keyT -= dt; m.gas = [...held.values()].at(-1) || (keyT > 0 ? key : 0); m.step(Math.min(dt, 0.05)); const f = m.on ? m.seat : m.top; cam.x += (f.x + 1.5 + (m.on ? Math.min(2.2, m.speed * 0.2) : 0) - cam.x) * Math.min(1, dt * 6);
+      // Keep the hanging piano below the score while it comes into view.
+      const piano = m.on && m.track.things.find(q => q.k === 'weight' && !q.sunk && q.x - f.x < 14 && q.x > f.x - 3);
+      const raise = piano ? Math.max(0, Math.min(H * .2, K() * 9.2 + 58 - H * .56)) / K() : 0;
+      cam.y += (f.y - raise - cam.y) * Math.min(1, dt * 7);
       shake = Math.max(0, shake - dt * 3); for (const b of bits) { b.t += dt * 1.1; b.vy += 640 * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.a += dt * 5; } bits = bits.filter(b => b.t < 1); if (!m.on) form = Math.min(1, form + dt * 1.2);
       if (pinch) m.over = Math.min(m.over, 4); if (m.over > (m.done ? 3.2 : 5)) leave();
     },
     // It goes, and it tries to land on its wheels. It has never once looked up.
     bot(dt) {
-      if (m.over) { if (m.over > 2.8) leave(); return; } if ((plan -= dt) > 0) return; plan = 0.05; const f = m.frame(), lean = Math.atan2(f.uy, f.ux), x = m.seat.x, g = m.track, near = g.things.find(o => o.x > x - 0.5 && o.x < x + 7);
+      if (m.over) { if (m.over > 2.8) leave(); return; } if (m.t < stop || (plan -= dt) > 0) return; plan = 0.05; const f = m.frame(), lean = Math.atan2(f.uy, f.ux), x = m.seat.x, g = m.track, near = g.things.find(o => o.x > x - 0.5 && o.x < x + 7);
       if (!m.ground) { const to = Math.atan2(g.at(x + 2.4) - g.at(x + 0.6), 1.8); key = lean > to + 0.12 ? 1 : lean < to - 0.12 ? -1 : 0; }
       else if (near?.k === 'ball' && near.x > x + 2.5 && near.x < x + 5.5 && Math.abs(Math.sin(near.t * 1.9)) < 0.75) key = -1; else if (near?.k === 'saw' && near.x > x + 1.8 && near.x < x + 5 && Math.sin(near.t * 1.7) > -0.2) key = m.speed > 0.5 ? -1 : 0;
       else key = lean < -0.75 ? -1 : m.speed > 7.6 && !g.pits.some(([a]) => a > x && a < x + 14) ? 0 : 1; keyT = 0.08;
@@ -179,8 +200,12 @@ export function makeWheels(api) {
     if (m.on) { body(); ride(g, k, nice, P); wrap(a1); } else { ride(g, k, nice, P); body(); wrap(a1); }
     for (const b of bits) { g.globalAlpha = Math.min(1, (1 - b.t) * 2); g.save(); g.translate(b.x, b.y); g.rotate(b.a); words(g, b.n, 0, 0, 19, loud ? (b.c === '#fff' ? '#ffd23f' : b.c) : '#fff', '#000'); g.restore(); } g.globalAlpha = 1;
     // how far, and which way the thumbs go
-    const tag = (t, x) => { if (loud) { g.fillStyle = 'rgba(20,24,36,.8)'; g.beginPath(); g.roundRect(x - 40, 27, 80, 25, 13); g.fill(); } digit(g, t, x, 40.5, 15, '#fff'); }; tag(`level ${level}`, 48);
-    { const l = W - 118, p = Math.min(1, m.far / T.end); if (l > 60) { g.fillStyle = 'rgba(0,0,0,.5)'; g.beginPath(); g.roundRect(100, 35, l, 9, 5); g.fill(); g.fillStyle = loud ? (kit ? P.hot : '#ffd23f') : '#fff'; g.beginPath(); g.roundRect(102, 37, Math.max(5, (l - 4) * p), 5, 3); g.fill(); } }
+    const name = W >= 350 && routes[level - 1]?.[0], left = name ? 220 : 100;
+    if (loud) { g.fillStyle = 'rgba(20,24,36,.8)'; g.beginPath(); g.roundRect(8, 27, left - 20, 25, 13); g.fill(); }
+    g.font = type(15); g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText(`level ${level}`, 48, 40.5, 72);
+    if (name) { g.textAlign = 'left'; g.fillText(name, 88, 40.5, 110); }
+    { const l = W - left - 18, p = Math.min(1, m.far / T.end); if (l > 60) { g.fillStyle = 'rgba(0,0,0,.5)'; g.beginPath(); g.roundRect(left, 35, l, 9, 5); g.fill(); g.fillStyle = loud ? (kit ? P.hot : '#ffd23f') : '#fff'; g.beginPath(); g.roundRect(left + 2, 37, Math.max(5, (l - 4) * p), 5, 3); g.fill(); } }
     if (m.on && !m.done && m.far < 7) { const s = Math.max(15, Math.min(19, W / 21)); words(g, 'stop', W * 0.2, H - 34, s, '#fff', '#000'); words(g, 'hold to go', W * 0.72, H - 34, s, '#fff', '#000'); }
     if (!m.on && m.over > 1) claimForm(g, k);
   }

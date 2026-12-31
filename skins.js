@@ -417,7 +417,7 @@ export function slice(g, w, h, { things, halves, juice, stains, trail, crosses, 
 
 // ---- fling: blue sky, green hills, and no hard feelings ----
 export function fling(g, o) {
-  const { W: w, H: h, k, at, base, world, bird, birds, pull, bits, dust, trail, level, SLING, BIRD, BANK } = o, nice = want('fling'), now = performance.now();
+  const { W: w, H: h, k, at, base, world, bird, birds, pull, bits, dust, trail, SLING, BIRD, BANK } = o, nice = want('fling'), now = performance.now();
   if (on.dressed()) on.meadow(g, w, h, base); else g.drawImage(pixels(`hills${w}x${h}`, Math.ceil(w) * 2, Math.ceil(h) * 2, c => {
     c.scale(2, 2); const s = c.createLinearGradient(0, 0, 0, base); s.addColorStop(0, '#4fb4ee'); s.addColorStop(0.65, '#a8e2f7'); s.addColorStop(1, '#eaf9e4'); c.fillStyle = s; c.fillRect(0, 0, w, h);
     glow(c, w * 0.16, h * 0.16, w * 0.5, '255,250,200', 0.85); c.fillStyle = '#fffbe2'; c.beginPath(); c.arc(w * 0.16, h * 0.16, w * 0.055, 0, TAU); c.fill();
@@ -451,6 +451,5 @@ export function fling(g, o) {
     g.globalAlpha = Math.min(1, (1 - b.t) * 2); g.save(); g.translate(b.x, b.y); g.rotate(b.a);
     if (b.coin && want('events')) { g.scale(Math.max(0.2, Math.abs(Math.cos(b.a))), 1); put(g, 'gcoin', 0, 0, k * 0.62); } else { const s = k * 0.2 * b.s; g.fillStyle = b.coin ? '#ffc21a' : { bank: '#ff86a8', pane: '#c4ecff', plank: '#c98a45', crate: '#a86c2c', beam: '#8d9398' }[b.k]; g.beginPath(); g.moveTo(-s, -s * 0.6); g.lineTo(s, -s * 0.3); g.lineTo(s * 0.4, s * 0.8); g.closePath(); g.fill(); g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(-s * 0.5, -s * 0.45, s * 0.7, s * 0.25); } g.restore();
   } g.globalAlpha = 1;
-  text(g, `level ${level}`, w - 12 - 9 * String(level).length - 34, 46, 21, '#fff', '#28323a', 5);
 }
 const aim = (g, { far, pull, SLING: s, PULL: p, SPEED: v0, FALL: f, at }) => { if (!pull) return; const l = Math.hypot(pull.x, pull.y); if (l < 0.35) return; const v = v0 * l / p; for (let i = 1; i < (far ? 21 : 11); i++) { const t = i * 0.055, [x, y] = at(s.x + pull.x - pull.x / l * v * t, s.y + pull.y - pull.y / l * v * t + f * t * t / 2); g.globalAlpha = 1 - i / (far ? 22 : 12); g.fillStyle = '#fff'; g.strokeStyle = 'rgba(40,60,70,.6)'; g.lineWidth = 1; g.beginPath(); g.arc(x, y, 4.6 - i * (far ? 0.11 : 0.22), 0, TAU); g.fill(); g.stroke(); } g.globalAlpha = 1; };
