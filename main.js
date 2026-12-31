@@ -168,7 +168,11 @@ function tune() {                                      // if you are in the rhyt
   if (was !== sound.bpm() && s.mode === 'beat' && !feed.on) games.beat.enter();
 }
 const SWITCH = { side: { state: () => s.sideOff ? 'off' : 'on', turn: () => showSide(s.sideOff) }, doctor: { state: () => s.doctor, turn: turnDoctor } };
-const LOOK_SWITCH = Object.fromEntries(C.LOOKS.map(i => [i.id, { state: () => s.plain[i.look] ? 'off' : 'on', turn: () => { if (s.plain[i.look]) delete s.plain[i.look]; else s.plain[i.look] = true; sound.click(0.3); save(); refresh(); } }]));
+const LOOK_SWITCH = Object.fromEntries(C.LOOKS.map(i => [i.id, { state: () => s.quiet || s.plain[i.look] ? 'off' : 'on', turn: () => { if (s.quiet) { bright(); delete s.plain[i.look]; } else if (s.plain[i.look]) delete s.plain[i.look]; else s.plain[i.look] = true; sound.click(0.3); save(); refresh(); } }]));
+// The plain theme goes over everything, and the colors come back the way they were. Picking anything colorful ends it.
+const LOUD_SLOTS = ['skin', 'num', 'touch', 'badge', 'button', 'screen'];
+const bright = () => { s.quiet = false; louds = C.loud(s); dress(); };
+function quieten() { sound.wake(); sound.click(0.3); if (s.quiet) bright(); else { s.quiet = true; dress(); } save(); refresh(); }
 const switchOf = id => SWITCH[id] || LOOK_SWITCH[id];
 // A phone, inside your phone. Widgets, then the games, then everything that is not a game.
 const TOOLS = ['prestige', 'shelf', 'feed', ...Object.keys(SWITCH), 'calc', 'panic', 'crates', 'junk', 'inbox', 'ai', 'pass', 'hand'];
@@ -176,9 +180,9 @@ const app = (m, i) => `<button data-mode="${m}" data-n="${i}" style="--accent:${
 $('home').innerHTML = `<i class="clouds" aria-hidden="true"><i></i><i></i><i></i></i><p><span><span id="clock"></span><i id="carrier" aria-hidden="true"></i></span><span class="bars"><i></i><i></i><i></i><i></i><b id="battery"></b></span></p>
   <div class="widgets"><button data-mode="stats"><svg viewBox="0 0 120 44" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40L14 37 28 38 42 30 56 31 70 21 84 22 98 11 120 3"/></svg><canvas hidden aria-hidden="true"></canvas><b>it went up</b></button><button data-mode="music"><i class="disc"></i><canvas hidden aria-hidden="true"></canvas><span></span></button></div>
   <div class="grid">${C.GAMES.map(app).join('')}</div><h3>not games</h3><button data-mode="you" id="stand" aria-label="you"><i class="lens" hidden></i><canvas width="240" height="280"></canvas></button><div class="grid tools">${TOOLS.map(app).join('')}</div>
-  <div class="volume">${[['music', 'music'], ['sound', 'sounds']].map(([k, name]) => `<label><span>${name}<output></output></span><input type="range" min="0" max="11" step="1" data-vol="${k}"></label>`).join('')}</div><small id="hint" aria-hidden="true"></small>`;
+  <div class="volume">${[['music', 'music'], ['sound', 'sounds']].map(([k, name]) => `<label><span>${name}<output></output></span><input type="range" min="0" max="11" step="1" data-vol="${k}"></label>`).join('')}</div><button id="quiet" hidden></button><small id="hint" aria-hidden="true"></small>`;
 // How far the home screen has come: black and white, then gray with a little color, then the sunset, then the good sunset.
-const step = () => louds.length ? s.total >= 1e9 ? 3 : s.total >= 1e6 ? 2 : 1 : s.total >= 1e4 ? 1 : 0;
+const step = () => s.quiet ? 1 : louds.length ? s.total >= 1e9 ? 3 : s.total >= 1e6 ? 2 : 1 : s.total >= 1e4 ? 1 : 0;
 const apps = [...$('home').querySelectorAll('button')].filter(b => b.dataset.mode && b.id !== 'stand');
 const LOUDER = { 0: 'nothing', 11: '11' }, showVolume = () => { for (const i of $('home').querySelectorAll('[data-vol]')) { const v = s.vol[i.dataset.vol]; i.value = v; i.style.setProperty('--level', 100 * v / i.max + '%'); put(i.parentNode.querySelector('output'), LOUDER[v] || String(v)); } };
 $('home').addEventListener('input', e => { const k = e.target.dataset.vol; if (!k) return; const v = +e.target.value, was = s.vol[k]; if (v === was) return; s.vol[k] = v; if (v > was) C.earn(s, 1, 'tap'); if (s.mute) { s.mute = false; sound.setMute(false); } sound.wake(); sound.setVolume(s.vol); if (k === 'sound') sound.coin(); if (v === 11) say('it is one louder', 2500); else if (!v) say(k === 'music' ? 'the band is miming' : 'shh', 2500); showVolume(); save(); refresh(); });
@@ -194,6 +198,7 @@ $('apps').onclick = () => { sound.wake(); openHome($('home').hidden); $('apps').
 const onNumber = (e, b) => { const n = b?.querySelector('em'); if (!n || n.hidden || !e.detail) return false; const q = n.getBoundingClientRect(); return Math.abs(e.clientX - q.x - q.width / 2) < 22 && Math.abs(e.clientY - q.y - q.height / 2) < 22; };
 $('home').onclick = e => {
   const at = e.target.closest('button'), m = at?.dataset.mode;
+  if (at?.id === 'quiet') return quieten();
   if (m && C.GAMES.includes(m) && C.hasGame(s, m) && onNumber(e, at)) { sound.wake(); sound.click(0.2); shopAt(C.todo(s, m)[0]); fromHome = true; return; }
   if (m === 'prestige') { sound.wake(); sound.click(0.2); return openDoor(true); }
   if (m === 'shelf') { sound.wake(); sound.click(0.2); return openShelf(true); }
@@ -440,7 +445,7 @@ const WARDROBE = `<div id="wardrobe" hidden><div id="fit"><div class="mini"></di
   <button id="deal"><span class="when"><em>deal</em><i></i></span><span class="pic"></span><span class="tx"><b></b><small></small></span><span class="price"></span></button>
   <section><h3>bundles<small>a whole personality, 40% off</small></h3><div id="bundles">${BUNDLES.map(b => `<button data-b="${b.id}" class="t-${b.id}"><b>${b.name}</b><small>${b.desc}</small><span class="in">${b.parts.map(id => { const i = C.item(id); return `<i data-part="${id}">${KINDS[i.slot]}: ${i.name}</i>`; }).join('')}</span><span class="price"></span></button>`).join('')}</div></section>
   <section><h3>surprises<small>and the lack of them</small></h3><div class="cards">${ODD.map(card).join('')}<button data-gag class="r3"><span class="pic"><img src="art/crate.webp" alt=""></span><b>starter pack</b><em>best value</em><small>real money only</small><span class="price"><s>$199.99</s>$99.99</span></button></div></section>
-  ${SLOTS.map(([slot, name, note]) => `<section><h3>${name}<small>${note}</small></h3><div class="cards">${slot === 'face' ? '<button data-photo class="r0"><span class="pic"><canvas width="168" height="168"></canvas></span><b>your own</b><em>one of a kind</em><small>a picture of you, or of anyone who said yes</small><span class="price"></span></button>' : ''}${WEAR.filter(i => i.slot === slot && !i.of).map(i => both(i) + rack(i)).join('')}</div></section>`).join('')}</div>`;
+  ${SLOTS.map(([slot, name, note]) => `<section><h3>${name}<small>${note}</small></h3><div class="cards">${slot === 'skin' ? '<button data-quiet class="r0"><span class="pic"><i class="scene t-plain"></i></span><b>plain</b><em>always free</em><small>one color, and it\'s black. the rest will keep</small><span class="price"></span></button>' : ''}${slot === 'face' ? '<button data-photo class="r0"><span class="pic"><canvas width="168" height="168"></canvas></span><b>your own</b><em>one of a kind</em><small>a picture of you, or of anyone who said yes</small><span class="price"></span></button>' : ''}${WEAR.filter(i => i.slot === slot && !i.of).map(i => both(i) + rack(i)).join('')}</div></section>`).join('')}</div>`;
 // Lists in one screen: the shop, the cosmetics, and the upgrades of the game you are in (if it has any).
 const row = i => `<button data-id="${i.id}"><span class="ic"></span><span class="tx"><strong><b></b><em></em><mark></mark></strong><small></small><q aria-hidden="true"></q></span><i class="coin" hidden>0</i><span class="price"></span></button>`;
 // First in a game's own shop: its graphics. They used to be sold under the hats, and nobody ever got that far down.
@@ -449,14 +454,14 @@ const LOOKING = game => C.LOOKS.filter(i => i.look === game).map(i => `<section 
 const TABLE_OF = ['old', ...WEAR.filter(i => i.slot === 'skin' && MACHINES[i.kind]).map(i => i.kind)];
 const TABLES_ROW = `<section class="tree" data-tree="pinball" data-part="tables"><h3>machines</h3><p id="tables-say"></p><div id="tables">${TABLE_OF.map(k => `<button data-table="${k}"><img loading="lazy" src="art/table_${k}.webp" alt=""><b>${MACHINES[k].name.toLowerCase()}</b><small>${k === 'old' ? 'no skin' : `${C.item('x_k_' + k).name} skin`}</small><span class="price"></span></button>`).join('')}</div></section>`;
 function setTable(k) {
-  sound.wake(); const id = 'x_k_' + k;
+  sound.wake(); if (s.quiet) bright(); const id = 'x_k_' + k;
   if (k === 'old') delete s.wear.skin; else if (s.wear.skin === k) return; else if (!C.wear(s, id)) { if (!C.buy(s, id)) return; sound.buySound(); navigator.vibrate?.(30); }
   sound.click(0.3); save(); refresh();
 }
 function showTables() {
-  const on = C.loud(s).includes('pinball'), has = C.owned(s, 'c_pinball') > 0;
+  const on = C.loud(s).includes('pinball') || s.quiet && C.owned(s, 'c_pinball') > 0, has = C.owned(s, 'c_pinball') > 0;
   put($('tables-say'), on ? 'every skin has its own. picking one changes the skin on every game' : has ? 'your pinball graphics are off. turn them on and these come back' : 'every skin has its own. you need pinball graphics to see them');
-  for (const b of $('tables').children) { const k = b.dataset.table, id = 'x_k_' + k, own = k === 'old' || C.owned(s, id) > 0, now = (s.wear.skin || 'old') === k; b.disabled = !on || !own && !C.canBuy(s, id); b.classList.toggle('on', on && now); b.setAttribute('aria-pressed', on && now); put(b.querySelector('.price'), on && now ? 'playing' : own ? 'play this one' : C.short(C.cost(s, id))); }
+  for (const b of $('tables').children) { const k = b.dataset.table, id = 'x_k_' + k, own = k === 'old' || C.owned(s, id) > 0, now = !s.quiet && (s.wear.skin || 'old') === k; b.disabled = !on || !own && !C.canBuy(s, id); b.classList.toggle('on', on && now); b.setAttribute('aria-pressed', on && now); put(b.querySelector('.price'), on && now ? 'playing' : own ? 'play this one' : C.short(C.cost(s, id))); }
 }
 $('items').innerHTML = '<div id="level"><p><b></b><small></small></p><u><i></i></u></div>' +
   WARDROBE + C.SHELVES.map(g => `<section class="layer ${g.id}"><h3>${g.name}<small>${g.note}</small></h3>${g.items.filter(i => !PARTS[i.look]).map(row).join('')}</section>`).join('') +
@@ -512,6 +517,7 @@ $('items').onclick = e => {
   const wet = e.target.closest('[data-dip]')?.dataset.dip; if (wet !== undefined) return picked ? putBack() : dunk(wet);
   const hd = e.target.closest('[data-hd]')?.dataset.hd; if (hd) return picked ? putBack() : upgrade(hd);
   const table = e.target.closest('[data-table]')?.dataset.table; if (table) return picked ? putBack() : setTable(table);
+  if (e.target.closest('[data-quiet]')) return picked ? putBack() : quieten();
   if (e.target.closest('[data-photo]')) return picked ? putBack() : openYou(true);
   const gag = e.target.closest('[data-gag]'); if (gag) return refuse(gag);
   const x = e.target.closest('[data-x]')?.dataset.x;
@@ -594,26 +600,27 @@ function showCoin() {
 
 // ---- cosmetics ----
 // Puts what you are wearing on the page. The games draw their own hats.
-const baseOf = mode => mode && mode !== 'tap' ? '' : s.faceOn ? 'face' : s.wear.button || (louds.includes('tap') ? 'cookie' : '');
+const baseOf = mode => mode && mode !== 'tap' ? '' : s.faceOn ? 'face' : !s.quiet && s.wear.button || (louds.includes('tap') ? 'cookie' : '');
 const fill = (el, html) => { if (el.dataset.is !== html) { el.dataset.is = html; el.innerHTML = html; } };
 let wearing = '', trying = {};                        // trying: what is on in front of the mirror and not paid for
 function wearIt() {
-  const on = { ...s.wear, ...trying }, now = JSON.stringify([on, s.mode, louds.includes('tap'), louds.length > 0, s.photo, s.faceOn, s.low, s.dip, s.own.hd_you]);
+  const on = { ...s.wear, ...trying }, now = JSON.stringify([on, s.mode, louds.includes('tap'), louds.length > 0, s.photo, s.faceOn, s.low, s.dip, s.own.hd_you, s.quiet]);
   if (now === wearing) return;
   wearing = now; numFor = 0;
-  for (const [slot] of SLOTS) worn[slot] = on[slot] || '';
+  for (const [slot] of SLOTS) worn[slot] = s.quiet && LOUD_SLOTS.includes(slot) ? '' : on[slot] || '';
   worn.dip = worn.hat ? s.dip['x_' + worn.hat] || '' : '';
   worn.hd = Object.fromEntries(['hat', 'pet'].map(k => [k, worn[k] && fine(WEAR.find(i => i.slot === k && i.kind === worn[k]))]));
   if ((document.body.dataset.theme || '') !== worn.skin) { if (worn.skin) document.body.dataset.theme = worn.skin; else delete document.body.dataset.theme; setTheme(worn.skin); fitStage(); fitSide(); fitTiny(); }
-  tune(); sound.setPack(worn.sound); document.body.dataset.button = s.faceOn ? 'face' : worn.button; Object.assign(you, { on: s.photo && trying.face === undefined, nice: louds.length > 0, hd: C.isHd(s, 'you'), body: worn.body }); meet(worn.body); document.body.dataset.hat = worn.hat; $('bw').hidden = !worn.screen;
+  tune(); sound.setPack(worn.sound); document.body.dataset.button = s.faceOn ? 'face' : worn.button; Object.assign(you, { on: s.photo && trying.face === undefined, nice: louds.length > 0 || s.quiet, hd: C.isHd(s, 'you'), body: worn.body }); meet(worn.body); document.body.dataset.hat = worn.hat; $('bw').hidden = !worn.screen;
   $('num').className = worn.num && 'fit fit-' + worn.num;
   $('badge').hidden = !worn.badge; $('badge').className = 'badge b-' + worn.badge; put($('badge'), BADGE[worn.badge] || '');
   fill(pad.querySelector('.hats'), s.mode === 'tap' ? hatsOn(baseOf('tap')) : ''); if (worn.hat === 'hole') lenses(pad);      // the other games draw it
 }
 function wholeLook(b) {
   sound.wake();
-  if (C.wearBundle(s, b)) sound.click(0.3); else if (C.buyBundle(s, b)) { sound.fanfare(); navigator.vibrate?.(40); } else return;
-  if (C.bundleOn(s, b)) s.noMusic = false;
+  if (s.quiet && C.bundleOn(s, b)) { bright(); sound.click(0.3); }
+  else if (C.wearBundle(s, b)) sound.click(0.3); else if (C.buyBundle(s, b)) { sound.fanfare(); navigator.vibrate?.(40); } else return;
+  if (C.bundleOn(s, b)) { s.noMusic = false; if (s.quiet) bright(); }
   save(); refresh();
 }
 let boxed = null, painted = 0;                     // what the last mystery box had in it
@@ -747,11 +754,13 @@ function fashion(id) {
   sound.wake();
   const i = C.item(id);
   if (i.slot === 'music') s.noMusic = false;
+  if (s.quiet && LOUD_SLOTS.includes(i.slot) && C.owned(s, id) && s.wear[i.slot] === i.kind) { bright(); sound.click(0.3); save(); return refresh(); }      // it was on all along, under the plain
   if (i.slot === 'face' && s.photo) { s.photo = false; if (s.wear.face === i.kind) delete s.wear.face; }
   if (i.slot && C.wear(s, id)) sound.click(0.3);
   else if (id === 'x_box') { const got = C.openBox(s, Math.random()); if (!got) return; boxed = { id: got, until: performance.now() + 7000 }; sound.fanfare(); navigator.vibrate?.(40); }
   else if (C.buy(s, id)) sound.buySound();
   else return;
+  if (s.quiet && LOUD_SLOTS.includes(i.slot)) bright();
   if (i.slot === 'music' && inBeat()) s.beatSong = s.wear.music === i.kind ? i.kind : '';
   save(); if (i.slot === 'hat') steady(id, refresh); else refresh(); if (i.slot === 'sound') { sound.thud(); setTimeout(() => sound.coin(), 260); }
   if (!calm) for (const el of [$('fit').querySelector('.mini'), $('items').querySelector(`.cards [data-x=${id}] .pic`)]) el?.animate([{ transform: 'scale(1.18)' }, {}], { duration: 260, easing: 'ease-out' });
@@ -771,7 +780,7 @@ function showWardrobe() {
     fill(deal.querySelector('.price'), gone ? 'sold to you' : `<s>${C.short(d.base * 9)}</s>${C.short(C.cost(s, d.id))}`);
   }
   for (const b of BUNDLES) {
-    const el = $('bundles').querySelector(`[data-b=${b.id}]`), left = C.missing(s, b).length, on = C.bundleOn(s, b);
+    const el = $('bundles').querySelector(`[data-b=${b.id}]`), left = C.missing(s, b).length, on = C.bundleOn(s, b) && !s.quiet;
     el.disabled = left > 0 && !C.canBundle(s, b); el.classList.toggle('on', on); el.setAttribute('aria-pressed', on);
     for (const i of el.querySelectorAll('[data-part]')) i.classList.toggle('have', C.owned(s, i.dataset.part) > 0);
     fill(el.querySelector('.price'), on ? 'wearing' : !left ? 'put it all on' : `<s>${C.short(C.bundleList(s, b))}</s> ${C.short(C.bundleCost(s, b))}`);
@@ -784,7 +793,7 @@ function showWardrobe() {
     $('items').querySelector(`.cards [data-x=x_${r.dataset.of}] .more`).hidden = open || !C.owned(s, 'x_' + r.dataset.of);
   }
   for (const c of cards) {
-    const i = C.item(c.dataset.x), own = C.owned(s, i.id), on = i.slot && s.wear[i.slot] === i.kind, out = C.soldOut(s, i.id), box = i.id === 'x_box';
+    const i = C.item(c.dataset.x), own = C.owned(s, i.id), on = i.slot && s.wear[i.slot] === i.kind && !(s.quiet && LOUD_SLOTS.includes(i.slot)), out = C.soldOut(s, i.id), box = i.id === 'x_box';
     c.hidden = !!i.prize && !own; c.classList.toggle('own', !!i.slot && !!own); c.classList.toggle('on', !!on);
     if (i.slot) c.setAttribute('aria-pressed', !!on);
     c.disabled = i.slot && own ? false : !C.canBuy(s, i.id);
@@ -799,6 +808,7 @@ function showWardrobe() {
     show(im, at(!on)); { const main = b.previousElementSibling.querySelector('.pic img'); if (i.slot === 'hat') setHat(main, i.kind, on, wet); else show(main, at(on)); } b.disabled = !has && !C.canBuy(s, 'hd_' + id); b.classList.toggle('has', has);
     put(b.querySelector('span'), has ? (on ? 'swap to janky' : 'swap to hd') : `hd version: ${C.short(C.cost(s, 'hd_' + id))}`);
   }
+  const hush_ = $('items').querySelector('[data-quiet]'); hush_.classList.toggle('on', s.quiet); hush_.classList.add('own'); hush_.setAttribute('aria-pressed', s.quiet); put(hush_.querySelector('.price'), s.quiet ? 'wearing' : 'put on');
   const mine_ = $('items').querySelector('[data-photo]'); mine_.classList.toggle('on', s.photo); mine_.classList.toggle('own', !!you.photo); put(mine_.querySelector('.price'), s.photo ? 'wearing' : you.photo ? 'put on' : 'free');
   if (painted++ < 25) for (const c of $('items').querySelectorAll('.pic canvas[data-kind]')) { const g = c.getContext('2d'); g.setTransform(2, 0, 0, 2, 0, 0); sample(g, 120, 72, c.dataset.kind); }
 }
@@ -1001,6 +1011,7 @@ function refresh() {
     $('clock').textContent = new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
     put($('battery'), `${100 + C.digits(s.total)}%`);
     const lit = louds.length > 0; { const h = $('home'), k = String(step()); h.classList.toggle('lit', lit); h.classList.toggle('pointing', !s.taught.icon && C.GAMES.some(id => id !== 'tap' && C.hasGame(s, id))); if (h.dataset.step !== k) h.dataset.step = k; }
+    $('quiet').hidden = !C.looked(s); $('quiet').setAttribute('aria-pressed', s.quiet); put($('quiet'), s.quiet ? 'bring the colors back' : 'too much? go plain');
     $('home').classList.toggle('covered', covered() || !$('shop').hidden || document.hidden);
     const sort = AI.sorted(s), sheet = homeSheet(worn.skin);
     for (const b of apps) {

@@ -136,7 +136,7 @@ export function fall(g, w, h, drops, x, bump, pw, streak = 0, best = 0) { if (on
 export const DEEP = 26;
 let print;
 export function stackBlock(g, x, y, w, h, i, alpha = 1, shade = 0, piece) {
-  if (print) return course(g, print, x, y, w, h, i, alpha, shade, DEEP, piece?.offset, piece?.cut);
+  if (print) return course(g, print, x, y, w, h, i, alpha, shade, DEEP, piece?.offset, piece?.cut, piece?.full);
   if (on.dressed()) return on.stackBlock(g, x, y, w, h, i, alpha, shade, DEEP);
   if (w <= 0) return;
   const hue = (205 + i * 7) % 360, dx = DEEP, dy = 14, tone = (s, l) => `hsl(${hue} ${s}% ${l}%)`, front = g.createLinearGradient(0, y, 0, y + h), side = g.createLinearGradient(x + w, 0, x + w + dx, 0), top = g.createLinearGradient(x, y, x + w, y - dy);

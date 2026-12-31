@@ -22,13 +22,11 @@ const WARDROBE = { tap: SETS.tap, match: SETS.match, gold: [...GOLD, 'gcoin'], r
 // Game-specific sheets. Each group is requested only by its own renderer.
 WARDROBE.blocks = [...Array.from({ length: 7 }, (_, i) => 'cargo' + i + '_block'), 'hold'];
 WARDROBE.stack = ['courses'];
-WARDROBE.merge = Array.from({ length: 12 }, (_, i) => i + '_prize');
 WARDROBE.pins = ['pn_loot', 'pn_heavy', 'pn_water', 'pn_lava', 'pn_grip', 'pn_guard'];
 WARDROBE.beat = ['bandstand', 'beat_solo', 'beat_cast', 'beat_right', 'beat_extra'];
 const cuts = {
   beat: i => i ? [(i - 1) * 200, 1144, 200, 200] : [0, 0, 812, 1144],
   pins: i => [i * 128, 0, 128, 128],
-  merge: i => [i % 4 * 192, Math.floor(i / 4) * 192, 192, 192],
   stack: () => [0, 0, 768, 1152],
   blocks: i => i === 7 ? [0, 96, 704, 1078] : [i * 96, 0, 96, 96],
 };

@@ -8,7 +8,24 @@ export function courses() {
   return want(name) && pic(name);
 }
 
-export function course(g, im, x, y, w, h, i, alpha, shade, depth, offset = 0, cut = false) {
+// What is written on the side. A new piece always has the whole word on it, sized to fit. Whatever is missing after that, you cut off.
+const DARK = '#171126', PALE = '#fff4d0';
+const WORDS = {
+  biz: { list: ['INBOX', 'FILE COPY', 'Q3', 'REVISED', 'FINAL', 'FINAL 2'], font: 'bold', face: 'monospace', size: 13, ink: () => DARK, card: '#fbf8ee' },
+  study: { list: ['ALGEBRA', 'SLEEP', 'VOLUME III', 'CAT CARE', 'PREFACE', 'DUE FRIDAY'], font: 'bold', face: 'Georgia, "DejaVu Serif", serif', size: 15, ink: n => [PALE, PALE, DARK, DARK, DARK, PALE][n] },
+  drift: { list: ['GRIP', 'V8', 'TURBO', 'PIT', 'SLICK', 'RACE'], font: 'bold', face: '"Russo One", Arial, sans-serif', size: 17, ink: n => INKS[n] },
+};
+const INKS = ['#ff4b47', '#4077dc', '#ff902a', '#47edfb', '#ffdc39', '#b166ff'];
+export function write(g, w, h, i, full, offset) {
+  const k = WORDS[look.theme]; if (!k || !i) return;
+  const n = (i - 1) % 6, word = k.list[n], room = full - (look.theme === 'study' ? 26 : 16);
+  g.font = `${k.font} ${k.size}px ${k.face}`; const wide = g.measureText(word).width + (k.card ? 26 : 0), z = Math.min(1, room / wide); if (z < 0.42) return;      // too small to read
+  g.save(); g.beginPath(); g.rect(0, 0, w, h); g.clip(); g.translate(full / 2 - offset, h * 0.53); g.scale(z, z);
+  if (k.card) { g.fillStyle = k.card; g.fillRect(-wide / 2, -10, wide, 20); }
+  g.fillStyle = k.ink(n); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(word, 0, 1); g.restore();
+}
+
+export function course(g, im, x, y, w, h, i, alpha, shade, depth, offset = 0, cut = false, full = w) {
   if (w <= 0) return;
   const row = i ? ((i - 1) % 6 + 1) * 128 : 0;
   g.save();
@@ -30,6 +47,7 @@ export function course(g, im, x, y, w, h, i, alpha, shade, depth, offset = 0, cu
   g.drawImage(im, cut ? 704 : 640, row + 64, 64, 64, 0, 0, 32, h + 0.5);
   g.restore();
   repeat(false);
+  write(g, w, h, i, full, offset);
   g.fillStyle = '#140b2666';
   g.fillRect(0, 0, Math.min(1, w), h);
   g.fillRect(w - Math.min(1, w), 0, Math.min(1, w), h);

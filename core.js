@@ -99,7 +99,7 @@ export const HANDS = ['right', 'mirror', 'left'];   // the middle one is a joke:
 export const DOCTOR = ['on', 'idle', 'off'];   // always plays, plays when you stop, never plays
 
 export const fresh = () => ({
-  v: 1, total: 0, spent: 0, taps: 0, surprises: 0, zeros: 0, made: 0, cuts: {}, board: null, own: {}, plain: {}, wear: {}, low: {}, dip: {}, arrow: null, photo: false, faceOn: false, deal: null, best: {}, seen: {}, mode: 'tap', again: 0, floor: 0, knocked: 0, rest: 0, had: 0, fed: 0, hush: false, mute: false, noMusic: false, beatSong: '', sideOff: false, hand: 'right', doctor: 'idle', last: 0,
+  v: 1, total: 0, spent: 0, taps: 0, surprises: 0, zeros: 0, made: 0, cuts: {}, board: null, own: {}, plain: {}, wear: {}, low: {}, dip: {}, arrow: null, photo: false, faceOn: false, quiet: false, deal: null, best: {}, seen: {}, mode: 'tap', again: 0, floor: 0, knocked: 0, rest: 0, had: 0, fed: 0, hush: false, mute: false, noMusic: false, beatSong: '', sideOff: false, hand: 'right', doctor: 'idle', last: 0,
   clan: newClan(), loot: newLoot(), junk: newJunk(), shelf: newShelf(), slip: newSlip(), ball: { out: false, n: 0 }, taught: newTaught(), inbox: newInbox(), ai: newAi(), vol: { music: 8, sound: 5, v: 2 },      // volumes go from 0 to 11. Sounds sit under the music
   coin: { n: 0, x: 1, heat: 0, off: false },      // numbercoin: how many, how it is doing, and the cards that mine it
   paint: {},                                      // seconds played in each game with the painting club's skin on. Kept for good
@@ -129,7 +129,7 @@ export function load(raw) {
   s.junk = loadJunk(o.junk); s.shelf = loadShelf(o.shelf); s.slip = loadSlip(o.slip); s.ball = { out: o.ball?.out === true, n: Math.min(5, Math.floor(num(o.ball?.n))) }; s.inbox = loadInbox(o.inbox); s.ai = loadAi(o.ai); s.loot = loadLoot(o.loot); for (const k of ['music', 'sound']) if (Number.isFinite(o.vol?.[k])) s.vol[k] = Math.max(0, Math.min(11, Math.round(o.vol[k])));
   if (o.vol && o.vol.v !== 2 && s.vol.sound === 8) s.vol.sound = 5;      // 8 was where it used to start, and it drowned the music
   s.mute = o.mute === true; s.noMusic = o.noMusic === true; if (typeof o.beatSong === 'string') s.beatSong = o.beatSong;
-  s.sideOff = o.sideOff === true; s.hush = o.hush === true;
+  s.sideOff = o.sideOff === true; s.quiet = o.quiet === true; s.hush = o.hush === true;
   if (HANDS.includes(o.hand)) s.hand = o.hand;
   s.doctor = DOCTOR.includes(o.doctor) ? o.doctor : o.doctorOff === true ? 'off' : 'idle';   // it used to be only on or off
   for (const i of ALL) {
@@ -460,10 +460,11 @@ export function chart(s) {
 
 // How far along you are, 0 to 1: the share of different things bought.
 const ONCE = ITEMS.filter(i => i.once), REAL = ONCE.filter(i => !i.gag);
-export const noise = s => REAL.filter(i => owned(s, i.id)).length / REAL.length;
+export const noise = s => s.quiet ? 0 : REAL.filter(i => owned(s, i.id)).length / REAL.length;
 
 // Games that dress up as what they are: the ones whose graphics you have bought, and have not switched off.
-export const loud = s => LOOKS.filter(i => owned(s, i.id) && !s.plain[i.look] && hasGame(s, i.look)).map(i => i.look);
+// quiet: the plain theme. What you bought stays yours, and none of it shows until this is off.
+export const loud = s => s.quiet ? [] : LOOKS.filter(i => owned(s, i.id) && !s.plain[i.look] && hasGame(s, i.look)).map(i => i.look);
 export const looked = s => LOOKS.some(i => owned(s, i.id));
 // They used to turn by themselves, one with each new thing. Whatever a save had in colour then, it owns now.
 function usedToBeLoud(s) {

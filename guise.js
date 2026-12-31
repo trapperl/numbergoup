@@ -166,27 +166,18 @@ export function flapWorld(g, w, h, gates, gw, far) {
   g.beginPath(); g.rect(0, gy, w, h - gy + 2); pave(g, 'k_floor', -(far % 80), gy, 80); g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(0, gy, w, 2);
 }
 export const bird = (g, r, wing) => { g.save(); g.scale(1, 1 + (wing || 0) * 0.08); put(g, 'k_bird', 0, 0, r * 2.75); g.restore(); };
-const STEPS = [15, 12, 2, 1, 0, 11, 10, 9, 8, 7, 6, 5, 4, 3];
-let prizes;
+// Merge is a number on a color, in every skin. Each skin starts somewhere else on the wheel.
+const RISE = ['#9a6c49', '#bb5849', '#ca423f', '#b53c6e', '#833c95', '#5945ad', '#2e54a7', '#08758d', '#06826a', '#43862e', '#af721c', '#be4726'], FIRST = { study: 0, synth: 4, biz: 6, rave: 3, bit: 5, art: 1, fish: 10, drift: 2, mini: 2 };
+const bare = hex => { const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)), l = r * 0.3 + g * 0.59 + b * 0.11, k = coated(); return `rgb(${[r, g, b].map(v => Math.round(l + 12 + (v - l - 12) * k))})`; };      // mini painting's are gray until they're painted
 export function mergeBoard(g, cells) {
-  prizes = want('0_prize');
   g.save(); hushed(g, g.canvas.clientWidth, g.canvas.clientHeight, 0.2); g.restore(); const a = cells[0], z = cells[15], c = pal(); for (const f of [c.cell, 'rgba(0,0,0,.38)']) { g.fillStyle = f; g.beginPath(); g.roundRect(a.x - 9, a.y - 9, z.x + z.k - a.x + 18, z.y + z.k - a.y + 18, 12); g.fill(); } for (const q of cells) { g.fillStyle = c.cell; g.beginPath(); g.roundRect(q.x, q.y, q.k, q.k, 7); g.fill(); } }
-export function mergeTile(g, v, x, y, k, grow = 1) { const up = Math.log2(v) - 1, t = String(v), s = k * grow; x += (k - s) / 2; y += (k - s) / 2; if (!prizes && up > 5) glow(g, x + s / 2, y + s / 2, s * (0.8 + up * 0.03), pal().glow, 0.7); g.fillStyle = 'rgba(0,0,0,.3)'; g.beginPath(); g.roundRect(x + 1, y + 4, s, s, 8); g.fill();
-  if (prizes) {
-    g.drawImage(pic(Math.min(up, 11) + '_prize'), x, y, s, s);
-    g.save();
-    g.font = 'bold ' + s * 0.385 + 'px ' + look.font;
-    g.textAlign = 'center';
-    g.textBaseline = 'middle';
-    const a = x + s / 2, b = y + s * 0.765;
-    g.fillStyle = '#0f0823';
-    g.fillText(t, a, b + s * 0.025, s * 0.82);
-    g.fillStyle = '#fff';
-    g.fillText(t, a, b, s * 0.82);
-    g.restore();
-    return;
-  }
-  tile(g, STEPS[Math.min(up, 13)], x, y, s); say(g, t, x + s / 2, y + s / 2 + 1, s * (t.length < 3 ? 0.5 : 1.3 / t.length)); }
+export function mergeTile(g, v, x, y, k, grow = 1) {
+  const up = Math.log2(v) - 1, t = String(v), s = k * grow, r = look.theme === 'bit' || look.theme === 'biz' ? 2 : 9, hex = RISE[(up + FIRST[look.theme]) % 12];
+  x += (k - s) / 2; y += (k - s) / 2;
+  g.fillStyle = look.theme === 'mini' ? bare(hex) : hex; g.beginPath(); g.roundRect(x, y, s, s, r); g.fill();
+  g.save(); g.font = `${look.weight} ${s * (t.length < 3 ? 0.52 : t.length < 4 ? 0.43 : 0.36) * look.scale}px ${look.font}`; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillStyle = '#fff'; g.fillText(t, x + s / 2, y + s * 0.53, s * 0.86); g.restore();
+}
 export function matchBoard(g, c, cols, rows) {
   const p = pal(); behind(g, 0.2); slab(g, 14, c.x - 11, c.y - 11, c.k * cols + 22, c.k * rows + 22);
   for (let i = 0; i < cols * rows; i++) { const x = c.x + (i % cols) * c.k, y = c.y + Math.floor(i / cols) * c.k; g.fillStyle = p.cell; g.fillRect(x, y, c.k + 0.5, c.k + 0.5); g.fillStyle = (i + Math.floor(i / cols)) % 2 ? 'rgba(0,0,0,.28)' : 'rgba(0,0,0,.14)'; g.fillRect(x + 1, y + 1, c.k - 2, c.k - 2); }

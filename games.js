@@ -192,12 +192,12 @@ export function makeGames(api) {
   let tower, cur, cam, scraps, prior, ringAt = -1e9;    // prior: the best before this run
   const floor = () => W * (0.56 + 0.06 * own('h_base'));
   const freshTower = () => {
-    const wide = floor(); tower = [{ x: (W - wide) / 2, w: wide }];
+    const wide = floor(); tower = [{ x: (W - wide) / 2, w: wide, full: wide, offset: 0 }];
     cam = 0; prior = api.s.best.stack || 0; nextBlock();
   };
   const nextBlock = () => {
     const w = tower.at(-1).w, left = tower.length % 2;
-    cur = { x: left ? 0 : W - w, w, v: (left ? 1 : -1) * W * Math.min(1.5, 0.55 + tower.length * 0.025) };
+    cur = { x: left ? 0 : W - w, w, full: w, offset: 0, v: (left ? 1 : -1) * W * Math.min(1.5, 0.55 + tower.length * 0.025) };
   };
   const stack = {
     hint: 'tap to drop',
@@ -206,7 +206,7 @@ export function makeGames(api) {
       const off = cur.x - tower.at(-1).x - cur.miss;
       if (off * cur.v >= 0 && Math.abs(off) < Math.abs(cur.v) * 0.04 + 2) this.down();
     },
-    fit(k) { if (!tower) return this.enter(); for (const t of [...tower, ...scraps, cur]) { t.x *= k; t.w *= k; } cur.v *= k; },
+    fit(k) { if (!tower) return this.enter(); for (const t of [...tower, ...scraps, cur]) { t.x *= k; t.w *= k; t.full *= k; t.offset *= k; } cur.v *= k; },
     enter() { scraps = []; freshTower(); },
     tick(dt) {
       cur.x += cur.v * dt;
@@ -225,17 +225,17 @@ export function makeGames(api) {
         api.say(high > prior ? `${high} high. your best` : `${high} high`);
         api.sound.thud(); api.streak = 0;
         scraps = tower.map((t, i) => ({ ...t, layer: i, y: H - 30 - (i + 1) * BH + cam, vy: -rnd() * 300 }));
-        scraps.push({ x: cur.x, w: cur.w, layer: tower.length, y, vy: 0 });
+        scraps.push({ ...cur, layer: tower.length, y, vy: 0 });
         api.win(P(), W / 2, y);
         freshTower();
         return;
       }
       const clean = Math.abs(cur.x - top.x) < 6 + 2 * own('h_level');
-      if (clean) { const w = Math.max(top.w, Math.min(floor(), top.w + (own('h_glue') ? 8 : 4))); tower.push({ x: Math.max(0, Math.min(W - w, top.x - (w - top.w) / 2)), w }); api.streak++; ringAt = performance.now(); }
+      if (clean) { const w = Math.max(top.w, Math.min(floor(), top.w + (own('h_glue') ? 8 : 4))); tower.push({ x: Math.max(0, Math.min(W - w, top.x - (w - top.w) / 2)), w, full: w, offset: 0 }); api.streak++; ringAt = performance.now(); }
       else {
         const l = cur.x < a;
-        scraps.push({ layer: tower.length, offset: l ? 0 : b - a, cut: l, x: l ? cur.x : b, w: Math.max(0, cur.w - (b - a)), y, vy: 0 });
-        tower.push({ x: a, w: b - a, offset: a - cur.x, cut: !l }); api.streak = 0;
+        scraps.push({ layer: tower.length, full: cur.w, offset: l ? 0 : b - cur.x, cut: l, x: l ? cur.x : b, w: Math.max(0, cur.w - (b - a)), y, vy: 0 });
+        tower.push({ x: a, w: b - a, full: cur.w, offset: a - cur.x, cut: !l }); api.streak = 0;
       }
       const high = tower.length - 1;
       api.record('stack', high);
@@ -248,9 +248,9 @@ export function makeGames(api) {
       if (look.n) {
         LOUD.stackAir(g, W, H, performance.now(), cam);
         tower.forEach((t, i) => { if (y(i) < H + 40) LOUD.stackBlock(g, t.x, y(i), t.w, BH, i, 1, i < tower.length - 1 ? 0.16 : 0, t); });
-        const ring = (performance.now() - ringAt) / 550; if (ring < 1 && tower.length > 1) { const t = tower.at(-1); LOUD.stackRing(g, t.x, y(tower.length - 1), t.w, BH, ring); LOUD.stackBlock(g, t.x, y(tower.length - 1), t.w, BH, tower.length - 1); }
+        const ring = (performance.now() - ringAt) / 550; if (ring < 1 && tower.length > 1) { const t = tower.at(-1); LOUD.stackRing(g, t.x, y(tower.length - 1), t.w, BH, ring); LOUD.stackBlock(g, t.x, y(tower.length - 1), t.w, BH, tower.length - 1, 1, 0, t); }
         for (const c of scraps) LOUD.stackBlock(g, c.x, c.y, c.w, BH, c.layer, 0.6, 0, c);
-        LOUD.stackBlock(g, cur.x, y(tower.length), cur.w, BH, tower.length); hat(g, cur.x + cur.w / 2 + (LOUD.DEEP || 0) / 4, y(tower.length) + 7, Math.min(26, cur.w / 2));
+        LOUD.stackBlock(g, cur.x, y(tower.length), cur.w, BH, tower.length, 1, 0, cur); hat(g, cur.x + cur.w / 2 + (LOUD.DEEP || 0) / 4, y(tower.length) + 7, Math.min(26, cur.w / 2));
         if (tower.length > 1) digit(g, tower.length - 1, W / 2, 62, 58, '#fff');
         return;
       }
