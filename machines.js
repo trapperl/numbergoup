@@ -10,7 +10,7 @@ const bend = (a, b, c) => Array.from({ length: 13 }, (_, i) => { const u = i / 1
 // say: [the big thing happened, extra balls, one is lost, that was the last one]
 export const MACHINES = {
   bit: {
-    name: 'CONTINUE? 9', lanes: 'LAG', at: [[14, 46], [46, 137], [78, 46]], say: ["the dragon's down. it had a lot of balls in it", 'player 2 has joined', 'you lost a heart', 'game over. blow on it and try again'],
+    name: 'CONTINUE? 9', lanes: 'LAG', at: [[14, 46], [46, 137], [78, 46]], say: ["dragon down. castle for rent", 'player 2 has joined', 'you lost a heart', 'game over. blow on it and try again'],
     build(m, k) {
       k.top([[4, 160], [4, 30], [22, 20], [25, 27], [67, 27], ...bend([70, 20], [97, 18], [97, 38]), [97, 160]]); k.lane(40);
       for (const [x, y] of [[7.5, 38], [8, 47], [7.5, 58]]) { k.wall(4, y - 7, x + 2.4, y - 1); k.wall(x + 2.4, y - 1, 4, y + 4); }
@@ -30,7 +30,7 @@ export const MACHINES = {
     each(m, k, b) { m.doors.forEach((d, i) => { if (d.wait > 0 || Math.hypot(b.x - d.x, b.y - d.y) > 3) return; const o = m.doors[1 - i], v = Math.max(75, Math.hypot(b.vx, b.vy) * 0.9); d.wait = o.wait = 0.8; b.x = o.x; b.y = o.y; b.vx = o.d * v * 0.55; b.vy = -v * 0.8; k.pay(150, o.x, o.y); k.tell('door', o); }); },
   },
   biz: {
-    name: 'THE QUARTERLY', lanes: 'FAX', at: [[8, 56], [38, 80], [67, 80]], say: ['every number went up. next quarter they all have to do it again', 'two copies, stapled', 'that ball is pursuing other opportunities', "let's circle back to this table"],
+    name: 'THE QUARTERLY', lanes: 'FAX', at: [[8, 56], [38, 80], [67, 80]], say: ['all bars maxed. send chart to investors', 'two copies, stapled', 'that ball is pursuing other opportunities', "let's circle back to this table"],
     build(m, k) {
       k.top([[4, 160], ...bend([4, 34], [4, 6], [34, 6]), ...bend([66, 6], [97, 6], [97, 38]), [97, 160]]); k.lane(40); for (const x of [25, 36, 47, 58]) k.wall(x, 10, x, 20, { bounce: 0.3 });
       const START = [3, 5, 8.5, 12, 17]; m.bars = START.map((h, i) => ({ x: 17.5 + i * 11, h, to: h, wait: 0 })); m.quarter = 0;
@@ -55,7 +55,7 @@ export const MACHINES = {
     spelled(m) { m.copier.paper = true; },
   },
   art: {
-    name: 'UNTITLED (FLIPPERS)', order: true, lanes: 'WHY', at: [[16, 17], [24, 17], [32, 17]], say: ["the show's sold out. they're hanging the same three again", "it's a series now", 'the ball leaves, and so must we', 'the museum is closing'],
+    name: 'UNTITLED (FLIPPERS)', order: true, lanes: 'WHY', at: [[16, 17], [24, 17], [32, 17]], say: ["sold out. fresh prints still warm from the copier", "it's a series now", 'lost in transit (insured)', 'the museum is closing'],
     build(m, k) {
       k.top([[4, 160], [4, 4], ...bend([70, 4], [97, 4], [97, 30]), [97, 160]]); k.lane(30); k.shape([[88, 60], [82.6, 64], [82.6, 94.5], [88, 98]], false, { bounce: 0.4 });
       m.sold = [0, 0, 0]; m.price = [250, 250, 250]; m.shows = 0; m.flash = [0, 0, 0];
@@ -73,7 +73,7 @@ export const MACHINES = {
     },
   },
   old: {
-    name: 'BIG STRING', lanes: 'PIE', at: [[36, 21], [46, 21], [56, 21]], say: ["it's the biggest one in the world. they've unwound it so you can do it again", 'tourists', 'that one had a long drive home', 'closed for the season'],
+    name: 'BIG STRING', lanes: 'PIE', at: [[36, 21], [46, 21], [56, 21]], say: ["world's largest ball of string. now accepting more string", 'tourists', 'missed the exit', 'closed for the season'],
     build(m, k) {
       k.top([[4, 160], ...bend([4, 50], [4, 5], [50, 5]), ...bend([50, 5], [97, 5], [97, 50]).slice(1), [97, 160]]); k.lane(46); for (const x of [41, 51, 61]) k.wall(x, 17, x, 25, { bounce: 0.3 });
       for (const [i, x, y] of [[0, 27, 41], [1, 52, 38], [2, 38, 54]]) k.bump(x, y, 6, [100, 100, 50][i], 'cap' + i);
@@ -111,7 +111,7 @@ export const MACHINES = {
     },
   },
   fish: {
-    name: 'BASS EFFECT', lanes: 'COD', at: [[29, 20], [40, 20], [51, 20]], say: ["he's full. he's putting some of it back", 'they come in schools', 'it got away', 'it was this big'],
+    name: 'BASS EFFECT', lanes: 'COD', at: [[29, 20], [40, 20], [51, 20]], say: ["catch and release, courtesy of the fish", 'they come in schools', 'it got away', 'it was this big'],
     build(m, k) {
       k.top([[4, 160], [4, 52], [15, 38], [15, 26], ...bend([15, 24], [15, 5], [38, 5]), ...bend([62, 5], [97, 5], [97, 42]), [97, 160]]); k.lane(42); for (const x of [34.5, 45.5]) k.wall(x, 16, x, 24, { bounce: 0.3 });
       for (const [i, x, y] of [[0, 30, 38], [1, 42, 53], [2, 25, 58]]) k.bump(x, y, 5.4, 80, 'bob' + i, true);
@@ -140,7 +140,7 @@ export const MACHINES = {
     },
   },
   study: {
-    name: 'OVERDUE', lanes: 'NAP', at: [[31, 22], [42, 22], [53, 22]], say: ["that's the whole record. it goes back to the start now", 'group project. one of these does all the work', 'it went under the bed', 'ok, bed'],
+    name: 'OVERDUE', lanes: 'NAP', at: [[31, 22], [42, 22], [53, 22]], say: ["record finished. back to 33 rpm", 'group project. one of these does all the work', 'it went under the bed', 'ok, bed'],
     build(m, k) {
       k.top([[4, 160], [4, 36], [42, 6], [97, 30], [97, 160]]); k.lane(44); for (const x of [36.5, 47.5]) k.wall(x, 18, x, 26, { bounce: 0.3 });
       for (const [i, x, y] of [[0, 24, 37], [1, 56, 39], [2, 67, 70]]) k.bump(x, y, 5.2, 80, 'mug' + i);
@@ -165,7 +165,7 @@ export const MACHINES = {
     },
   },
   drift: {
-    name: 'NO RETURN SPRING', lanes: 'GAS', at: [[9.5, 58], [46, 22], [82.5, 60]], say: ["three laps. they've waved the flag and asked for it back", "there's a convoy", 'took the corner too wide', 'out of gas'],
+    name: 'NO RETURN SPRING', lanes: 'GAS', at: [[9.5, 58], [46, 22], [82.5, 60]], say: ["three laps complete on a single tank of quarters", "there's a convoy", 'took the corner too wide', 'out of gas'],
     build(m, k) {
       k.top([[4, 160], ...bend([4, 42], [4, 5], [46, 5]), ...bend([54, 5], [97, 5], [97, 42]), [97, 160]]); k.lane(42);
       k.shape([[15, 76], [15, 42], ...bend([15, 42], [15, 17], [36, 16]).slice(1)], false, { bounce: 0.2 }); k.shape([...bend([57, 16], [77, 17], [77, 42]), [77, 68]], false, { bounce: 0.2 });
@@ -189,7 +189,7 @@ export const MACHINES = {
     },
   },
   rave: {
-    name: 'WAIT FOR IT', lanes: '3AM', at: [[30, 24], [42, 24], [54, 24]], say: ['there it is', 'they brought friends', "it's gone to find its coat", "lights on. everybody's a lot older than you thought"],
+    name: 'WAIT FOR IT', lanes: '3AM', at: [[30, 24], [42, 24], [54, 24]], say: ['there it is', 'they brought friends', "lost one at coat check", "lights on. please claim your left shoe"],
     build(m, k) {
       k.top([[4, 160], [4, 20], [18, 7], [26, 12], [26, 6], [46, 12], [46, 6], [66, 12], [66, 6], [86, 6], [97, 24], [97, 160]]); k.lane(42); for (const x of [36, 48]) k.wall(x, 20, x, 28, { bounce: 0.3 });
       for (const [i, x, y] of [[0, 25, 38], [1, 42, 38], [2, 57, 46]]) k.bump(x, y, 5.4, 40, 'smile' + i);

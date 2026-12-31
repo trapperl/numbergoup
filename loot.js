@@ -14,18 +14,18 @@ export const KEY = { share: 0.01, least: 300 }, PITY = 25;      // this many wit
 export const THINGS = [
   ['apple', 'apple', 'comes with a sticker you can eat by accident'], ['apple_h', 'half an apple', 'kid said he\'d finish it in the car'], ['bird', 'angry bird', 'somebody parked under his tree'], ['bomb', 'bomb', 'do not hold on to this'], ['boulder', 'boulder', 'day one of pushing it'],
   ['bus0', 'bus', 'two more are right behind it'], ['car_red0', 'small car', 'gets 40 miles per fresh set of AAs'], ['car_gold1', 'car, from above', 'the way birds see it'], ['camp', 'circus tent', 'for whatever this is'], ['coco', 'coconut', 'opens with a hammer'], ['coco_h', 'coconut bowl', 'comes with its own soup'],
-  ['cookie', 'cookie', 'legally, a button'], ['crate', 'another crate', 'you do not have the key for this one'], ['donut', 'donut', 'the hole is a separate drop'], ['egg', 'egg', 'packed loose for the ride over'], ['g7', 'the number 7', 'it did what to nine?'], ['g9', 'the number 9', 'seen boarding the 7 at 8'], ['g1', 'the number 1', 'you are number one. here is proof'],
-  ['gcoin', 'coin', 'worth exactly one coin'], ['ghoul', 'ghoul', 'he is somebody\'s little ghoul'], ['beast', 'beast', 'one eye, and it is on you'], ['h_call', 'call center guy', 'your drop is important to us'], ['h_farm', 'shelf of phones', 'all of them are playing this'], ['h_intern', 'intern', 'please let him out'], ['h_moon', 'the moon', 'the tides are your problem now'], ['h_next', 'portal', 'goes to the other side of the portal'], ['h_land', 'private island', 'tide comes in around four'],
+  ['cookie', 'cookie', 'legally, a button'], ['crate', 'another crate', 'keyhole painted on'], ['donut', 'donut', 'the hole is a separate drop'], ['egg', 'egg', 'packed loose for the ride over'], ['g7', 'the number 7', 'it did what to nine?'], ['g9', 'the number 9', 'seen boarding the 7 at 8'], ['g1', 'the number 1', 'comes with a foam finger'],
+  ['gcoin', 'coin', 'worth exactly one coin'], ['ghoul', 'ghoul', 'he is somebody\'s little ghoul'], ['beast', 'beast', 'one eye, and it is on you'], ['h_call', 'call center guy', 'your drop is important to us'], ['h_farm', 'shelf of phones', 'all of them are playing this'], ['h_intern', 'intern', 'please let him out'], ['h_moon', 'the moon', 'the tides are your problem now'], ['h_next', 'portal', 'takes you behind the gift shop'], ['h_land', 'private island', 'tide comes in around four'],
   ['hall', 'town hall', 'closes when my ride gets here'], ['hand', 'glove', 'just the one'], ['hat_chef', 'chef hat', 'yes, chef. sorry, chef'], ['hat_cone', 'traffic cone', 'borrowed from the exit ramp'], ['hat_top', 'top hat', 'the rabbit moved out'], ['hat_prop', 'propeller hat', 'cleared for takeoff. grounded by mom'], ['kiwi', 'kiwi', 'ripe for about ten minutes'], ['kiwi_h', 'cut kiwi', 'looks surprised'], ['lemon', 'lemon', 'fished out of a water pitcher'], ['lemon_h', 'half a lemon', 'half as bitter'],
   ['man', 'worried man', 'he saw the odds'], ['man_win', 'happy man', 'he did not see the odds'], ['melon', 'melon', 'dad knocks on these'], ['melon_h', 'melon slice', 'seeds go in the paper cup'], ['o_bench', 'bench', 'reserved for ron'], ['o_hydrant', 'fire hydrant', 'popular with dogs'], ['o_house', 'starter home', 'you will never see another one at this price'], ['orange', 'orange', 'bought a case from the band kids. still got 39 left'],
   ['pane', 'window', 'close enough'], ['pet_cat', 'cat', 'you did not open the box. the cat let you'], ['pet_clip', 'paper clip', 'it looks like you are gambling. want help?'], ['pet_duck', 'rubber duck', 'same squeak as the door at the laundromat'], ['pet_ghost', 'ghost', 'the crate was its home'], ['pet_rock', 'rock with eyes', 'glued on crooked'], ['pet_snail', 'snail', 'left the factory in 2009'],
-  ['pig', 'piggy bank', 'contains one coin. you may hear it'], ['pizza', 'pizza', 'still warm. from what?'], ['plank', 'plank', 'thick as itself'], ['record', 'record', 'plays the sound of a crate opening'], ['rubble', 'gravel', 'it was a castle when we sent it'], ['sling', 'slingshot', 'confiscated twice'], ['sweet5', 'purple candy', 'tastes purple'], ['train0', 'the front of a train', 'the rest is on another track'], ['troop', 'tiny soldier', 'he has questions about the pay'], ['loot_key', 'a key', 'not that kind'],
+  ['pig', 'piggy bank', 'shake for balance'], ['pizza', 'pizza', 'still warm. from what?'], ['plank', 'plank', 'wood flavor'], ['record', 'record', 'plays the sound of a crate opening'], ['rubble', 'gravel', 'it was a castle when we sent it'], ['sling', 'slingshot', 'confiscated twice'], ['sweet5', 'purple candy', 'tastes purple'], ['train0', 'the front of a train', 'the rest is on another track'], ['troop', 'tiny soldier', 'he has questions about the pay'], ['loot_key', 'a key', 'not that kind'],
 ];
 // [name, rarity, what it does to the picture, what it adds]
 export const FINISH = [
   ['', 0, '', ''], ['slightly used', 0, 'filter:sepia(.55) brightness(.9)', 'one owner, a rental company'], ['gray', 0, 'filter:grayscale(1)', 'for the office'], ['left-handed', 0, 'transform:scaleX(-1)', 'at last'], ['upside down', 0, 'transform:rotate(180deg)', 'or you are'], ['store brand', 0, 'filter:saturate(.45) brightness(1.2)', 'you can taste the savings'],
   ['blue', 1, 'filter:hue-rotate(200deg)', 'blue like the ice pops that stain the rug'], ['midnight', 1, 'filter:brightness(.38) saturate(1.4)', 'the same one with the light off'], ['blurry', 1, 'filter:blur(2.5px)', 'photo by dad'], ['travel size', 1, 'transform:scale(.45)', 'allowed on planes'], ['extra wide', 1, 'transform:scale(1.35,.7)', 'more of it, sideways'], ['lime', 1, 'filter:hue-rotate(80deg) saturate(1.3)', 'does not taste of lime'],
-  ['x-ray', 2, 'filter:invert(1) hue-rotate(180deg)', 'nothing is broken'], ['haunted', 2, 'opacity:.45;filter:drop-shadow(0 0 6px #9fd8ff) grayscale(.6)', 'shows up in photos'], ['radioactive', 2, 'filter:saturate(1.5) drop-shadow(0 0 8px #7dff3a) drop-shadow(0 0 3px #7dff3a)', 'keep away from your other things'], ['deep-fried', 2, 'filter:contrast(1.9) saturate(2.2) sepia(.3)', 'very crispy'],
+  ['x-ray', 2, 'filter:invert(1) hue-rotate(180deg)', 'film costs extra'], ['haunted', 2, 'opacity:.45;filter:drop-shadow(0 0 6px #9fd8ff) grayscale(.6)', 'shows up in photos'], ['radioactive', 2, 'filter:saturate(1.5) drop-shadow(0 0 8px #7dff3a) drop-shadow(0 0 3px #7dff3a)', 'keep away from your other things'], ['deep-fried', 2, 'filter:contrast(1.9) saturate(2.2) sepia(.3)', 'very crispy'],
   ['solid gold', 3, 'filter:grayscale(1) sepia(1) saturate(5) hue-rotate(-8deg) brightness(1.05)', 'too heavy to use. perfect'], ['holographic', 3, 'animation:holo 2.5s linear infinite', 'tilt your head. now tilt it back'], ['signed', 3, 'filter:drop-shadow(0 0 5px #ffd400) drop-shadow(0 0 2px #fff)', 'by whom, it does not say'],
 ];
 export const UPS = [['hand', 'a second thumb', 'you can now scroll and regret at the same time'], ['g9', 'the last number', 'we ran out of room after this one'], ['h_next', 'the end of the feed', 'framed right down to the little loading wheel'], ['tree1', 'grass, touched', 'by a professional'], ['loot_wood', 'the crate itself', 'you never wanted what was in it'], ['h_moon', 'eight hours of sleep', 'mint condition. never used'], ['pet_duck', 'the 1 in 100 ducks', 'he solved it'], ['man_win', 'a feeling of enough', 'lasts until the next crate']];
@@ -60,7 +60,7 @@ export function unbox(s, kind, r = Math.random) {
   const l = s.loot; if (!KINDS[kind] || l[kind] < 1 || l.keys < 1) return null;
   l[kind]--; l.keys--; l.opened++; let rarity = roll(KINDS[kind].odds, r()); const pity = rarity < 3 && l.dry + 1 >= PITY; if (pity) rarity = 3; l.dry = rarity >= 3 ? 0 : l.dry + 1;
   const left = rarity >= 2 && rarity < 4 ? C.unworn(s).filter(i => rarity === 3 ? i.rare >= 2 : i.rare < 2) : [], pay = C.earn(s, worth(s, rarity), 'luck');
-  if (left.length && r() < 0.35) { const i = pickOf(left, r()); s.own[i.id] = 1; return { id: i.id, rarity, wear: i, name: i.name, line: `${i.desc}. it is with your cosmetics`, pay, pity, isNew: true }; }
+  if (left.length && r() < 0.35) { const i = pickOf(left, r()); s.own[i.id] = 1; return { id: i.id, rarity, wear: i, name: i.name, line: `${i.desc}. look in cosmetics`, pay, pity, isNew: true }; }
   const id = thing(rarity, r), had = l.got[id] || 0; l.got[id] = had + 1; const again = had ? C.earn(s, worth(s, rarity), 'luck') : 0;
   return { ...read(id), pay: pay + again, pity, isNew: !had };
 }
@@ -72,11 +72,11 @@ export function drop(s, dt, r = Math.random) {
 
 // ---- the page ----
 const HOT = [
-  ['good for parts', 'he is being brave about it', 'you could put it on a shelf', 'somebody packed that. by hand', 'check for a gift slip', 'the crate was nicer', 'one for the drawer'],
+  ['good for parts', 'ok can i have the box', 'you could put it on a shelf', 'anyone want to trade', 'check for a gift slip', 'the crate was nicer', 'one for the drawer'],
   ['my brother traded a whole bike for one', 'hang on to that one', 'your neighbor does not have one', 'rare, like a good haircut', 'ok wow'],
   ['EPIC. in the old sense: long', 'post it in the clan chat', 'PURPLE get in here', 'he is standing up now'],
   ['LEGENDARY. songs will be hummed', 'CLIP IT', 'get a screenshot before your friends log off', 'he is on the floor'],
-  ['UP. UP. UP', 'there are eight of these. you have one now'],
+  ['UP. UP. UP', 'one of only eight in the set'],
 ].map(l => deck(l));
 const STATE = deck(['factory new', 'minimal fear', 'field-tested', 'well-worn', 'battle-scarred', 'dishwasher safe', 'smells of crate', 'as seen', 'mostly there']), TILES = 46, WIN = 40;
 export function makeLoot(el, { state, sound, calm, save, close, picOf }) {
@@ -84,7 +84,7 @@ export function makeLoot(el, { state, sound, calm, save, close, picOf }) {
   <div class="hall"><i class="rays"></i><img class="crate" alt=""><div class="reel" hidden><div class="belt"></div><i class="mark"></i></div><img class="fan" src="art/man.webp" alt=""><p class="chat" aria-live="polite"></p></div>
   <div class="kinds">${Object.entries(KINDS).map(([k]) => `<button data-kind="${k}"><img src="art/loot_${k}.webp" alt=""><b></b></button>`).join('')}</div>
   <div class="tell"><div class="won" hidden></div><div class="about"><h3></h3><p></p></div></div><div class="go"><button data-open></button><button data-ten>open ten</button><button data-buy="key"><img src="art/loot_key.webp" alt=""><span></span></button><button data-buy="crate"><span></span></button></div>
-  <p class="odds"></p><h3 class="shelf">the shelf<small></small></h3><p class="note">press something to be told about it</p><div class="got"></div><p class="end">no real money is involved. that is how you can tell this one is a joke</p>`;
+  <p class="odds"></p><h3 class="shelf">the shelf<small></small></h3><p class="note">press something to be told about it</p><div class="got"></div><p class="end">no real money involved. keep your card in your wallet</p>`;
   const $ = q => el.querySelector(q), put = (e, t) => { if (e.textContent !== t) e.textContent = t; }; let kind = 'wood', busy = null, shown = '', last = null;
   const pic = i => i.wear ? `<span class="pic">${picOf(i.wear)}</span>` : `<img src="art/${i.img}.webp" style="${i.css}" alt="">`, tile = i => `<span class="tile q${i.rarity}">${pic(i)}</span>`;
   const face = n => { $('.fan').src = `art/${n}.webp`; }, chat = t => put($('.chat'), t);
@@ -94,14 +94,14 @@ export function makeLoot(el, { state, sound, calm, save, close, picOf }) {
     for (const b of el.querySelectorAll('.kinds [data-kind]')) { b.setAttribute('aria-pressed', b.dataset.kind === kind); b.setAttribute('aria-label', `${KINDS[b.dataset.kind].name}: ${l[b.dataset.kind]}`); put(b.lastChild, String(l[b.dataset.kind])); b.disabled = wait; b.classList.toggle('bare', !l[b.dataset.kind]); }
     put($('.about h3'), k.name); put($('.about p'), k.desc); const o = $('[data-open]'), ten = Math.min(10, l[kind], l.keys);
     o.disabled = !wait && (!l[kind] || !l.keys); put(o, wait ? 'get on with it' : !l[kind] ? 'none of these left' : !l.keys ? 'locked. you need a key' : last ? 'just one more' : 'open it');
-    $('[data-ten]').hidden = ten < 2; $('[data-ten]').disabled = wait; put($('[data-ten]'), `open ${ten} and feel nothing`);
+    $('[data-ten]').hidden = ten < 2; $('[data-ten]').disabled = wait; put($('[data-ten]'), `open ${ten} at once`);
     for (const b of el.querySelectorAll('[data-buy]')) { const what = b.dataset.buy === 'key' ? 'key' : kind, p = priceOf(s, what); b.disabled = wait || C.wallet(s) < p; put(b.querySelector('span'), `${what === 'key' ? 'a key' : 'one of these'}: ${C.tiny(p)}`); }
     put($('.odds'), `odds: ${k.odds.map((x, i) => x ? `${RARITY[i]} ${x}%` : '').filter(Boolean).join(', ')}. a legendary within ${PITY - l.dry}, out of pity. prices are a share of what you have, because we looked`);
     const ids = Object.keys(l.got), key = ids.length + ':' + l.opened; put($('.shelf small'), `${ids.length} of ${ALL_LOOT.toLocaleString('en-US')}`);
     if (shown !== key) { shown = key; const all = ids.map(read).sort((a, b) => b.rarity - a.rarity), top = all.slice(0, 160); $('.got').innerHTML = top.map(i => `<button class="tile q${i.rarity}" data-id="${i.id}" aria-label="${i.name}">${pic(i)}${l.got[i.id] > 1 ? `<b>×${l.got[i.id]}</b>` : ''}</button>`).join('') + (all.length > 160 ? `<p>and ${all.length - 160} more in the garage</p>` : ''); }
   }
   const crate = open => { const c = $('.crate'); c.src = `art/loot_${kind}${open ? '_o' : ''}.webp`; };
-  function rest() { $('.reel').hidden = true; $('.won').hidden = true; el.dataset.q = ''; crate(false); face('man'); chat(state().loot.opened ? 'this could be the one' : 'go on. it is free, apart from the key'); }
+  function rest() { $('.reel').hidden = true; $('.won').hidden = true; el.dataset.q = ''; crate(false); face('man'); chat(state().loot.opened ? 'this could be the one' : 'one key per crate. twist hard'); }
   function reveal(got) {
     busy = null; last = got; face(got.rarity > 1 ? 'man_win' : got.rarity ? 'man' : 'man_sad'); chat(got.pity ? 'we felt bad. here' : HOT[got.rarity]()); el.dataset.q = got.rarity;
     $('.won').hidden = false; $('.won').innerHTML = `${tile(got)}<p><em class="q${got.rarity}">${RARITY[got.rarity]}${got.isNew ? ', new' : ''}</em><b>${got.name}</b><small>${stop(got.line)} ${got.wear ? '' : STATE() + '. '}${got.isNew ? `+${C.short(got.pay)}` : `you have one, so we recycled it: +${C.short(got.pay)}`}</small></p>`;
@@ -119,7 +119,7 @@ export function makeLoot(el, { state, sound, calm, save, close, picOf }) {
   }
   function ten() {
     const l = state().loot, out = []; for (let i = Math.min(10, l[kind], l.keys); i > 0; i--) out.push(unbox(state(), kind)); if (!out.length) return; const best = Math.max(...out.map(o => o.rarity)); last = out[0]; crate(true); $('.reel').hidden = true; el.dataset.q = best; face(best > 1 ? 'man_win' : 'man_sad');
-    $('.won').hidden = false; $('.won').innerHTML = `<div class="many">${out.map(tile).join('')}</div><p><b>${out.filter(o => o.isNew).length} new, ${out.filter(o => !o.isNew).length} recycled</b><small>+${C.short(out.reduce((n, o) => n + o.pay, 0))}. you did not look at any of them</small></p>`; chat(best > 2 ? 'wait. go back. what was that' : 'ten at once. no feelings detected'); sound.fanfare(); save(); draw();
+    $('.won').hidden = false; $('.won').innerHTML = `<div class="many">${out.map(tile).join('')}</div><p><b>${out.filter(o => o.isNew).length} new, ${out.filter(o => !o.isNew).length} recycled</b><small>+${C.short(out.reduce((n, o) => n + o.pay, 0))}. thanks for shopping in bulk</small></p>`; chat(best > 2 ? 'wait. go back. what was that' : 'bulk order ready for pickup'); sound.fanfare(); save(); draw();
   }
   el.onclick = e => {
     const b = e.target.closest('button'); if (!b) { if (busy && e.target.closest('.hall')) busy.hurry(); return; } const d = b.dataset, s = state();

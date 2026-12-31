@@ -48,7 +48,7 @@ export function think(b, who, wit, r = Math.random) {
   return best;
 }
 
-const OI = ['oi', 'oi oi', 'anarchy', 'louder', 'encore', 'we rock', 'stage dive'], HEY = ['oi', 'mind the hair', 'that took hours', 'not the hair', 'we were mid song', 'my mom is here', 'sellout'], WON = ['they have split up', 'they want to go solo', 'smashed it. and one guitar', 'they were more of a studio band'], LOST = ['creative differences', 'your bassist has left', 'the drummer has joined them', 'the van would not start'];
+const OI = ['oi', 'oi oi', 'anarchy', 'louder', 'encore', 'we rock', 'stage dive'], HEY = ['oi', 'mind the hair', 'that took hours', 'not the hair', 'we were mid song', 'my mom is here', 'sellout'], WON = ['they split up again', 'they want to go solo', 'you got the encore', 'they were more of a studio band'], LOST = ['creative differences', 'your bassist has left', 'the drummer has joined them', 'the van would not start'];
 const pick = l => l[Math.floor(Math.random() * l.length)];
 
 export function makeGo(api) {
@@ -93,7 +93,7 @@ export function makeGo(api) {
   function mine(i) {
     if (i < 0 || over || turn !== YOU) return;
     if (place(i, YOU)) { cur = -1; return; }
-    if (!b.at[i]) { api.sound.click(0.15); api.say(i === b.ko ? 'not straight back. that would go on all night' : 'no gaps there. it would fall off the stage', 2500); }
+    if (!b.at[i]) { api.sound.click(0.15); api.say(i === b.ko ? 'can\'t take it right back. house rules' : 'no gaps there. it would fall off the stage', 2500); }
   }
   const game = {
     hint: 'surround them. no gaps, no gig',

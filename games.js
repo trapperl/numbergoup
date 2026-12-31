@@ -94,7 +94,7 @@ export function makeGames(api) {
       api.record('beat', api.streak);
       flash = 1;
       api.sound.lead(hit.step, hit.at, grade === 'perfect');
-      if (solo) { api.say('solo!'); api.sound.fanfare(); }
+      if (solo) { api.say('solo'); api.sound.fanfare(); }
       api.win(P() * (grade === 'perfect' ? 6 : 3) * pays('b_loud') * (solo ? 8 : 1) * api.mult(), p.x, p.y - p.r, solo || grade === 'perfect');
     },
     draw(g, w, h, now) {
@@ -288,7 +288,7 @@ export function makeGames(api) {
       const ate = Math.max(Math.abs(head.x - food.x), Math.abs(head.y - food.y)) <= (own('n_lick') ? 1 : 0);
       if (!ate) body.pop();
       const bit = body.findIndex(b => b.x === head.x && b.y === head.y);
-      if (bit > 2 && tail) { tail = 0; body.length = bit; api.sound.thud(); api.say('that is what it is for'); }
+      if (bit > 2 && tail) { tail = 0; body.length = bit; api.sound.thud(); api.say('tail off, still in play'); }
       else if (bit >= 0) {
         const long = body.length;
         api.say(long > was ? `${long} long. your best` : `${long} long`);

@@ -34,7 +34,7 @@ const KIND = {
   ad: { get cap() { return ADCAP(); }, make: (box, io) => makeAd(box, io) },
   wrap: { cap: 'pop \'em all before dad wakes up', drag: true, make(box, io) {
     let left = 0, again = 0; const fill = () => { const n = 5, size = box.clientWidth / n, rows = Math.max(3, Math.floor(box.clientHeight / size)); left = n * rows; box.innerHTML = `<div class="sheet">${'<button aria-label="bubble"></button>'.repeat(left)}</div>`; }; fill();
-    const pop = (el, e) => { if (!el || el.disabled || !box.contains(el) || el.tagName !== 'BUTTON') return; el.disabled = true; el.style.setProperty('--r', Math.random() * 360 + 'deg'); io.sound.click(0.35 + Math.random() * 0.3); navigator.vibrate?.(12); io.pay(1, e, true); if (!--left) { io.pay(15, e); io.sound.fanfare(); io.say('that was the best part of the parcel'); again = 1.2; } };
+    const pop = (el, e) => { if (!el || el.disabled || !box.contains(el) || el.tagName !== 'BUTTON') return; el.disabled = true; el.style.setProperty('--r', Math.random() * 360 + 'deg'); io.sound.click(0.35 + Math.random() * 0.3); navigator.vibrate?.(12); io.pay(1, e, true); if (!--left) { io.pay(15, e); io.sound.fanfare(); io.say('best part of the package'); again = 1.2; } };
     const under = e => pop(document.elementFromPoint(e.clientX, e.clientY)?.closest('.sheet button'), e);
     box.onpointerdown = e => { if (e.target.hasPointerCapture?.(e.pointerId)) e.target.releasePointerCapture(e.pointerId); under(e); }; box.onpointermove = e => { if (e.buttons) under(e); }; box.onclick = e => { if (!e.detail) pop(e.target, null); };
     return { tick(dt) { if (again > 0 && (again -= dt) <= 0) fill(); }, bot() { pop(pick([...box.querySelectorAll('.sheet button:not(:disabled)')]), null); } };
@@ -88,7 +88,7 @@ export function makeFeed(el, io) {
   let on = '', it = null, film = null, reel = null, says = null, life = 0, second = 0, likes = 0, liked = 0, talk = 0, cv = null, start = null, cap = '';
   el.innerHTML = '<div class="box"></div><div class="foot"><i class="said" aria-hidden="true"></i><p><b></b><span></span></p><button class="like" aria-label="like"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 27C4 19 5 9 11 8c3 0 4 2 5 4 1-2 2-4 5-4 6 1 7 11-5 19z" fill="currentColor"/></svg><span></span></button></div>';
   const comment = deck(COMMENTS), $ = q => el.querySelector(q), like = $('.like'), said = $('.said'), count = () => { like.lastChild.textContent = likes < 1000 ? likes : (likes / 1000).toFixed(1) + 'k'; };
-  like.onclick = e => { likes++; if (++liked === 1) io.say('liked. it cannot be unliked'); like.classList.add('on'); count(); io.pay(1, e); io.sound.click(0.3); like.animate?.([{ transform: 'scale(1.3)' }, {}], 200); };
+  like.onclick = e => { likes++; if (++liked === 1) io.say('liked for life'); like.classList.add('on'); count(); io.pay(1, e); io.sound.click(0.3); like.animate?.([{ transform: 'scale(1.3)' }, {}], 200); };
   el.addEventListener('pointerdown', e => { start = KIND[on]?.drag && $('.box').contains(e.target) ? null : [e.clientX, e.clientY]; });
   el.addEventListener('pointerup', e => { if (!start) return; const dy = e.clientY - start[1], dx = e.clientX - start[0]; start = null; if (dy < -50 && Math.abs(dy) > Math.abs(dx)) io.next(); });
   el.addEventListener('pointercancel', () => { start = null; });

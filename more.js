@@ -88,12 +88,12 @@ export function makeMore(api) {
       }
       const r = R(), py = y * H, slim = r * (0.8 - 0.12 * own('a_thin')); safe = Math.max(0, safe - dt);
       let dead = py > H - r;
-      if (dead && (cover || safe)) { dead = false; vy = -0.68; y = 1 - r / H; if (cover) { cover = 0; safe = 1.6; api.sound.thud(); api.say('your claim was accepted. once'); } }
+      if (dead && (cover || safe)) { dead = false; vy = -0.68; y = 1 - r / H; if (cover) { cover = 0; safe = 1.6; api.sound.thud(); api.say('crash covered. policy used up'); } }
       if (py < r) { y = r / H; vy = 0; }
       for (const g of gates) {
         g.x -= pace * dt;
         if (FX() + slim > g.x && FX() - slim < g.x + GW && (py - slim < g.top * H || py + slim > (g.top + g.gap) * H)) dead = true;
-        if (dead && (cover || safe)) { dead = false; if (cover) { cover = 0; safe = 1.6; api.sound.thud(); api.say('your claim was accepted. once'); } }
+        if (dead && (cover || safe)) { dead = false; if (cover) { cover = 0; safe = 1.6; api.sound.thud(); api.say('one crash paid in full'); } }
         if (!g.done && g.x + GW < FX() - r && !dead) {
           g.done = true; score++; api.streak++;
           api.record('flap', score); api.sound.note(score % 15);
@@ -147,7 +147,7 @@ export function makeMore(api) {
     if (!stuck(board())) return false;
     if (binned || !own('j_bin')) return true;
     binned = true; for (const i of board().map((v, i) => i).sort((a, b) => board()[a] - board()[b]).slice(0, 4)) board()[i] = 0;
-    api.say('it all went in the bin'); api.sound.thud(); return false;
+    api.say('tossed 4 smallest tiles'); api.sound.thud(); return false;
   };
   const newBoard = () => { api.s.board = Array(16).fill(0); binned = false; if (own('j_start')) board()[drop(board())] = 32; else drop(board()); fresh = drop(board(), fours()); moves = []; joined = []; slideT = 1; };
   const merge = {
@@ -209,7 +209,7 @@ export function makeMore(api) {
 
   // ---- match ----
   const GEM = ['', '#ff2e4d', '#ffe600', '#2ee66b', '#2eb8ff', '#ffffff'];
-  const CHEER = ['', '', 'numerical!', 'arithmetical!', 'exponential!', 'NUMBER GO UP!'];
+  const CHEER = ['', '', 'double dip', 'triple scoop', 'four deep', 'NUMBER GO UP'];
   let grid, off, phase, clock, pair, chain, hits, pick, idle, hint;
   const cell = () => {
     const k = Math.floor(Math.min((W - 16) / COLS, (H - 46) / ROWS));

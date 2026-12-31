@@ -5,32 +5,32 @@ import { bestText } from './report.js';
 export const TIERS = ['bronze', 'silver', 'gold'];
 // game: [what it takes for bronze, silver, gold], what it is called, what there is to say about it
 export const CUPS = {
-  tap: [[1000, 10000, 50000], 'the button, in metal', "it doesn't click. we tried"],
+  tap: [[1000, 10000, 50000], 'the button, in metal', "cast from a real button"],
   beat: [[40, 120, 300], 'hit record', 'it skips, but on the beat'],
   catch: [[20, 50, 100], 'best hands', 'he dropped it at the ceremony'],
   mine: [[60, 150, 300], 'employee of the hole', 'he was the only one down there'],
   flap: [[10, 30, 75], 'a bird that used to fly', 'weighs nine pounds now'],
   stack: [[10, 25, 50], 'straightest stack', 'the judge brought a level and everything'],
   slice: [[25, 60, 150], 'fruit, do not eat', "my nephew bit one. he's fine, the fruit's got a mark"],
-  pins: [[5, 20, 60], 'pulled the right one', "took me eleven tries, don't tell them that"],
+  pins: [[5, 20, 60], 'pulled the right one', "awarded for outstanding pinmanship"],
   merge: [[4, 6, 7], 'good at addition', "and they said I'd always have a calculator on me"],
   clans: [[10, 40, 150], 'a castle, paid off', 'eleven years early. they sent a pen'],
   hole: [[100, 250, 500], 'hole in one', "wrong sport, but they'd already done the engraving"],
   blocks: [[10, 50, 200], 'the long one', 'turned up the day after I needed it'],
   go: [[3, 10, 40], 'best hair', 'four cans, and she slept standing up'],
   park: [[5, 20, 75], "world's okayest parker", 'it came with the dent'],
-  pinball: [[10000, 50000, 200000], 'high score, initials taken', 'the initials were already on it when we got it'],
-  wheels: [[3, 10, 30], 'arrived, mostly', 'the arm came in a separate box'],
+  pinball: [[10000, 50000, 200000], 'high score, initials taken', 'AAA wins for the sixth year running'],
+  wheels: [[3, 10, 30], 'arrived, mostly', 'paid in full by insurance'],
   bridge: [[4, 10, 25], 'crossed it when we came to it', 'there was a toll'],
   pills: [[2, 6, 15], 'perfect attendance, pharmacy', 'they start on his order when the car pulls in'],
-  snake: [[15, 30, 60], 'longest', "nose to tail. it's not a great photo of either"],
+  snake: [[15, 30, 60], 'longest', "panoramic mode required for this snake"],
   fling: [[5, 20, 75], 'distance, bird', 'landed two yards over. they were nice about it'],
   match: [[20, 75, 250], 'three of a kind', 'has been licked, you can tell'],
 };
 export const GLOBES = {
   box: ['the tardi-sh', "please don't shake this one"], burrow: ["somebody's front door", 'mind your head on the way out of the gift shop'], wardrobe: ['the back of a closet', 'it was already snowing in there'],
   ship: ['a spaceship door', "you've got to do the noise yourself"], axe: ['a bathroom door', "there's a guy who'll sign it if you ask through the hole"], raft: ['a door, at sea', 'says on the bottom not to get it wet'],
-  stone: ['a wall, until you push it', 'the instructions were a poem'], plain: ['a door', 'they were out of the other ones'], hole: ['a black hole', "don't shake it"],
+  stone: ['a wall, until you push it', 'the instructions were a poem'], plain: ['a door', 'floor model, hinges extra'], hole: ['a black hole', "don't shake it"],
 };
 const DOORS = Object.keys(GLOBES), GAMES = Object.keys(CUPS);
 export const ACROSS = 10, ORDER = [...GAMES.flatMap(g => TIERS.map((_, t) => `${g}.${t}`)), ...DOORS.map(d => 'globe.' + d), 'cup'];      // how they lie on art/trophies.webp

@@ -7,7 +7,7 @@ import { makeHole } from './gravity.js';
 export const near = s => { const p = C.climbed(s) / (C.prestigeAt(s) - s.floor); return C.canPrestige(s) ? 1 : p > 0 ? Math.max(0, Math.min(0.99, 1 + Math.log10(p) / 4)) : 0; };
 export const ajar = s => C.canPrestige(s) ? 5 : [0.01, 0.35, 0.65, 0.85].filter(a => near(s) >= a).length;
 // A different one each time. The last is a black hole, and nothing gets past that, so it is the only one from then on. What it says is under it.
-export const DOORS = { box: "it can go to any point in time, and it's still late", burrow: 'mind your head. no, lower', wardrobe: "there's a draft, and it smells like pine", ship: 'it does its own whoosh', axe: "we've asked him to try the handle", raft: "there's room for two. we measured", stone: "it's a riddle. the answer is push", plain: "screen door off my old apartment", hole: "one way only, get your stuff out first" };
+export const DOORS = { box: "it can go to any point in time, and it's still late", burrow: 'low clearance for wizards', wardrobe: "there's a draft, and it smells like pine", ship: 'it does its own whoosh', axe: "we've asked him to try the handle", raft: "there's room for two. we measured", stone: "it's a riddle. the answer is push", plain: "slam twice to latch", hole: "one way only, get your stuff out first" };
 export const which = n => Object.keys(DOORS)[Math.min(n, Object.keys(DOORS).length - 1)];
 
 export function makeDoor(el, { state, sound, calm, close, through }) {

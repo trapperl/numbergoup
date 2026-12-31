@@ -7,7 +7,7 @@ export const KIND = {
   hall: { name: 'the hall', does: 'the higher it is, the more you can build', base: 30e6, hp: 520, secs: 60 },
   pump: { name: 'a number pump', does: 'fills up with number. tap it to collect', base: 3e6, hp: 210, secs: 25 },
   cannon: { name: 'a cannon', does: 'shoots at visitors', base: 5e6, hp: 240, secs: 30 },
-  wall: { name: 'a wall', does: 'they have to go through it. except sevens', base: 0.4e6, hp: 170, secs: 0 },
+  wall: { name: 'a wall', does: 'blocks attackers except sevens', base: 0.4e6, hp: 170, secs: 0 },
   camp: { name: 'a camp', does: 'room for more digits in your army', base: 8e6, hp: 210, secs: 30 },
 };
 export const BUILDERS = 2, FULL = 900, TOP = 8;       // builders; seconds until a pump is full; highest hall
@@ -137,5 +137,5 @@ export const THANKS = ['ty', 'legend', 'i needed a bigger one', 'you are my best
 export const PLOT = ['does anyone else not remember signing up', 'what did everybody do before this', 'dave have you ever left the village', 'log off keeps bringing me back', 'says 1 online including me', 'whoever is reading this. hi',
   'you don\'t really need the numbers', 'i\'m ok. kinda like it here', 'anyway. nice walls'];
 export const WAKES = 'not_a_bot_7';
-export const REVIEW = ['1 star. nothing to take', 'looked everywhere. it is all bolted down', 'broke in. number still went up', 'would not raid again', 'walls everywhere and no loot. who hurt you'];
+export const REVIEW = ['1 star. nothing to take', 'even the welcome mat was bolted down', 'broke in. number still went up', 'would not raid again', 'walls everywhere and no loot. who hurt you'];
 export const LOST = ['how did you do that', 'reported', 'my cat was playing', 'lag', 'i was not even trying', 'okay but my walls were nice'];

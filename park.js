@@ -10,7 +10,7 @@ import { want, put } from './art.js';
 
 const TAU = Math.PI * 2, rnd = Math.random, WAY = [[1, 0], [0, 1], [-1, 0], [0, -1]], FAST = 13, TILT = 0.84;       // right, down, left, up
 const PAINT = ['red', 'blue', 'gold', 'green'], FLAT = { red: '#f0322b', blue: '#1f7bf0', gold: '#ffc21a', green: '#2fb84c', bus: '#ff8a1f' };
-const RUDE = ['hey', 'excuse me', 'i am parked here', 'my good bumper', 'i have a dashcam', 'do you mind', 'it is a rental', 'i was here first'];
+const RUDE = ['hey', 'excuse me', 'i\'m parked here', 'my good bumper', 'i have a dashcam', 'do you mind', 'it\'s a rental', 'i was here first'];
 
 // A lot is filled backwards: every car put in could drive straight out past the ones before it. So there is always a way.
 export function makeLot(level, r = rnd) {
@@ -37,13 +37,13 @@ export function makePark(api) {
   const mid = c => [c.x + (c.d % 2 ? 0.5 : c.len / 2), c.y + (c.d % 2 ? c.len / 2 : 0.5)];
   const build = () => { lot = makeLot(level); over = 0; age = 0; picked = null; words = []; tow = owned(api.s, 'p_tow'); };
   function go(c) {
-    if (!c || c.out || c.bump !== undefined || over) return; let { n, by } = lot.ahead(c); wait = 0; if (by && tow) { tow = 0; by = null; api.say('towed. they will be furious'); }
-    if (!by) { lot.leave(c); c.gone = 0; api.streak++; const [x, y] = at(...mid(c)); api.win(P() * (c.len > 2 ? 16 * (owned(api.s, 'p_bus') ? 3 : 1) : 10) * extra(api.s, 'p_pay') * api.mult(), x, y - 12); api.sound.slash(); navigator.vibrate?.(10); if (!lot.left().length) { over = 1.5; api.record('park', level); api.win(P() * (50 + lot.cars.length * 3) * api.mult(), W / 2, H * 0.45, true); api.sound.fanfare(); api.say(level % 5 ? `level ${level}. the car park is a park` : 'nobody even said thank you', 2600); } }
+    if (!c || c.out || c.bump !== undefined || over) return; let { n, by } = lot.ahead(c); wait = 0; if (by && tow) { tow = 0; by = null; api.say('towed at owner\'s expense'); }
+    if (!by) { lot.leave(c); c.gone = 0; api.streak++; const [x, y] = at(...mid(c)); api.win(P() * (c.len > 2 ? 16 * (owned(api.s, 'p_bus') ? 3 : 1) : 10) * extra(api.s, 'p_pay') * api.mult(), x, y - 12); api.sound.slash(); navigator.vibrate?.(10); if (!lot.left().length) { over = 1.5; api.record('park', level); api.win(P() * (50 + lot.cars.length * 3) * api.mult(), W / 2, H * 0.45, true); api.sound.fanfare(); api.say(level % 5 ? `level ${level}. lot's empty` : 'nobody even said thank you', 2600); } }
     else { c.bump = 0; c.far = n; c.hit = by; }
   }
   const nearest = (x, y) => { let top = 0.75, pick = null; for (const c of lot.left()) for (const [a, b] of lot.cells(c)) { const [px, py] = at(a + 0.5, b + 0.45), d = Math.hypot(x - px, (y - py) / TILT) / K(); if (d < top) { top = d; pick = c; } } return pick; };
   const game = {
-    hint: 'tap a car. it goes where it is pointing',
+    hint: 'tap a car to send it straight ahead',
     get busy() { return over > 0; },
     enter() { if (!level) level = (api.s.best.park || 0) + 1; if (!lot) build(); },
     down(x, y) { go(nearest(x, y)); },

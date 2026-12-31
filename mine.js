@@ -129,7 +129,7 @@ export function makeMine(api) {
     c += step.dx; r += step.dy; step = null;
     const cell = take(c, r);
     if (own('scoop')) for (const side of [-1, 1]) if (['ore', 'chip', 'coin'].includes(cellAt(c + side, r).k)) take(c + side, r, true);
-    if (r < -1 && up(r) >= CLOUD && priorUp < CLOUD) { priorUp = CLOUD; api.say('oh. it is the cloud', 4000); }
+    if (r < -1 && up(r) >= CLOUD && priorUp < CLOUD) { priorUp = CLOUD; api.say('oh, that\'s the cloud', 4000); }
     if (cell.k === 'air') return;
     if (r < -1) {
       api.record('sky', up(r));
@@ -140,7 +140,7 @@ export function makeMine(api) {
     api.record('mine', r);
     if (cell.k === 'minus') {
       if (own('plus')) { battery = Math.min(full(), battery + 2.5); api.sound.coin(); }
-      else { battery -= 2.5; api.streak = 0; api.sound.thud(); api.say('minus battery. never minus number'); }
+      else { battery -= 2.5; api.streak = 0; api.sound.thud(); api.say('battery hit, no points lost'); }
     } else if (cell.k === 'rock' && own('boom')) {
       flash = 0.6; api.sound.thud();
       for (let i = -1; i < 2; i++) for (let j = 0; j < 2; j++) take(c + i, r + (across ? -j : j), true);   // going sideways, leave the floor in

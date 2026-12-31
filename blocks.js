@@ -67,7 +67,7 @@ export function makeBlocks(api) {
   const box = () => { const k = Math.floor(small() ? Math.min((W - 16) / COLS, (H - 84) / ROWS) : Math.min((W - 128) / COLS, (H - 22) / ROWS)); return { k, x: Math.round((W - k * COLS) / 2), y: H - 10 - k * ROWS }; };
   function tell(what, o) {
     if (what === 'land') { thump = 1; api.sound.click(0.35); api.win(P() * 3 * api.mult(), ...middle(o)); }
-    else if (what === 'rows') { const n = o.length, { k, y } = box(); api.streak++; api.record('blocks', w ? w.lines : n); api.win(P() * [0, 32, 85, 160, 340][n] * extra(api.s, 'w_pay') * api.mult(), W / 2, y + o[0] * k, n > 1); api.sound.note(n * 3); navigator.vibrate?.(n * 10); if (n === 4) { big = 1; shake = 1; api.sound.fanfare(); api.say('four. the only reason anybody plays this'); } else if (w.lines % 10 < n) api.say(`level ${w.level()}. they fall faster now`); }
+    else if (what === 'rows') { const n = o.length, { k, y } = box(); api.streak++; api.record('blocks', w ? w.lines : n); api.win(P() * [0, 32, 85, 160, 340][n] * extra(api.s, 'w_pay') * api.mult(), W / 2, y + o[0] * k, n > 1); api.sound.note(n * 3); navigator.vibrate?.(n * 10); if (n === 4) { big = 1; shake = 1; api.sound.fanfare(); api.say('four rows, right down the chute'); } else if (w.lines % 10 < n) api.say(`level ${w.level()}. they fall faster now`); }
     else if (what === 'trap') { shake = 1; api.sound.boom(); api.say('the bottom fell out of the market'); }
     else if (what === 'late') api.say('the long one is on its way');
     else if (what === 'end') { over = 1.8; api.streak = 0; api.sound.thud(); shake = 0.6; api.say(w?.lines ? `${w.lines} rows. then the long one came` : 'full', 3000); }

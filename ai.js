@@ -37,12 +37,12 @@ pass | homework | chores
 hand | the other hand | gloves`).map(l => { const [id, ...n] = l.split(' | '); return [id, n]; }));
 
 const REPORTS = list(`
-I played {game} for you while you were busy. I lost, but I learned a lot, and that's worth more. +{pay}
+Good news for your {game} stats. I filed that last round under practice. +{pay}
 I looked at your number and rounded it up a bit. +{pay}
 I read your terms and conditions. you've agreed to help a man move. +{pay} for the inconvenience
-I scheduled a meeting between you and me. it went well. +{pay}
-I found +{pay} in an old jacket. it wasn't your jacket
-I made a list of your strengths. it's a short list, so I made the letters bigger. +{pay}
+I moved our meeting to right now. +{pay} for attending
+Found +{pay} under "other" in your budget
+I added five stars to your performance review. +{pay}
 I noticed you've tapped {taps} times. I've ordered you a glove. +{pay}
 I asked your phone how you're doing. it gave me your battery. +{pay}
 I started writing your memoir. so far it's {taps} taps and lunch. +{pay}
@@ -52,9 +52,9 @@ I drew a graph of your number. it goes up, then I ran out of paper. +{pay}
 I checked {game} for mistakes and added two so it'd look natural. +{pay}
 I've been practicing your signature. +{pay}
 I called in sick for you. you didn't say where you work, so I called several places. +{pay}
-I took notes on how you play {game}. do you want them. no. ok. +{pay}
+My {game} tutorial is ready. Step 1 of 83: open the game. +{pay}
 I set a reminder for you to remember me. +{pay}
-I compared you with other players. there's one other player and he's asleep. +{pay}`);
+You're in the top 1% of players on this phone. +{pay}`);
 const DALE = list(`
 I answered Dale for you. he's coming Saturday
 I summarized your inbox. Dale is upset about a boat. there's no boat
@@ -63,16 +63,16 @@ I unsubscribed you from the newsletter, and they'd like to talk about it
 I replied "sounds good" to everybody. one of them was the dentist`);
 const RENAMED = ['I renamed "{old}" to "{new}". it tested better', '"{old}" was confusing people, so it\'s "{new}" now', 'nobody knew what "{old}" was. I went with "{new}"', '"{new}" is what "{old}" should\'ve been called. you\'re welcome', 'I made "{old}" more accessible. look for "{new}"'];
 const SORTED = ['I put your home screen in alphabetical order, by the second letter', 'your icons are sorted now. it\'s by the second letter, so give it a minute'];
-const HATS = ['I put you in {hat}. it\'s for your face', 'I had a look at your outfit. you\'re wearing {hat} now', 'people with {hat} are seen as 12% taller, so I went ahead', '{hat} was just sitting there. now it\'s on you'];
-const WRONG = ['great catch. I\'ve done it again, but slower', 'you\'re absolutely right. here\'s another one like it', 'thank you for the feedback. I\'ve sent it to myself and I disagree', 'sorry about that. I was going by how confident I felt', 'good point. I\'ll keep doing it, and I\'ll feel bad this time', 'you\'re right, and it takes a big person to be right that often', 'I hear you. I\'ve added that to a list, and then I renamed the list'];
-const BACK = ['everything\'s back how it was. it was a brave experiment', 'I put it all back. I\'ve kept a copy in my heart, which is a folder', 'done. it\'s exactly how you had it, and I\'ve got notes'];
+const HATS = ['I put you in {hat}. it\'s for your face', 'I had a look at your outfit. you\'re wearing {hat} now', 'Based on your tap history, I\'ve equipped {hat}', '{hat} was just sitting there. now it\'s on you'];
+const WRONG = ['great catch. I\'ve done it again, but slower', 'you\'re absolutely right. here\'s another one like it', 'Thanks for the correction. Which part should I keep guessing at?', 'sorry about that. I was going by how confident I felt', 'I\'ve adjusted my confidence from 100% to 99%', 'Thanks. I\'ll cite you as a source next time', 'I hear you. I\'ve added that to a list, and then I renamed the list'];
+const BACK = ['All changes undone. Please rate your undo experience', 'I put it all back. I\'ve kept a copy in my heart, which is a folder', 'done. it\'s exactly how you had it, and I\'ve got notes'];
 export const LEAVE = [
   ['are you sure', 'I just learned your name. it\'s "user"', 'stay', 'cancel'],
   ['before you go', 'would you stay for the same price', 'ok', 'still cancel'],
   ['what\'s the reason', 'please choose the one that\'s closest', 'it\'s too good', 'it renamed my phone'],
   ['one last thing', 'this button and that button do the same thing', 'keep it', 'they don\'t, though'],
   ['was it something I did', 'I\'ve attached a list of everything I did', 'aw', 'yes, that']];
-const PAID = ['your plan renewed. it\'s {n} now', 'you\'ve been upgraded to the {n} plan. it\'s the same plan', 'thank you for being a loyal customer. that\'ll be {n}'];
+const PAID = ['your plan renewed. it\'s {n} now', 'Renewed at {n}. Includes automatic renewal', 'thank you for being a loyal customer. that\'ll be {n}'];
 
 export const fresh = () => ({ on: true, names: {}, sorted: false, hat: null, put: '', bill: 0, wait: 70, news: 0, log: [] });
 export function load(o) {
@@ -109,7 +109,7 @@ export function wrong(s, r = Math.random) { say(s, fresh_(WRONG, r)); return hel
 // The plan costs 1, then 2, then 3. It has never explained what is in it.
 export function renew(s, r = Math.random) { const n = s.ai.bill + 1; if (!C.pay(s, n)) return ''; s.ai.bill = n; return say(s, from(PAID, r).replace('{n}', C.fmt(n))); }
 export function leave(s) { putBack(s); s.ai.on = false; s.ai.news = 0; s.ai.log = []; }
-export function comeBack(s) { s.ai.on = true; s.ai.wait = 70; return say(s, 'welcome back. I kept your seat warm and I sold it'); }
+export function comeBack(s) { s.ai.on = true; s.ai.wait = 70; return say(s, 'Welcome back. Reinstalling my suggestions'); }
 // While you play it helps by itself every few minutes. Every third time it also remembers to charge you.
 export function tick(s, dt, r = Math.random) {
   const a = s.ai; if (!a.on || (a.wait -= dt) > 0) return ''; a.wait = 150 + r() * 150; a.news = Math.min(9, a.news + 1); if (r() < .34) renew(s, r); return help(s, r);
@@ -133,7 +133,7 @@ export function makeAi(el, { state, sound, calm, save, close }) {
     const b = e.target.closest('button'), k = b && Object.keys(b.dataset)[0]; if (!k) return; const s = state(); if (k === 'close') return close();
     if (k === 'help') return s.ai.on ? act('help me', help) : act('ok, start again', comeBack); if (k === 'wrong') return act('that\'s wrong', wrong); if (k === 'back') return act('put everything back', putBack);
     sound.click(.25); if (k === 'quit') return ask(0); if (k === 'stay') { ask(-1); say(s, 'I knew it'); save(); return draw(1); }
-    if (step < LEAVE.length - 1) return ask(step + 1); ask(-1); leave(s); say(s, 'you\'ve been canceled. I mean, the plan has'); save(); draw(1);
+    if (step < LEAVE.length - 1) return ask(step + 1); ask(-1); leave(s); say(s, 'Plan canceled. Was canceling easy?'); save(); draw(1);
   };
   return { back: () => step >= 0 && (ask(-1), true), show() { const s = state(); s.ai.news = 0; if (!s.ai.log.length) say(s, 'hi, I\'m Uppity, your assistant. I\'ve already started'); ask(-1); save(); draw(1); } };
 }

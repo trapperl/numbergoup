@@ -15,15 +15,15 @@ const PIVOT = [[29, 130], [63, 130]], REST = 0.5, UP = -0.52, SWING = 17, HOLE =
 // name: what it says on the machine. lanes: three letters along the top. drop: four targets to knock down. side: which wall they are on (1 is right).
 // bumps: where the round ones are. say: [all the targets are down, extra balls, one is lost, that was the last one]
 export const TABLES = {
-  '': { name: 'NUMBER GO UP: THE MACHINE', lanes: 'SUM', drop: 'MORE', side: 1, bumps: [[33, 54], [59, 54], [46, 72]], say: ["that's MORE. the hole's open", 'more balls. good luck watching all of them', 'right down the middle', "that's the last ball. it says so on the glass"] },
+  '': { name: 'NUMBER GO UP: THE MACHINE', lanes: 'SUM', drop: 'MORE', side: 1, bumps: [[33, 54], [59, 54], [46, 72]], say: ["that's MORE. the hole's open", 'more balls. good luck watching all of them', 'right down the middle', "game over. check coin return for change"] },
   fish: { name: 'BASS EFFECT', lanes: 'COD', drop: 'BAIT', side: -1, bumps: [[40, 50], [62, 58], [45, 74], [66, 78]], say: ["they've taken the BAIT. the hole's open", 'they come in schools', 'it got away', 'it was this big'] },
   study: { name: 'OVERDUE', lanes: 'NAP', drop: 'QUIZ', side: 1, bumps: [[29, 58], [50, 50], [57, 72]], say: ["that's the QUIZ done. the hole's open", 'group project. one of these does all the work', 'it went under the bed', 'ok, bed'] },
-  bit: { name: 'CONTINUE? 9', lanes: 'LAG', drop: 'BOSS', side: -1, bumps: [[37, 52], [55, 52], [37, 72], [55, 72]], say: ["BOSS is down. the hole's a warp zone", 'player 2 has joined. so has player 3', 'you lost a life. it was one of the good ones', 'game over. blow on it and try again'] },
+  bit: { name: 'CONTINUE? 9', lanes: 'LAG', drop: 'BOSS', side: -1, bumps: [[37, 52], [55, 52], [37, 72], [55, 72]], say: ["BOSS is down. the hole's a warp zone", 'players 2 and 3 sharing a controller', 'life lost between flippers', 'game over. blow on it and try again'] },
   biz: { name: 'THE QUARTERLY', lanes: 'FAX', drop: 'MEMO', side: 1, bumps: [[30, 50], [46, 62], [62, 74]], say: ["everyone's read the MEMO. the hole's open", 'we hired two more balls', 'that ball is pursuing other opportunities', "let's circle back to this table"] },
   synth: { name: 'MIAMI, LATE', lanes: 'VHS', drop: 'HAIR', side: -1, bumps: [[46, 49], [33, 66], [60, 66]], say: ["the HAIR is down. the hole's open", 'triple feature', 'be kind, rewind', 'the credits are rolling and they all have mustaches'] },
   drift: { name: 'NO RETURN SPRING', lanes: 'GAS', drop: 'TIRE', side: 1, bumps: [[56, 50], [32, 60], [54, 72]], say: ["that's all four TIREs. the hole's open", "there's a convoy", 'took the corner too wide', 'out of gas'] },
-  rave: { name: 'WAIT FOR IT', lanes: '3AM', drop: 'BASS', side: -1, bumps: [[34, 50], [58, 50], [46, 63], [62, 76]], say: ["the BASS dropped. the hole's open", 'they brought friends', "it's gone to find its coat", "lights on. everybody's a lot older than you thought"] },
-  art: { name: 'UNTITLED (FLIPPERS)', lanes: 'WHY', drop: 'SOLD', side: 1, bumps: [[37, 60], [62, 51], [50, 78]], say: ["SOLD. the hole's on loan from a bigger hole", "it's a series now", 'the ball leaves, and so must we', 'the museum is closing'] },
+  rave: { name: 'WAIT FOR IT', lanes: '3AM', drop: 'BASS', side: -1, bumps: [[34, 50], [58, 50], [46, 63], [62, 76]], say: ["the BASS dropped. the hole's open", 'they brought friends', "last seen by the speakers", "lights on. line up for the waffle truck"] },
+  art: { name: 'UNTITLED (FLIPPERS)', lanes: 'WHY', drop: 'SOLD', side: 1, bumps: [[37, 60], [62, 51], [50, 78]], say: ["SOLD. the hole's open to the public", "it's a series now", 'untitled (missing)', 'the museum is closing'] },
 };
 
 export function makeTable(kind = '', tell = () => {}, r = rnd, o = {}) {
@@ -101,7 +101,7 @@ export function makeTable(kind = '', tell = () => {}, r = rnd, o = {}) {
 
 // What the plain one is painted with; the skins bring their own.
 const PAINT = { sky: ['#1c1f6b', '#7a1f8a'], board: '#2a1a6e', kerb: '#ffd23f', line: '#5ff4ff', hot: '#ffe14d', rail: ['#ff3b5c', '#ffffff'], metal: ['#39406a', '#a9b4d8', '#ffffff'], ink: '#ffffff', edge: '#140a3a', glow: '255,225,120' };
-const CAPS = ['k_germr', 'k_germy', 'k_germb', 'k_mine'], RUDE = ['do not lean on the glass', 'who shook it', 'it felt that'];
+const CAPS = ['k_germr', 'k_germy', 'k_germb', 'k_mine'], RUDE = ['do not lean on the glass', 'who shook it', 'bolted down'];
 
 export function makePinball(api) {
   let W = 360, H = 400, m = null, worn = null, over = 0, held = new Map(), keys = [0, 0], charge = 0, pulling = null, pops = [], shake = 0, think = [0, 0, 0], wait = 0, best = 0, bed = null, bedKey = '', lit = 0, line = '', since = 0;
@@ -123,26 +123,26 @@ export function makePinball(api) {
     else if (what === 'launch') api.sound.twang();
     else if (what === 'stuck') { shake = 0.5; api.sound.thud(); }
     else if (what === 'shove') { shake = 1; api.sound.thud(); navigator.vibrate?.(20); }
-    else if (what === 'tilt') { shake = 1; api.sound.boom(); api.say('tilt. it was watching', 2600); }
+    else if (what === 'tilt') { shake = 1; api.sound.boom(); api.say('tilt. easy on the glass', 2600); }
     else if (what === 'again') api.say(!m.used && (m.used = m.free) ? "that one didn't count" : 'the string pulled it back', 1800);
     else if (what === 'drop') { api.sound.thud(); if (!o.more) { api.streak = Math.floor(api.streak / 2); api.say(m.T.say[2], 2200); } }
     else if (what === 'end') { over = 3; api.streak = 0; api.sound.boom(); api.say(m.T.say[3], 3000); }
   }
   const NEWS = {
-    wind(o) { api.sound.thud(); if (o.n && o.n % 6 === 0) show(['third largest, if you ask them', "it's getting a bit of a lean"][o.n / 6 - 1]); }, gas() { api.sound.crack(); }, pump(o) { api.sound.click(0.3); if (o.n % 4 === 0) show(`${o.n} gallons`); }, sign() { api.sound.crack(); }, signs() { api.sound.fanfare(); show("SLOW DOWN STRING AHEAD. can't say they didn't tell you"); }, raise() { api.sound.thud(); },
+    wind(o) { api.sound.thud(); if (o.n && o.n % 6 === 0) show(['third largest, if you ask them', "it's getting a bit of a lean"][o.n / 6 - 1]); }, gas() { api.sound.crack(); }, pump(o) { api.sound.click(0.3); if (o.n % 4 === 0) show(`${o.n} gallons`); }, sign() { api.sound.crack(); }, signs() { api.sound.fanfare(); show("SLOW DOWN STRING AHEAD · NEXT EXIT 12 FEET"); }, raise() { api.sound.thud(); },
     reel() { api.sound.pop(); }, flip(o) { api.sound.fanfare(); lit = 1; show(o.side ? 'side B. the weird ones' : 'side A again. the hits'); }, lap(o) { api.sound.woosh(); if (o.n < 2) return show(['55. well under the limit', '70. the hair is moving'][o.n]); api.sound.fanfare(); lit = 1; shake = 0.7; api.say(m.T.say[0], 3200); },
-    gape() { api.sound.thud(); show("he's open"); }, drain() { api.sound.woosh(); show('down the plughole'); }, spit() { api.sound.pop(); }, gulp(o) { api.sound.thud(); show(["he's eaten it", "he's eaten another one", "he's got no idea when to stop"][Math.min(2, o.n - 1)]); },
-    bite(o) { api.sound.twang(); show(['got one', 'a keeper', 'bigger than the last guy said', 'they want a photo with it', "that's the same ball again"][Math.min(4, o.n - 1)]); }, duck() { api.sound.pop(); }, ducks() { api.sound.fanfare(); show("that's all the ducks. here come the ducks"); },
-    speed(o) { api.sound.woosh(); show(o.n < 2 ? '45. everyone sounds nervous' : '78. this is mostly bees'); }, spun() { api.sound.coin(); if (!line) show('once round the record'); }, book() { api.sound.click(0.4); }, shelf(o) { api.sound.fanfare(); show(`you owe the library $${(o.fine / 100).toFixed(2)}`); },
+    gape() { api.sound.thud(); show("he's open"); }, drain() { api.sound.woosh(); show('down the drain'); }, spit() { api.sound.pop(); }, gulp(o) { api.sound.thud(); show(["he's eaten it", "he's eaten another one", "all you can eat for 25¢"][Math.min(2, o.n - 1)]); },
+    bite(o) { api.sound.twang(); show(['got one', 'a keeper', 'bigger than the last guy said', 'they want a photo with it', "that's the same ball again"][Math.min(4, o.n - 1)]); }, duck() { api.sound.pop(); }, ducks() { api.sound.fanfare(); show("ducks cleared. reload the pond"); },
+    speed(o) { api.sound.woosh(); show(o.n < 2 ? '45 rpm. nice falsetto' : '78. this is mostly bees'); }, spun() { api.sound.coin(); if (!line) show('once round the record'); }, book() { api.sound.click(0.4); }, shelf(o) { api.sound.fanfare(); show(`you owe the library $${(o.fine / 100).toFixed(2)}`); },
     cat(o) { api.sound.thud(); show(o.n < 2 ? 'he noticed' : "he's decided to let it go"); }, walk() { api.sound.pop(); show('he was leaving anyway'); }, nap(o) { api.sound.thud(); show(['five more minutes', 'ten more minutes', 'calling in sick'][o.n - 1]); }, alarm() { api.sound.crack(); shake = 0.4; },
-    tire(o) { api.sound.crack(); if (o.tires) show(['that one was decorative', 'it still counts as a car', 'three is plenty'][o.tires - 1]); }, blocks() { api.sound.boom(); show("it's on bricks now"); }, fixed() { api.sound.click(0.4); show('four new tires, same driver'); }, boost() { api.sound.woosh(); }, green() { api.sound.twang(); },
-    lapped(o) { api.sound.coin(); show(`${o.t.toFixed(2)} seconds${o.best ? ', and the crowd is a guy' : ''}`); }, pits(o) { api.sound.click(0.4); show(o.took < 1.5 ? 'just the windshield, thanks' : o.took < 2.2 ? "he's dropped the nut" : "he's looking for the other nut"); },
+    tire(o) { api.sound.crack(); if (o.tires) show(['one tire left', 'now legally a bicycle', 'needs a spare'][o.tires - 1]); }, blocks() { api.sound.boom(); show("it's on bricks now"); }, fixed() { api.sound.click(0.4); show('four new tires, same driver'); }, boost() { api.sound.woosh(); }, green() { api.sound.twang(); },
+    lapped(o) { api.sound.coin(); show(`${o.t.toFixed(2)} seconds${o.best ? ', a new lap record' : ''}`); }, pits(o) { api.sound.click(0.4); show(o.took < 1.5 ? 'just the windshield, thanks' : o.took < 2.2 ? "he's dropped the nut" : "he's looking for the other nut"); },
     bounced(o) { api.sound.thud(); shake = 0.4; show(o.aside > 0 ? "oh, you're with Dave. go in" : o.n < 2 ? 'not in those shoes' : "he's checking the list"); }, shut() { show('one in, one out'); }, vip() { api.sound.coin(); show('the VIP room is a hallway'); }, tile() { api.sound.click(0.2); }, floor() { api.sound.fanfare(); lit = 1; show('you lit the whole floor and Dave missed it'); }, thump() { api.sound.thud(); }, rise() { api.sound.woosh(); }, notyet() { api.sound.click(0.4); show('no, not yet'); },
     brick() { api.sound.crack(); }, door() { api.sound.woosh(); show('same place, other side'); }, back(o) { api.sound.boom(); show(`it's back. ${o.max} hits this time`); },
     boss(o) { api.sound.thud(); shake = 0.7; navigator.vibrate?.(20); if (o.hp <= 0) { api.sound.fanfare(); shake = 1; api.say(m.T.say[0], 3000); } else show(o.hp === 1 ? 'one more ought to do it' : `it's got ${o.hp} left in it`); },
-    bar(o) { api.sound.note(3 + Math.round(o.to / 2)); show(o.to >= 20 ? 'that one is as up as it goes' : ['up', 'also up', 'up, year on year', 'up, pending review'][Math.floor(rnd() * 4)]); }, big() { api.sound.fanfare(); lit = 1; api.say(m.T.say[0], 3200); },
-    tube() { api.sound.woosh(); show("it's in the mail"); }, jam() { api.sound.thud(); show('out of paper. it wants a FAX'); },
-    ate() { api.sound.crack(); show(['somebody ate it', 'he said he was hungry', 'they keep a spare in the fridge'][Math.floor(rnd() * 3)]); }, tour() { api.sound.woosh(); show('the tour starts here'); }, shop() { api.sound.coin(); show('exit through the gift shop'); },
+    bar(o) { api.sound.note(3 + Math.round(o.to / 2)); show(o.to >= 20 ? 'maxed out. order taller chart' : ['up', 'also up', 'up, year on year', 'up, pending review'][Math.floor(rnd() * 4)]); }, big() { api.sound.fanfare(); lit = 1; api.say(m.T.say[0], 3200); },
+    tube() { api.sound.woosh(); show("it's in the mail"); }, jam() { api.sound.thud(); show('out of paper. spell FAX'); },
+    ate() { api.sound.crack(); show(['banana missing', 'edible installation', 'they keep a spare in the fridge'][Math.floor(rnd() * 3)]); }, tour() { api.sound.woosh(); show('the tour starts here'); }, shop() { api.sound.coin(); show('exit through the gift shop'); },
     sold(o) { api.sound.coin(); show(m.price[o.i] >= 2000 ? 'sold, to the same man' : 'sold. it doubled while you read this'); },
   };
   const fresh = () => { worn = look.n ? look.theme || 'old' : ''; line = ''; m = (MACHINES[worn] ? makeMachine : makeTable)(worn, tell, rnd, { long: own('pb_long'), save: own('pb_save'), many: own('pb_many') }); over = 0; pops = []; charge = 0; pulling = null; best = api.s.best.pinball || 0; };

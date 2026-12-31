@@ -47,7 +47,7 @@ unknown number | is this still available
 unknown number | would you take half
 unknown number | I can be there in ten minutes. where is it
 the group chat | ok so we have five bags of ice and nobody's got a grill
-the dentist | it's been six months. it's been a lot more than six months
+the dentist | time for your six-month cleaning from 2019
 newsletter | you're getting this because you once stood near a tablet in a mattress store
 newsletter | you've been unsubscribed. reply to confirm and we'll sign you back up
 your package | proof of delivery attached. is that your porch with the goose
@@ -62,7 +62,7 @@ mom | ok it's a little bit wrong. how do you get a bird out of a house
 mom | never mind, he's fine. he's on the curtain rod
 a password | your password expires in 3 days
 a password | your new password can't be one of your last 40
-a password | your new password can't be that either. your neighbor's using it
+a password | already in use by a neighbor within 500 feet
 your bank | was this you: $4.12, gas station, 2 a.m., one egg
 your bank | sorry about that. the egg rang up as automotive
 the gym | we miss you. it's $29.99 a month to miss you
@@ -70,7 +70,7 @@ the gym | to cancel, come by in person, between 1 and 1:15, with a letter
 the gym | the letter has to be from a different gym
 your package | driver change at the gas station. look for a van with a mattress
 weather | rain starting in 0 minutes
-weather | rain started 20 minutes ago. you probably know
+weather | rain alert delayed due to weather
 a survey | how was your recent experience with our last survey
 a survey | on a scale of 7 to 10
 a survey | you didn't finish. on question 2 did you mean "other"
@@ -101,13 +101,13 @@ a prince | hello dear, I have nine million dollars and a very bad phone plan
 a prince | dear, I'm beginning to think you don't want it
 a prince | I gave it to a man named Dale. he sent me tomatoes
 the school | your child was marked absent today
-the school | you don't have a child. he says he knows you, though
+the school | he put you down as "probably dad"
 the school | he's got a note. it's in your handwriting
 jury duty | congratulations
 jury duty | you can't write "busy"
 voicemail | you have one new voicemail. it's 4 minutes of a pocket
 voicemail | second voicemail. same pocket, now there's a train
-an app | you haven't opened me in a while
+an app | welcome back bonus expires daily
 an app | sent to you and 84,612 others
 an app | our new terms fit on one page if you rotate your phone
 a recruiter | I came across your profile and was impressed by the number
@@ -140,12 +140,12 @@ tech support | ok, and what does it look like now that it's off
 tech support | we're closing your ticket, since you can't write back
 the committee | thank you for agreeing to be on the committee
 the committee | you're the committee
-the committee | the vote was 1 to 0. you abstained
+the committee | please second your own motion
 a wedding | you're invited. please pick chicken or fish
 a wedding | we're out of chicken. and Kevin's not coming, so there's a lot of room up front
 a wedding | would you be willing to be Kevin
-the inbox | that was the last one
-the inbox | no it wasn't`);
+the inbox | end of messages
+the inbox | page 2 of 86`);
 const EVERY = 4;                                   // this many of the others between one Dale and the next
 const FIRST = POST.flatMap((m, i) => (i + 1) % EVERY || !DALE[(i + 1) / EVERY - 1] ? [m] : [m, ['Dale', DALE[(i + 1) / EVERY - 1]]]);
 const shuffled = lap => { let k = lap * 7919 + 17; const l = [...POST]; for (let i = l.length - 1; i > 0; i--) { k = (k * 48271) % 2147483647; const j = k % (i + 1); [l[i], l[j]] = [l[j], l[i]]; } return l; };
@@ -170,7 +170,7 @@ export function read(s) {
 export function arrive(s, dt, r = Math.random) { const b = s.inbox; if ((b.wait -= dt) > 0) return false; b.wait = 50 + r() * 90; b.n++; return true; }
 
 // ---- the page ----
-const ALL = ['10 people have been told you read theirs', '10 of them wrote back to say thanks', 'everyone got a receipt. everyone replied to the receipt', 'that worked. then the mail came', 'they\'re marked as read. these are new ones', 'one of them was a thumbs up. somebody thumbed it back', 'you\'re all caught up to where you were'];
+const ALL = ['10 people have been told you read theirs', '10 of them wrote back to say thanks', 'new mail from all 10 recipients of your read receipt', '10 delivery failures', 'inbox synced. 10 more to read', '10 people liked "marked as read"', 'you\'re all caught up to where you were'];
 export function makeInbox(el, { state, sound, calm, save, close }) {
   el.innerHTML = `<div class="top"><b>inbox</b><em></em><button data-close>close</button></div><div class="mail" aria-live="polite"></div><p class="said" aria-live="polite"></p><div class="do"><button data-all>mark all as read</button><button data-next>next message</button></div>`;
   const $ = q => el.querySelector(q), put = (e, t) => { if (e.textContent !== t) e.textContent = t; }; let turn = 0, opened = false;

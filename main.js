@@ -112,7 +112,7 @@ const runner = makeRunner((n, mine) => {
 });
 const sideOn = () => C.owned(s, 'side') > 0 && !s.sideOff;
 const showSide = on => { s.sideOff = !on; save(); refresh(); };
-$('sidehide').onclick = () => { showSide(false); say('it is on the home screen if you miss it', 3000); };
+$('sidehide').onclick = () => { showSide(false); say('find it again on the home screen', 3000); };
 run.addEventListener('pointerdown', e => {
   e.preventDefault(); sound.wake();
   const r = run.getBoundingClientRect();
@@ -254,7 +254,7 @@ const feed = makeFeed($('bit'), {
   // The shopping channel sells what the cosmetics shop does, for the same money. It says otherwise.
   stock: () => { const l = C.unworn(s), near = l.filter(i => C.cost(s, i.id) < C.wallet(s) * 5); return (near.length > 2 ? near : l).map(i => i.id); },
   goods(id) { const i = C.item(id), cost = C.cost(s, id), { was, off } = lie(cost, i.rare); return { name: i.name, desc: i.desc, pic: picOf(i), kind: KINDS[i.slot] || 'nothing', price: C.short(cost), was: C.short(was), off, can: C.canBuy(s, id), short: C.short(Math.max(0, cost - C.wallet(s))) }; },
-  buy(id) { const i = C.item(id), had = C.owned(s, id); fashion(id); return C.owned(s, id) > had ? (i.slot ? 'sold. you are wearing it' : 'sold. it is nothing') : ''; },
+  buy(id) { const i = C.item(id), had = C.owned(s, id); fashion(id); return C.owned(s, id) > had ? (i.slot ? 'sold. it\'s on you now' : 'receipt for nothing') : ''; },
   sample: box => paintGoods(box),
   video(g, w, h, i, t) { const skin = look.skin; setLook(louds.length ? 'side' : ''); drawVideo(g, w, h, i, t); setLook(skin); },
   pay(n, e, small) {
@@ -320,11 +320,11 @@ function dress() {
   if (turned) sound.fanfare();
 }
 const TAPE = [
-  () => 'a number near you went up', () => 'your streak misses you', () => 'you have 1 new number', () => 'limited time: everything',
+  () => 'a number near you went up', () => 'your streak misses you', () => 'you have 1 new number', () => 'limited time offer #842',
   () => `only ${C.short(10 ** C.digits(s.total) - Math.floor(s.total))} to go until another digit`, () => 'experts agree: up',
-  () => 'someone you know is also doing this', () => 'you are in the top 100% of players', () => 'the button is thinking about you', () => 'new: more',
+  () => 'someone you know is also doing this', () => 'you are in the top 100% of players', () => 'your free sample is still loading', () => 'new: more',
   () => `you have tapped ${C.fmt(s.taps)} times. nobody asked you to`, () => 'rate us five numbers', () => 'your free numbers are ready to collect',
-  () => 'this was going to be a quick break', () => 'watch this space. it is also a number', () => 'today only, like yesterday',
+  () => 'this was going to be a quick break', () => 'rent this space by the digit', () => 'today only, like yesterday',
 ];
 // While a theme is on, half of what is said is about the town it has.
 function local(lines, k) { const d = deck(lines), at = Object.fromEntries(Object.entries(LOCAL).map(([t, l]) => [t, deck(l[k])])); return () => (at[look.theme] && Math.random() < 0.5 ? at[look.theme] : d)(); }
@@ -509,9 +509,9 @@ function purchase(id, quick) {
   guide.bought(id); const now = C.rank(s, id);
   if (now > had) {
     const item = C.item(id);
-    ranked = { id, text: `${C.RANKS[now - 1]}! ${item.perk}` }; refresh();
+    ranked = { id, text: `${C.RANKS[now - 1]}. ${item.perk}` }; refresh();
     clearTimeout(rankTimer); rankTimer = setTimeout(() => { ranked = null; refresh(); }, 3500);
-    if (quick) say(`${item.name} is ${C.RANKS[now - 1]}! ${item.perk}`, 4000);
+    if (quick) say(`${item.name} is ${C.RANKS[now - 1]}. ${item.perk}`, 4000);
     sound.fanfare(); navigator.vibrate?.(40);
   } else sound.buySound();
   const it = C.item(id);
@@ -522,7 +522,7 @@ function purchase(id, quick) {
   if (id === 'm_up') { games.mine.enter(); setTimeout(() => say('hold above the drill to dig up', 6000), 0); }
   if (GAG[id]) {                                       // straight to it, however you bought it
     openShop(false); if (!$('home').hidden) openHome(false); GAG[id]();
-    if (id === 'panic') hint = 'the red one, top right. it never happened'; if (id === 'feed') say('the arrow, bottom corner. or swipe up here', 5000); return;
+    if (id === 'panic') hint = 'red button, top right. quick, look busy'; if (id === 'feed') say('the arrow, bottom corner. or swipe up here', 5000); return;
   }
   if (quick) {
     if (it.said) return say(it.said, 4000);
@@ -533,7 +533,7 @@ function purchase(id, quick) {
   }
   if (id === 'doctor') { openShop(false); touched = -1e9; say('the doctor is in. touch the game to take over', 4000); }
   if (it.look) { openShop(false); if (it.look !== 'side' && it.look !== s.mode) go(it.look); return; }      // straight there, to see what it does
-  if (id === 'screens') { openShop(false); if (s.sideOff) showSide(true); say(['now there are three', 'four. you can still see them', 'five. he is enjoying it', 'six. watch the corner', 'seven. it is there, trust us', 'eight. that one is this game'][C.owned(s, id) - 1], 4000); return; }
+  if (id === 'screens') { openShop(false); if (s.sideOff) showSide(true); say(['now there are three', 'four screens. sports bar mode', 'five. he is enjoying it', 'six. watch the corner', 'seven screens. squint a bit', 'eight. that one is this game'][C.owned(s, id) - 1], 4000); return; }
   if (id === 'side') { openShop(false); say('now you can watch two things at once', 4000); }
   if (C.GAMES.includes(id)) { openShop(false); go(id); if (C.isOpen(s, 'c_' + id) && !C.owned(s, 'c_' + id)) say('graphics sold separately', 4000); }
 }
@@ -630,7 +630,7 @@ function openYou(on) {
 }
 function showYou(note = '') {
   const own = !!you.photo;
-  yo('.note').textContent = note || (shot ? 'drag it about until it is you' : s.photo ? 'it stays on this device. we do not want it' : 'you got up and left');
+  yo('.note').textContent = note || (shot ? 'drag to line up your picture' : s.photo ? 'your picture stays on this device' : 'you got up and left');
   yo('label').hidden = !shot; yo('[data-done]').hidden = !shot; yo('[data-pick]').textContent = shot ? 'a different picture' : own ? 'change the picture' : 'use a picture of you'; yo('[data-bin]').hidden = !own || !!shot;
   yo('.opts').hidden = !!shot; yo('.which').hidden = !!shot || !C.looked(s); for (const r of RAILS) r.el.hidden = !!shot || r.list.length < 2;
   const more = WEAR.filter(i => RAILS.some(r => r.slot === i.slot) && !i.prize && !C.owned(s, i.id)).length;
@@ -692,8 +692,8 @@ $('you').onclick = async e => {
   const b = e.target.closest('button'); if (!b) return; sound.wake(); const d = b.dataset;
   if (d.close !== undefined) return openYou(false);
   if (d.pick !== undefined) return yo('input[type=file]').click();
-  if (d.done !== undefined) { shot = null; useFace('photo'); if (keep()) sound.fanfare(); else { save(); refresh(); showYou('no room to keep it. it is here until you leave'); return rails(); } }
-  else if (d.bin !== undefined) { forget(); s.photo = false; sound.click(0.3); save(); refresh(); showYou('it is gone. from here, anyway'); return rails(); }
+  if (d.done !== undefined) { shot = null; useFace('photo'); if (keep()) sound.fanfare(); else { save(); refresh(); showYou('no room to save it. it\'ll last until you leave'); return rails(); } }
+  else if (d.bin !== undefined) { forget(); s.photo = false; sound.click(0.3); save(); refresh(); showYou('photo removed from the game'); return rails(); }
   else if (d.which) { mineOnly = d.which === 'mine'; trying = {}; sound.click(0.3); wearIt(); rails(); return; }
   else if (d.rail) { const r = RAILS.find(r => r.slot === d.rail); r.row.scrollTo({ left: d.n * tile(r), behavior: calm ? 'auto' : 'smooth' }); return; }
   else if (d.get) { const r = RAILS.find(r => r.slot === d.get), { id } = r.list[r.at]; delete trying[d.get]; const had = C.owned(s, id); fashion(id); if (C.owned(s, id) > had) cheer = performance.now() + 900; else trying[d.get] = r.list[r.at].kind; label(r); }
@@ -704,7 +704,7 @@ $('you').onclick = async e => {
 };
 yo('input[type=file]').onchange = async e => {
   const f = e.target.files[0]; e.target.value = ''; if (!f) return;
-  try { shot = await openPicture(f); } catch { return showYou('that is not a picture. or it is a new kind'); }
+  try { shot = await openPicture(f); } catch { return showYou('can\'t open that image. try another'); }
   where = { x: 0.5, y: Math.min(0.5, 0.42 * Math.max(1, shot.width / shot.height)), zoom: 1 }; yo('input[type=range]').value = 1; delete trying.face; s.photo = you.on = true; crop(shot, where); showYou();
 };
 yo('input[type=range]').oninput = e => { if (!shot) return; where.zoom = +e.target.value; crop(shot, where); };
@@ -905,7 +905,7 @@ function openDoor(on) { $('beyond').hidden = !on; if (on) { beyond.show(); save(
 function showEnough() {
   const b = $('enough'), can = C.hasEnough(s); b.hidden = !!tab; if (tab) return;
   b.disabled = !can; put(b.querySelector('.price'), C.short(C.enoughCost(s)));
-  put(b.querySelector('small'), can ? 'oh. go on then' : s.rest > 60 ? 'nearly. do not touch anything' : s.rest > 15 ? 'it is getting cheaper. strange' : s.had ? `you had it${s.had > 1 ? ` ${s.had} times` : ''}. then you tapped` : 'you are so close');
+  put(b.querySelector('small'), can ? 'oh. go on then' : s.rest > 60 ? 'almost there. don\'t tap' : s.rest > 15 ? 'watch the price drop as you wait' : s.had ? `you had it${s.had > 1 ? ` ${s.had} times` : ''}. then you tapped` : 'you are so close');
 }
 function openStill(on) {
   $('still').hidden = !on;

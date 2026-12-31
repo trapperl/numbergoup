@@ -8,18 +8,18 @@ export const RARE = ['common', 'rare', 'epic', 'legendary'];
 const make = (slot, list) => list.map(([kind, name, desc, base, rare]) => ({ id: 'x_' + kind, slot, kind: kind.replace(/^[psmkb]_/, ''), name, desc, base, rare, layer: 0, once: true }));
 // Buying a hat opens its own rack: more of the same hat, and some that are only called that. The number is the price, in hats.
 const RACKS = {
-  party: [['two', 'two party hats', 'now somebody else is coming', 2], ['gift', 'a present', 'leave the bow on for pictures', 4], ['cake', 'birthday cake', 'you are nine figures old today', 8], ['pine', 'pineapple', 'a party for one, tropical', 15], ['sad', 'the morning after', 'cake for breakfast', 30]],
-  cone: [['corn', 'candy corn', 'the traffic cone of candy', 2], ['ice', 'dropped ice cream', 'five second rule. it has been six', 5], ['tree', 'the tree', 'up since november', 10], ['wizard', 'wizard hat', 'you shall not park', 22], ['rocket', 'rocket', 'the only hat that goes up', 60]],
-  chef: [['muffin', 'muffin', 'a cupcake with a job', 2], ['pancake', 'short stack', 'the syrup is structural', 4], ['burger', 'hamburger', 'worn medium rare', 9], ['pot', 'the pasta pot', 'al dente. that is his name', 16], ['tall', 'head chef', 'the taller the hat, the smaller the food', 40]],
+  party: [['two', 'two party hats', 'invite a plus one', 2], ['gift', 'a present', 'leave the bow on for pictures', 4], ['cake', 'birthday cake', 'you are nine figures old today', 8], ['pine', 'pineapple', 'a party for one, tropical', 15], ['sad', 'the morning after', 'cake for breakfast', 30]],
+  cone: [['corn', 'candy corn', 'the traffic cone of candy', 2], ['ice', 'dropped ice cream', 'ten second rule if it\'s on carpet', 5], ['tree', 'the tree', 'up since november', 10], ['wizard', 'wizard hat', 'you shall not park', 22], ['rocket', 'rocket', 'the only hat that goes up', 60]],
+  chef: [['muffin', 'muffin', 'a cupcake with a job', 2], ['pancake', 'short stack', 'the syrup is structural', 4], ['burger', 'hamburger', 'worn medium rare', 9], ['pot', 'the pasta pot', 'chef al dente', 16], ['tall', 'head chef', 'the taller the hat, the smaller the food', 40]],
   cowboy: [['sheriff', 'sheriff', 'this town is big enough. plenty of parking', 2], ['bad', 'the bad guy', 'you can tell by the hat', 3], ['cow', 'cow, boy', 'we read it literally', 5], ['pink', 'bachelorette', 'it is her weekend', 8], ['gallon', 'ten gallon', 'we measured. it holds three quarts', 12], ['horse', 'horse', 'the horse has its own hat', 25]],
   helm: [['pot', 'saucepan', 'breakfast is included', 0.3], ['bucket', 'bucket', 'he can hear the ocean', 0.5], ['viking', 'viking helmet', 'horns by special request of the lodge', 2], ['roman', 'centurion', 'also good for sweeping', 4], ['coif', 'chainmail', 'catches on every zipper', 9]],
-  prop: [['fan', 'ceiling fan', 'pull chain for a draft', 2], ['mill', 'windmill', 'a giant, according to one man', 3], ['bee', 'bee', 'banned at the company picnic', 6], ['heli', 'helicopter', 'hat, but it parks on the roof', 12], ['ufo', 'weather balloon', 'that is the official story', 25]],
-  top: [['rabbit', 'rabbit included', 'he was in there the whole time', 2], ['snow', 'snowman hat', 'may cause dancing', 3], ['plant', 'potted cactus', 'water it once. ever', 4], ['cash', 'just the money', 'we skipped the hat', 8], ['stack', 'all your hats', 'a hat for the hat', 12]],
+  prop: [['fan', 'ceiling fan', 'pull chain for a draft', 2], ['mill', 'windmill', 'a giant, according to one man', 3], ['bee', 'bee', 'banned at the company picnic', 6], ['heli', 'helicopter', 'roof parking only', 12], ['ufo', 'weather balloon', 'that is the official story', 25]],
+  top: [['rabbit', 'rabbit included', 'he was in there the whole time', 2], ['snow', 'snowman hat', 'may cause dancing', 3], ['plant', 'potted cactus', 'mist every leap year', 4], ['cash', 'just the money', 'we skipped the hat', 8], ['stack', 'all your hats', 'a hat for the hat', 12]],
   crown: [['paper', 'paper crown', 'comes with fries', 0.01], ['flower', 'flower crown', 'king of a field', 2], ['tooth', 'dental crown', 'not covered by insurance', 3], ['ice', 'ice crown', 'let it, you know', 5], ['castle', 'the whole castle', 'the king is home', 10]],
 };
 export const WEAR = [
   ...make('hat', [
-    ['party', 'party hat', 'nobody else is coming', 10000, 0],
+    ['party', 'party hat', 'RSVP count: 1', 10000, 0],
     ['cone', 'traffic cone', 'found it like this', 80000, 0],
     ['chef', 'chef hat', 'now it can cook', 900000, 1],
     ['bucket', 'fishing hat', "dad's. he wants it back", 3000000, 1],
@@ -49,43 +49,43 @@ export const WEAR = [
   ...make('face', [
     ['f_smile', 'customer service', 'it stops at five', 12000, 0],
     ['f_px', 'low budget', 'drew it on a receipt at lunch', 45000, 0],
-    ['f_tired', 'monday', 'it is wednesday', 120000, 0],
+    ['f_tired', 'monday', 'monday, day 3', 120000, 0],
     ['f_tache', 'a disguise', 'got past the bouncer twice', 400000, 1],
     ['f_cat', 'cat', 'it will push itself off the table', 1500000, 1],
-    ['f_clown', 'clown', 'you have been playing for a while now', 5000000, 1],
-    ['f_one', 'one big eye', 'good at darts. bad at stairs', 14000000, 1],
+    ['f_clown', 'clown', 'free with purchase of circus', 5000000, 1],
+    ['f_one', 'one big eye', 'monocle ready', 14000000, 1],
     ['f_love', 'in love', 'saved you a seat on the bus', 40000000, 2],
-    ['f_wait', 'buffering', 'almost a personality', 95000000, 2],
+    ['f_wait', 'buffering', 'loading smile… 99%', 95000000, 2],
     ['f_shades', 'cool', 'has not seen anything in years', 250000000, 2],
     ['f_money', 'economist', 'can explain why it went up', 600000000, 2],
     ['f_fangs', 'vampire', 'has to be tapped before it can come in', 900000000, 2],
     ['f_crash', 'your face ran into a problem', 'and needs to restart', 2200000000, 3],
     ['f_self', 'modern portrait', 'i sat for this in a folding chair', 4500000000, 3],
-    ['f_num', 'the number', 'it is all you think about', 9000000000, 3],
+    ['f_num', 'the number', 'personalized price tag', 9000000000, 3],
   ]),
   ...make('button', [
-    ['egg', 'fried egg', 'sunny side up. only up', 250000, 1],
+    ['egg', 'fried egg', 'tap gently for runny', 250000, 1],
     ['donut', 'donut', 'the middle costs extra', 4000000, 1],
-    ['pizza', 'pizza', 'we know what we did', 90000000, 2],
+    ['pizza', 'pizza', 'reslice at home', 90000000, 2],
     ['record', 'vinyl record', 'it sounded better before', 2000000000, 3],
   ]),
   ...make('touch', [
     ['bubbles', 'bubbles', 'the clean kind of addiction', 20000, 0],
-    ['confetti', 'confetti', 'you did it. you tapped', 300000, 1],
+    ['confetti', 'confetti', 'sweep up after each tap', 300000, 1],
     ['likes', 'likes', 'finally, some approval', 3000000, 1],
     ['spanner', 'sonic spanners', "they don't work on wood. we did ask about wood", 12000000, 1],
-    ['hearts', 'hearts', 'it loves you back', 25000000, 2],
+    ['hearts', 'hearts', 'one per crush', 25000000, 2],
     ['cash', 'cash', 'money, going away', 400000000, 2],
     ['fire', 'fire', 'this is fine', 1500000000, 3],
     ['tri', 'triangles', 'the future, as seen from 1985', 700000, 1],
     ['px', 'big pixels', 'some assembly required', 60000, 0],
     ['memo', 'sticky notes', 'they all say up', 1200000, 1],
-    ['leaves', 'leaves', 'it is always autumn in here', 150000, 0],
+    ['leaves', 'leaves', 'rake sold separately', 150000, 0],
     ['hats', 'tiny hats', 'it rains hats now', 8000000000, 3],
   ]),
   ...make('pet', [
     ['p_rock', 'pet rock', 'trained to stay', 30000, 0],
-    ['p_snail', 'snail', 'it is on its way', 500000, 1],
+    ['p_snail', 'snail', 'ships very slowly', 500000, 1],
     ['p_duck', 'duck', 'follows you. asks no questions', 6000000, 1],
     ['p_clip', 'paper clip', 'it looks like you are buying a paper clip', 25000000, 2],
     ['p_cat', 'cat', 'follows you when it feels like it', 75000000, 2],
@@ -97,14 +97,14 @@ export const WEAR = [
     ['s_bit', '8-bit sounds', 'like it is 1987', 15000, 0],
     ['s_pop', 'bubble wrap', 'pop. pop. pop', 200000, 0],
     ['s_mouth', 'a man doing it with his mouth', 'the mic picked up his dog too', 2000000, 1],
-    ['s_duck', 'quack', 'everything is a duck now', 40000000, 2],
+    ['s_duck', 'quack', 'quack per click', 40000000, 2],
     ['s_cat', 'meow', 'recorded without a cat', 300000000, 2],
     ['s_bloop', 'bubbles, below', "somebody's down there", 7000000, 1],
     ['s_sonic', 'sonic noise', "sounds like a garage door in space", 18000000, 1],
     ['s_synth', 'laser drums', 'every tap has big hair', 9000000, 1],
     ['s_office', 'the office', 'clicking noises, and a small bell', 800000, 1],
     ['s_soft', 'soft keys', 'for tapping in a library', 100000, 0],
-    ['s_vroom', 'vroom', 'you are not driving anything', 30000000, 2],
+    ['s_vroom', 'vroom', 'rev it in neutral', 30000000, 2],
     ['s_horn', 'air horn', 'we are sorry', 200000000, 2],
     ['s_none', 'premium silence', 'no sound at all, in high quality', 3000000000, 3],
   ]),
@@ -127,27 +127,27 @@ export const WEAR = [
     ['pixel', 'big pixels', 'you can count the pixels', 200000, 1],
     ['ledger', 'accounting', 'in the green. always', 2000000, 1],
     ['neon', 'neon sign', 'the number is open late', 25000000, 2],
-    ['glitch', 'glitch', 'not a bug. nine figures', 150000000, 2],
+    ['glitch', 'glitch', 'slight misprint', 150000000, 2],
     ['lava', 'lava', 'do not touch the number', 900000000, 3],
-    ['gold', 'solid gold', 'it was always about this', 4000000000, 3],
+    ['gold', 'solid gold', 'sold by the digit', 4000000000, 3],
   ]),
   ...make('badge', [
     ['beta', 'beta', 'nothing is your fault', 5000, 0],
     ['oneup', '1UP', 'one of them. up', 40000, 0],
     ['trial', 'trial', '30 days left. it has said that for years', 700000, 1],
     ['ad', 'ad', 'this number is sponsored', 120000, 0],
-    ['pro', 'pro', 'we removed nothing', 5000000, 1],
+    ['pro', 'pro', 'professional grade', 5000000, 1],
     ['vip', 'vip', 'the i is for important', 80000000, 2],
-    ['tick', 'verified', 'it is definitely a number', 1000000000, 3],
+    ['tick', 'verified', 'we checked a box', 1000000000, 3],
   ]),
   ...make('skin', [
-    ['k_bit', '8-bit', 'fewer pixels. same number', 400000, 1],
+    ['k_bit', '8-bit', 'retro by popular demand', 400000, 1],
     ['k_study', 'study hall', 'you could be studying', 1000000, 1],
     ['k_biz', 'business software', 'from across the room, this is work', 3000000, 1],
     ['k_synth', 'synthwave', 'every game is from 1985 now', 20000000, 2],
     ['k_fish', 'gone fishing', "hold my spot on the dock", 45000000, 2],
     ['k_drift', 'street race', 'every game\'s in a parking lot at night', 90000000, 2],
-    ['k_rave', 'rave', 'it is loud in here', 500000000, 3],
+    ['k_rave', 'rave', 'indoor festival', 500000000, 3],
     ['k_art', 'modern art', 'nicer lighting in the gallery', 2000000000, 3],
   ]),
   ...make('screen', [['bw', 'premium black and white', 'it was free at the start', 10000000000, 3]]),
@@ -158,15 +158,15 @@ for (const [of, list] of Object.entries(RACKS)) {
 }
 // What you come back with, a hat and a pet for each of the first eight times, and the ninth is a black hole. They cannot be bought, and nothing else hands them out.
 const PRIZES = [
-  [['blue', 'the tardi-sh', "it's the same size on the inside, and it's occupied"], ['toast', 'robot dog', "he's a good boy. he's mostly a toaster"]],
-  [['brunch', 'second breakfast', 'the first one was a while ago now'], ['ring', 'plain gold ring', "keep it secret. it won't, it has legs"]],
+  [['blue', 'the tardi-sh', "it's the same size on the inside, and it's occupied"], ['toast', 'robot dog', "two settings, fetch and defrost"]],
+  [['brunch', 'second breakfast', 'served through 11:59'], ['ring', 'plain gold ring', "keep it secret. it won't, it has legs"]],
   [['lamp', 'lamp post', 'it was in the back, behind the coats'], ['lion', 'house lion', "he isn't tame but he's housebroken"]],
   [['ears', 'logical ears', 'you find this fascinating'], ['fuzz', 'fuzzy thing', 'there was only one when we got here']],
-  [['axe', 'an axe', "it's fine, he was only knocking"], ['trike', 'tricycle', "it goes up and down the hall. we don't know who's on it"]],
+  [['axe', 'an axe', "it's fine, he was only knocking"], ['trike', 'tricycle', "hallway mileage only, some wear on front tire"]],
   [['berg', 'iceberg', 'most of it is under the hat'], ['gem', 'big blue necklace', "some old lady threw it off a boat. eighty-four years she's had it"]],
   [['squid', 'something from the pond', "you shouldn't have thrown rocks in there"], ['pony', 'pony', "he wasn't allowed in the mine"]],
   [['knob', 'doorknob', 'it came off in your hand'], ['mat', 'welcome mat', "it's trying"]],
-  [['hole', 'black hole hat', 'one size fits all. all of it'], ['hole', 'black hole pet', "we don't feed him. he eats"], ['hole', 'you, a black hole', 'your face is in there somewhere']],
+  [['hole', 'black hole hat', 'one size fits the universe'], ['hole', 'black hole pet', "we don't feed him. he eats"], ['hole', 'you, a black hole', 'camera lost in transit']],
 ];
 const PRIZE_SLOT = [['hat', 'x_'], ['pet', 'x_p_'], ['body', 'x_b_']];
 WEAR.push(...PRIZES.flatMap((list, n) => list.map(([kind, name, desc], k) => ({ id: PRIZE_SLOT[k][1] + kind, slot: PRIZE_SLOT[k][0], kind, name, desc, base: 0, rare: 3, prize: n + 1, layer: 0, once: true }))));
@@ -183,7 +183,7 @@ export const BUNDLES = [
   ['art', 'modern art', 'your kid could make this number', ['k_art', 'm_cage', 's_none', 'top', 'bw', 'b_frame']],
 ].map(([id, name, desc, parts]) => ({ id, name, desc, parts: parts.map(p => 'x_' + p) }));
 // The good version of a thing you already have: rendered properly, for three times the price. You can go back to the other one.
-export const HD = WEAR.filter(i => !i.prize && (i.slot === 'hat' || i.slot === 'pet')).map(i => ({ id: 'hd_' + i.id, hd: i.id, name: i.name + ', hd', desc: 'the same thing. more hairs', base: i.base * 3, layer: 0, once: true })).concat({ id: 'hd_you', hd: 'you', name: 'you, hd', desc: 'the same you. shinier', base: 5000000, layer: 0, once: true });
+export const HD = WEAR.filter(i => !i.prize && (i.slot === 'hat' || i.slot === 'pet')).map(i => ({ id: 'hd_' + i.id, hd: i.id, name: i.name + ', hd', desc: 'more detail per pixel', base: i.base * 3, layer: 0, once: true })).concat({ id: 'hd_you', hd: 'you', name: 'you, hd', desc: 'the same you. shinier', base: 5000000, layer: 0, once: true });
 // Dips: any hat you own, dunked in something. Each hat is dipped by itself, and every one can go back to how it came.
 export const DIPS = [
   ['polka', 'polka dots', 2], ['tartan', 'tartan', 3], ['ice', 'ice', 5], ['air', 'air', 6], ['earth', 'earth', 8], ['water', 'water', 10], ['fire', 'fire', 15], ['gold', 'solid gold', 50],
@@ -198,20 +198,20 @@ export const SLOTS = [
   ['skin', 'game skins', 'one style, on every game'],
   ['hat', 'hats', 'everyone in every game wears it'],
   ['body', 'avatars', 'somebody else to be. your face goes on all of them'],
-  ['face', 'faces', 'for you. you are the button now'],
+  ['face', 'faces', 'your face goes on the button'],
   ['button', 'buttons', 'what you tap'],
   ['touch', 'touches', 'what comes off your finger'],
-  ['pet', 'pets', 'they need nothing. like you'],
+  ['pet', 'pets', 'housebroken, even the rock'],
   ['music', 'music', 'put one on. it plays in every game'],
   ['sound', 'sound packs', 'put one on to hear it'],
   ['num', 'number outfits', 'it deserves this'],
-  ['badge', 'badges', 'so people know. what people'],
+  ['badge', 'badges', 'instant qualifications'],
   ['screen', 'fine art', 'for collectors'],
 ];
 export const BADGE = { beta: 'BETA', ad: 'AD', pro: 'PRO', vip: 'VIP', oneup: '1UP', trial: 'TRIAL', tick: '✓' };
 // The ones that are not worn.
 export const ODD = [
-  { id: 'x_box', name: 'mystery box', desc: 'one cosmetic you do not have. no doubles. we are not monsters', base: 2500000, grow: 2, layer: 0, odd: true },
+  { id: 'x_box', name: 'mystery box', desc: 'one random cosmetic you don\'t own yet', base: 2500000, grow: 2, layer: 0, odd: true },
   { id: 'x_nothing', name: 'nothing', desc: 'exactly what it says', base: 1000, grow: 3, layer: 0, odd: true },
 ];
 

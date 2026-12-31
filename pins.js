@@ -75,12 +75,12 @@ export function makeRun(p, heard = () => {}, share = 0.6) {
       if (c.dead) c.dead += dt; else {
         c.vy += FALL * dt; c.y += c.vy * dt; const gate = pins.some(q => !q.gone && q.at[0] === q.at[2] && (q.at[0] - c.x) * (q.at[0] - m) < 0);
         if (!gate && !run.end) c.x += Math.sign(m - c.x) * 2.1 * dt;
-        hold(c, 0.5, up => { if (up < -0.5) c.vy = 0; }); if (Math.hypot(c.x - m, c.y - (TALL - MAN)) < 1) finish('lose', 'he has met someone');
+        hold(c, 0.5, up => { if (up < -0.5) c.vy = 0; }); if (Math.hypot(c.x - m, c.y - (TALL - MAN)) < 1) finish('lose', 'the beast got him');
       }
     }
     run.quiet = moving > 3 ? 0 : run.quiet + dt;
     if (!run.end && run.got + balls.filter(b => b.k === 'gold').length < need) finish('lose', 'the gold is gone');
-    if (!run.end && pins.every(q => q.gone) && run.quiet > 1.5) finish('lose', 'the gold is staying there');
+    if (!run.end && pins.every(q => q.gone) && run.quiet > 1.5) finish('lose', 'gold\'s stuck up there');
   }
   return run;
 }
@@ -117,7 +117,7 @@ export function makePins(api) {
       run.step(dt);
       if (run.end && !over) {
         over = 1.7;
-        if (run.end === 'win') { api.streak++; api.record('pins', level); api.win(worth(api.s) * (110 + run.got) * extra(api.s, 'i_rich') * api.mult(), W / 2, H * 0.45, true); api.sound.fanfare(); api.say(run.wet ? 'saved. a bit wet' : level % 4 === 3 ? 'only 3% of people get this far' : `level ${level}. he is rich now`, 2600); }
+        if (run.end === 'win') { api.streak++; api.record('pins', level); api.win(worth(api.s) * (110 + run.got) * extra(api.s, 'i_rich') * api.mult(), W / 2, H * 0.45, true); api.sound.fanfare(); api.say(run.wet ? 'saved and rinsed' : level % 4 === 3 ? 'only 3% of people get this far' : `level ${level}. he's loaded`, 2600); }
         else { if (!own('i_double')) api.streak = 0; shake = 1; api.sound.thud(); api.say(run.why, 2600); }
       } else if (over) { over -= dt; if (over <= 0) { if (run.end === 'win') { level++; if (level % 5 === 1) { over = 0; return advert(); } } else { const again = run.p; run = makeRun(again, heard, share()); idle = 0; over = 0; plan = 0; picked = -1; since = 9; return; } build(); } }
     },

@@ -14,7 +14,7 @@ export function claim(p, n, gold) {
   return true;
 }
 export function makePass(el, { state, buy, sound, done, close }) {
-  el.innerHTML = '<div class="top"><p><small></small><b></b></p><button data-close>close</button></div><div class="bar"><p><b></b><span></span></p><u><i></i></u></div><button data-gold><b>premium pass</b><small>the same nothing, in gold</small><span class="price"></span></button><div id="p-list"></div><p class="end">the season ends when it feels like it</p>';
+  el.innerHTML = '<div class="top"><p><small></small><b></b></p><button data-close>close</button></div><div class="bar"><p><b></b><span></span></p><u><i></i></u></div><button data-gold><b>premium pass</b><small>the same nothing, in gold</small><span class="price"></span></button><div id="p-list"></div><p class="end">claim all 100 to start a new season</p>';
   const $ = q => el.querySelector(q), list = $('#p-list'), put = (e, t) => { if (e.textContent !== t) e.textContent = t; };
   list.innerHTML = Array.from({ length: LEVELS }, (_, i) => `<button data-n="${i + 1}"><i>${i + 1}</i><span>${prize(i + 1)}</span><em></em></button>`).join('');
   const rows = [...list.children];
@@ -29,7 +29,7 @@ export function makePass(el, { state, buy, sound, done, close }) {
     const b = e.target.closest('button'); if (!b) return; if ('close' in b.dataset) return close();
     const s = state(), p = s.pass, was = p.season;
     if ('gold' in b.dataset) { if (buy()) { sound.fanfare(); done('you now get twice as much nothing'); } }
-    else if (claim(p, +b.dataset.n, C.owned(s, 'gold') > 0)) { navigator.vibrate?.(15); if (p.season > was) { sound.fanfare(); done(`season ${season(p)}. you are level 0 again. well done`); el.scrollTop = 0; } else { sound.coin(); done(''); b.animate?.([{ transform: 'scale(1.04)' }, {}], 200); } }
+    else if (claim(p, +b.dataset.n, C.owned(s, 'gold') > 0)) { navigator.vibrate?.(15); if (p.season > was) { sound.fanfare(); done(`season ${season(p)}. welcome back to level 0`); el.scrollTop = 0; } else { sound.coin(); done(''); b.animate?.([{ transform: 'scale(1.04)' }, {}], 200); } }
     draw();
   };
   return { draw, show() { draw(); const p = state().pass, next = rows.find(b => b.className === 'can') || rows[Math.min(LEVELS - 1, level(p))]; el.scrollTop = 0; if (level(p) > 4) next.scrollIntoView({ block: 'center' }); } };

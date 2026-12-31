@@ -8,18 +8,18 @@ export const DRAWERS = {
   kitchen: { name: 'kitchen', paper: '#c9d8b6', things: list(`
 sauce | hot sauce packet | from 2014. it's only getting stronger | .8
 chopstick | one chopstick | the other one's holding a window open | 1.25
-baller | melon baller | used once, at a party, to make a point
+baller | melon baller | makes a melon serve way fewer people
 press | garlic press | takes longer to wash than the garlic did to eat | 1.1
 straw | bendy straw | we said no to the straw and they put it in the bag anyway
 candle3 | number 3 candle | he turned thirty-three this year, so we need another one | .8
 clip | bread clip | don't throw that out, I need that | .6
 wishbone | wishbone | both of them wished for the big half | .85
 corn | corn holder, shaped like corn | in case you forgot what you were holding | .9
-timer | kitchen timer | went off in here once at 3 am and nobody's been the same | .85
+timer | kitchen timer | one loud setting marked NORMAL | .85
 fortune | fortune cookie | "you will open a drawer" | .85
 menu | takeout menu | they closed in 2011. best dumplings in town`) },
   cables: { name: 'cables', paper: '#b9c3cf', things: list(`
-aa | battery | could be good, could be dead. put it back and we'll never know | .75
+aa | battery | marked GOOD? in permanent marker | .75
 nine | 9 volt battery | everybody's licked one. don't lie | .8
 charger | mystery charger | throw it out today and you'll need it tomorrow | 1.15
 buds | headphones | I untangled these on tuesday
@@ -33,12 +33,12 @@ tape | mix tape | side b is just my dad looking for the stop button
 webcam | webcam | there's tape on it, so they only got the audio`) },
   desk: { name: 'work stuff', paper: '#d8d2c4', things: list(`
 stapler | stapler | it's empty. you find that out in front of people | 1.1
-tack | one thumbtack | last seen with a foot | .6
+tack | one thumbtack | pointy side up | .6
 bandball | rubber band ball | it was a quiet year at the office | .9
 marker | highlighter | he highlighted the whole book
 note | sticky note | the important part was on the other one | .85
 tape | tape | the end's on there somewhere. good luck
-eraser | big eraser | never found one big enough for tuesday | .85
+eraser | big eraser | for taking a zero off the price | .85
 stamp | rubber stamp | it's the original COPY | .95
 fluid | correction fluid | works great on paper. ruined the monitor | .85
 scissors | scissors | came in the kind of packaging you need scissors for | 1.1
@@ -46,15 +46,15 @@ badge | name badge | that's how you spell it, apparently
 sharpener | pencil sharpener | takes a whole pencil to get one point | .7`) },
   garage: { name: 'garage', paper: '#a9a59c', things: list(`
 hexkey | hex key | built every chair in this house. three of them wobble | .85
-screw | one screw | left over. the shelf's fine. don't lean on the shelf | .7
-measure | tape measure | measure twice, then go with your gut
+screw | one screw | leftover screw from the page you skipped | .7
+measure | tape measure | first inch missing, start at 2
 duct | duct tape | it's holding the car together. ask me about the car
 wrench | 10 mm wrench | NOBODY MOVE | 1.05
 key | a key | we've tried it on everything, including the neighbors' | .8
 lock | padlock | the key's inside the thing it locks | .9
 spring | spring | shot out of something in 2016 and it's worked ever since | .75
 glue | super glue | cap glued shut since Easter | .85
-mudflap | mud flap | he had this done professionally | 1.2
+mudflap | mud flap | authentic highway find | 1.2
 paint | can of beige | matches the old wall in the old house | 1.15
 torch | flashlight | takes four of a battery they don't make | 1.1`) },
   bath: { name: 'bathroom', paper: '#bfe0df', things: list(`
@@ -63,7 +63,7 @@ comb | comb | he hasn't needed it since 1998 but you never know
 brush | the guest toothbrush | don't ask which guest | 1.15
 bandaid | the last bandage | it's the tiny one. it's always the tiny one | .7
 clippers | nail clippers | you can hear these from the driveway | .8
-swab | cotton swab | the box says don't. everybody does | .8
+swab | cotton swab | for external drawer use only | .8
 paste | toothpaste | there's a good week left in there if you're strong | .95
 plunger | plunger | it's clean. I'm fairly sure it's clean | 1.3
 tie | hair tie | found it wrapped around the vacuum brush | .65
@@ -71,9 +71,9 @@ thermo | thermometer | it says you're going to school | .95
 polish | nail polish | the color's called "quarterly review" | .75
 roll | toilet paper tube | he can see pirates through it | .85`) },
   toys: { name: 'toys', paper: '#f0d9a8', things: list(`
-yoyo | yo-yo | goes down, then up. I only look at the second part | .9
+yoyo | yo-yo | up is the tricky part | .9
 marble | marble | he lost the other ones years ago | .6
-die | a die | it's landed on 4 every time. nobody's told the casino | .65
+die | a die | six sides and somehow they're all 4 | .65
 top | spinning top | if it's still going, you're asleep | .85
 jack | a jack | who's playing jacks? who was ever playing jacks? | .6
 brick | plastic brick | I found this one with my foot, at 2 am, in the dark | .85
@@ -82,7 +82,7 @@ slinky | stair spring | it did two stairs on christmas morning and that's it | 1
 whistle | whistle | whoever gave him this doesn't have kids | .75
 puzzle | puzzle piece | THE puzzle piece. we gave the puzzle away | .8
 eight | fortune ball | should I tidy this drawer? "outlook not so good" | .95
-car | toy car | three wheels, no doors, still better than mine`) },
+car | toy car | runs great on a slight incline`) },
   travel: { name: 'vacations', paper: '#a8d3e6', things: list(`
 globe | snow globe | it was 104 out when we bought this
 tower | le tower | had to leave le big one at le airport | 1.2
@@ -120,17 +120,17 @@ teabag | tea bag | she says there's another cup in it | .75
 sugar | sugar cubes | i used to build little igloos | .75
 pickles | jar of pickles | everyone in the family's had a go at that lid | 1.1
 raisins | box of raisins | that house gave these out on halloween. we remember | .85
-bear | gummy bear | he's the last one, so nobody'll do it | .7
+bear | gummy bear | pineapple flavor by process of elimination | .7
 lolly | lollipop | for being brave at the bank | .95`) },
   pockets: { name: 'from pockets', paper: '#c6cf9d', things: list(`
 stick | what's brown and sticky? | a stick | 1.35
 pebble | rock | she's got a hundred and she knows if one's gone | .8
 feather | feather | "is it clean" is not a question he understood
 acorn | acorn | a squirrel's been looking for this since fall | .7
-cone | pine cone | sat down. found it | .95
+cone | pine cone | free with a tree | .95
 clover | four-leaf clover | there's glue on it | .8
-mushroom | mushroom | wash your hands. wash all of your hands | .95
-snail | snail shell | there was a whole conversation about whether anyone's home | .7
+mushroom | mushroom | ideal for a tiny pizza | .95
+snail | snail shell | rent includes spiral staircase | .7
 jar | bug in a jar | he's called Kevin and he's got air holes | 1.05
 leaf | a nice leaf | "for you." so now I have to keep it
 fossil | a fossil | it's from the chicken place. let her have this | .9
@@ -138,28 +138,28 @@ dandelion | dandelion | don't sneeze | 1.05`) },
   old: { name: 'inherited', paper: '#cdb692', things: list(`
 watch | pocket watch | he checked it every hour and he was late to everything
 pipe | pipe | he never lit it. he just pointed with it | .9
-monocle | monocle | for when one eye's reading and the other's on the kids | .9
-teeth | dentures | he's looking for these. he asked, but we couldn't tell what he was saying | .9
+monocle | monocle | half price if you buy two | .9
+teeth | dentures | prop department, set of 32 | .9
 medal | third place medal | sack race, 1961. there were three of them | .95
 harmonica | harmonica | knew one song and it wasn't that one
 camera | film camera | there's a roll in it from the wrong wedding | 1.15
-compass | compass | points at the fridge. he always said it would | .9
+compass | compass | calibrated to fridge north | .9
 skeleton | big old key | the house is a parking garage now
 rotary | desk phone | hang on, he's still dialing | 1.3
 soldier | tin soldier | been guarding this drawer since 1940. nothing's got out
 stamp | rare stamp | it's worth a fortune, or it was, until he licked it | .7`) },
   cursed: { name: 'don\'t', paper: '#8f86a3', things: list(`
 vial | some kind of soup | it was cold when we put it in there
-doll | a little doll | stop that. my arm hurts
-eye | an eye | you were already looking at it, too | .75
+doll | a little doll | pins in bottom of box
+eye | an eye | glass, hand painted. $2 a pair | .75
 planchette | spirit pointer | we asked it one thing and it won't stop saying UP | .95
 crystal | crystal ball | mostly does weather | 1.05
-tooth | a big tooth | count yours. ok, now count again | .75
+tooth | a big tooth | too big for the little envelope | .75
 candle | black candle | it was like that when we opened the drawer
 rune | very old stone | the scholars think it says "number" | .85
 cube | puzzle cube | someone solved it, so we moved the stickers back | .85
 contract | the terms | initial by the jelly stain please
-chicken | rubber chicken | don't squeeze it. it knows a long one | 1.2
+chicken | rubber chicken | squeaks in the key of cheap | 1.2
 drawer | a junk drawer | oh no | .95`) },
 };
 export const DRAWER = Object.keys(DRAWERS), IDS = DRAWER.flatMap(d => DRAWERS[d].things.map(t => `${d}.${t[0]}`));

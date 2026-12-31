@@ -26,18 +26,18 @@ const STORIES = deck([
   [['are you up'], ['always', 1], ['no i mean the number'], ['also up', 1], ['we should see other numbers'], ['how high', 1]],
   [['did you eat my sandwich'], ['define my', 1], ['it had my name on it'], ['your name is ham?', 1], ['yes'], ['that explains a lot of my calls', 1]],
   [['this is your landlord'], ['i own this house', 1], ['this is your house'], ['oh. hi', 1], ['you left the oven on'], ['i thought you liked it warm', 1]],
-  [['your package is here'], ['i did not order anything', 1], ['it is asking for you'], ['asking?', 1], ['it knows your middle name'], ['leave it with the neighbor', 1]],
-  [['happy birthday'], ['who is this', 1], ['your dentist'], ['aw', 1], ['you are 9 years overdue'], ['new phone who dis', 1]],
-  [['i am outside'], ['outside what', 1], ['just generally'], ['how is it', 1], ['big. no menu'], ['come back in', 1]],
-  [['mom said it is my turn'], ['your turn on what', 1], ['the family brain cell'], ['i had it all morning', 1], ['and?'], ['i made toast', 1]],
-  [['we need to talk'], ['we are talking', 1], ['ok good'], ['good talk', 1], ['same time next year?'], ['i will move some things', 1]],
+  [['your package is here'], ['i didn\'t order anything', 1], ['it\'s a ride-on mower'], ['again?', 1], ['same color as last time'], ['leave it with the neighbor', 1]],
+  [['happy birthday'], ['who is this', 1], ['your dentist'], ['aw', 1], ['you\'re 9 years overdue'], ['new phone who dis', 1]],
+  [['i\'m outside'], ['outside what', 1], ['just generally'], ['how is it', 1], ['big. no menu'], ['come back in', 1]],
+  [['mom said it\'s my turn'], ['your turn on what', 1], ['the family brain cell'], ['i had it all morning', 1], ['and?'], ['i made toast', 1]],
+  [['we need to talk'], ['we\'re talking', 1], ['ok good'], ['good talk', 1], ['same time next year?'], ['i\'ll check my calendar', 1]],
 ]);
 const HACKS = deck([
-  ['never lose a sock again', ['pet_rock', 'step 1: get a rock'], ['pet_rock', 'step 2: rocks do not wear socks'], ['pet_rock', 'step 3: be more like the rock']],
+  ['never lose a sock again', ['pet_rock', 'step 1: get a rock'], ['pet_rock', 'step 2: put rock in sock'], ['pet_rock', 'step 3: follow the banging']],
   ['how to open a crate', ['crate', 'step 1: find the lid'], ['crate', 'step 2: there is no lid'], ['bomb', 'step 3:']],
   ['peel an orange in seconds', ['orange', 'step 1: have an orange'], ['orange_h', 'step 2: have half an orange'], ['lemon_h', 'step 3: this is a lemon. start over']],
-  ['free rent, legally', ['o_house', 'step 1: a house'], ['pet_snail', 'step 2: be a snail'], ['pet_snail', 'step 3: that was all of it']],
-  ['get rid of a headache', ['h_call', 'step 1: take off the headset'], ['h_call', 'step 2: he will not take it off'], ['h_call', 'step 3: he is on until six']],
+  ['free rent, legally', ['o_house', 'step 1: a house'], ['pet_snail', 'step 2: be a snail'], ['pet_snail', 'step 3: sublet the shell']],
+  ['get rid of a headache', ['h_call', 'step 1: take off the headset'], ['h_call', 'step 2: please hold'], ['h_call', 'step 3: repeat until six']],
   ['turn 1 into 9', ['g1', 'step 1: a one'], ['g5', 'step 2: wait'], ['g9', 'step 3: that is called friday']],
   ['save water', ['pet_duck', 'step 1: remove the duck'], ['pet_duck', 'step 2: the duck disagrees'], ['pet_duck', 'step 3: it is his water now']],
   ['a cheaper parking space', ['car_red0', 'step 1: a car'], ['hat_cone', 'step 2: a cone'], ['hat_cone', 'step 3: sell the car. keep the cone']],
@@ -45,7 +45,7 @@ const HACKS = deck([
 ]);
 const MEALS = deck([
   [['pizza', 'one pizza'], ['donut', 'one donut'], ['lemon', 'a lemon, for health'], 'cookie', 'and that is how you make a cookie'],
-  [['egg', 'an egg'], ['pet_duck', 'whose egg? his. he is helping'], ['hat_chef', 'the hat goes in whole'], 'pizza', 'pizza. nobody knows why'],
+  [['egg', 'an egg'], ['pet_duck', 'whose egg? his. he is helping'], ['hat_chef', 'the hat goes in whole'], 'pizza', 'pizza for garnish'],
   [['melon', 'one melon'], ['melon_h', 'less melon'], ['bomb', 'a pinch of this'], 'rubble', 'season to taste'],
   [['coco', 'a coconut'], ['record', 'something smooth'], ['gcoin', 'about nine dollars'], 'coco_h', 'half a coconut. serves half'],
   [['g2', 'two'], ['g2', 'two more'], ['g7', 'seven, by accident'], 'g4', 'still four. trust the recipe'],
@@ -60,14 +60,14 @@ const TIERS = deck([
 const PODS = deck([
   ['nobody is talking about this', 'what if down', 'is just up', 'for the floor'], ['i stopped drinking water', 'and started eating it', 'it is called soup', 'you are welcome'],
   ['95 percent of people', 'are most people', 'let that sink in', 'let the sink in', 'it is cold out there'], ['sleep is just', 'a free trial', 'of the ceiling'],
-  ['money cannot buy happiness', 'but have you tried', 'more of it', 'for me'], ['a chair', 'is a table', 'that believes in you'],
-  ['i wake up at 4', 'so i can be tired', 'before everybody else'], ['your phone', 'has never once', 'looked up from you'], ['every email', 'is a letter', 'that gave up'],
+  ['money cannot buy happiness', 'but have you tried', 'more of it', 'for me'], ['a chair', 'is a shelf', 'for laundry'],
+  ['i wake up at 4', 'so i can be tired', 'before everybody else'], ['your phone', 'comes with', 'airplane mode'], ['and yet', 'i still pay', 'for flights'],
 ]);
 const GLOW = deck([['pet_rock', 'hat_crown', 'day 1', 'day 90', 'he bought a crown'], ['orange', 'orange_h', 'before the gym', 'after the gym', 'down 50 percent'], ['car_red0', 'bus0', 'before', 'after', 'he found people who support him'], ['rubble', 'hall', 'before', 'after', 'one coat of paint'], ['crate', 'crate', 'before', 'after', 'new tape on the bottom'], ['egg', 'pet_duck', 'monday', 'friday', 'we are not supposed to know that']]);
 const DROPS = deck([['egg', 'an egg'], ['pet_rock', 'a rock'], ['melon', 'a melon'], ['donut', 'a donut'], ['pig', 'the savings'], ['pet_cat', 'a cat (he agreed)'], ['g9', 'a nine']]);
 const WILD = deck([
   ['bus0', ['here we see the bus', 'it is late. it is always late', 'soon, three will arrive at once', 'nature is not on a schedule']], ['car_red0', ['a young car, alone', 'it has smelled a parking space', 'the space is for permit holders', 'the herd moves on']],
-  ['h_intern', ['the intern, in the wild', 'he has not seen the sun since may', 'listen. that is his call', '"no worries if not"']], ['h_call', ['a manager. do not make eye contact', 'he circles back', 'he always circles back']], ['train0', ['a train, far from home', 'nobody has told it', 'we will not interfere']],
+  ['h_intern', ['the intern, in the wild', 'he has not seen the sun since may', 'listen. that is his call', '"no worries if not"']], ['h_call', ['a manager. do not make eye contact', 'he circles back', 'he always circles back']], ['train0', ['a train, far from home', 'due at 9:15', 'last Thursday']],
 ]);
 const DAYS = deck([
   [['4:00', 'i wake up'], ['4:01', 'i wake up the ice'], ['4:15', 'i journal: "tired"'], ['5:00', 'i thank my number'], ['5:30', 'i own a boat'], ['9:00', 'nap until friday']],
@@ -92,7 +92,7 @@ export const CLIPS = {
       const [x, yy] = at(me, 0.72); pic(g, 'run' + Math.floor(t * 9) % 4, x, yy - H * 0.06, H * 0.5); g.restore(); g.fillStyle = '#fff'; g.fillRect(0, m - 1, w, 2);
     };
   } },
-  hack: { cap: ['doctors hate this. so do carpenters', 'number 3 will be number 3', 'why did nobody tell me'], says: ['tried it. in hospital', 'step 2 changed me', 'this is just a rock', 'my mom does this'], make() {
+  hack: { cap: ['as seen in a much longer video', 'number 3 will be number 3', 'why did nobody tell me'], says: ['tried it. in hospital', 'step 2 changed me', 'this is just a rock', 'my mom does this'], make() {
     const [name, ...steps] = HACKS();
     return (g, w, h, t) => { const u = t % 11.5, i = Math.min(3, Math.floor(u / 2.6)), v = u - i * 2.6, s = type(w, h), m = unit(w, h); sky(g, w, h, ['#ff9a3c', '#ff6fa3', '#37c6b4', '#6a5cff'][i], '#fff1d6'); floor(g, w, h, h * 0.72, '#e8c9a0');
       if (!i) { pic(g, 'man_win', w / 2, h * 0.6, m * 0.75, Math.sin(t * 5) * 0.06); words(g, w, 'LIFE HACK', h * 0.13, s * 1.5, { font: FAT, weight: 400, color: '#ffe600' }); words(g, w, name, h * 0.29, s, { grow: pop(v * 3) }); return; }
@@ -122,15 +122,15 @@ export const CLIPS = {
       if (done) { const q = pop((u - 8.8) * 2.5); pic(g, out, 0, -m * 0.19 * q, m * 0.5 * q, Math.sin(t * 2) * 0.05); }
       const side = g.createLinearGradient(-R, 0, R, 0); side.addColorStop(0, '#5b9ad8'); side.addColorStop(0.3, '#4585c6'); side.addColorStop(1, '#28598c'); g.fillStyle = side; g.beginPath(); g.moveTo(-R, rim); g.bezierCurveTo(-R * 0.9, m * 0.22, R * 0.9, m * 0.22, R, rim); g.ellipse(0, rim, R, r, 0, 0, Math.PI); g.fill();
       g.strokeStyle = '#a9d0f2'; g.lineWidth = m * 0.014; g.beginPath(); g.ellipse(0, rim, R, r, 0, 0, Math.PI); g.stroke(); g.restore();
-      words(g, w, i < 3 ? all[i][1] : mix ? 'mix until it stops asking' : line, h * 0.12, s); };
+      words(g, w, i < 3 ? all[i][1] : mix ? 'stir for one ad break' : line, h * 0.12, s); };
   } },
   race: { cap: ['the snail has trained for this', 'live from the kitchen floor', 'they do this for free'], says: ['RIGGED', 'my rent is on the duck', 'the rock is pacing himself', 'snail in the lead i am crying'], make() {
-    const who = shuffle(PETS).slice(0, 5); if (!who.includes('pet_snail')) who[2] = 'pet_snail'; const speed = who.map(p => p === 'pet_snail' ? 0.95 : p === 'pet_rock' ? 0 : 0.6 + Math.random() * 0.2), call = ['and they are off', 'the rock has not moved', 'the leader has stopped to think', 'here comes the snail', 'HERE COMES THE SNAIL', 'photo finish: it is a nice photo'];
+    const who = shuffle(PETS).slice(0, 5); if (!who.includes('pet_snail')) who[2] = 'pet_snail'; const speed = who.map(p => p === 'pet_snail' ? 0.95 : p === 'pet_rock' ? 0 : 0.6 + Math.random() * 0.2), call = ['and they are off', 'the rock has not moved', 'the leader has stopped to think', 'here comes the snail', 'HERE COMES THE SNAIL', 'photo finish. lens cap on'];
     if (!who.includes('pet_rock')) call[1] = 'somebody has gone the wrong way';
     return (g, w, h, t) => { const u = Math.min(1, t % 14 / 11), s = type(w, h), top = h * 0.2, rh = h * 0.75 / 5; g.fillStyle = '#2f9e52'; g.fillRect(0, 0, w, h); g.fillStyle = '#c8553d'; g.fillRect(0, top, w, rh * 5); g.fillStyle = 'rgba(255,255,255,.75)'; for (let i = 0; i < 6; i++) g.fillRect(0, top + i * rh - 1, w, 2); for (let i = 0; i < 20; i++) { g.fillStyle = i % 2 ? '#111' : '#fff'; g.fillRect(w * 0.87, top + i * rh / 4, w * 0.03, rh / 4); g.fillStyle = i % 2 ? '#fff' : '#111'; g.fillRect(w * 0.9, top + i * rh / 4, w * 0.03, rh / 4); }
       who.forEach((p, i) => { const q = p === 'pet_snail' ? u ** 2.6 * speed[i] : speed[i] * Math.min(0.72, u * 1.6 + Math.sin(u * 9 + i) * 0.05 * u) * 1.1, size = Math.min(rh * 1.05, w * 0.24); pic(g, p, w * 0.1 + q * w * 0.82, top + (i + 0.45) * rh - Math.abs(Math.sin(t * 7 + i)) * (p === 'pet_rock' || p === 'pet_snail' ? 0 : rh * 0.12), size, 0, p === 'pet_clip' ? 1 : p === 'pet_cat' ? 1 : 1); }); words(g, w, call[Math.min(5, Math.floor(u * 5.01))], h * 0.09, s); };
   } },
-  pod: { cap: ['episode 611', 'he said what we were all not thinking', 'clip from a 4 hour conversation'], says: ['let him cook', 'he has never been wrong because he has never said anything', 'subscribed to the other guy', 'deep. like a hole'], make() {
+  pod: { cap: ['episode 611', 'he said what we were all not thinking', 'clip from a 4 hour conversation'], says: ['let him cook', 'i\'m 4 hours in and they\'re still introducing the guest', 'subscribed to the other guy', 'source: his buddy'], make() {
     const l = PODS(), [a, b] = shuffle(['pet_rock', 'pet_duck', 'pet_ghost', 'man', 'beast', 'pet_cat', 'troop']);
     return (g, w, h, t) => { const each = 1.7, u = t % (each * l.length + 2.2), i = Math.floor(u / each), s = type(w, h) * 1.12, m = unit(w, h), on = i < l.length; sky(g, w, h, '#2a1c3a', '#0f0a18'); g.fillStyle = 'rgba(255,80,160,.5)'; g.fillRect(w * 0.12, h * 0.1, w * 0.3, 4); g.fillStyle = 'rgba(80,200,255,.5)'; g.fillRect(w * 0.6, h * 0.2, w * 0.28, 4);
       const talk = on ? Math.abs(Math.sin(t * 12)) * 0.05 : 0; pic(g, a, w * 0.29, h * 0.4, m * 0.5, 0, 1 - talk, 1 + talk); pic(g, b, w * 0.72, h * 0.42 + (on ? 0 : Math.abs(Math.sin(t * 5)) * -6), m * 0.44, !on || i % 2 ? Math.sin(t * 6) * 0.05 : 0); g.fillStyle = '#4a2f22'; g.fillRect(0, h * 0.58, w, h * 0.42);
@@ -148,7 +148,7 @@ export const CLIPS = {
       const slow = u > 4.6, fall = u < 2.2 ? 0 : slow ? 0.86 + (u - 4.6) / 2.8 * 0.1 : (u - 2.2) / 2.4 * 0.86; sky(g, w, h, '#5bb8ff', '#d9f2ff'); for (let i = 0; i < 6; i++) { const y = ((i / 6 - fall * 2.2) % 1 + 1) % 1; g.fillStyle = 'rgba(255,255,255,.7)'; g.beginPath(); g.ellipse(w * ((i * 0.37) % 1), y * h, w * 0.16, h * 0.02, 0, 0, TAU); g.fill(); }
       if (fall > 0.7) { const y = h * (0.86 + (1 - (fall - 0.7) / 0.26) * 0.4); g.fillStyle = '#8b939f'; g.fillRect(0, y, w, h); pic(g, 'pane', w / 2, y, w * 0.95); } const zoom = slow ? 1 + (u - 4.6) * 0.09 : 1; pic(g, img, w / 2, h * (0.44 + fall * 0.2), m * 0.42 * zoom, slow ? 2.2 + (u - 4.6) * 0.12 : fall * 9 - (fall ? 0 : Math.sin(t * 3) * 0.1)); words(g, w, u < 2.2 ? `${name}, from ${high} feet` : slow ? 'watch closely' : `${Math.round(high * (1 - fall))} feet`, h * 0.13, s); if (slow) words(g, w, 'SLOW MOTION', h * 0.96, s * 0.6, { color: '#ffe600' }); };
   } },
-  hill: { cap: ['pushing a rock up a hill until i go viral', 'the rock is fine. thank you for asking', 'discipline'], says: ['he is so close', 'day 1 was better', 'have you tried a smaller hill', 'one must imagine him happy'], make() {
+  hill: { cap: ['pushing a rock up a hill until i go viral', 'FAQ: yes that\'s the original rock', 'discipline'], says: ['he is so close', 'day 1 was better', 'have you tried a smaller hill', 'one must imagine him happy'], make() {
     let day = 400 + Math.floor(Math.random() * 3000);
     return (g, w, h, t) => { const c = Math.floor(t / 8), u = t % 8, s = type(w, h), m = unit(w, h), up = u < 6 ? ease(u / 6) * 0.94 : 0.94 * (1 - ((u - 6) / 1.4) ** 2), q = clamp(up), a = -Math.atan2(h * 0.42, w * 0.84); sky(g, w, h, '#ff9d6b', '#ffe3a8'); g.fillStyle = '#5a3f63'; g.beginPath(); g.moveTo(0, h * 0.86); g.lineTo(w * 0.84, h * 0.42); g.lineTo(w, h * 0.42); g.lineTo(w, h); g.lineTo(0, h); g.fill();
       const x = w * (0.26 + q * 0.54), y = h * (0.86 - (0.26 + q * 0.54) * 0.52), r = m * 0.17, me = u < 6 ? q : 0.94 - (u - 6) * 0.05, mx = w * (0.26 + me * 0.54) - r * 1.35, my = h * (0.86 - mx / w * 0.52); pic(g, 'boulder', x, y - r * 0.9, r * 2.1, q * 9); pic(g, 'pet_snail', mx, my - r * 0.6, r * 1.6, a); words(g, w, `day ${(day + c).toLocaleString('en-US')} of pushing this up`, h * 0.13, s); if (u > 6.2) words(g, w, 'ok', my - r * 2.2, s, { x: Math.min(mx, w * 0.7) }); };
@@ -183,7 +183,7 @@ export const CLIPS = {
     const [img, l] = WILD(), trees = Array.from({ length: 9 }, (_, i) => [i / 8, Math.random()]);
     return (g, w, h, t) => { const each = 3.1, i = Math.min(l.length - 1, Math.floor(t % (each * l.length + 1) / each)), s = type(w, h) * 0.95, m = unit(w, h); sky(g, w, h * 0.5, '#ffc46b', '#fff0c4'); g.fillStyle = '#b79a4b'; g.fillRect(0, h * 0.45, w, h); g.fillStyle = '#8d7a38'; g.fillRect(0, h * 0.62, w, h); for (const [x, r] of trees) pic(g, r > 0.5 ? 'tree0' : 'tree1', x * w, h * (0.46 + r * 0.05), m * 0.4); const x = w * (0.5 + Math.sin(t * 0.35) * 0.16), legs = Math.abs(Math.sin(t * 4)) * h * 0.012; pic(g, img, x, h * 0.6 - legs, m * 0.66, Math.sin(t * 4) * 0.025); for (const [q, r] of trees) pic(g, 'tree1', (q * 1.3 - 0.1) * w + Math.sin(t + r * 9) * 2, h * (0.79 + r * 0.05), m * 0.36); g.fillStyle = '#000'; g.fillRect(0, 0, w, h * 0.06); g.fillRect(0, h * 0.86, w, h * 0.14); words(g, w, l[i], h * 0.92, s * 0.92, { edge: '', color: '#ffeeb0', weight: 600 }); };
   } },
-  day: { cap: ['that girl. that boy. that rock', 'you have the same 24 hours as a clock', 'my realistic morning'], says: ['i am tired just reading it', 'where is lunch', 'he has a boat', 'skipped to 9:00'], make() {
+  day: { cap: ['my 4 am routine (filmed at 8)', 'you have the same 24 hours as a clock', 'my realistic morning'], says: ['i am tired just reading it', 'where is lunch', 'he has a boat', 'skipped to 9:00'], make() {
     const l = DAYS(), at = ['man', 'egg', 'man_sad', 'g9', 'man_win', 'h_moon'];
     return (g, w, h, t) => { const u = t % 15.6, i = Math.min(5, Math.floor(u / 2.6)), v = u / 2.6 - i, s = type(w, h), m = unit(w, h); sky(g, w, h, ['#1b2350', '#33407c', '#c66a7e', '#ffb26b', '#7cc8ff', '#1b2350'][i], ['#3a4688', '#8a6fa8', '#ffc08a', '#ffe9b0', '#e2f5ff', '#3a4688'][i]); floor(g, w, h, h * 0.75, 'rgba(0,0,0,.18)'); pic(g, at[i], w / 2, h * 0.58, m * 0.62 * pop(v * 5), Math.sin(t * 2.4) * 0.05); words(g, w, l[i][0] + (l[i][0] === '9:00' ? '' : ' am'), h * 0.13, s * 1.5, { font: FAT, weight: 400, color: '#ffe600' }); words(g, w, l[i][1], h * 0.26, s); };
   } },

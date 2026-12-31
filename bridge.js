@@ -70,7 +70,7 @@ export function makeBridge(api) {
     else if (what === 'more') { api.sound.coin(); navigator.vibrate?.(15); words.push({ t: 0, text: o.op + short(Math.trunc(o.v)), c: '#7dffb0' }); }
     else if (what === 'less') { api.sound.thud(); api.say('99% pick that one'); words.push({ t: 0, text: '−' + short(Math.abs(Math.trunc(o.v))), c: '#ff7a6b' }); }
     else if (what === 'lost') { if (shake < 0.4) api.sound.click(0.4); shake = Math.max(shake, 0.5); api.streak = 0; }
-    else if (what === 'spare') { api.sound.fanfare(); api.say('the reserves are here. they had plans'); words.push({ t: 0, text: '+12', c: '#7dffb0' }); }
+    else if (what === 'spare') { api.sound.fanfare(); api.say('here come the last 12'); words.push({ t: 0, text: '+12', c: '#7dffb0' }); }
     else if (what === 'wave') { api.record('bridge', o.w); api.win(P() * 70, W / 2, H * 0.4, true); api.say(`wave ${o.w}. ${short(m.n)} troops`, 1800); }
     else if (what === 'end') { over = 2; api.sound.boom(); api.say(`wave ${m.wave}. you were so close`, 3000); }
   }

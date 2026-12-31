@@ -11,11 +11,11 @@ import { want, put, glow, pic } from './art.js';
 const TAU = Math.PI * 2, rnd = Math.random, G = 17, STEP = 1 / 240, WR = 0.46, HR = 0.62, BASE = 1.75, CELL = 0.25;
 // What each skin drives: [what it is, what it says when it gets there]
 export const RIDES = {
-  '': ['a shopping cart', 'one wheel had other plans and you beat it'], fish: ['a bathtub', "it floats better than it rolls, and it doesn't float"], study: ['an armchair', 'you never even stood up'], bit: ['an arcade machine', 'somebody still has a quarter on it'],
+  '': ['a shopping cart', 'made it clear across the parking lot'], fish: ['a bathtub', "fastest tub in the county"], study: ['an armchair', 'you never even stood up'], bit: ['an arcade machine', 'somebody still has a quarter on it'],
   biz: ['an office chair', 'facilities would like it back'], synth: ['a hot tub', "it's still bubbling"], drift: ['a tricycle with a spoiler', "that's a personal best for a six year old"], rave: ['a speaker', 'the drop was mostly downhill'], art: ['a pedestal', "please don't touch the art. it's going forty"],
 };
 // What the form says, for each thing that can happen to you.
-export const CLAIM = { arm0: 'one arm, left', arm1: 'one arm, right', leg0: 'one leg, left', leg1: 'the other leg', rake: 'rake, to face', weight: 'piano, from above', ball: 'wrecking ball, didn\'t look', saw: 'saw. it was on', pit: 'fell in a hole. there was a sign', ground: 'the ground', bump: 'also the ground', helmet: 'helmet, one', quit: 'gave up' };
+export const CLAIM = { arm0: 'one arm, left', arm1: 'one arm, right', leg0: 'one leg, left', leg1: 'the other leg', rake: 'rake, to face', weight: 'piano, from above', ball: 'wrecking ball, other party', saw: 'saw, running', pit: 'pothole (entire vehicle)', ground: 'the ground', bump: 'repeat impact', helmet: 'helmet, one', quit: 'gave up' };
 const LIMBS = ['arm0', 'arm1', 'leg0', 'leg1'];
 
 // The ground is a list of heights. Nothing is put on a slope, and every hole can be jumped by somebody in a hurry.
@@ -114,7 +114,7 @@ export function makeWheels(api) {
     else if (what === 'spring') { api.sound.twang(); }
     else if (what === 'weight') api.sound.woosh();
     else if (what === 'thump') { api.sound.boom(); shake = 0.8; }
-    else if (what === 'done') { api.record('wheels', level); api.win(pay() * (150 + 12 * Math.min(20, level)) * (o.whole ? 1.5 : 1), x, y - 40, true); api.sound.fanfare(); spray(o.x, o.y, 24, '#ffd23f'); api.say(o.whole ? RIDES[look.theme]?.[1] || RIDES[''][1] : 'you made it. most of you', 3200); }
+    else if (what === 'done') { api.record('wheels', level); api.win(pay() * (150 + 12 * Math.min(20, level)) * (o.whole ? 1.5 : 1), x, y - 40, true); api.sound.fanfare(); spray(o.x, o.y, 24, '#ffd23f'); api.say(o.whole ? RIDES[look.theme]?.[1] || RIDES[''][1] : 'finished under warranty', 3200); }
   }
   const fresh = () => { m = makeRun(level, tell, rnd, { helmet: own('wh_hat'), grip: own('wh_grip') }); paid = []; total = 0; bits = []; cam = { x: m.seat.x + 1.5, y: m.seat.y }; stop = 0; };
   const leave = () => { if (m.done) level++; fresh(); };
