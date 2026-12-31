@@ -384,20 +384,21 @@ const CHOP = {
   biz: { glow: '#000080', edge: '#000080', core: '#ffffff', c: '#f7f5ee', stain: paper, drop(g, r, t) { g.rotate(t * 7); g.scale(1, Math.abs(Math.cos(t * 9)) + 0.15); g.fillRect(-r * 1.4, -r, r * 2.8, r * 2); } },     // it has all been shredded
   synth: { glow: '#ff3fc8', edge: 'rgba(255,63,200,.8)', core: '#ffffff' },
   drift: { glow: '#ff7a1a', edge: 'rgba(255,122,26,.85)', core: '#fff3c0', c: '#ffb52e', stain(g, x, y, r) { g.fillStyle = '#08080a'; g.beginPath(); g.ellipse(x, y, r * 0.95, r * 0.6, 0.3, 0, TAU); g.fill(); }, drop(g, r, t, l) { g.fillRect(-l / 40, -r * 0.3, l / 20, r * 0.6); } },     // sparks, and an oil patch
+  mini: { glow: '#ffcb55', edge: 'rgba(255,203,85,.85)', core: '#fff8e6', drop(g, r, t) { g.rotate(t * 8 + r); g.fillRect(-r * 1.3, -r * 0.35, r * 2.6, r * 0.7); g.fillRect(-r * 0.3, -r, r * 0.6, r * 1.2); } },     // clippings
   rave: { glow: '#7dff3a', edge: 'rgba(125,255,58,.85)', core: '#ffffff' },
   art: { glow: '#ffc04a', edge: 'rgba(216,160,50,.9)', core: '#fff8e6', c: '#d9a53a' },     // gold leaf
 };
 export function slice(g, w, h, { things, halves, juice, stains, trail, crosses, lost, cut, boom, lives = 3, two }) {
-  const on = look.theme, pre = on ? `sl_${on}_` : '', nice = want(on ? 'slice_' + on : 'slice'), wall = nice && pics[on ? pre + 'wall' : 'sl_wall'], bits = CHOP[on] || CHOP.plain;
+  const on = look.theme, pre = on ? `sl_${on}_` : '', nice = want(on ? 'slice_' + on : 'slice'), wall = nice && pic_(on ? pre + 'wall' : 'sl_wall'), bits = CHOP[on] || CHOP.plain;
   g.save(); if (boom > 0) g.translate((Math.random() - 0.5) * 16 * boom, (Math.random() - 0.5) * 16 * boom);
   if (wall) { const k = Math.max((w + 16) / wall.width, (h + 16) / wall.height); g.drawImage(wall, (w - wall.width * k) / 2, (h - wall.height * k) * 0.4, wall.width * k, wall.height * k); } else { g.fillStyle = '#4a2a14'; g.fillRect(-8, -8, w + 16, h + 16); }
   for (const o of stains) { g.globalAlpha = 0.5 * (1 - o.t) ** 0.7; g.fillStyle = bits.c || o.c; (bits.stain || splat)(g, o.x, o.y + o.t * 14, o.r, o.seed); } g.globalAlpha = 1;
-  const pic = (name, o, a, s = 2.2) => { g.save(); g.translate(o.x + o.r * 0.12, o.y + o.r * 0.22); g.globalAlpha = 0.28; g.fillStyle = '#000'; g.beginPath(); g.arc(0, 0, o.r * 0.95, 0, TAU); if (!/_[ht]$/.test(name)) g.fill(); g.globalAlpha = 1; g.translate(-o.r * 0.12, -o.r * 0.22); g.rotate(a); if (nice) put(g, pre + name, 0, 0, o.r * s); else { g.fillStyle = o.f?.juice || '#222'; g.beginPath(); g.arc(0, 0, o.r, 0, name.endsWith('_h') ? Math.PI : TAU); g.fill(); } g.restore(); };
-  for (const o of halves) if (on === 'fish') pic(o.f.k + (o.tail ? '_t' : '_h'), o, o.a, 2.7); else pic(o.f.k + '_h', o, o.a);
+  const show = (name, o, a, s = 2.2) => { g.save(); g.translate(o.x + o.r * 0.12, o.y + o.r * 0.22); g.globalAlpha = 0.28; g.fillStyle = '#000'; g.beginPath(); g.arc(0, 0, o.r * 0.95, 0, TAU); if (!/_[ht]$/.test(name)) g.fill(); g.globalAlpha = 1; g.translate(-o.r * 0.12, -o.r * 0.22); g.rotate(a); if (nice) put(g, pre + name, 0, 0, o.r * s); else { g.fillStyle = o.f?.juice || '#222'; g.beginPath(); g.arc(0, 0, o.r, 0, name.endsWith('_h') ? Math.PI : TAU); g.fill(); } g.restore(); };
+  for (const o of halves) if (on === 'fish') show(o.f.k + (o.tail ? '_t' : '_h'), o, o.a, 2.7); else show(o.f.k + '_h', o, o.a);
   for (const o of things) {
     if (o.in > 0) continue;
-    if (o.f) { pic(o.f.k, o, o.a); hat(g, o.x, o.y, o.r, o.a, 0.85); continue; }
-    glow(g, o.x, o.y, o.r * (1.7 + Math.sin(performance.now() / 70) * 0.15), '255,60,40', 0.55); pic('bomb', o, o.a * 0.25);
+    if (o.f) { show(o.f.k, o, o.a); hat(g, o.x, o.y, o.r, o.a, 0.85); continue; }
+    glow(g, o.x, o.y, o.r * (1.7 + Math.sin(performance.now() / 70) * 0.15), '255,60,40', 0.55); show('bomb', o, o.a * 0.25);
     const a = o.a * 0.25, fx = o.x + (Math.cos(a) * 0.86 + Math.sin(a) * 0.84) * o.r, fy = o.y + (Math.sin(a) * 0.86 - Math.cos(a) * 0.84) * o.r;      // the end of the fuse
     g.save(); g.globalCompositeOperation = 'lighter'; glow(g, fx, fy, o.r * 0.55, '255,190,60', 1); for (let i = 0; i < 7; i++) { const d = Math.random() * TAU, l = o.r * (0.15 + Math.random() * 0.4); g.strokeStyle = '#ffe9a0'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(fx, fy); g.lineTo(fx + Math.cos(d) * l, fy + Math.sin(d) * l); g.stroke(); } g.restore();
   }

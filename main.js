@@ -22,7 +22,7 @@ import { makeRunner } from './runner.js';
 import { ICONS } from './home.js';
 import { paintApp } from './apps.js';
 import { TREE, PARTS, SHOPS, PEOPLE } from './trees.js';
-import { want, put as put3 } from './art.js';
+import { coat, coated, COATS, want, put as put3 } from './art.js';
 import { you, face as front, drawYou, recall, forget, open as openPicture, crop, keep, ready as meet } from './you.js';
 import { WEAR, DIPS, hatTag, setHat, SLOTS, ODD, RARE, BADGE, BUNDLES, worn, hatsOn, lenses, touch, drawTouch, sample } from './wear.js';
 import { clanTime, KIND } from './clan.js';
@@ -291,6 +291,15 @@ function go(mode) {
   for (const b of apps) b.setAttribute('aria-current', b.dataset.mode === mode);
   games[mode].enter();
   events.moved(mode);
+}
+
+// ---- the painting club: with that skin on, every game starts out as bare plastic, and playing it is what paints it ----
+let wet = '';
+function brushUp(dt) {
+  coat.of = s.paint; coat.now = s.mode; if (worn.skin !== 'mini' || !look.n) return;
+  const was = coated(); s.paint[s.mode] = Math.min(COATS, (s.paint[s.mode] || 0) + dt); if (sideOn() && louds.includes('side')) s.paint.side = Math.min(COATS, (s.paint.side || 0) + dt);
+  if (was < 1 && coated() === 1) { sound.fanfare(); say(`${s.mode}'s all painted. leave the backs, they won't show`, 5000); }
+  const now = (coated() * 100).toFixed(0) + '%'; if (now !== wet) $('pad').style.setProperty('--wet', wet = now);
 }
 
 // ---- the statement: tap the number, or its icon ----
@@ -980,7 +989,7 @@ function refresh() {
       if (id === 'music') { const on = playing(); b.hidden = !mixtape().length; b.firstChild.className = `disc d-${on?.kind || 'none'}`; b.classList.toggle('on', !!on); put(b.lastChild, on ? `music\n${on.name}` : 'music off'); continue; }
       const tool = TOOLS.includes(id), have = id === 'tap' || id === 'hand' || id === 'prestige' || id === 'shelf' || C.owned(s, id) > 0, name = have ? AI.nameOf(s, id, id === 'side' ? 'screen' : id === 'ai' ? 'uppity' : id === 'shelf' ? 'trophies' : id) : id === 'side' ? 'screen' : id;
       b.style.order = sort ? name.toLowerCase().charCodeAt(1) : '';
-      const can = !have && C.canBuy(s, id), loud = have && (tool && id !== 'side' ? step() > 1 : louds.includes(id)), art = (loud ? 'x' : 'o') + worn.skin;
+      const can = !have && C.canBuy(s, id), loud = have && (tool && id !== 'side' ? step() > 1 : louds.includes(id)), art = (loud ? 'x' : 'o') + worn.skin + (worn.skin === 'mini' ? Math.round(coated(id) * 8) : '');
       b.hidden = id === 'shelf' ? !Shelf.won(s).length : id === 'prestige' ? !s.again && C.depth(s) < 2 : !have && C.opensAt(C.item(id)) > s.total;
       b.classList.toggle('locked', !have); b.classList.toggle('can', can); b.classList.toggle('mine', have);
       if (have && !b.hidden && b.dataset.done !== art && paintApp(b.querySelector('canvas'), id, worn.skin, +b.dataset.n, !loud)) b.dataset.done = art;
@@ -1198,7 +1207,7 @@ function beat(now) {
   document.body.classList.toggle('doctor', doctor);
   if (doctor) his = true;
   if (bit) { if (!open) { feed.tick(dt); if (doctor && (feedBot += dt) > 0.8) { feedBot = 0; feed.bot(); } feed.draw(dt); } }
-  else { if (doctor) game.bot(dt, performance.now()); if (!open) { game.tick(dt, performance.now()); events.tick(dt, w, h); } }
+  else { if (doctor) game.bot(dt, performance.now()); if (!open) { game.tick(dt, performance.now()); events.tick(dt, w, h); brushUp(dt); } }
 
   const gap = s.total - shown;
   shown = gap < 2 || calm ? s.total : shown + gap * Math.min(1, dt * (now < welcome ? 1.6 : 14));      // slower when it is worth watching
@@ -1224,9 +1233,9 @@ function beat(now) {
   streak.hidden = shut || bit || (s.mode === 'tap' && !s.made);
   if (!streak.hidden) put(streak, `${api.streak > 2 && s.mode !== 'pills' ? `${api.streak} in a row, ×${api.mult().toFixed(1)} · next zero at ${goalText(game.goal || s.mode)}` : `${goalText(game.goal || s.mode).startsWith('level') ? 'clear' : 'reach'} ${goalText(game.goal || s.mode)}, get a zero`}`);
 
-  if (sideOn() && sw) { if (!open) runner.tick(calm ? dt / 2 : dt); const skin = look.skin; setLook(louds.includes('side') ? 'side' : ''); runner.draw(rg, sw, sh); if (!tiny.hidden) drawScreens(tg, tiny.clientWidth, tiny.clientHeight, C.owned(s, 'screens'), open || calm ? 0 : dt, C.tiny(s.total)); setLook(skin); }
+  if (sideOn() && sw) { if (!open) runner.tick(calm ? dt / 2 : dt); const skin = look.skin; setLook(louds.includes('side') ? 'side' : ''); coat.now = 'side'; runner.draw(rg, sw, sh); coat.now = s.mode; if (!tiny.hidden) drawScreens(tg, tiny.clientWidth, tiny.clientHeight, C.owned(s, 'screens'), open || calm ? 0 : dt, C.tiny(s.total)); setLook(skin); }
   smallPrint(dt, open || doctor);
-  g.clearRect(0, 0, w, h);
+  g.clearRect(0, 0, w, h); coat.of = s.paint; coat.now = s.mode;
   if (!bit) game.draw(g, w, h, performance.now());
   if (!open && !bit) autoFingers(dt);
   if (worn.pet === 'clip' && !open && !bit && !events.kind && now > messageUntil && (tipIn -= dt) <= 0) { tipIn = 25 + Math.random() * 20; say(tip(s.mode), 4500); }

@@ -15,6 +15,7 @@ const PIVOT = [[29, 130], [63, 130]], REST = 0.5, UP = -0.52, SWING = 17, HOLE =
 // name: what it says on the machine. lanes: three letters along the top. drop: four targets to knock down. side: which wall they are on (1 is right).
 // bumps: where the round ones are. say: [all the targets are down, extra balls, one is lost, that was the last one]
 export const TABLES = {
+  mini: { name: 'WET PAINT', lanes: 'DIP', drop: 'COAT', side: -1, bumps: [[32, 49], [59, 56], [41, 76]], say: ["first COAT's on. aim for the hole", 'mind the wet ones', 'check the carpet', 'we can still use that bit for gravel'] },
   '': { name: 'NUMBER GO UP: THE MACHINE', lanes: 'SUM', drop: 'MORE', side: 1, bumps: [[33, 54], [59, 54], [46, 72]], say: ["that's MORE. the hole's open", 'more balls. good luck watching all of them', 'right down the middle', "game over. check coin return for change"] },
   fish: { name: 'BASS EFFECT', lanes: 'COD', drop: 'BAIT', side: -1, bumps: [[40, 50], [62, 58], [45, 74], [66, 78]], say: ["they've taken the BAIT. the hole's open", 'they come in schools', 'it got away', 'it was this big'] },
   study: { name: 'OVERDUE', lanes: 'NAP', drop: 'QUIZ', side: 1, bumps: [[29, 58], [50, 50], [57, 72]], say: ["that's the QUIZ done. the hole's open", 'group project. one of these does all the work', 'it went under the bed', 'ok, bed'] },
@@ -129,6 +130,11 @@ export function makePinball(api) {
     else if (what === 'end') { api.s.ball.out = true; over = 3; api.streak = 0; api.sound.boom(); api.say(m.T.say[3], 3000); }
   }
   const NEWS = {
+    dip(q) { api.sound.twang(); if (!m.rack.down && m.rack.dry <= 0) show(q.side < 0 ? 'red for the cottage' : 'blue for the tower'); },
+    paint(p) { api.sound.pop(); show(['a red roof for the cottage', 'the mill takes either color', 'blue on the battlements'][p.i]); },
+    lower() { api.sound.woosh(); show('drying rack on the right'); },
+    dry() { api.sound.click(0.5); show('dry to the touch'); },
+    plastic() { api.sound.crack(); show('another kit. this one was on sale'); },
     wind(o) { api.sound.thud(); if (o.n && o.n % 6 === 0) show(['third largest, if you ask them', "it's getting a bit of a lean"][o.n / 6 - 1]); }, gas() { api.sound.crack(); }, pump(o) { api.sound.click(0.3); if (o.n % 4 === 0) show(`${o.n} gallons`); }, sign() { api.sound.crack(); }, signs() { api.sound.fanfare(); show("SLOW DOWN STRING AHEAD · NEXT EXIT 12 FEET"); }, raise() { api.sound.thud(); },
     reel() { api.sound.pop(); }, flip(o) { api.sound.fanfare(); lit = 1; show(o.side ? 'side B. the weird ones' : 'side A again. the hits'); }, lap(o) { api.sound.woosh(); if (o.n < 2) return show(['55. well under the limit', '70. the hair is moving'][o.n]); api.sound.fanfare(); lit = 1; shake = 0.7; api.say(m.T.say[0], 3200); },
     gape() { api.sound.thud(); show("he's open"); }, drain() { api.sound.woosh(); show('down the drain'); }, spit() { api.sound.pop(); }, gulp(o) { api.sound.thud(); show(["he's eaten it", "he's eaten another one", "all you can eat for 25¢"][Math.min(2, o.n - 1)]); },
@@ -145,11 +151,12 @@ export function makePinball(api) {
     ate() { api.sound.crack(); show(['banana missing', 'edible installation', 'they keep a spare in the fridge'][Math.floor(rnd() * 3)]); }, tour() { api.sound.woosh(); show('the tour starts here'); }, shop() { api.sound.coin(); show('exit through the gift shop'); },
     sold(o) { api.sound.coin(); show(m.price[o.i] >= 2000 ? 'sold, to the same man' : 'sold. it doubled while you read this'); },
   };
-  const fresh = () => { worn = look.n ? look.theme || 'old' : ''; line = ''; m = (MACHINES[worn] ? makeMachine : makeTable)(worn, tell, rnd, { long: own('pb_long'), save: own('pb_save'), many: own('pb_many') }); over = 0; pops = []; charge = 0; pulling = null; best = api.s.best.pinball || 0; };
+  const selected = () => look.n ? look.theme || 'old' : '';
+  const fresh = () => { worn = selected(); line = ''; m = (MACHINES[worn] ? makeMachine : makeTable)(worn, tell, rnd, { long: own('pb_long'), save: own('pb_save'), many: own('pb_many') }); over = 0; pops = []; charge = 0; pulling = null; best = api.s.best.pinball || 0; };
   const game = {
     hint: 'left side, left flipper. right side, right flipper',
     get busy() { return over > 0; },
-    enter() { if (!m || m.end || worn !== (look.n ? look.theme || 'old' : '')) fresh(); held.clear(); pulling = null; },
+    enter() { if (!m || m.end || worn !== selected()) fresh(); held.clear(); pulling = null; },
     down(x, y, now, id = 0) { if (over) return; if (m.waiting()) { pulling = { id }; charge = 0; } held.set(id, { side: x < W / 2 ? 0 : 1, x, y }); },
     get table() { return m; },
     move(x, y, now, id = 0) { const h = held.get(id); if (h && !h.up && h.y - y > 70) { h.up = true; m.shove(Math.sign(Math.round((x - h.x) / 40))); } },
@@ -157,7 +164,7 @@ export function makePinball(api) {
     turn(dx, dy) { if (dx) keys[dx > 0 ? 1 : 0] = 0.16; else if (dy > 0) m.launch(0.8 + rnd() * 0.2); else m.shove(); },
     fire() { if (!m.launch(0.8 + rnd() * 0.2)) keys = [0.16, 0.16]; },
     tick(dt) {
-      if (worn !== (look.n ? look.theme || 'old' : '')) fresh();
+      if (worn !== selected()) fresh();
       if (over) { over -= dt; if (over <= 0) fresh(); }
       if (pulling) charge = Math.min(1, charge + dt * 1.1); m.pull = charge;
       const press = [false, false]; if (!pulling) for (const h of held.values()) press[h.side] = true; keys = keys.map((k, i) => { if (k > 0) press[i] = true; return Math.max(0, k - dt); });
@@ -173,7 +180,7 @@ export function makePinball(api) {
       });
     },
     draw(g) {
-      if (worn !== (look.n ? look.theme || 'old' : '')) fresh();           // the skin can change from the shop, with the game standing still behind it
+      if (worn !== selected()) fresh();           // the skin can change from the shop, with the game standing still behind it
       decal.n = api.s.ball.out ? 0 : api.s.ball.n;
       if (m) { g.save(); if (shake) g.translate((rnd() - 0.5) * 7 * shake, (rnd() - 0.5) * 5 * shake); scene(g); g.restore(); } },
   };
@@ -200,7 +207,7 @@ export function makePinball(api) {
       const k = K(), [x, y] = at(0, 0); g.save(); g.translate(x, y); g.scale(k, k); g.strokeStyle = '#fff'; g.lineWidth = 0.7; g.lineCap = 'round'; g.beginPath(); for (const w of m.walls) if (!w.gone?.() && !w.gate) { g.moveTo(w.x0, w.y0); g.lineTo(w.x1, w.y1); } for (const c of m.rounds) if (!c.gone?.()) { g.moveTo(c.x + c.r, c.y); g.arc(c.x, c.y, c.r, 0, TAU); } g.stroke();
       g.lineWidth = 3.4; g.beginPath(); for (const f of m.fl) { g.moveTo(f.x, f.y); g.lineTo(...m.tip(f)); } g.stroke(); for (const b of m.balls) head(g, b.x, b.y, R, ''); g.restore(); after(g, x, y, k, PAINT, false); return;
     }
-    if (m.kind) { const k = K(), [x, y] = at(0, 0); if (m.kind === 'old') { const s = g.createLinearGradient(0, 0, 0, H); s.addColorStop(0, '#1f5f5a'); s.addColorStop(1, '#3a1c10'); g.fillStyle = s; g.fillRect(-10, -10, W + 20, H + 20); } else on.wall(g, W, H, 0.45); drawMachine(g, m, { x, y, k, now: performance.now(), pops, line, since }); after(g, x, y, k, m.kind === 'old' ? PAINT : on.pal(), true); return; }
+    if (m.kind) { const k = K(), [x, y] = at(0, 0); if (m.kind === 'mini') { g.fillStyle = on.PAL.mini.edge; g.fillRect(-10, -10, W + 20, H + 20); } else if (m.kind === 'old') { const s = g.createLinearGradient(0, 0, 0, H); s.addColorStop(0, '#1f5f5a'); s.addColorStop(1, '#3a1c10'); g.fillStyle = s; g.fillRect(-10, -10, W + 20, H + 20); } else on.wall(g, W, H, 0.45); drawMachine(g, m, { x, y, k, now: performance.now(), pops, line, since }); after(g, x, y, k, m.kind === 'old' ? PAINT : on.PAL[m.kind], true); return; }
     const kit = on.dressed(), P = kit ? on.pal() : PAINT, k = K(), loud = look.n, nice = loud && want('pinball'), now = performance.now(), [ox, oy] = at(0, 0);
     if (loud) { if (kit) on.wall(g, W, H, 0.45); else { const s = g.createLinearGradient(0, 0, 0, H); s.addColorStop(0, '#0d0a2e'); s.addColorStop(1, '#3a0f4e'); g.fillStyle = s; g.fillRect(-10, -10, W + 20, H + 20); } }
     const b = board(kit, P, k); g.drawImage(b, ox - k, oy, (TW + 2) * k, (TH + 2) * k); g.save(); g.translate(ox, oy); g.scale(k, k);

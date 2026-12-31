@@ -1648,6 +1648,44 @@ it does this when it's cold
 waiting for green
 swapping the plates
 `), pills: ["toolbox won't shut. level N", "level N mopped up. don't drop a match"], hint: {"pills": "drag to move, tap to turn, swipe down. the drums are leaking", "park": "tap a car. it goes where the wing isn't", "flap": "tap to flap. helmet's on", "pins": "pull the pins. gold good, lava's bad for the paint", "bridge": "slide to steer. cones ahead", "hole": "drag anywhere. it's a pothole, start small"} },
+  mini: { car: 'staff car', news: list(`
+mayor's front finished, judges asked to approach from the front
+club secretary measures every base, finds one oval, calls a meeting
+village still has part number on the hill, no plans to file it off
+tuft of grass glued to wrong boot, now both boots have grass
+windmill placed second in windmills
+cork shortage blamed on new mountain
+local knight waits third week for left eye
+parade seen from behind by accident, all of it gray
+rinse cup and coffee cup swapped again, painter says it was fine
+cavalry officer glued to horse, horse glued to table
+paint club raises dues to cover one very small brush
+castle recalled, box had two left walls
+`), mutter: list(`
+two thin coats. i did one thick one
+you can't see it from the front so it doesn't count
+i'll do the back when i do the rest of them
+that's not a mistake, that's weathering
+which cup did i just drink out of
+eyes are easy if you only do one
+i have forty of these at home, still in the box
+hold your breath. okay. now don't breathe till tuesday
+it looked better in gray
+don't touch it, that's still wet
+i dropped an elbow and the carpet has it
+the box said ages eight and up. up to what
+`), screen: list(`
+sign-up sheet for the good lamp is full through march
+missing: one elbow, gray, reward is a different elbow
+today's class: rust. bring something you don't like
+table 4, that's not water
+`), loads: list(`
+shaking the pot
+waiting for the first coat to dry
+clipping it off the frame
+looking for the other half of the horse
+thinning it down a little
+`), pills: ["the rack's full and it's all still wet. level N", "level N came off with an old toothbrush"], hint: {"pills": "drag to move, tap to turn, swipe down. match the dried drips", "park": "tap a staff car. mind the wet doors", "flap": "tap to flap. he's glued to the feather", "pins": "pull the pins. gold good, lava's just orange paint", "bridge": "slide to steer. everyone needs a base", "hole": "drag anywhere. it's a base cutter, sort of", "match": "swap two to line up three shields"} },
   rave: { car: 'bumper', news: list(`
 dj says one more song, sun comes up during it
 man loses friends by the speaker, makes nine new ones, loses those

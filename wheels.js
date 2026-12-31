@@ -12,7 +12,7 @@ const TAU = Math.PI * 2, rnd = Math.random, G = 17, STEP = 1 / 240, WR = 0.46, H
 // What each skin drives: [what it is, what it says when it gets there]
 export const RIDES = {
   '': ['a shopping cart', 'made it clear across the parking lot'], fish: ['a bathtub', "fastest tub in the county"], study: ['an armchair', 'you never even stood up'], bit: ['an arcade machine', 'somebody still has a quarter on it'],
-  biz: ['an office chair', 'facilities would like it back'], synth: ['a hot tub', "it's still bubbling"], drift: ['a tricycle with a spoiler', "that's a personal best for a six year old"], rave: ['a speaker', 'the drop was mostly downhill'], art: ['a pedestal', "please don't touch the art. it's going forty"],
+  mini: ['a field kitchen', "most of the soup's still in it"], biz: ['an office chair', 'facilities would like it back'], synth: ['a hot tub', "it's still bubbling"], drift: ['a tricycle with a spoiler', "that's a personal best for a six year old"], rave: ['a speaker', 'the drop was mostly downhill'], art: ['a pedestal', "please don't touch the art. it's going forty"],
 };
 // What the form says, for each thing that can happen to you.
 export const CLAIM = { arm0: 'one arm, left', arm1: 'one arm, right', leg0: 'one leg, left', leg1: 'the other leg', rake: 'rake, to face', weight: 'piano, from above', ball: 'wrecking ball, other party', saw: 'saw, running', pit: 'pothole (entire vehicle)', ground: 'the ground', bump: 'repeat impact', helmet: 'helmet, one', quit: 'gave up' };
@@ -149,9 +149,9 @@ export function makeWheels(api) {
   }
   const FRAMES = ['cart', 'fish', 'study', 'bit', 'biz', 'synth', 'drift', 'rave', 'art'];
   function ride(g, k, nice, P) {
-    const f = m.frame(), [ax, ay] = at(m.back.x, m.back.y), [bx, by] = at(m.front.x, m.front.y), a = Math.atan2(f.uy, f.ux), n = 'wh_' + (FRAMES.includes(look.theme) ? look.theme : 'cart');
+    const f = m.frame(), [ax, ay] = at(m.back.x, m.back.y), [bx, by] = at(m.front.x, m.front.y), a = Math.atan2(f.uy, f.ux), own = look.theme === 'mini' && want('ride_mini'), n = 'wh_' + (own ? 'mini' : FRAMES.includes(look.theme) ? look.theme : 'cart');
     g.save(); g.translate((ax + bx) / 2, (ay + by) / 2); g.rotate(a); if (nice) put(g, n, 0, -k * 0.62, k * 3.05); else { g.strokeStyle = '#fff'; g.lineWidth = 3; g.lineJoin = 'round'; g.beginPath(); g.moveTo(-k * 1.25, -k * 1.5); g.lineTo(-k * 0.95, -k * 1.25); g.lineTo(-k * 0.75, -k * 0.35); g.lineTo(k * 0.8, -k * 0.35); g.lineTo(k * 1.05, -k * 1.15); g.lineTo(-k * 0.95, -k * 1.25); g.stroke(); } g.restore();
-    for (const [x, y, s] of [[ax, ay, m.spin[0]], [bx, by, m.spin[1]]]) { g.save(); g.translate(x, y); g.rotate(s); if (nice) put(g, 'wh_wheel', 0, 0, k * WR * 2.25); else { g.fillStyle = '#000'; g.strokeStyle = '#fff'; g.lineWidth = 3; g.beginPath(); g.arc(0, 0, k * WR - 1.5, 0, TAU); g.fill(); g.moveTo(-k * WR, 0); g.lineTo(k * WR, 0); g.stroke(); } g.restore(); }
+    for (const [x, y, s] of [[ax, ay, m.spin[0]], [bx, by, m.spin[1]]]) { g.save(); g.translate(x, y); g.rotate(s); if (nice) put(g, own ? 'wh_mini_wheel' : 'wh_wheel', 0, 0, k * WR * 2.25); else { g.fillStyle = '#000'; g.strokeStyle = '#fff'; g.lineWidth = 3; g.beginPath(); g.arc(0, 0, k * WR - 1.5, 0, TAU); g.fill(); g.moveTo(-k * WR, 0); g.lineTo(k * WR, 0); g.stroke(); } g.restore(); }
   }
   function scene(g) {
     const kit = on.dressed(), P = kit && on.pal(), k = K(), loud = look.n, nice = loud && want('wheels'), now = performance.now(), base = H * 0.72 - cam.y * k * 0.12, T = m.track, x0 = cam.x - W * 0.36 / k - 1, x1 = cam.x + W * 0.64 / k + 1;

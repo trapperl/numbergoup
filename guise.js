@@ -1,12 +1,13 @@
 // What the drawn games are made of once a skin is on: tiles, capsules, pipes and scenery out of art/w_<skin>_kit and _land.
 // Same shapes and rules as skins.js, which calls these when look.theme is set.
 import { face, look, lift } from './look.js';
-import { want, put, pics, pic, pixels, glow } from './art.js';
+import { want, put, pic, pixels, glow, coated } from './art.js';
 import { hat, round, buttonHole } from './wear.js';
 const TAU = Math.PI * 2;
 const hash = (a, b) => { const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return v - Math.floor(v); };
 // The colors each skin paints what is not a picture. board: under a board, cell: an empty place on it, line: marks on a road.
 export const PAL = {
+  mini: { sky: ['#4b977a', '#205c49'], sea: ['#53a6aa', '#306574'], board: '#215d4d', cell: '#34765f', line: '#ffedc2', kerb: '#abb1b5', deck: ['#b17641', '#85512e'], rail: ['#ed3624', '#fff0ca'], sun: '#ffdc7e', glow: '255,220,126', dug: 'rgba(13,45,37,.75)', metal: ['#533521', '#cb8c36', '#ffe2a0'], hot: '#ffcb55', ink: '#fff3d8', edge: '#122e2a' },
   fish: { sky: ['#46c3dc', '#17608f'], sea: ['#2fa3c4', '#0c3f63'], board: '#0e3a4d', cell: '#17576e', line: '#fff1c9', kerb: '#f2ead6', deck: ['#8a6a48', '#7b5d3e'], rail: ['#e3372f', '#fbfbf7'], sun: '#e9fbff', glow: '190,245,255', dug: 'rgba(4,28,42,.72)', metal: ['#0d2a38', '#8aa4b0', '#e6f4f8'], hot: '#ffd23f', ink: '#ffffff', edge: '#0b3245' },
   study: { sky: ['#f0c79a', '#fdebd0'], sea: ['#a9cbbf', '#5d8f8f'], board: '#4a262e', cell: '#6b3b44', line: '#fff1d8', kerb: '#fbe6c4', deck: ['#c08a62', '#b27c55'], rail: ['#d4564a', '#fff1d8'], sun: '#fff3cf', glow: '255,214,140', dug: 'rgba(38,18,20,.74)', metal: ['#3a1e22', '#b98d63', '#ecc99a'], hot: '#ffcf6b', ink: '#fff6e6', edge: '#3a1e22' },
   bit: { sky: ['#29366f', '#41a6f6'], sea: ['#41a6f6', '#29366f'], board: '#1a1c2c', cell: '#29366f', line: '#ffcd75', kerb: '#f4f4f4', deck: ['#94b0c2', '#7f9bb0'], rail: ['#b13e53', '#f4f4f4'], sun: '#ffcd75', glow: '255,205,117', dug: 'rgba(16,16,32,.78)', metal: ['#1a1c2c', '#566c86', '#94b0c2'], hot: '#ffcd75', ink: '#f4f4f4', edge: '#1a1c2c' },
@@ -17,15 +18,21 @@ export const PAL = {
   art: { sky: ['#b9cbd8', '#f6efe2'], sea: ['#b5c9cc', '#7d989f'], board: '#a57a2a', cell: '#e9e2d4', line: '#d9a53a', kerb: '#ffffff', deck: ['#f0ebe0', '#e4ddcf'], rail: ['#d9a53a', '#ffffff'], sun: '#fff8e0', glow: '255,232,170', dug: 'rgba(40,32,24,.68)', metal: ['#5a3f10', '#d9a53a', '#fff0c0'], hot: '#ffd76a', ink: '#ffffff', edge: '#3a2c16' },
 };
 // Five house colors for the street the runner goes down.
-export const HOUSE = { fish: ['#c9503f', '#2f7f9a', '#d9a441', '#5f9a7a', '#7a6a9a'], study: ['#c8574a', '#e0a94f', '#6d9a8c', '#9a6a86', '#7f9a55'], bit: ['#b13e53', '#ef7d57', '#3b5dc9', '#5d275d', '#38b764'], biz: ['#c0c0c0', '#008080', '#800000', '#808000', '#000080'], synth: ['#3a0a6e', '#5a0f86', '#1b0a4a', '#7a1fb0', '#2b0a55'], drift: ['#2a2e38', '#3a3f4a', '#5a2a1e', '#1f2e44', '#23262f'], rave: ['#5a1a8a', '#8a1a6a', '#1a4a8a', '#2a7a4a', '#34135a'], art: ['#e9e2d4', '#d8cdb8', '#c9d3d6', '#e4d3c9', '#d3d8c8'] };
-export const pal = () => PAL[look.theme];
+export const HOUSE = { mini: ['#c8382a', '#2f7d8c', '#e0a53a', '#5d8f4a', '#7a5aa0'], fish: ['#c9503f', '#2f7f9a', '#d9a441', '#5f9a7a', '#7a6a9a'], study: ['#c8574a', '#e0a94f', '#6d9a8c', '#9a6a86', '#7f9a55'], bit: ['#b13e53', '#ef7d57', '#3b5dc9', '#5d275d', '#38b764'], biz: ['#c0c0c0', '#008080', '#800000', '#808000', '#000080'], synth: ['#3a0a6e', '#5a0f86', '#1b0a4a', '#7a1fb0', '#2b0a55'], drift: ['#2a2e38', '#3a3f4a', '#5a2a1e', '#1f2e44', '#23262f'], rave: ['#5a1a8a', '#8a1a6a', '#1a4a8a', '#2a7a4a', '#34135a'], art: ['#e9e2d4', '#d8cdb8', '#c9d3d6', '#e4d3c9', '#d3d8c8'] };
+export const pal = () => look.theme === 'mini' ? bench() : PAL[look.theme];
+// Before anybody has painted anything, the colors are primer.
+const SHADES = [], hexes = (c, f) => typeof c === 'string' ? /^#/.test(c) ? f(c) : c : c.map(f);
+function bench() {
+  const v = Math.round(coated() * 20); if (v === 20) return PAL.mini;
+  return SHADES[v] ||= Object.fromEntries(Object.entries(PAL.mini).map(([k, c]) => [k, /^(ink|edge|hot|line)$/.test(k) ? c : hexes(c, x => { const n = [1, 3, 5].map(i => parseInt(x.slice(i, i + 2), 16)), l = n[0] * 0.3 + n[1] * 0.59 + n[2] * 0.11; return '#' + n.map((q, i) => Math.round(q * v / 20 + (l + [-4, 0, 7][i]) * (1 - v / 20))).map(q => Math.max(0, Math.min(255, q)).toString(16).padStart(2, '0')).join(''); })]));
+}
 export const dressed = () => !!look.n && !!look.theme && want('kit');
 const say = (g, t, x, y, size, color = pal().ink, thick = size * 0.2) => { g.font = face(size); g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.strokeStyle = pal().edge; g.lineWidth = thick; g.strokeText(t, x, y); g.fillStyle = color; g.fillText(t, x, y); };
 
 // ---- pieces ----
 export const tile = (g, i, x, y, k) => { const o = k * 0.022; g.drawImage(pic('k_t' + i), x - o, y - o, k + o * 2, k + o * 2); };
-const TONE = new Map();
-const toneOf = i => { const key = look.theme + i; if (!TONE.has(key)) { const c = document.createElement('canvas'); c.width = c.height = 1; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(pic('k_t' + i), 90, 90, 76, 76, 0, 0, 1, 1); TONE.set(key, [...g.getImageData(0, 0, 1, 1).data].slice(0, 3)); } return TONE.get(key); };
+const TONE = new WeakMap();
+const toneOf = i => { const key = pic('k_t' + i); if (!TONE.has(key)) { const c = document.createElement('canvas'); c.width = c.height = 1; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(pic('k_t' + i), 90, 90, 76, 76, 0, 0, 1, 1); TONE.set(key, [...g.getImageData(0, 0, 1, 1).data].slice(0, 3)); } return TONE.get(key); };
 const lit = (i, k) => `rgb(${toneOf(i).map(v => Math.max(0, Math.min(255, Math.round(v * k)))).join()})`;
 // A tile pulled to any size: the corners stay as they are, the middle is what stretches.
 export function slab(g, i, x, y, w, h) {
@@ -34,13 +41,13 @@ export function slab(g, i, x, y, w, h) {
 }
 // Floor laid inside the path that has just been drawn. ox, oy: where the pattern starts, size: how big one piece of it is.
 export function pave(g, name, ox, oy, size, squash = 1, shade = 0) {
-  const im = pic(name), key = look.theme + name, p = PAVE.get(key) || PAVE.set(key, g.createPattern(im, 'repeat')).get(key); g.save(); g.clip(); g.translate(ox, oy); g.scale(size / 256, size / 256 * squash); g.fillStyle = p; const m = g.getTransform().inverse(), c = g.canvas, q = [[0, 0], [c.width, 0], [0, c.height], [c.width, c.height]].map(([a, b]) => m.transformPoint({ x: a, y: b })), x0 = Math.min(...q.map(v => v.x)), y0 = Math.min(...q.map(v => v.y));
+  const im = pic(name), key = im, p = PAVE.get(key) || PAVE.set(key, g.createPattern(im, 'repeat')).get(key); g.save(); g.clip(); g.translate(ox, oy); g.scale(size / 256, size / 256 * squash); g.fillStyle = p; const m = g.getTransform().inverse(), c = g.canvas, q = [[0, 0], [c.width, 0], [0, c.height], [c.width, c.height]].map(([a, b]) => m.transformPoint({ x: a, y: b })), x0 = Math.min(...q.map(v => v.x)), y0 = Math.min(...q.map(v => v.y));
   g.fillRect(x0, y0, Math.max(...q.map(v => v.x)) - x0, Math.max(...q.map(v => v.y)) - y0); if (shade) { g.fillStyle = `rgba(0,0,0,${shade})`; g.fillRect(x0, y0, 1e5, 1e5); } g.restore();
 }
-const PAVE = new Map();
+const PAVE = new WeakMap();
 // The wall from the slicing game, for anything played in front of one.
 export function wall(g, w, h, dim = 0.3) {
-  const name = `sl_${look.theme}_wall`; if (!want(name)) { sky(g, w, h, h); return; } const im = pics[name], k = Math.max((w + 20) / im.width, (h + 20) / im.height); g.drawImage(im, (w - im.width * k) / 2, (h - im.height * k) * 0.4, im.width * k, im.height * k); if (dim) { g.fillStyle = `rgba(0,0,0,${dim})`; g.fillRect(-10, -10, w + 20, h + 20); }
+  const name = `sl_${look.theme}_wall`; if (!want(name) || look.theme === 'mini' && !want('sl_mini0_wall')) { sky(g, w, h, h); return; } const im = pic(name), k = Math.max((w + 20) / im.width, (h + 20) / im.height); g.drawImage(im, (w - im.width * k) / 2, (h - im.height * k) * 0.4, im.width * k, im.height * k); if (dim) { g.fillStyle = `rgba(0,0,0,${dim})`; g.fillRect(-10, -10, w + 20, h + 20); }
 }
 // The same, behind whatever is about to be drawn, however big the screen is.
 const behind = (g, dim) => { g.save(); wall(g, g.canvas.clientWidth, g.canvas.clientHeight, dim); g.restore(); };
@@ -68,6 +75,11 @@ const UP = {
     g.strokeStyle = 'rgba(190,210,235,.3)'; g.lineWidth = 1.2; g.beginPath(); for (let i = 0; i < 46; i++) { const v = 0.55 + hash(i, 31) * 0.5, y = (now * v + hash(i, 32) * h * 9) % (h + 60) - 30, x = (hash(i, 33) * (w + 90) - y * 0.16 + w + 90) % (w + 90) - 20; g.moveTo(x, y); g.lineTo(x - 3.5, y + 20); } g.stroke();
   },
   rave(g, w, h, now) { for (let i = 0; i < 40; i++) { const y = (now / (16 + hash(i, 41) * 20) + hash(i, 42) * h * 5) % (h + 20) - 10; g.save(); g.translate(hash(i, 43) * w + Math.sin(now / 700 + i) * 9, y); g.rotate(now / 500 + i); g.scale(1, Math.cos(now / 260 + i * 2)); g.fillStyle = ['#ff2fb3', '#9dff1a', '#1ad4ff', '#ffe01a'][i % 4]; g.globalAlpha = 0.7; g.fillRect(-3.5, -2.5, 7, 5); g.restore(); } },
+  mini(g, w, h, now) {                           // the squares on the cutting mat, and the brush of whoever is painting all this
+    g.strokeStyle = 'rgba(255,240,205,.13)'; g.lineWidth = 1; g.beginPath(); for (let x = 20; x < w; x += 44) { g.moveTo(x, 0); g.lineTo(x, h); } for (let y = 20; y < h; y += 44) { g.moveTo(-10, y); g.lineTo(w + 10, y); } g.stroke();
+    const t = now % 17000 / 5200; if (t > 1) return; const x = -190 + t * (w + 380), y = h * 0.3 + Math.sin(t * 19) * 16, c = ['#d8412f', '#2f8fa8', '#e8b23a'][Math.floor(now / 17000) % 3], bar = (a, b, r, f) => { g.fillStyle = f; g.beginPath(); g.roundRect(a, -r, b - a, r * 2, r * 0.6); g.fill(); };
+    g.save(); g.translate(x, y); g.rotate(-0.5); g.globalAlpha = 0.85; bar(-190, -26, 9, '#7c2f22'); bar(-190, -26, 4, '#a9432f'); bar(-34, 14, 13, '#aeb6bd'); bar(-34, 14, 4, '#e6ebee'); g.fillStyle = '#6b4a30'; g.beginPath(); g.moveTo(12, -13); g.quadraticCurveTo(40, -20, 74, 0); g.quadraticCurveTo(40, 20, 12, 13); g.fill(); g.fillStyle = c; g.beginPath(); g.moveTo(36, -14); g.quadraticCurveTo(52, -13, 78, 0); g.quadraticCurveTo(52, 13, 36, 14); g.quadraticCurveTo(42, 0, 36, -14); g.fill(); g.restore();
+  },
   art(g, w, h, now) {                            // painted by somebody who saw the wind
     g.lineCap = 'round'; for (const [x, y, r, k] of [[0.2, 0.17, 34, 1], [0.76, 0.12, 26, -1], [0.55, 0.36, 40, 1], [0.05, 0.46, 24, -1]]) for (let i = 0; i < 4; i++) { const a = k * now / 5200 + i * 1.3; g.strokeStyle = ['rgba(60,110,190,.42)', 'rgba(240,190,50,.5)', 'rgba(110,160,215,.42)', 'rgba(255,255,255,.7)'][i]; g.lineWidth = 5; g.setLineDash([16, 8]); g.beginPath(); g.arc(x * w, y * h, r * (0.35 + i * 0.27), a, a + 4.6); g.stroke(); }
     g.setLineDash([]); g.lineCap = 'butt';
@@ -124,7 +136,7 @@ export function stackBlock(g, x, y, w, h, i, alpha, shade, DEEP) {
   side(lit(t, 1.35), [x, y + 1], [x + dx, y - dy], [x + w + dx, y - dy], [x + w, y + 1]); side(lit(t, 0.55), [x + w - 0.5, y], [x + w + dx, y - dy], [x + w + dx, y + h - dy + 0.5], [x + w - 0.5, y + h + 0.5]); slab(g, t, x, y, w, h + 0.5); if (shade) { g.fillStyle = `rgba(0,0,0,${shade * 0.8})`; g.fillRect(x, y, w, h * 0.3); } g.globalAlpha = 1;
 }
 // What a snake is made of: two tiles, turn about.
-const SNAKE = { study: [1, 15], biz: [15, 12], synth: [9, 11], drift: [0, 15], rave: [2, 11], art: [0, 8] };
+const SNAKE = { mini: [6, 14], study: [1, 15], biz: [15, 12], synth: [9, 11], drift: [0, 15], rave: [2, 11], art: [0, 8] };
 export function snake(g, { ox, oy, cell, cols, rows, body, food, dir }) {
   const W = cols * cell, H = rows * cell; behind(g, 0.2); slab(g, 14, ox - 10, oy - 10, W + 20, H + 20); g.beginPath(); g.rect(ox, oy, W, H); pave(g, 'k_floor', ox, oy, cell * 4, 1, 0.34);
   for (let i = body.length - 1; i > 0; i--) { const b = body[i], s = cell * (i === body.length - 1 ? 0.72 : 0.94); tile(g, (SNAKE[look.theme] || [5, 4])[i % 2], ox + b.x * cell + (cell - s) / 2, oy + b.y * cell + (cell - s) / 2, s); }

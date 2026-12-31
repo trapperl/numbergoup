@@ -102,6 +102,7 @@ export const fresh = () => ({
   v: 1, total: 0, spent: 0, taps: 0, surprises: 0, zeros: 0, made: 0, cuts: {}, board: null, own: {}, plain: {}, wear: {}, low: {}, dip: {}, arrow: null, photo: false, faceOn: false, deal: null, best: {}, seen: {}, mode: 'tap', again: 0, floor: 0, knocked: 0, rest: 0, had: 0, fed: 0, hush: false, mute: false, noMusic: false, beatSong: '', sideOff: false, hand: 'right', doctor: 'idle', last: 0,
   clan: newClan(), loot: newLoot(), junk: newJunk(), shelf: newShelf(), slip: newSlip(), ball: { out: false, n: 0 }, taught: newTaught(), inbox: newInbox(), ai: newAi(), vol: { music: 8, sound: 5, v: 2 },      // volumes go from 0 to 11. Sounds sit under the music
   coin: { n: 0, x: 1, heat: 0, off: false },      // numbercoin: how many, how it is doing, and the cards that mine it
+  paint: {},                                      // seconds played in each game with the painting club's skin on. Kept for good
   pass: { season: 1, xp: 0, got: [], n: 0 },      // the battle pass: playing seconds, levels claimed, and how much nothing you have
   from: {}, time: {}, hist: [],     // for the statement: points by source, seconds by game, [seconds played, total]
 });
@@ -156,6 +157,7 @@ export function load(raw) {
   }
   for (const k of SOURCES) if (num(o.from?.[k])) s.from[k] = num(o.from[k]);
   for (const g of GAMES) if (num(o.time?.[g])) s.time[g] = num(o.time[g]);
+  for (const g of [...GAMES, 'side']) if (num(o.paint?.[g])) s.paint[g] = num(o.paint[g]);
   if (Array.isArray(o.hist)) for (const p of o.hist.slice(-HIST)) {
     const [a, b] = s.hist.at(-1) || [0, 0];
     if (Array.isArray(p) && Number.isFinite(p[0]) && Number.isFinite(p[1]) && p[0] >= a && p[1] >= b && p[1] <= s.total) s.hist.push([p[0], p[1]]);

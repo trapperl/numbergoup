@@ -13,6 +13,8 @@ export const PET = {
   clip: { speed: 190, size: 62, hop: 6, hat: [0.02, -0.12, 0.2] },
   mini: { speed: 300, size: 52, hop: 8, hat: [0, 0.0, 0.24] },
   pretty: { speed: 250, size: 92, hop: 9, hat: [0.2, -0.27, 0.13] },
+  bagworm: { speed: 40, size: 70, hop: 2, hat: [0.28, 0.09, 0.148] }, kiwi: { speed: 210, size: 68, hop: 6, hat: [0.113, -0.19, 0.174] }, hermit: { speed: 120, size: 68, hop: 3, shy: true, hat: [0.22, -0.02, 0.132] }, cuckoo: { speed: 26, plain: true, size: 84, hat: [0, -0.185, 0.246] },
+  killdeer: { speed: 240, size: 72, hop: 4, hat: [0.15, -0.26, 0.153], hurt: [0.15, -0.164, 0.153] },      // puts on the wing when you get too close
   // the ones that come through the door. The black hole goes where it likes, over everything: main.js puts it there, because it bends the page as well
   hole: { size: 76, speed: 1, roam: true, hat: [0, 0, 0] },
   toast: { size: 64, speed: 250, hop: 6, hat: [0, 0, 0.3] }, ring: { size: 56, speed: 300, hop: 4, hat: [0, -0.15, 0.22] }, lion: { size: 78, speed: 190, hop: 5, shy: true, hat: [0, -0.08, 0.27] }, fuzz: { size: 58, speed: 170, hop: 9, hat: [0, 0, 0.27] },
@@ -28,12 +30,12 @@ export const tip = (mode, r = Math.random) => { const t = TIPS[mode] || TIPS.tap
 export function makePet() {
   const p = { x: -40, y: 0, face: 1, walk: 0, kind: '', tx: 0, ty: 0, still: 9, mood: 0 };
   // Where your finger is.
-  p.call = (x, y) => { p.tx = x; p.ty = y; p.still = 0; };
+  p.call = (x, y) => { p.met = true; p.tx = x; p.ty = y; p.still = 0; };
   p.step = (dt, w, h) => {
     const k = PET[worn.pet]; if (!k) { p.kind = ''; return; }
     const home = [k.size * 0.55, h - k.size * 0.45 - 26];
     if (k.roam) { if (p.kind !== worn.pet) { p.kind = worn.pet; p.walk = 0; } p.walk += dt; const a = p.walk, m = k.size * 0.4; p.x = w / 2 - (w / 2 - m) * Math.cos(a * 0.19) * (0.86 + 0.14 * Math.cos(a * 0.53)); p.y = h / 2 + (h / 2 - m) * Math.sin(a * 0.27 + 0.9) * (0.86 + 0.14 * Math.sin(a * 0.41)); return; }
-    if (p.kind !== worn.pet) { p.kind = worn.pet; [p.x, p.y] = home; p.still = 9; }
+    if (p.kind !== worn.pet) { p.kind = worn.pet; p.still = 9; p.met = false; } if (!p.met) [p.x, p.y] = home;      // waits at home until you do something, however the screen is still settling
     p.still += dt; if ((p.mood -= dt) < 0) p.mood = 6 + Math.random() * 8;
     let [x, y] = home; const away = k.shy && p.mood > 4;            // a cat comes when it feels like it
     if (p.still < 2.5) { const side = p.tx > p.x ? -1 : 1; if (away) { x = p.tx > w / 2 ? home[0] : w - home[0]; y = home[1]; } else { x = p.tx + side * 58; y = p.ty + 34; } }
@@ -44,11 +46,11 @@ export function makePet() {
     p.x = Math.min(p.x, w - home[0]); p.y = Math.min(p.y, home[1]);
   };
   p.draw = (g, now) => {
-    const k = PET[p.kind], n = model('pet'); if (!k || k.roam || !want(n)) return;
+    const k = PET[p.kind], n = PET[p.kind]?.hurt && p.still < 1.6 && !p.moving && want('pet_killdeer_broken') ? 'pet_killdeer_broken' : model('pet'), at = n.endsWith('broken') ? k.hurt : k?.hat; if (!k || k.roam || !want(n)) return;
     const up = k.float ? Math.sin(now / 420) * 5 : p.moving && k.hop ? Math.abs(Math.sin(p.walk * 11)) * k.hop : 0, squash = p.kind === 'snail' && p.moving ? 1 + Math.sin(p.walk * 5) * 0.06 : 1 + Math.sin(now / 700) * 0.012, s = k.size;
     g.save(); if (!k.float) { g.fillStyle = 'rgba(0,0,0,.25)'; g.beginPath(); g.ellipse(p.x, p.y + s * 0.4, s * 0.34, s * 0.08, 0, 0, 7); g.fill(); }
     g.translate(p.x, p.y - up); g.scale((k.plain ? 1 : p.face) * squash, 2 - squash); if (k.float) g.globalAlpha = 0.86; if (k.flop) g.rotate(p.moving ? Math.sin(p.walk * 22) * 0.16 : now % 5200 < 700 ? Math.sin(now % 5200 / 700 * 19) * 0.1 : 0);      // flops along, and now and then on the spot
-     put(g, n, 0, 0, s); hat(g, k.hat[0] * s, k.hat[1] * s, k.hat[2] * s, 0.08); g.restore();
+     put(g, n, 0, 0, s); hat(g, at[0] * s, at[1] * s, at[2] * s, 0.08); g.restore();
   };
   return p;
 }

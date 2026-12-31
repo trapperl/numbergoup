@@ -47,7 +47,7 @@ export function face(g, x, y, r, mood = '', kind) {
 }
 function forehead(g, x, y, r) { if (!you.mark) return; g.save(); g.translate(x, y); g.scale(r, r); g.beginPath(); g.arc(0, 0, 1.02, 0, TAU); g.clip(); mark(g, you.lit); g.restore(); }
 // Somebody else to be. The number is how far the top of them is above the top of the button, for hats.
-export const BODY = { rock: 0.02, toast: 0.14, egg: 0.2, cart: 0.24, mug: 0.44, memo: 0.02, pickle: 0.12, sunset: 0.05, puffer: 0.05, tire: 0.32, telly: 0, disco: 0.04, posh: 0, frame: 0.4, cash: 0.5, hole: 0.3 };
+export const BODY = { drum: 0.22, rosette: 0.39, bell: 0.52, mini: 0.05, mini0: 0.05, rock: 0.02, toast: 0.14, egg: 0.2, cart: 0.24, mug: 0.44, memo: 0.02, pickle: 0.12, sunset: 0.05, puffer: 0.05, tire: 0.32, telly: 0, disco: 0.04, posh: 0, frame: 0.4, cash: 0.5, hole: 0.3 };
 export const ready = b => !b || ['', '_win', '_walk', '_head'].map(p => want(`me_${b}${p}`)).every(Boolean);
 // Only the head: for driving, digging, and anything else done sitting down.
 export function head(g, x, y, r, mood = '') {

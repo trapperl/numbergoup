@@ -34,7 +34,7 @@ export function makeSlice(api) {
   }
   function split(o, angle, now) {
     things.splice(things.indexOf(o), 1);
-    if (!o.f) { boom = 1; api.sound.boom(); api.say(look.theme === 'fish' ? 'that one was a boot' : 'you sliced a bomb'); combo = 0; things = things.filter(t => t.in > 0); return strike(o.x); }
+    if (!o.f) { boom = 1; api.sound.boom(); api.say(look.theme === 'fish' ? 'that one was a boot' : look.theme === 'mini' ? 'that one was the solvent' : 'you sliced a bomb'); combo = 0; things = things.filter(t => t.in > 0); return strike(o.x); }
     const nx = -Math.sin(angle), ny = Math.cos(angle);
     for (const e of [-1, 1]) halves.push({ f: o.f, r: o.r, x: o.x + nx * e * o.r * 0.12, y: o.y + ny * e * o.r * 0.12, vx: o.vx * 0.5 + nx * e * (70 + rnd() * 50), vy: Math.min(o.vy, 40) * 0.5 + ny * e * 70 - 60, a: angle + (e < 0 ? Math.PI : 0), va: e * (1 + rnd() * 2.5), t: 0, tail: e < 0 });
     for (let i = 0; i < 14; i++) { const d = angle + (i % 2 ? 0 : Math.PI) + (rnd() - 0.5) * 1.3, v = 60 + rnd() * 260; juice.push({ x: o.x, y: o.y, vx: Math.cos(d) * v, vy: Math.sin(d) * v - 60, r: 1.5 + rnd() * o.r * 0.13, c: o.f.juice, t: 0 }); }

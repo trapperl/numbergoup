@@ -26,6 +26,19 @@ export const WEAR = [
     ['cowboy', 'cowboy hat', 'yee. haw sold separately', 7000000, 1],
     ['helm', 'knight helmet', 'protects the number', 20000000, 2],
     ['prop', 'propeller hat', 'tried it off the porch', 60000000, 2],
+    ['mortarboard', 'mortarboard', 'move the tassel when the check clears', 120000, 0],
+    ['souwester', "sou'wester", 'drains down the back of your neck', 350000, 0],
+    ['porkpie', 'porkpie hat', "there's no pork in it either", 1500000, 1],
+    ['mousetrap', 'mousetrap', 'hold still till he takes the cheese', 2400000, 1],
+    ['deerstalker', 'deerstalker', "there's a second bill in the back", 4000000, 1],
+    ['sardines', 'open sardines', 'peel the lid back for airflow', 8400000, 1],
+    ['cloche', 'silver cloche', 'lift to see what you ordered', 11500000, 1],
+    ['shako', 'shako', 'duck on the way into the bus', 16000000, 2],
+    ['fascinator', 'fascinator', 'the seat behind you is half price', 38000000, 2],
+    ['sallet', 'sallet', 'check both ways by turning your horse', 68000000, 2],
+    ['chaperon', 'chaperon', 'allow ten minutes to wind it up', 225000000, 2],
+    ['lawn', 'front lawn', 'the mole was here first', 399999999, 2],
+    ['gibus', 'gibus', 'fits under your seat at the opera', 650000000, 3],
     ['top', 'top hat', 'came with the deed to a mill', 500000000, 2],
     ['crown', 'crown', 'king of what, exactly', 5000000000, 3],
   ]),
@@ -40,6 +53,11 @@ export const WEAR = [
     ['b_sunset', 'sunset', "you're not supposed to look right at him", 25000000, 2],
     ['b_puffer', 'blowfish', 'caught with a piece of hot dog', 50000000, 2],
     ['b_tire', 'tire', 'he knows a guy who can get you four', 100000000, 2],
+    ['b_drum', 'marching bass drum', "the parade's wherever you walk", 6500000, 1],
+    ['b_rosette', 'prize rosette', 'best in show at the county number fair', 17000000, 2],
+    ['b_bell', 'diving bell', 'knock twice to go up', 88000000, 2],
+    ['b_mini0', 'unpainted figure', 'still has the seam down one side', 2000000, 1],
+    ['b_mini', 'painted figure', "don't turn him around, i only did the front", 150000000, 2],
     ['b_telly', 'old tv', 'gets three channels, and one is the weather', 200000000, 2],
     ['b_disco', 'disco ball', 'dent from a low ceiling', 600000000, 3],
     ['b_posh', 'fancy you', "he owns one gold thing and he's wearing it", 1000000000, 3],
@@ -65,6 +83,9 @@ export const WEAR = [
   ]),
   ...make('button', [
     ['egg', 'fried egg', 'tap gently for runny', 250000, 1],
+    ['popper', 'rubber popper', "set it down and don't look away", 65000, 0],
+    ['raviolo', 'raviolo', 'a serving is six buttons', 750000, 1],
+    ['rotary', 'rotary dial', 'let it come all the way back', 12000000, 1],
     ['donut', 'donut', 'the middle costs extra', 4000000, 1],
     ['pizza', 'pizza', 'reslice at home', 90000000, 2],
     ['record', 'vinyl record', 'it sounded better before', 2000000000, 3],
@@ -87,6 +108,11 @@ export const WEAR = [
     ['p_rock', 'pet rock', 'trained to stay', 30000, 0],
     ['p_snail', 'snail', 'ships very slowly', 500000, 1],
     ['p_duck', 'duck', 'follows you. asks no questions', 6000000, 1],
+    ['p_bagworm', 'bagworm', 'he made the coat himself, out of your hedge', 9000000, 1],
+    ['p_killdeer', 'killdeer', "the wing's fine. she does that", 30000000, 2],
+    ['p_kiwi', 'kiwi', "it's 40% fruit by weight", 49000000, 2],
+    ['p_hermit', 'hermit crab in a teacup', "he's been looking at mugs", 98000000, 2],
+    ['p_cuckoo', 'cuckoo chick', "his parents say he's big for his age", 270000000, 3],
     ['p_clip', 'paper clip', 'it looks like you are buying a paper clip', 25000000, 2],
     ['p_cat', 'cat', 'follows you when it feels like it', 75000000, 2],
     ['p_bass', 'big dumb bass', "won him at the fair playing a ring toss", 200000000, 2],
@@ -148,6 +174,7 @@ export const WEAR = [
     ['k_synth', 'synthwave', 'every game is from 1985 now', 20000000, 2],
     ['k_fish', 'gone fishing', "hold my spot on the dock", 45000000, 2],
     ['k_drift', 'street race', 'every game\'s in a parking lot at night', 90000000, 2],
+    ['k_mini', 'mini painting', "everything starts gray. you'll get to it", 250000000, 2],
     ['k_rave', 'rave', 'indoor festival', 500000000, 3],
     ['k_art', 'modern art', 'nicer lighting in the gallery', 2000000000, 3],
   ]),
@@ -180,18 +207,19 @@ export const BUNDLES = [
   ['synth', 'synthwave', 'the sun never finishes setting', ['k_synth', 'm_night', 's_synth', 'neon', 'tri', 'record', 'b_sunset']],
   ['fish', 'gone fishing', "should've been here yesterday", ['k_fish', 'm_porch', 's_bloop', 'bucket', 'bubbles', 'p_bass', 'b_puffer']],
   ['drift', 'street race', 'no cars were included', ['k_drift', 'm_bell', 's_vroom', 'glitch', 'fire', 'vip', 'b_tire']],
+  ['mini', 'mini painting', 'two thin coats', ['k_mini', 'b_mini', 'shako', 'rotary']],
   ['rave', 'rave', 'drink some water', ['k_rave', 'm_wub', 's_horn', 'rainbow', 'confetti', 'b_disco']],
   ['art', 'modern art', 'your kid could make this number', ['k_art', 'm_cage', 's_none', 'top', 'bw', 'b_frame']],
 ].map(([id, name, desc, parts]) => ({ id, name, desc, parts: parts.map(p => 'x_' + p) }));
 // The good version of a thing you already have: rendered properly, for three times the price. You can go back to the other one.
 // Some only come one way.
-WEAR.find(i => i.id === 'x_p_pretty').only = true;
+for (const i of WEAR) if (/^x_(p_(pretty|bagworm|killdeer|kiwi|hermit|cuckoo)|mortarboard|souwester|porkpie|mousetrap|deerstalker|sardines|cloche|shako|fascinator|sallet|chaperon|lawn|gibus)$/.test(i.id)) i.only = true;
 export const HD = WEAR.filter(i => !i.prize && !i.only && (i.slot === 'hat' || i.slot === 'pet')).map(i => ({ id: 'hd_' + i.id, hd: i.id, name: i.name + ', hd', desc: 'more detail per pixel', base: i.base * 3, layer: 0, once: true })).concat({ id: 'hd_you', hd: 'you', name: 'you, hd', desc: 'the same you. shinier', base: 5000000, layer: 0, once: true });
 // Dips: any hat you own, dunked in something. Each hat is dipped by itself, and every one can go back to how it came.
 export const DIPS = [
   ['polka', 'polka dots', 2], ['tartan', 'tartan', 3], ['ice', 'ice', 5], ['air', 'air', 6], ['earth', 'earth', 8], ['water', 'water', 10], ['fire', 'fire', 15], ['gold', 'solid gold', 50],
 ];
-export const DIPPED = WEAR.filter(i => i.slot === 'hat' && !i.prize).flatMap(i => DIPS.map(([k, name, times]) => ({ id: `fin_${k}_${i.kind}`, fin: k, hat: i.id, name: `${i.name}, ${name}`, desc: '', base: i.base * times, layer: 0, once: true })));
+export const DIPPED = WEAR.filter(i => i.slot === 'hat' && !i.prize && !i.only).flatMap(i => DIPS.map(([k, name, times]) => ({ id: `fin_${k}_${i.kind}`, fin: k, hat: i.id, name: `${i.name}, ${name}`, desc: '', base: i.base * times, layer: 0, once: true })));
 // A hat on the page: its picture, or its square on the sheet of dips.
 const CLEAR = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='336' height='336'/%3E";
 export const hatPic = (kind, hd, dip) => { const n = DIP_ORDER.indexOf(dip); return n < 0 ? [`art/${hd ? 'hd/' : ''}hat_${kind}.webp`, ''] : [CLEAR, `background:url(art/fin/hat_${kind}.webp) ${(n % 4 / 3 * 100).toFixed(2)}% ${Math.floor(n / 4) * 100}%/400% 200%;`]; };
@@ -221,7 +249,7 @@ export const ODD = [
 // ---- drawing ----
 const TAU = Math.PI * 2;
 export const worn = {};                  // slot: kind, dip: what the hat has been dipped in, and hd: { slot: 'hd/' } for what is worn in the good version. main.js keeps it up to date
-export const model = slot => { const low = `${slot}_${worn[slot]}`, dip = slot === 'hat' && worn.dip && `fin/hat_${worn.hat}`, good = worn.hd?.[slot] ? 'hd/' + low : ''; if (dip && want(dip)) return `${dip}_${worn.dip}`; return good && want(good) ? good : low; };      // the plain one stands in until the good one is here
+export const model = slot => { const low = worn[slot] === 'gibus' && performance.now() % 9000 < 1500 && want('hat_gibus_folded') ? 'hat_gibus_folded' : `${slot}_${worn[slot]}`, dip = slot === 'hat' && worn.dip && `fin/hat_${worn.hat}`, good = worn.hd?.[slot] ? 'hd/' + low : ''; if (dip && want(dip)) return `${dip}_${worn.dip}`; return good && want(good) ? good : low; };      // the plain one stands in until the good one is here
 const HAT_AT = k => Math.sqrt(1 - (0.6 * k) ** 2) * 0.93 + 0.62 * k;       // how far above the middle of a head the hat's picture goes
 // A hat on a round head at x, y. `a` is how far the head leans, `k` how big the hat is for it.
 export function hat(g, x, y, r, a = 0, k = 1, pull = true) {
@@ -232,7 +260,7 @@ export function hat(g, x, y, r, a = 0, k = 1, pull = true) {
 // Where hats go on the button, in shares of its width: x, y, radius of the head. A cookie has eighteen heads.
 const CHUNKS = [[260, 84, 33], [445, 101, 29], [112, 171, 37], [355, 179, 32], [186, 221, 37], [260, 246, 36], [483, 215, 40], [395, 270, 33], [89, 314, 28], [319, 324, 26], [542, 336, 39], [445, 360, 35], [201, 388, 38], [266, 416, 36], [135, 464, 40], [349, 467, 37], [470, 485, 43], [285, 538, 37]].map(c => c.map(v => v / 640));
 const PEPPERONI = [[262, 124], [355, 173], [138, 178], [205, 205], [240, 244], [333, 280], [151, 298], [258, 357]].map(([x, y]) => [x / 480, y / 480, 0.076]);
-const HEADS = { cookie: CHUNKS, pizza: PEPPERONI, egg: [[0.53, 0.47, 0.17]], record: [[0.5, 0.5, 0.16]] };
+const HEADS = { cookie: CHUNKS, pizza: PEPPERONI, egg: [[0.53, 0.47, 0.17]], record: [[0.5, 0.5, 0.16]], rotary: [[0.5, 0.5, 0.17]], raviolo: [[0.52, 0.52, 0.22]] };
 // The themes' own buttons: a hat for every hole, every nut and every color.
 const THEMED = { study: [[0.38, 0.38], [0.62, 0.38], [0.38, 0.62], [0.62, 0.62]].map(p => [...p, 0.058]), drift: [0, 1, 2, 3, 4].map(i => [0.5 + Math.sin(i * TAU / 5) * 0.14, 0.5 - Math.cos(i * TAU / 5) * 0.14, 0.045]),
   art: [[-0.62, 0.02], [-0.42, 0.48], [0.08, 0.66], [0.55, 0.42], [0.7, -0.04], [-0.42, -0.48], [0.02, 0.08]].map(([x, y]) => [0.5 + x / 2.16, 0.5 - y / 2.16, 0.075]) };
@@ -246,7 +274,7 @@ function spots(base) {                    // x, y, width, lean
 }
 export const hatsOn = base => spots(base).map(([x, y, size, a]) => (worn.hat === 'hole' ? `<i class="lens" style="left:${(x * 100).toFixed(1)}%;top:${((y - size * 0.1) * 100).toFixed(1)}%;width:${(size * 190).toFixed(1)}%"></i>` : '') + hatTag(worn.hat, worn.hd?.hat, worn.dip, `left:${(x * 100).toFixed(1)}%;top:${(y * 100).toFixed(1)}%;width:${(size * 100).toFixed(1)}%;rotate:${a}deg`)).join('');           // as html, to lie over the button
 // Scenery is painted in front of the button, so it needs a hole the shape of the button and its hat. Round ones cut their own (`round`).
-const flat = base => ['donut', 'pizza', 'egg', 'record'].includes(base) && want(base);
+const flat = base => ['donut', 'pizza', 'egg', 'record', 'rotary', 'raviolo', 'popper'].includes(base) && want(base);
 export const round = (g, p) => { if (!flat(document.body.dataset.button)) g.arc(p.x, p.y, p.r * 1.03, 0, TAU, true); };
 export function buttonHole(g, p) {
   const base = document.body.dataset.button || 'cookie', n = worn.hat && model('hat'), wide = p.r * 2 * (base === 'face' ? 1 : 1.14), k = document.getElementById('pad').classList.contains('down') ? 0.94 : 1;

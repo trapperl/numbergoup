@@ -4,11 +4,11 @@ const list = (name, ...n) => n.map(i => name + i), GOLD = list('g', 1, 2, 3, 4, 
 const CARS = ['car_red', 'car_blue', 'car_gold', 'car_green', 'bus'].flatMap(n => list(n, 0, 1, 2, 3));
 const CUT = ['bomb', ...['melon', 'orange', 'apple', 'kiwi', 'lemon', 'coco'].flatMap(k => [k, k + '_h'])];
 const SETS = { tap: ['cookie', 'hand'], match: list('sweet', 1, 2, 3, 4, 5), side: [...GOLD, ...list('run', 0, 1, 2, 3, 'f'), ...list('train', 0, 1, 2)], events: [...GOLD, 'gcoin'],
-  slice: [...CUT, 'sl_wall'], ...Object.fromEntries(['fish', 'study', 'bit', 'biz', 'synth', 'drift', 'rave', 'art'].map(t => ['slice_' + t, [`sl_${t}`, `sl_${t}_wall`]])), fling: ['bird', 'pig', 'plank', 'beam', 'pane', 'crate', 'sling'], pins: ['man', 'man_win', 'man_sad', 'beast', 'boulder', 'pol'], bridge: ['troop', 'ghoul', 'gunbox', 'beast', 'pol', 'br_tower'],
+  slice: [...CUT, 'sl_wall'], ...Object.fromEntries(['fish', 'study', 'bit', 'biz', 'synth', 'drift', 'rave', 'art', 'mini'].map(t => ['slice_' + t, [`sl_${t}`, `sl_${t}_wall`]])), fling: ['bird', 'pig', 'plank', 'beam', 'pane', 'crate', 'sling'], pins: ['man', 'man_win', 'man_sad', 'beast', 'boulder', 'pol'], bridge: ['troop', 'ghoul', 'gunbox', 'beast', 'pol', 'br_tower'],
   go: ['p', 'c'].flatMap(t => [0, 1, 2, 3].flatMap(h => [`go_${t}${h}`, `go_${t}${h}_x`])),
   pinball: ['pb'], wheels: ['wh'], park: ['o_cone', ...CARS], hole: ['man', 'tree0', 'tree1', ...CARS, ...['cone', 'hydrant', 'bench', 'house', 'shop', 'flats', 'tower'].map(n => 'o_' + n)] };
 // One file with a whole skin on it, four across. It is cut up when it arrives.
-const SHEETS = Object.fromEntries(['fish', 'study', 'bit', 'biz', 'synth', 'drift', 'rave', 'art'].map(t => ['sl_' + t, CUT.map(n => `sl_${t}_${n}`)]));
+const SHEETS = Object.fromEntries(['fish', 'study', 'bit', 'biz', 'synth', 'drift', 'rave', 'art', 'mini', 'mini0'].map(t => ['sl_' + t, CUT.map(n => `sl_${t}_${n}`)]));
 SHEETS.sl_fish.push(...CUT.filter(n => n.endsWith('_h')).map(n => `sl_fish_${n.replace('_h', '_t')}`));      // a fish has a different other half
 SHEETS.wh = ['cart', 'fish', 'study', 'bit', 'biz', 'synth', 'drift', 'rave', 'art', 'wheel', 'rake', 'spring', 'piano', 'ball', 'saw'].map(n => 'wh_' + n); SHEETS.pb = ['bump0', 'bump1', 'bump2', 'ball'].map(n => 'pb_' + n);      // tools/blender/rides.py
 SHEETS.pol = ['br_post', 'br_isle', 'br_buoy', 'pn_pull', 'pn_collar', 'pn_coin0', 'pn_coin1', 'pn_coin2'];      // tools/blender/polish.py
@@ -20,12 +20,31 @@ const WARDROBE = { tap: SETS.tap, match: SETS.match, gold: [...GOLD, 'gcoin'], r
   town: ['tree0', 'tree1', ...['hydrant', 'bench', 'house', 'shop', 'flats', 'tower'].map(n => 'o_' + n)], clans: ['hall', 'pump0', 'pump1', 'camp', 'rock', 'rubble', 't1', 't7', 't9', 'f1', 'f7', 'f9', ...list('cannon', 0, 1, 2, 3, 4, 5, 6, 7), ...list('wall_stone', 0, 1, 2, 3), ...list('wall_gold', 0, 1, 2, 3)],
   kit: [...list('k_t', ...Array(16).keys()), 'k_capr', 'k_capy', 'k_capb', 'k_pillr', 'k_pilly', 'k_pillb', 'k_germr', 'k_germy', 'k_germb', 'k_mine', 'k_pad', 'k_pipe', 'k_lip', 'k_bird', 'k_drill', 'k_head', 'k_sun'], land: ['k_hills', 'k_bush', 'k_floor', 'k_road'] };
 const RACK = {}; for (const [group, names] of Object.entries(WARDROBE)) for (const n of names) RACK[n] = group;
+SETS.slice_mini.push('sl_mini0', 'sl_mini0_wall'); SETS.ride_mini = ['wh_mini', 'wh_mini_wheel', 'wh_mini0', 'wh_mini0_wheel'];
 SETS.kit = [...WARDROBE.kit, ...WARDROBE.land]; for (const k of ['clans', 'gold', 'town']) SETS[k] = WARDROBE[k];
 const LAND = [[0, 0, 1024, 384], [0, 384, 1024, 256], [0, 640, 256, 256], [256, 640, 256, 256]];
 export const pics = {};
 const cut = (im, key, x, y, w, h) => { const c = pics[key] = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(im, x, y, w, h, 0, 0, w, h); };
 const worn = n => look.theme && RACK[n] ? `${look.theme}/${n}` : n;
-export const pic = n => pics[worn(n)] || pics[n];
+export const pic = n => painted(worn(n)) || pics[n];
+
+// ---- the painting club: every piece of that skin is there twice, in gray plastic and painted. Playing a game is what gets it painted ----
+export const coat = { of: {}, now: 'tap' };                      // seconds played in each game with the skin on, and which game is being drawn
+export const COATS = 300;
+export const coated = (game = coat.now) => Math.min(1, 0.04 + (coat.of[game] || 0) / COATS);
+const FLAT = /k_(t\d+|floor|road)$|_wall$/, GRAY = /^(sl_|wh_|)mini(?=[_/]|$)/, SPLIT = 14, mixed = new Map();
+const turnOf = n => { let v = 7; for (const c of n) v = (v * 31 + c.charCodeAt(0)) % 9973; return v / 9973 * 0.74; };       // when it is this one's turn
+export const coatOn = (n, p = coated()) => Math.max(0, Math.min(1, (p - turnOf(n.replace(/_h$/, ''))) / 0.26));
+function painted(key) {
+  const done = pics[key], bare = done && GRAY.test(key) && pics[key.replace(GRAY, '$1mini0')]; if (!bare) return done;
+  const v = Math.round(coatOn(key) * SPLIT); if (v === SPLIT) return done; if (!v && !/floor|road/.test(key)) return bare;
+  let m = mixed.get(key); if (!m) mixed.set(key, m = new Map()); if (m.has(v)) return m.get(v);
+  const c = document.createElement('canvas'), w = c.width = done.width, h = c.height = done.height, g = c.getContext('2d'), y = h * (1 - v / SPLIT);
+  if (FLAT.test(key)) { g.drawImage(bare, 0, 0); if (/floor|road/.test(key)) { g.fillStyle = 'rgba(30,38,50,.34)'; g.fillRect(0, 0, w, h); } g.globalAlpha = v / SPLIT; g.drawImage(done, 0, 0); if (m.size > 2) m.delete(m.keys().next().value); m.set(v, c); return c; }      // laid side by side, a wet edge would be a stripe
+  g.drawImage(done, 0, 0);
+  g.globalCompositeOperation = 'destination-in'; g.beginPath(); g.moveTo(0, h); for (let i = 0; i <= 24; i++) g.lineTo(i / 24 * w, y + Math.sin(i * 1.9 + v) * h * 0.022 + (i % 5 === 2 ? h * 0.035 : 0)); g.lineTo(w, h); g.fill();
+  g.globalCompositeOperation = 'destination-over'; g.drawImage(bare, 0, 0); if (m.size > 2) m.delete(m.keys().next().value); m.set(v, c); return c;       // two games can be on the screen at once
+}
 function fetchOn(t, group) {                    // a whole group at once, in the skin that is on
   const f = `w_${t}_${group}`; if (asked.has(f)) return; asked.add(f);
   const im = new Image(); im.onload = () => WARDROBE[group].forEach((n, i) => cut(im, `${t}/${n}`, ...(group === 'land' ? LAND[i] : [i % 4 * 256, Math.floor(i / 4) * 256, 256, 256]))); im.src = `art/${f}.webp`;
@@ -37,8 +56,8 @@ const asked = new Set();
 export function want(set) {
   if (typeof Image === 'undefined') return false;
   const all = SETS[set] || [set];               // a name on its own is a set of one
-  for (const n of all) if (worn(n) !== n) fetchOn(look.theme, RACK[n]); else if (!asked.has(n)) { asked.add(n); const im = new Image(); im.onload = () => { const dips = n.startsWith('fin/') && DIP_ORDER.map(k => `${n}_${k}`), c = dips ? 336 : 256; (dips || SHEETS[n])?.forEach((k, i) => { asked.add(k); cut(im, k, i % 4 * c, Math.floor(i / 4) * c, c, c); }); pics[n] = im; }; im.src = `art/${n}.webp`; }
-  return all.every(n => pics[worn(n)]);
+  for (const n of all) if (worn(n) !== n) { fetchOn(look.theme, RACK[n]); if (look.theme === 'mini') fetchOn('mini0', RACK[n]); } else if (!asked.has(n)) { asked.add(n); const im = new Image(); im.onload = () => { const dips = n.startsWith('fin/') && DIP_ORDER.map(k => `${n}_${k}`), c = dips ? 336 : 256; (dips || SHEETS[n])?.forEach((k, i) => { asked.add(k); cut(im, k, i % 4 * c, Math.floor(i / 4) * c, c, c); }); pics[n] = im; }; im.src = `art/${n}.webp`; }
+  return all.every(n => pics[worn(n)] && (look.theme !== 'mini' || !RACK[n] || pics['mini0/' + n]));
 }
 export const put = (g, name, x, y, size) => g.drawImage(pic(name), x - size / 2, y - size / 2, size, size);
 // Every time the pinball comes back it has another sticker on it.

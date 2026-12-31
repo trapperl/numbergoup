@@ -9,6 +9,62 @@ const TAU = Math.PI * 2, G = 92, R = 2.7, FAST = 215, STEP = 1 / 480, MID = 46, 
 const bend = (a, b, c) => Array.from({ length: 13 }, (_, i) => { const u = i / 12, v = 1 - u; return [0, 1].map(j => a[j] * v * v + 2 * b[j] * u * v + c[j] * u * u); });       // a corner a ball can follow
 // say: [the big thing happened, extra balls, one is lost, that was the last one]
 export const MACHINES = {
+  mini: {
+    name: 'WET PAINT', order: true, lanes: 'DIP', at: [[30, 21], [52, 20], [78, 47]],
+    say: ["whole town's painted. now where do we put it", 'mind the wet ones', 'check the carpet', 'we can still use that bit for gravel'],
+    build(m, k) {
+      k.top([[4, 160], [4, 36], [14, 13], [31, 6], ...bend([61, 9], [97, 9], [97, 37]), [97, 160]]); k.lane(39);
+      // A narrow return behind the red jar. On the other side, a wide chute to the right thumb.
+      k.shape([[12, 44], [12, 65], [17, 74]], false);
+      k.shape([[4, 67], [9, 78], [15, 83]], false);
+      k.wall(69, 58, 65, 77); k.wall(88, 79, 82, 89);
+      k.flipper(82, 89, 1, 15, 0.43, -0.5, 'fr');
+      const rack = m.rack = { x: 75, y: 69, down: 0, held: null, time: 0, dry: 0, loads: 0 };
+      const q = m.brush = { x: 41, y: 66, side: -1, a: -DIP, swing: 0 };
+      for (const [x, y, name] of [[22, 50, 'red'], [60, 50, 'blue'], [41, 66, 'cup']]) k.bump(x, y, name === 'cup' ? 7.1 : 5.8, 45, name);
+      // The bristles pass overhead. The heavy handle comes down on either stop.
+      q.handle = k.wall(0, 0, 0, 0, { radius: 1.65, bounce: 0.55, gone: () => q.swing > 0, hit(b, hard, x, y) {
+        k.kick(b, { x, y }, 34); q.side *= -1; q.swing = 1;
+        k.pay(80, x, y); k.tell('dip', q);
+      } });
+      aimBrush(q);
+      m.town = [[19, 31, 'cottage'], [41, 27, 'mill'], [63, 31, 'keep']].map(([x, y, name], i) => {
+        const p = { x, y, name, i, r: 7, paint: 0, hit: 0 };
+        k.round(x, y, p.r, { bounce: 0.57, hit(b) {
+          k.kick(b, p, 31); if (p.hit > 0.55) return;
+          p.hit = 1; k.tell('bump', p);
+          if (p.paint) return k.pay(100, x, y);
+          if (q.swing > 0 || i !== 1 && i !== 1 + q.side) return k.pay(45, x, y);
+          p.paint = 1; k.pay(350, x, y); k.tell('paint', p);
+          if (m.town.every(h => h.paint)) k.tell('lower', rack);
+        } });
+        return p;
+      });
+    },
+    tick(m, k, dt) {
+      const q = m.brush, h = m.rack;
+      if (q.swing > 0) { q.swing = Math.max(0, q.swing - dt / 0.32); aimBrush(q); }
+      for (const p of m.town) { p.hit = Math.max(0, p.hit - dt * 4); if (p.paint) p.paint = Math.min(2, p.paint + dt * 2); }
+      if (h.dry > 0 && (h.dry -= dt) <= 0) { for (const p of m.town) p.paint = 0; k.tell('plastic', h); }
+      h.down = Math.min(1, Math.max(0, h.down + dt * (h.dry <= 0 && m.town.every(p => p.paint) ? 2.5 : -2)));
+      if (h.held && (h.time -= dt) <= 0) {
+        const b = h.held; h.held = null; h.dry = DRY; h.loads++;
+        b.held = false; b.x = h.x; b.y = 78; b.vx = -12; b.vy = 44;
+        k.pay(2100, h.x, h.y, true); k.tell('big', h);
+        const first = m.balls.length; k.more(2, h.x, h.y, 45);
+        m.balls.slice(first).forEach((v, i) => {
+          v.x = h.x + (i % 2 ? 6 : -6); v.y = 76 - Math.floor(i / 2) * 7;
+          v.vx = i % 2 ? -10 : 1; v.vy = 26 + k.r() * 22;
+        });
+      }
+    },
+    each(m, k, b) {
+      const h = m.rack;
+      if (h.down === 1 && h.dry <= 0 && !h.held && Math.abs(b.x - h.x) < 9 && Math.abs(b.y - h.y) < 4) {
+        h.held = b; h.time = 1.1; b.held = true; b.x = h.x; b.y = h.y; b.vx = b.vy = 0; k.tell('dry', h);
+      }
+    },
+  },
   bit: {
     name: 'CONTINUE? 9', lanes: 'LAG', at: [[14, 46], [46, 137], [78, 46]], say: ["dragon down. castle for rent", 'player 2 has joined', 'you lost a heart', 'game over. blow on it and try again'],
     build(m, k) {
@@ -216,6 +272,12 @@ export const MACHINES = {
     },
   },
 };
+const DIP = Math.atan2(19, 16), DRY = 19;
+function aimBrush(q) {
+  q.a = q.side * DIP * Math.cos(Math.PI * q.swing);
+  const dx = -Math.sin(q.a), dy = Math.cos(q.a);
+  Object.assign(q.handle, { x0: q.x + dx * 6, y0: q.y + dy * 6, x1: q.x + dx * 23, y1: q.y + dy * 23 });
+}
 const CAT = [[60, 87], [73, 48], [30, 90], [46, 34]];                // where it likes to be
 export const WOUND = 18, LONG_PLAY = 20;
 function smooth(p, n = 5) { const at = i => p[Math.max(0, Math.min(p.length - 1, i))], o = []; for (let i = 0; i < p.length - 1; i++) for (let j = 0; j < n; j++) { const u = j / n, [a, b, c, d] = [at(i - 1), at(i), at(i + 1), at(i + 2)]; o.push([0, 1, 2].map(k => 0.5 * (2 * b[k] + (c[k] - a[k]) * u + (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * u * u + (3 * b[k] - a[k] - 3 * c[k] + d[k]) * u ** 3))); } o.push(p.at(-1)); return o; }
@@ -258,7 +320,7 @@ export function makeMachine(kind, tell = () => {}, r = Math.random, o = {}) {
     }
     b.vy += G * dt; const v = Math.hypot(b.vx, b.vy); if (v > FAST) { b.vx *= FAST / v; b.vy *= FAST / v; } b.x += b.vx * dt; b.y += b.vy * dt; b.spin += b.vx * dt / R; if (b.lane && b.x < 84) b.lane = false;
     if (b.lane && b.y > 141 && b.x > 88) { b.y = 141; b.vy = Math.min(0, b.vy); if (Math.abs(b.vy) < 1) b.vx = 0; }
-    for (const w of m.walls) { if (w.gate && b.lane || w.gone?.(b)) continue; const [x, y] = near(b, w.x0, w.y0, w.x1, w.y1), hard = bat(b, x, y, R, w.bounce); if (hard >= 0) w.hit?.(b, hard, x, y); }
+    for (const w of m.walls) { if (w.gate && b.lane || w.gone?.(b)) continue; const [x, y] = near(b, w.x0, w.y0, w.x1, w.y1), hard = bat(b, x, y, R + (w.radius || 0), w.bounce); if (hard >= 0) w.hit?.(b, hard, x, y); }
     for (const c of m.rounds) if (!c.gone?.()) { const hard = bat(b, c.x, c.y, c.r + R, c.bounce, c.vx, c.vy); if (hard >= 0) c.hit(b, hard); }
     for (const f of m.fl) { const [x, y, t] = near(b, f.x, f.y, ...tip(f)), d = f.e ? -1 : 1; bat(b, x, y, R + 2.1 - t * 0.7, 0.28, -(y - f.y) * f.v * d, (x - f.x) * f.v * d); }
     if (!b.lane) for (const l of m.lanes) if (!l.on && Math.hypot(b.x - l.x, b.y - l.y) < 4.4 && (!T.order || l === m.lanes.find(q => !q.on))) { l.on = true; k.pay(100, l.x, l.y); tell('lane', l); if (m.lanes.every(q => q.on)) { m.bonus = Math.min(5, m.bonus + 1); m.quick = 1; for (const q of m.lanes) q.on = false; T.spelled?.(m); tell('bonus', { x: MID, y: 28 }); } }
@@ -302,7 +364,7 @@ export function makeMachine(kind, tell = () => {}, r = Math.random, o = {}) {
 }
 
 // ---- what you see ----
-const RGB = { bit: '255,205,117', biz: '255,255,170', art: '255,232,170', old: '255,220,140', synth: '255,80,220', fish: '190,245,255', study: '255,214,140', drift: '255,160,70', rave: '255,90,200' }, HOT = { bit: '#ffcd75', biz: '#ffff00', art: '#d8352a', old: '#ffb52e', synth: '#5ff4ff', fish: '#ffd23f', study: '#ffcf6b', drift: '#ffb52e', rave: '#7dff3a' }, CHIP = ['#b13e53', '#ef7d57', '#ffcd75'];
+const RGB = { mini: '255,220,126', bit: '255,205,117', biz: '255,255,170', art: '255,232,170', old: '255,220,140', synth: '255,80,220', fish: '190,245,255', study: '255,214,140', drift: '255,160,70', rave: '255,90,200' }, HOT = { mini: '#ffcb55', bit: '#ffcd75', biz: '#ffff00', art: '#d8352a', old: '#ffb52e', synth: '#5ff4ff', fish: '#ffd23f', study: '#ffcf6b', drift: '#ffb52e', rave: '#7dff3a' }, CHIP = ['#b13e53', '#ef7d57', '#ffcd75'];
 export const ready = kind => !!PART[kind] && [`pin_${kind}`, `pin_${kind}_s`].map(n => want(n)).every(Boolean);
 const HEART = ['.xx.xx.', 'xxxxxxx', 'xxxxxxx', '.xxxxx.', '..xxx..', '...x...'];
 // v: k is how many pixels a table unit is, and x, y where the table's corner goes. line: what the display at the bottom says when it has something to say.
@@ -314,9 +376,54 @@ export function drawMachine(g, m, v) {
   const lamp = (x, y, r, a = 1) => { g.globalCompositeOperation = kind === 'art' ? 'source-over' : 'lighter'; glow(g, x, y, r, RGB[kind], a); g.globalCompositeOperation = 'source-over'; };
   g.save(); g.translate(ox, oy); g.scale(k, k); g.drawImage(pics[`pin_${kind}`], -0.5, -1, 102, 152);
   for (const l of m.lanes) if (l.on || m.quick && blink) { if (kind === 'art') { g.fillStyle = '#1d1d1f'; g.beginPath(); g.arc(l.x, l.y, 2.7, 0, TAU); g.fill(); words(l.c, l.x, l.y + 0.2, 3.6, '#fff'); } else { lamp(l.x, l.y, 9, 0.8); words(l.c, l.x, l.y + 0.2, 4.6, '#fff', '#0008'); } }
-  for (const e of [0, 1]) { const x = e ? 84.5 : 7.5, on = m.kick[e] && !m.tilt; g.fillStyle = on ? hot : 'rgba(0,0,0,.35)'; if (on && kind !== 'art') lamp(x, 131, 6, 0.4); g.beginPath(); g.moveTo(x, 125); g.lineTo(x + 2.4, 130); g.lineTo(x - 2.4, 130); g.fill(); g.fillRect(x - 0.9, 130, 1.8, 5); }
+  for (const e of [0, 1]) { const x = e ? 84.5 : 7.5, on = m.kick[e] && !m.tilt; g.fillStyle = on ? hot : 'rgba(0,0,0,.35)'; if (on && kind !== 'art') lamp(x, 131, 6, 0.4); if (on && kind === 'mini') g.fillStyle = hot; g.beginPath(); g.moveTo(x, 125); g.lineTo(x + 2.4, 130); g.lineTo(x - 2.4, 130); g.fill(); g.fillRect(x - 0.9, 130, 1.8, 5); }
   const tall = [], stand = (y, f) => tall.push([y, f]), paid = y => { for (let i = 2; i <= 5; i++) if (m.bonus >= i) { lamp(34 + (i - 2) * 8, y, 6.5, 0.9); words('×' + i, 34 + (i - 2) * 8, y + 0.2, 2.9, '#fff', '#0006'); } };
   ({
+    mini() {
+      paid(121);
+      const q = m.brush, h = m.rack, pulse = 0.5 + 0.5 * Math.sin(now / 180);
+      for (const p of m.town) {
+        const active = !p.paint && !q.swing && (p.i === 1 || p.i === 1 + q.side);
+        if (active) lamp(p.x, p.y + 6.7, 6, 0.35 + pulse * 0.4);
+        stand(p.y + 4, () => {
+          const y = p.y - p.hit * 0.95;
+          if (p.paint < 2) part(p.name, p.x, y);
+          if (p.paint) {
+            g.save();
+            if (p.paint < 2) {
+              // A ragged front of wet color runs from the threshold up to the roof.
+              g.beginPath(); g.moveTo(p.x - 11, y + 9);
+              for (let i = -11; i <= 11; i++) g.lineTo(p.x + i, y + 9 - 27 * (p.paint - 1) + 0.84 * Math.sin(i * 2));
+              g.lineTo(p.x + 11, y + 9); g.clip();
+            }
+            part(p.name + 'Color', p.x, y); g.restore();
+          }
+          flash(p.name, p.x, y, p.hit * 0.47);
+          if (active) {
+            g.strokeStyle = '#ffe493'; g.lineWidth = 0.5 + pulse * 0.4;
+            g.beginPath(); g.arc(p.x, p.y, 7.8, 0.87, 2.27); g.stroke();
+          }
+        });
+      }
+      const angle = q.a * 0.92 - Math.PI / 2, col = q.a < 0 ? 'brushR' : 'brushB';
+      stand(70, () => {
+        g.save(); g.translate(q.x, q.y - 2.3); g.rotate(angle);
+        g.lineCap = 'round'; g.lineWidth = 4.6; g.strokeStyle = '#00191055'; g.beginPath(); g.moveTo(-22, 1.1); g.lineTo(22, 1.1); g.stroke();
+        part(col, 0, 0); g.restore();
+      });
+      if (h.down) lamp(h.x, h.y, 15, h.down * (0.4 + pulse * 0.5));
+      stand(h.y + 2, () => {
+        const tip = h.held ? Math.max(0, 1 - h.time / 0.42) : Math.max(0, 1 - (DRY - h.dry) / 0.36);
+        g.save(); g.translate(h.x, h.y - 4.2 * (1 - h.down)); g.rotate(-tip * 0.27);
+        g.scale(1, 0.46 + h.down * 0.54); part('rack', 0, 0);
+        if (h.held) {
+          head(g, 0, -1 + tip * 6, R, '');
+          if (want('pinball')) for (const e of [-1, 1]) if (h.time < (e < 0 ? 0.9 : 0.65)) g.drawImage(pics.pb_ball, e * 6 - 3, -3.7 + tip * 5, 6, 6);
+        }
+        g.restore();
+        if (h.down === 1 && !h.held) words('▼', h.x, h.y - 8 + pulse, 4, hot, '#122e2a');
+      });
+    },
     bit() {
       for (let i = 0; i < 3; i++) if (i < m.left) HEART.forEach((l, j) => [...l].forEach((q, n) => { if (q === 'x') { g.fillStyle = j === 1 && n === 1 ? '#ffb3bf' : m.left === 1 && blink ? '#ff8fa0' : '#e0405c'; g.fillRect(33.5 + i * 9.5 + n * 0.8, 101.4 + j * 0.8, 0.82, 0.82); } }));
       m.doors.forEach((d, i) => { const u = now / 700 % 1; lamp(d.x, d.y, 9 + d.wait * 10, 0.35 + d.wait * 0.6); g.strokeStyle = ['#0f6a80', '#a02a6a'][i]; for (const z of [u, (u + 0.5) % 1]) { g.lineWidth = 0.5; const s = 1.5 + (1 - z) * 3.4; g.globalAlpha = z; g.strokeRect(d.x - s, d.y - s - 0.4, s * 2, s * 2); } g.globalAlpha = 1; });
@@ -401,10 +508,10 @@ export function drawMachine(g, m, v) {
   for (const p of v.pops) { g.globalAlpha = (1 - p.t) * 0.9; g.strokeStyle = hot; g.lineWidth = 1.3 * (1 - p.t); g.beginPath(); g.arc(p.x, p.y, (p.r || 6) + 1 + p.t * 8, 0, TAU); g.stroke(); g.globalAlpha = 1; }
   if (m.waiting()) { g.fillStyle = 'rgba(0,0,0,.5)'; g.fillRect(90.9, 104, 3.2, 30); g.fillStyle = hot; g.fillRect(90.9, 134 - 30 * m.pull, 3.2, 30 * m.pull); }
   // the display
-  g.save(); g.beginPath(); g.rect(22.4, 145.4, 47.2, 5); g.clip(); const c = { bit: '#73eff7', biz: '#7dff7a', art: '#ffb52e', old: '#ffb52e', synth: '#ff6fe0', fish: '#8ff0ff', study: '#ffcf6b', drift: '#ff8a3a', rave: '#7dff3a' }[kind], z = 3.4; g.font = `400 ${z * 1.35}px "VT323", monospace`; g.textBaseline = 'middle'; g.fillStyle = c; g.shadowColor = c; g.shadowBlur = 4 * Math.min(2, devicePixelRatio || 1);
+  g.save(); g.beginPath(); g.rect(22.4, 145.4, 47.2, 5); g.clip(); const c = { mini: '#ffdf81', bit: '#73eff7', biz: '#7dff7a', art: '#ffb52e', old: '#ffb52e', synth: '#ff6fe0', fish: '#8ff0ff', study: '#ffcf6b', drift: '#ff8a3a', rave: '#7dff3a' }[kind], z = 3.4; g.font = `400 ${z * 1.35}px "VT323", monospace`; g.textBaseline = 'middle'; g.fillStyle = c; g.shadowColor = c; g.shadowBlur = 4 * Math.min(2, devicePixelRatio || 1);
   const t = m.tilt ? 'TILT' : v.line; if (t) { const w = g.measureText(t).width; g.textAlign = 'left'; g.fillText(t, w > 46 ? 23 - Math.max(0, Math.min(w - 45, (now - v.since) / 1000 * 14 - 8)) : 46 - w / 2, 148); } else if (kind === 'old') {      // little wheels with numbers on
     g.shadowBlur = 0; const s = String(m.score).padStart(6, '0'); [...s].forEach((d, i) => { const x = 23.2 + i * 3.7; g.fillStyle = '#f7ecd2'; g.fillRect(x, 145.8, 3.4, 4.3); g.fillStyle = 'rgba(0,0,0,.22)'; g.fillRect(x, 145.8, 3.4, 0.8); g.fillRect(x, 149.4, 3.4, 0.7); words(d, x + 1.7, 148.1, 3.4, '#1d1a16'); }); g.font = `400 ${z * 1.25}px "VT323", monospace`; g.fillStyle = c; g.textAlign = 'right'; g.fillText((m.bonus > 1 ? `×${m.bonus} ` : '') + (m.left === 1 ? 'last ball' : `${m.left} balls`), 68.8, 148);
   } else { g.textAlign = 'left'; g.fillText(m.score.toLocaleString('en-US'), 23.4, 148); g.textAlign = 'right'; g.fillText((m.bonus > 1 ? `×${m.bonus}  ` : '') + (m.left === 1 ? 'last ball' : `${m.left} balls`), 68.8, 148); }
   g.restore(); g.restore();
 }
-const PART_LONG = { bit: { fl: 14.7 }, biz: { fl: 14.7, fr: 14.7 }, art: { fl: 19, fr: 10.5 }, old: { fl: 14.7 }, synth: { fl: 14.7, fr: 14.7 }, fish: { fl: 14.7 }, study: { fl: 14.7, fr: 14.7 }, drift: { fl: 14.7 }, rave: { fl: 14.7, fr: 14.7 } }, NEON = ['#ff2fb3', '#22e3ff', '#ffe600', '#7dff3a'];
+const PART_LONG = { mini: { fl: 14.7, fr: 14.7 }, bit: { fl: 14.7 }, biz: { fl: 14.7, fr: 14.7 }, art: { fl: 19, fr: 10.5 }, old: { fl: 14.7 }, synth: { fl: 14.7, fr: 14.7 }, fish: { fl: 14.7 }, study: { fl: 14.7, fr: 14.7 }, drift: { fl: 14.7 }, rave: { fl: 14.7, fr: 14.7 } }, NEON = ['#ff2fb3', '#22e3ff', '#ffe600', '#7dff3a'];

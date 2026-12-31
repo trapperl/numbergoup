@@ -10,6 +10,7 @@ export const THEME = {
   synth: { font: '"Audiowide", Arial, sans-serif', weight: 400, scale: 0.92, wide: 1.1 },
   drift: { font: '"Russo One", "Arial Black", Arial, sans-serif', weight: 400, scale: 0.92, wide: 1 },
   rave: { font: '"Titan One", "Lilita One", Arial, sans-serif', weight: 400, scale: 0.92, wide: 0.98 },
+  mini: { font: '"Lilita One", Arial, sans-serif', weight: 400, scale: 1.02, wide: 0.88 },
   art: { font: '"Jost", "Century Gothic", sans-serif', weight: 400, scale: 1.05, wide: 0.85 },
 };
 let theme = null;
