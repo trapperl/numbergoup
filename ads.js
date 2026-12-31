@@ -41,8 +41,8 @@ export const SPOTS = {
   card(el, io, tint) { const [img, name, line, a, b, go, small] = cards(); tint(a, b); el.innerHTML = `${im(img)}<h4>${name}</h4><p>${line}</p>${get(go)}<small>${small || 'gameplay sold separately'}</small>`; },
   pick(el, io, tint) {
     const [q, img, ...two] = picks(); tint('#14532d', '#86efac'); let done = false, shown = 0; el.innerHTML = `<h4>${q}</h4>${im(img)}<p class="fate">can YOU do better?</p><div class="pair">${two.map(([t]) => `<button>${t}</button>`).join('')}</div>${im('hand', 'ghost')}${get('TRY AGAIN')}`; const fate = el.querySelector('.fate'), hand = el.querySelector('.ghost'), b = [...el.querySelectorAll('.pair button')];
-    b.forEach((x, i) => { x.onclick = e => { if (!done) { done = true; io.pay(5, e); } else io.pay(1, e); io.sound.thud(); hand.hidden = true; fate.textContent = two[i][1]; el.querySelector('img').animate?.([{ transform: 'rotate(-14deg)' }, { transform: 'rotate(14deg)' }, {}], 300); }; });
-    return { tick(dt) { if (done) return; shown += dt; hand.style.translate = `${Math.sin(shown * 1.8) * 60}px ${Math.abs(Math.cos(shown * 3)) * 8}px`; }, bot() { one(b).click(); } };
+    b.forEach((x, i) => { x.onclick = e => { if (!done) { done = true; io.pay(5, e); } else io.pay(1, e); io.sound.thud(); hand.hidden = true; fate.textContent = two[i][1]; if (!io.calm) el.querySelector('img').animate?.([{ transform: 'rotate(-14deg)' }, { transform: 'rotate(14deg)' }, {}], 300); }; });
+    return { tick(dt) { if (done || io.calm) return; shown += dt; hand.style.translate = `${Math.sin(shown * 1.8) * 60}px ${Math.abs(Math.cos(shown * 3)) * 8}px`; }, bot() { one(b).click(); } };
   },
   wheel(el, io, tint) {
     const l = ['10% off', 'a hug', 'debt', '11% off', 'ron', 'JACKPOT']; tint('#7f1d1d', '#fca5a5'); let at = 0, busy = false; el.innerHTML = `<h4>SPIN TO WIN</h4><div class="wheel"><i>${l.map((t, i) => `<b style="rotate:${i * 60}deg">${t}</b>`).join('')}</i></div><p>everybody wins something</p>${get('SPIN')}`; const i = el.querySelector('i'), p = el.querySelector('p');
@@ -78,7 +78,7 @@ export const SPOTS = {
   },
   robot(el, io, tint) {
     tint('#1e3a8a', '#dbeafe'); const ask = deck([['select all the ducks', 'pet_duck', 'pet_rock'], ['select all the buses', 'bus0', 'donut'], ['select everything that is up', 'g9', 'g8'], ['select the unpaid bills', 'man_sad', 'egg']])(); let n = 0; const all = Array.from({ length: 6 }, () => Math.random() < 0.5 ? 1 : 2); el.innerHTML = `<h4>${ask[0]}</h4><div class="grid">${all.map((k, i) => `<button aria-label="picture ${i + 1}">${im(ask[k])}</button>`).join('')}</div><p class="fate">to prove you are not a robot</p>${get('VERIFY')}`; const b = [...el.querySelectorAll('.grid button')];
-    b.forEach(x => { x.onclick = e => { x.classList.toggle('on'); io.pay(1, e); io.sound.click(0.25); }; }); return { get(e) { io.pay(3, e); io.sound.coin(); el.querySelector('.fate').textContent = ['a robot would say that', 'the duck says you missed one', 'fine. you are 40% robot', 'the robots would like to meet you'][n++ % 4]; }, bot() { one(b).click(); } };
+    b.forEach(x => { x.onclick = e => { x.classList.toggle('on'); io.pay(1, e); io.sound.click(0.25); }; }); return { get(e) { io.pay(3, e); io.sound.coin(); el.querySelector('.fate').textContent = ['a robot would say that', 'you missed a square behind the button', 'fine. you are 40% robot', 'the robots would like to meet you'][n++ % 4]; }, bot() { one(b).click(); } };
   },
 };
 const spots = deck([...Object.keys(SPOTS), 'card', 'card', 'card', 'pick']);       // the plain ones come round more often
@@ -87,7 +87,7 @@ export const ADCAP = deck(['paid for by my uncle', 'local ad · cash deal', 'thi
 // The advert, and the two ways out of it: the cross, which is a picture, and the skip button, which has its own ideas.
 export function makeAd(box, io, which) {
   const way = ways(), cross = crosses(); let left = 5, open = false, gone = 0, tries = 0;
-  box.innerHTML = '<div class="spot"></div><button class="x" aria-label="close">×</button><button class="skip" disabled></button>'; const el = box.querySelector('.spot'), skip = box.querySelector('.skip'), it = SPOTS[which || spots()](el, io, (a, b) => { box.style.setProperty('--a', a); box.style.setProperty('--b', b); }) || {};
+  box.innerHTML = '<div class="spot"></div><button class="x" aria-label="trick times sign">×</button><button class="skip" disabled></button>'; const el = box.querySelector('.spot'), skip = box.querySelector('.skip'), it = SPOTS[which || spots()](el, io, (a, b) => { box.style.setProperty('--a', a); box.style.setProperty('--b', b); }) || {};
   const show = () => { skip.disabled = !open; if (!tries) skip.textContent = open ? 'skip ad ›' : way === 'up' ? `skip in ${Math.min(9, 5 + Math.floor(gone))}` : `skip in ${Math.max(1, Math.ceil(left))}`; }; show();
   box.querySelector('.x').onclick = e => { const x = e.currentTarget; if (cross === 'times') { io.say('that\'s a times sign. you got ×2'); io.pay(2, e); io.sound.coin(); } else if (cross === 'grew') { x.classList.add('grew'); io.say('jumbo ×'); io.sound.click(0.3); } else { x.classList.add('fell'); io.say('that was part of the picture'); io.sound.thud(); } };
   el.querySelector('.get').onclick = e => { if (it.get) return it.get(e); io.pay(1, e); io.say(THANKS()); io.sound.click(0.3); };
@@ -122,5 +122,5 @@ export function makeChannel(box, io) {
     if (sold) { sold -= dt; if (sold <= 0) return show(); } else { left -= dt; if (left <= -3) return show(); price(); }
     if ((talk -= dt) <= 0) { talk = 5; $('q').textContent = PITCH(); } if (Math.random() < dt * 2) seen += Math.ceil(Math.random() * 9);
     const put = (q, t) => { const e = $(q); if (e.textContent !== t) e.textContent = t; }; put('u', `${nth} of ${most}, ${seen.toLocaleString('en-US')} watching`); put('.cost span', sold ? 'no returns' : left > 0 ? `ends in ${Math.ceil(left)}` : 'one more minute');
-  }, bot() { $('.host').animate?.([{ transform: 'rotate(-9deg)' }, { transform: 'rotate(9deg)' }, {}], 300); } };       // the doctor does not spend your money
+  }, bot() { if (!io.calm) $('.host').animate?.([{ transform: 'rotate(-9deg)' }, { transform: 'rotate(9deg)' }, {}], 300); } };       // the doctor does not spend your money
 }

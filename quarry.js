@@ -229,7 +229,7 @@ export function measure(g, a, z) {
     g.fillStyle = '#744e2f'; g.fillRect(l+(r-l)*j/40,y-4,1,j%5 ? 3 : 7);
   }
 }
-export function neck(g, {ox,oy,cell,cols,rows,body,food,dir}) {
+export function neck(g, {ox,oy,cell,cols,rows,body,food,dir,cap}) {
   // Keep the top row and hat below the status line, including after a resize.
   const w = cell*cols, h = cell*rows, s = Math.min(1,(h+oy-33)/h,(w+2*ox-16)/w);
   g.save(); g.translate(ox+(1-s)*w/2, Math.max(29,oy)); g.scale(s,s);
@@ -256,7 +256,7 @@ export function neck(g, {ox,oy,cell,cols,rows,body,food,dir}) {
   label(g,food.n,fx,fy+1,cell*.69,'#fff9d5');
   const x=mid(body[0].x), y=mid(body[0].y);
   g.save(); g.translate(x,y); g.rotate(Math.atan2(dir.y,dir.x));
-  put(g,'k_head',0,0,cell*1.19); g.restore(); hat(g,x,y,cell*.43);
+  put(g,'k_head',0,0,cell*1.19); g.restore(); cap(g,x,y,cell*.43);
   g.restore();
 }
 export function reed(g, x, y, w, h) {

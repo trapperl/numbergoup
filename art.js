@@ -91,6 +91,7 @@ function fetchOn(t, group) {                    // a whole group at once, in the
   const names = t === 'dino' ? WARDROBE[group].concat(dinoExtras[group] || []) : WARDROBE[group];
   const im = new Image(); im.onload = () => names.forEach((n, i) => (t !== 'dino' || dinoRack[n] === group) && cut(im, `${key}/${n}`, ...(group === 'land' ? LAND[i] : cuts[group]?.(i) || [i % 4 * 256, Math.floor(i / 4) * 256, 256, 256]))); im.src = `art/${f}.webp`;
 }
+// Separate cell keys with a colon. The ice dip of hat_cone must not claim the hat_cone_ice sheet.
 // A hat in everything it can be dipped in: art/fin/hat_<name>.webp, four across, in this order.
 export const DIP_ORDER = ['polka', 'tartan', 'ice', 'air', 'earth', 'water', 'fire', 'gold'];
 const asked = new Set();
@@ -98,7 +99,7 @@ const asked = new Set();
 export function want(set) {
   if (typeof Image === 'undefined') return false;
   const all = SETS[set] || [set];               // a name on its own is a set of one
-  for (const n of all) if (worn(n) !== n) { fetchOn(look.theme, rack(n)); if (look.theme === 'mini') fetchOn('mini0', RACK[n]); } else if (!asked.has(n)) { asked.add(n); const im = new Image(); im.onload = () => { const dips = n.startsWith('fin/') && DIP_ORDER.map(k => `${n}_${k}`), c = dips ? 336 : 256; (dips || SHEETS[n])?.forEach((k, i) => { asked.add(k); cut(im, k, i % 4 * c, Math.floor(i / 4) * c, c, c); }); pics[n] = im; }; im.src = `art/${n}.webp`; }
+  for (const n of all) if (worn(n) !== n) { fetchOn(look.theme, rack(n)); if (look.theme === 'mini') fetchOn('mini0', RACK[n]); } else if (!asked.has(n)) { asked.add(n); const im = new Image(); im.onload = () => { const dips = n.startsWith('fin/') && DIP_ORDER.map(k => `${n}:${k}`), c = dips ? 336 : 256; (dips || SHEETS[n])?.forEach((k, i) => { asked.add(k); cut(im, k, i % 4 * c, Math.floor(i / 4) * c, c, c); }); pics[n] = im; }; im.src = `art/${n}.webp`; }
   return all.every(n => pics[worn(n)] && (look.theme !== 'mini' || !RACK[n] || pics['mini0/' + n]));
 }
 export const put = (g, name, x, y, size) => g.drawImage(pic(name), x - size / 2, y - size / 2, size, size);

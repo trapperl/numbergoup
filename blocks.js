@@ -71,7 +71,7 @@ export function makeBlocks(api) {
     else if (what === 'rows') { if (o.length > 3) api.tally?.('four'); const n = o.length, { k, y } = box(); api.streak++; api.record('blocks', w ? w.lines : n); api.win(P() * [0, 32, 85, 160, 340][n] * extra(api.s, 'w_pay') * api.mult(), W / 2, y + o[0] * k, n > 1); api.sound.note(n * 3); navigator.vibrate?.(n * 10); if (n === 4) { big = 1; shake = 1; api.sound.fanfare(); api.say('four rows, right down the chute'); } else if (w.lines % 10 < n) api.say(`level ${w.level()}. they fall faster now`); }
     else if (what === 'trap') { api.tally?.('trap'); shake = 1; api.sound.boom(); api.say('the bottom fell out of the market'); }
     else if (what === 'late') api.say('the long one is on its way');
-    else if (what === 'end') { over = 1.8; api.streak = 0; api.sound.thud(); shake = 0.6; api.say(w?.lines ? `${w.lines} rows. then the long one came` : 'full', 3000); }
+    else if (what === 'end') { over = 1.8; api.streak = 0; api.sound.thud(); shake = 0.6; api.say(w?.lines ? `${w.lines} ${w.lines === 1 ? 'row' : 'rows'}. then the long one came` : 'full', 3000); }
   }
   const middle = p => { const { k, x, y } = box(); return [x + (p.x + p.n / 2) * k, y + (p.y + p.n / 2) * k]; };
   const fresh = () => { w = null; w = makeWell(tell, rnd, { long: owned(api.s, 'w_long'), slow: owned(api.s, 'w_slow'), trap: owned(api.s, 'w_trap') }); over = 0; plan = null; };
@@ -85,6 +85,7 @@ export function makeBlocks(api) {
       while (Math.abs(x - grab.x) >= k) { const d = Math.sign(x - grab.x); grab.x += d * k; grab.y = y; grab.moved = true; if (w.shift(d)) api.sound.click(0.12); }
       if (y - grab.y > 46) { w.drop(); grab = null; }
     },
+    cancel() { grab = null; },
     up() { if (grab && !grab.moved && w && !over && w.spin()) api.sound.click(0.2); grab = null; },
     turn(dx, dy) { if (!w || over) return; if (dx) w.shift(dx); else if (dy > 0) w.down(); else w.spin(); },
     fire() { if (w && !over) w.drop(); },
@@ -129,7 +130,7 @@ export function makeBlocks(api) {
     // what is next, and how it is going
     const n = w.next, s = small() ? 11 : Math.min(17, k * 0.72, n.k ? 99 : 11.5), nx = small() ? W - 34 : ox + w0 + (W - ox - w0) / 2 + 3, ny = small() ? 46 : oy + 54, xs = n.at.map(p => p[0]), ys = n.at.map(p => p[1]), mx = (Math.min(...xs) + Math.max(...xs) + 1) / 2, my = (Math.min(...ys) + Math.max(...ys) + 1) / 2;
     if (!small()) { if (loud && look.theme === 'dino') { shelf(g, nx, oy); shelf(g, ox / 2 - 3, oy); } else if (loud) { g.fillStyle = 'rgba(13,10,36,.82)'; for (const [cx, hh] of [[nx, 84], [ox / 2 - 3, 84]]) { g.beginPath(); g.roundRect(cx - 27, oy, 54, hh, 8); g.fill(); } } digit(g, 'next', nx, oy + 16, 13, '#fff'); digit(g, 'rows', ox / 2 - 3, oy + 16, 13, '#fff'); digit(g, String(w.lines), ox / 2 - 3, oy + 52, 22, loud ? '#ffe14d' : '#fff'); }
-    else digit(g, `${w.lines} rows`, 40, 46, 15, '#fff');
+    else digit(g, `${w.lines} ${w.lines === 1 ? 'row' : 'rows'}`, 40, 46, 15, '#fff');
     for (const [a, c] of n.at) tile(g, nx + (a - mx) * s, ny + (c - my) * s, s, loud ? n.k : -1);
     if (over) { g.fillStyle = 'rgba(0,0,0,.55)'; g.fillRect(ox, oy, w0, h0); digit(g, 'full', W / 2, oy + h0 * 0.42, 44, loud ? '#ff5a4d' : plainInk(ACCENT.blocks, WARNING)); }
     if (big) { g.save(); g.globalAlpha = Math.min(1, big * 2); g.translate(W / 2, oy + h0 * 0.4); g.rotate(-0.08); const z = 1 + (1 - big) * 0.3; g.scale(z, z); g.font = `${loud ? look.weight : 800} 58px ${look.font}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = 10; g.strokeStyle = '#000'; g.strokeText('FOUR', 0, 0); g.fillStyle = mix('#ffe14d', 255); g.fillText('FOUR', 0, 0); g.restore(); }

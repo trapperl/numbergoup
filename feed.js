@@ -6,8 +6,8 @@ import { ADCAP, makeAd, makeChannel } from './ads.js';
 import { LOCAL, COMMENTS as MORE, HANDLES, LOADS as SLOW, POLLS as ASK, deck } from './words.js';
 // The satisfying ones, rendered in Blender (tools/blender). Real video files, fetched only when they come round.
 export const FILMS = {
-  chop: { cap: ['why\'s it crunchy in the middle', 'still the same melon', 'day 41 of cutting this melon'], says: ['that one was not a melon', 'who grew this', 'where is it all going', 'my doctor said more fruit', 'the purple one is legal here', 'leave some for the rest of us'] },
-  pour: { cap: ['pure luck. first try', 'we just poured them in', 'they had no idea either'], says: ['now do 10', 'i would have got a 6', 'fake. i can see gravity', 'all mine hit the stove', 'one of them is in the wrong place', 'it was always going to be 9'] },
+  chop: { cap: ['why\'s it crunchy in the middle', 'still the same melon', 'day 41 of cutting this melon'], says: ['that one was not a melon', 'who grew this', 'where is it all going', 'my doctor said more fruit', 'the purple one stained my cutting board', 'leave some for the rest of us'] },
+  pour: { cap: ['pure luck. first try', 'we just poured them in', 'they had no idea either'], says: ['now do 10', 'i would\'ve rolled a 6', 'fake. i can see gravity', 'all mine hit the stove', 'one of them is in the wrong place', 'it was always going to be 9'] },
   silk: { cap: ['is this your melon', 'my prom dress was this fabric', 'how to wrap a melon for a wedding'], says: ['where did the first melon go', 'do my landlord', 'the wool one needs a wash', 'it was a car the whole time', 'yo do the marble one again', 'please put it back'] },
   squish: { who: '@bath.tests', cap: ['how many fit in a tub', 'testing the family pack', 'same pressure as last time'], says: ['can you do this with quarters', 'the squeaks must be unreal', 'i got mine by the dozen', 'try a whole bar of soap', 'does the water stay inside', 'that’s how they ship them'] },
   flaps: { who: '@gate.12', cap: ['breakfast departures', 'now boarding by the dozen', 'allow two minutes for a change'], says: ['i miss these boards', 'can i get mine over easy', 'gate 4 still says toast', 'that’s a lot of little hinges', 'can you hear it from the parking lot', 'i’d like the last one on rye'] },
@@ -96,7 +96,7 @@ export function makeFeed(el, io) {
   let on = '', it = null, film = null, reel = null, says = null, life = 0, second = 0, likes = 0, liked = 0, talk = 0, cv = null, start = null, cap = '';
   el.innerHTML = '<div class="box"></div><div class="foot"><i class="said" aria-hidden="true"></i><p><b></b><span></span></p><button class="like" aria-label="like"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 27C4 19 5 9 11 8c3 0 4 2 5 4 1-2 2-4 5-4 6 1 7 11-5 19z" fill="currentColor"/></svg><span></span></button></div>';
   const comment = deck(COMMENTS), $ = q => el.querySelector(q), like = $('.like'), said = $('.said'), count = () => { like.lastChild.textContent = likes < 1000 ? likes : (likes / 1000).toFixed(1) + 'k'; };
-  like.onclick = e => { likes++; if (++liked === 1) io.say('liked for life'); like.classList.add('on'); count(); io.pay(1, e); io.sound.click(0.3); like.animate?.([{ transform: 'scale(1.3)' }, {}], 200); };
+  like.onclick = e => { likes++; if (++liked === 1) io.say('liked for life'); like.classList.add('on'); count(); io.pay(1, e); io.sound.click(0.3); if (!io.calm) like.animate?.([{ transform: 'scale(1.3)' }, {}], 200); };
   el.addEventListener('pointerdown', e => { start = KIND[on]?.drag && $('.box').contains(e.target) ? null : [e.clientX, e.clientY]; });
   el.addEventListener('pointerup', e => { if (!start) return; const dy = e.clientY - start[1], dx = e.clientX - start[0]; start = null; if (dy < -50 && Math.abs(dy) > Math.abs(dx)) io.next(); });
   el.addEventListener('pointercancel', () => { start = null; });

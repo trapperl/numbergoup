@@ -472,7 +472,7 @@ do i count both halves toward my five a day`,
   pins: `dude just move over
 i'd have pulled the other one
 he's been standing there with his arms out all day
-who built this, my brother in law?
+who built this, my brother-in-law?
 try not to cook him this time
 the king could simply stand up
 there's a door right there, man
@@ -591,16 +591,16 @@ left at the uh. too late
 in the old days you had to press things`,
   fling: `a little higher
 that's coming out of somebody's paycheck
-the yellow one threw up
+the one in back threw up
 ok who's gonna go get the bird
-pigs had just finished the kitchen too
-the pigs had permission for that
+gnomes had just finished the kitchen too
+the gnomes had permission for that
 the birds are angry about the parking
 one of them was asleep
 the sling was a wishing tree
 wait do they even need the slingshot
 structural engineers hate this one
-pigs fly on impact
+gnomes fly on impact
 that was real cedar, man
 aim for the bit that looks smug
 the listing said original wood throughout`,
@@ -732,7 +732,7 @@ STAIRS CLOSED · PLEASE USE THE EDGE`,
   slice: `KEEP REFRIGERATED · OR AT LEAST IN ONE PIECE
 RIPE AS OF 4 MINUTES AGO
 ORGANIC · PICKED IN MIDAIR
-SHARP SIDE TOWARDS FRUIT
+SHARP SIDE TOWARD FRUIT
 CHECK ALL MELONS FOR LIT FUSES
 PEEL HERE →
 WASH BEFORE EATING · DUCK BEFORE WASHING
@@ -803,7 +803,7 @@ AVAILABLE IN 4 SHADES OF GREEN
 NO SIM · NO SALAD`,
   fling: `BIRD, SINGLE USE
 OBJECTS IN SLING ARE CLOSER TO ANGRY
-PIG PROPERTY · KEEP OFF · PLEASE
+GNOME PROPERTY · KEEP OFF · PLEASE
 ELASTIC, FANTASTIC
 NO LANDINGS ON THE NEW ROOF TILL MONDAY
 BUILDING CODE: ____
@@ -921,7 +921,7 @@ exported back
 hose it off outside
 takes six batteries if you want the clock to work
 goes with the plaid one i guess
-this side towards customer
+this side toward customer
 please do not lick
 somebody licked it
 guaranteed until the door
@@ -963,7 +963,7 @@ please return to aisle 3
 "my husband took it to work. they all want one"
 "3 stars bc the box was wet"
 "ordered back in july"
-"got this for my brother in law, he hasn't said anything"
+"got this for my brother-in-law, he hasn’t said anything"
 "can u hear that hum in my video?"
 "for scale that's one of the tiny soda cans"
 "i showed it to the dog. the dog left"
@@ -1179,7 +1179,7 @@ Previous statements said the same thing in a different font.
 Depreciation spreadsheet saved as appreciation.xls.
 This document is worth exactly the paper it is not printed on.
 Goodwill includes a $5 gift card for a closed restaurant.
-Cash flow: towards the shop.
+Cash flow: toward the shop.
 Results may be shared with shareholders, if we find any.
 The auditor would like it noted that it is late and they have a family.
 Anticipated savings were spent on the merger announcement.
@@ -1246,7 +1246,7 @@ does it come in green
 can you blur my car at 0:08
 is this extra credit
 like if you have hands
-how are yall getting the little badge
+how are y’all getting the little badge
 is that a like from his landlord
 tag somebody who is a marble
 how do i go frame by frame
@@ -1397,8 +1397,8 @@ a goose | linda
 
 // ---- while the fishing theme is on ----
 export const SEA = { news: list(`
-pineapple still off the market, tin next door has two bedrooms
-stone head on the corner says he's moving, says it every year
+mango still off the market, rock next door has two bedrooms
+olmec head on the corner says he's moving, says it every year
 boating school student fails again, that makes it a lot
 instructor asks that everybody please pray for the lighthouse
 burger place hiring, must bring own spatula
@@ -1446,7 +1446,7 @@ the wifi password's on the back of the turtle
 your phone is wet
 mom called from the surface
 eleven missed calls from the lighthouse
-the pineapple can has better signal than you
+the mango house has better signal than you
 `), loads: list(`
 one eternity later
 toasting the buns
@@ -1511,11 +1511,11 @@ waiting for the plaster to set
     stack: 'tap to drop the next ledge', slice: 'swipe the fruit, skip the burr',
     pins: 'pull the pins for gold, keep lava out', merge: 'swipe to join equal stones',
     wheels: 'hold right to roll, left to stop', hole: 'drag the tar pit, start small',
-    bridge: 'slide left for troops, right for barrels', pills: 'match four seeds, tap to turn',
+    bridge: 'slide left for troops, right for barrels', pills: 'drag, tap to turn. line up 4 seeds',
     snake: 'swipe to steer toward the berries', fling: 'pull back and release the flyer',
     park: 'tap a ride to send it straight ahead', match: 'swap two to line up three snacks',
   } },
-  fish: { car: 'boat', ...SEA, pills: ["the cooler's full on level N", "level N clear. puffers released"], hint: {"pills": "drag to move, tap to turn, swipe down. keep frozen",  flap: 'tap to swim', slice: 'swipe through the fish', park: 'tap a boat to send it straight ahead', bridge: 'slide to steer. mind the jellyfish' } },
+  fish: { car: 'boat', ...SEA, pills: ["the cooler's full on level N", "level N clear. puffers released"], hint: {"pills": "drag, tap to turn. match 4 in a row for fish",  flap: 'tap to swim', slice: 'swipe through the fish', park: 'tap a boat to send it straight ahead', bridge: 'slide to steer. mind the jellyfish' } },
   study: { car: 'slipper', news: list(`
 library extends hours, everyone still leaves it till the last one
 library moths eat through dictionary as far as "fabric"
@@ -1544,7 +1544,7 @@ the cat has sat on my notes so that's me done
 i brought four books home so they could see my room
 `), screen: list(`
 playlist: rain, but with drums
-you've studied for 6 minutes. take a 40 minute break
+you’ve studied for 6 minutes. take a 40-minute break
 your group chat is 3 people asking what the homework is
 do not disturb, says the cat
 `), loads: list(`
@@ -1553,7 +1553,7 @@ finding the page
 rewinding the yarn
 making tea first
 moving the cat
-`), pills: ["the pencil case won't zip. level N", "level N complete in pencil"], hint: {"pills": "drag to move, tap to turn, swipe down. no erasing", "park": "tap a slipper to send it toe first", "flap": "tap to flap. the headphones are off", "pins": "pull the pins. gold for the cat, no lava", "bridge": "slide to steer. mind the moths", "fling": "pull back and let the bird out"} },
+`), pills: ["the pencil case won't zip. level N", "level N complete in pencil"], hint: {"pills": "drag, tap to turn. line up 4 in pencil", "park": "tap a slipper to send it toe first", "flap": "tap to flap. the headphones are off", "pins": "pull the pins. gold for the cat, no lava", "bridge": "slide to steer. mind the moths", "fling": "pull back and let the bird out"} },
   bit: { car: 'pad', news: list(`
 princess fine, was at the other castle this whole time
 plumber quotes four hours, arrives through the floor
@@ -1590,7 +1590,7 @@ blowing on the cartridge
 loading world 1-1
 waiting for player two
 now you're playing with thumbs
-`), pills: ["inventory full on level N", "stage N clear"], hint: {"pills": "drag to move, tap to turn, swipe down. do not mix potions", "park": "tap a controller. it goes where the cord isn't", "flap": "tap to flap. one life", "pins": "pull the pins. coins good, lava bad", "bridge": "slide to steer. here come the invaders", "hole": "drag anywhere. eat the small sprites first"} },
+`), pills: ["inventory full on level N", "stage N clear"], hint: {"pills": "drag, tap to turn. match 4 in a line", "park": "tap a controller. it goes where the cord isn't", "flap": "tap to flap. one life", "pins": "pull the pins. coins good, lava bad", "bridge": "slide to steer. here come the invaders", "hole": "drag anywhere. eat the small sprites first"} },
   biz: { car: 'chair', news: list(`
 meeting on shorter meetings to run through lunch
 printer on 3 is jammed, has been since we moved in
@@ -1628,7 +1628,7 @@ waiting for sign-off from regional
 turning it off and on again
 the wizard will now guide you
 finding the right cable
-`), pills: ["the supply closet is full. level N", "level N delivered. here are the next ones"], hint: {"pills": "drag to move, tap to turn, swipe down. these are deadlines", "park": "tap a chair to roll it straight ahead", "flap": "tap to flap. it's only a memo", "pins": "pull the pins. gold is a bonus, lava is hr", "bridge": "slide to steer. they reply all by themselves", "hole": "drag anywhere. start with the small departments", "match": "swap two to line up three. use company supplies"} },
+`), pills: ["the supply closet is full. level N", "level N delivered. here are the next ones"], hint: {"pills": "drag, tap to turn. line up 4 by Friday", "park": "tap a chair to roll it straight ahead", "flap": "tap to flap. it's only a memo", "pins": "pull the pins. gold is a bonus, lava is hr", "bridge": "slide to steer. they reply all by themselves", "hole": "drag anywhere. start with the small departments", "match": "swap two to line up three. use company supplies"} },
   synth: { car: 'wedge', news: list(`
 video store closing in 1989 again
 teen arrives at video store 6 minutes into late fee
@@ -1666,7 +1666,7 @@ adjusting the tracking
 flipping to side b
 waiting for the solo to finish
 warming up the tube
-`), pills: ["that's all the batteries it takes. level N", "level N formatted"], hint: {"pills": "drag to move, tap to turn, swipe down. batteries not included", "park": "tap a wedge. it goes where the pointy end is", "flap": "tap to flap. the shades stay on", "pins": "pull the pins. gold good, lava's just the sunset", "bridge": "slide to steer. late fees incoming"} },
+`), pills: ["that's all the batteries it takes. level N", "level N formatted"], hint: {"pills": "drag, tap to turn. line up 4 to erase", "park": "tap a wedge. it goes where the pointy end is", "flap": "tap to flap. the shades stay on", "pins": "pull the pins. gold good, lava's just the sunset", "bridge": "slide to steer. late fees incoming"} },
   drift: { car: 'car', news: list(`
 man says it only needs one more part, wife lists the last nine
 speed bump repaved after beating three hatchbacks
@@ -1704,7 +1704,7 @@ looking for the good parking spot
 it does this when it's cold
 waiting for green
 swapping the plates
-`), pills: ["toolbox won't shut. level N", "level N mopped up. don't drop a match"], hint: {"pills": "drag to move, tap to turn, swipe down. the drums are leaking", "park": "tap a car. it goes where the wing isn't", "flap": "tap to flap. helmet's on", "pins": "pull the pins. gold good, lava's bad for the paint", "bridge": "slide to steer. cones ahead", "hole": "drag anywhere. it's a pothole, start small"} },
+`), pills: ["toolbox won't shut. level N", "level N mopped up. don't drop a match"], hint: {"pills": "drag, tap to turn. line up 4 to mop up", "park": "tap a car. it goes where the wing isn't", "flap": "tap to flap. helmet's on", "pins": "pull the pins. gold good, lava's bad for the paint", "bridge": "slide to steer. cones ahead", "hole": "drag anywhere. it's a pothole, start small"} },
   mini: { car: 'staff car', news: list(`
 mayor's front finished, judges asked to approach from the front
 club secretary measures every base, finds one oval, calls a meeting
@@ -1742,7 +1742,7 @@ waiting for the first coat to dry
 clipping it off the frame
 looking for the other half of the horse
 thinning it down a little
-`), pills: ["the rack's full and it's all still wet. level N", "level N came off with an old toothbrush"], hint: {"pills": "drag to move, tap to turn, swipe down. match the dried drips", "park": "tap a staff car. mind the wet doors", "flap": "tap to flap. he's glued to the feather", "pins": "pull the pins. gold good, lava's just orange paint", "bridge": "slide to steer. everyone needs a base", "hole": "drag anywhere. it's a base cutter, sort of", "match": "swap two to line up three shields"} },
+`), pills: ["the rack's full and it's all still wet. level N", "level N came off with an old toothbrush"], hint: {"pills": "drag, tap to turn. line up 4 to strip paint", "park": "tap a staff car. mind the wet doors", "flap": "tap to flap. he's glued to the feather", "pins": "pull the pins. gold good, lava's just orange paint", "bridge": "slide to steer. everyone needs a base", "hole": "drag anywhere. it's a base cutter, sort of", "match": "swap two to line up three shields"} },
   rave: { car: 'bumper', news: list(`
 dj says one more song, sun comes up during it
 man loses friends by the speaker, makes nine new ones, loses those
@@ -1780,7 +1780,7 @@ still building up
 finding steve
 what if it dropped here
 in line for noodles
-`), pills: ["coat check full on level N", "level N cleared. bring on the headliner"], hint: {"pills": "drag to move, tap to turn, swipe down. snap to activate", "park": "tap a bumper car to send it straight ahead", "flap": "tap to flap. hat stays on", "pins": "pull the pins. gold good, lava's the main stage", "bridge": "slide to steer. they won't stop smiling", "hole": "drag anywhere. somebody dug it for the tent"} },
+`), pills: ["coat check full on level N", "level N cleared. bring on the headliner"], hint: {"pills": "drag, tap to turn. line up 4 on the floor", "park": "tap a bumper car to send it straight ahead", "flap": "tap to flap. hat stays on", "pins": "pull the pins. gold good, lava's the main stage", "bridge": "slide to steer. they won't stop smiling", "hole": "drag anywhere. somebody dug it for the tent"} },
   art: { car: 'dog', news: list(`
 banana sold for six million, buyer eats it, sells the tape
 visitor admires fire extinguisher for twenty minutes, buys the postcard
@@ -1818,6 +1818,6 @@ nodding slowly
 waiting for the paint
 hanging it straight. no, left. your left
 pricing it
-`), pills: ["the gallery's at capacity. level N", "level N sold to the highest bidder"], hint: {"pills": "drag to move, tap to turn, swipe down. win over the critics", "park": "tap a balloon dog. please don't pop it", "flap": "tap to flap. it symbolizes flapping", "pins": "pull the pins. gold good, lava is a statement", "bridge": "slide to steer. the work is confronting", "hole": "drag anywhere. the hole is the artwork", "match": "swap two to line up three. it's called composition"} },
+`), pills: ["the gallery's at capacity. level N", "level N sold to the highest bidder"], hint: {"pills": "drag, tap to turn. line up 4 for a sale", "park": "tap a balloon dog. please don't pop it", "flap": "tap to flap. it symbolizes flapping", "pins": "pull the pins. gold good, lava is a statement", "bridge": "slide to steer. the work is confronting", "hole": "drag anywhere. the hole is the artwork", "match": "swap two to line up three. it's called composition"} },
 };
 export const count = () => [...Object.values(LOCAL).flatMap(({ hint, car, pills, ...l }) => Object.values(l)), NEWS, ABOUT, MUTTER, ...Object.values(ASIDE), ...Object.values(EDGE), [...new Set([...TAGS, ...STAFF])], TERMS, CARRIER, SCREEN, CASE, FOOT, COMMENTS, HANDLES, LOADS, POLLS, TALK].reduce((n, l) => n + l.length, 0);

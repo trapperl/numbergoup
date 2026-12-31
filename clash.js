@@ -174,6 +174,7 @@ export function makeClash(api) {
       if (hold) hold = { x, y };
       if (lift) { lift.x = x; lift.y = y; lift.moved ||= Math.hypot(x - lift.x0, y - lift.y0) > 10; if (lift.moved) sel = null; }
     },
+    cancel() { hold = lift = null; },
     up() {
       hold = null; const l = lift; lift = null;
       if (!l || scene !== 'home') return;
@@ -185,7 +186,7 @@ export function makeClash(api) {
       }
       if (l.it.k === 'pump' && collect(l.it)) return;
       const same = sel && sel.x === l.it.x && sel.y === l.it.y; sel = same ? null : { x: l.it.x, y: l.it.y };
-      api.sound.click(0.15); if (!same) api.say(l.it.k === 'pump' ? `pump: ${tiny(2 * l.it.l * worth(api.s))} a second` : `${V.KIND[l.it.k].name}: ${V.KIND[l.it.k].does}`, 3000);
+      api.sound.click(0.15); if (!same) api.say(l.it.k === 'pump' ? `pump: ${tiny(2 * l.it.l * worth(api.s) * extra(api.s, 'k_pump'))} a second` : `${V.KIND[l.it.k].name}: ${V.KIND[l.it.k].does}`, 3000);
     },
     // The doctor collects, raids and defends, but never spends your number.
     bot(dt) {

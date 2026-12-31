@@ -113,7 +113,11 @@ export function makePark(api) {
       }
       else { const [a, b] = d % 2 ? [k * 0.36, (c.len / 2 - 0.1) * k * TILT] : [(c.len / 2 - 0.1) * k, k * 0.33]; g.fillStyle = loud ? FLAT[c.c] : c.out ? '#fff' : c.bump !== undefined ? plainInk(ACCENT.park, WARNING) : c.c === 'bus' ? '#8d8d8d' : '#d6d6d6'; g.beginPath(); g.roundRect(-a, -b, a * 2, b * 2, k * 0.14); g.fill(); }
       if (free || !nice) { const u = k * (nice ? 0.15 : 0.2), lift = nice ? (c.len > 2 ? -k * 0.47 : -k * 0.37) : 0; g.save(); g.translate(0, lift); if (d % 2) g.translate(0, nice ? k * 0.02 : 0); g.rotate(d * Math.PI / 2); g.fillStyle = nice ? '#fff' : '#000'; if (nice) { g.strokeStyle = 'rgba(0,0,0,.55)'; g.lineWidth = 2.5; } g.beginPath(); for (const [a, b] of [[1.25, 0], [0.1, -1], [0.1, -0.4], [-1.2, -0.4], [-1.2, 0.4], [0.1, 0.4], [0.1, 1]]) g.lineTo(a * u, b * u); g.closePath(); if (nice) g.stroke(); g.fill(); g.restore(); }
-      g.restore(); g.globalAlpha = 1; const [fx, fy] = WAY[d]; if (c.out || c.bump !== undefined) head(g, px + shake - fx * k * 0.42, py + drop - fy * k * 0.42 - (nice ? k * 0.2 : 0), k * 0.27, c.bump !== undefined ? 'sad' : ''); else if (!skull) hat(g, px + shake - fx * k * 0.42, py + drop - fy * k * 0.42 - (nice ? k * 0.16 : 0), k * 0.3, 0, 0.95);
+      g.restore(); g.globalAlpha = 1; const [fx, fy] = WAY[d]; if (c.out || c.bump !== undefined) head(g, px + shake - fx * k * 0.42, py + drop - fy * k * 0.42 - (nice ? k * 0.2 : 0), k * 0.27, c.bump !== undefined ? 'sad' : ''); else if (!skull) {
+        // Keep the hat on the back half of a vertical car, clear of its arrow.
+        const rear = fy && free, dy = rear ? (nice ? .29 : .48) : -fy * .42 - (nice ? .16 : 0);
+        hat(g, px + shake - fx * k * .42, py + drop + k * dy, k * (rear ? .21 : .3), 0, .95);
+      }
     }
     for (const o of words) { const size = 16; g.font = `${loud ? look.weight : 600} ${size}px ${look.font}`; const bw = g.measureText(o.text).width + 22, x = Math.max(bw / 2 + 4, Math.min(W - bw / 2 - 4, o.x)), y = Math.max(20, o.y - 12); g.globalAlpha = Math.min(1, (1 - o.t) * 4); g.fillStyle = '#fff'; g.beginPath(); g.roundRect(x - bw / 2, y - 15, bw, 30, 15); g.fill(); g.beginPath(); g.moveTo(o.x - 6, y + 13); g.lineTo(o.x + 6, y + 13); g.lineTo(o.x, y + 23); g.fill(); g.fillStyle = '#111'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(o.text, x, y + 1); g.globalAlpha = 1; }
     const name = lots[level - 1]?.[0];

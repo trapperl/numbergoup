@@ -16,7 +16,7 @@ export const KIND = {
   bench: { need: 0.78, pay: 2, pic: 'o_bench', wide: 1.7, h: 0.5 }, tree: { need: 0.85, pay: 2.5, pic: 'tree', wide: 2.5, h: 1.4 }, car: { need: 1.1, pay: 5, pic: 'car', wide: 3.1, h: 0.7 }, bus: { need: 1.6, pay: 9, pic: 'bus', wide: 3.2, h: 1 },
   house: { need: 1.75, pay: 11, pic: 'o_house', wide: 4.6, h: 2 }, shop: { need: 2, pay: 14, pic: 'o_shop', wide: 4.6, h: 2 }, flats: { need: 2.4, pay: 20, pic: 'o_flats', wide: 6.4, h: 3 }, tower: { need: 2.8, pay: 34, pic: 'o_tower', wide: 8, h: 4.6 },
 };
-const NAMES = ['xX_hole_Xx', 'definitely_real', 'dave', 'player 4471', 'holelotta', 'mum', 'big_kevin', 'not a bot', 'guest'], PAINT = ['red', 'blue', 'gold', 'green'];
+const NAMES = ['xX_hole_Xx', 'definitely_real', 'dave', 'player 4471', 'holelotta', 'mom', 'big_kevin', 'not a bot', 'guest'], PAINT = ['red', 'blue', 'gold', 'green'];
 
 export function makeTown(tell = () => {}, r = rnd, town = 1, kit = {}) {       // kit: { wide, fast, long }, from the shop
   const plots = [], list = [], add = (k, x, y, o = {}) => list.push({ k, x, y, fall: 0, a: r() * 9, ...o }), step = BLOCK + ROAD, pick = a => a[Math.floor(r() * a.length)];
@@ -61,10 +61,11 @@ export function seek(m, h) {
 export function makeHole(api) {
   let W = 360, H = 400, m = null, over = 0, ate = 0, town = 1, grab = null, hold = 0, due = 0, dueIn = 0, view = 11, words = [], think = 0, to = null, pop = 0, shut = '';
   const own = id => owned(api.s, id), P = () => worth(api.s) * extra(api.s, 'o_pay');
+  function collect() { if (!due) return; api.win(Math.ceil(P() * due * 0.75 * api.mult()), W / 2 + (rnd() - 0.5) * 30, H * 0.52 - m.you.R * K() * TILT - 16, due > 15); due = 0; }
   function tell(what, o) {
     if (what === 'eat') { ate++; api.streak++; due += KIND[o.k].pay; pop = 1; if (KIND[o.k].pay > 8) { api.sound.thud(); navigator.vibrate?.(20); } else api.sound.click(0.35); }
     else if (what === 'rival') { api.tally?.('rival'); ate++; api.win(P() * 60 * api.mult(), W / 2, H * 0.4, true); api.sound.fanfare(); api.say(`you ate ${o.name}. they were probably real`); }
-    else { due = 0; over = 2.2; shut = what; api.record('hole', ate);
+    else { collect(); over = 2.2; shut = what; api.record('hole', ate);
       if (what === 'clear') { api.win(P() * 160 * api.mult(), W / 2, H * 0.45, true); api.sound.fanfare(); api.say('nothing left. on to the next town', 2600); }
       else if (what === 'eaten') { api.tally?.('eaten'); api.streak = 0; api.sound.boom(); api.say(`eaten by ${o.name}`, 3000); } else { api.streak = 0; api.sound.thud(); api.say(`time. ${Math.round(m.gone / m.all * 100)}% of the town is in a hole`, 3000); } }
   }
@@ -73,7 +74,7 @@ export function makeHole(api) {
   const game = {
     hint: 'drag anywhere. small things first',
     get busy() { return over > 0; },
-    enter() { if (!m || m.end) fresh(); grab = null; m.you.vx = m.you.vy = 0; },
+    enter() { if (!m || m.end) fresh(shut === 'clear'); grab = null; m.you.vx = m.you.vy = 0; },
     down(x, y) { grab = { x, y, px: x, py: y }; if (m) m.you.vx = m.you.vy = 0; },
     move(x, y) { if (!grab) grab = { x, y, px: x, py: y }; if (!over) steer(x, y); },
     up() { grab = null; m.you.vx = m.you.vy = 0; },
@@ -81,7 +82,7 @@ export function makeHole(api) {
     tick(dt) {
       pop = Math.max(0, pop - dt * 5); if (hold && (hold = Math.max(0, hold - dt)) === 0 && !grab) m.you.vx = m.you.vy = 0;
       if (over) { over -= dt; if (over <= 0) fresh(shut === 'clear'); } else m.step(dt);
-      if ((dueIn -= dt) <= 0 && due && (due > 2 || dueIn < -0.7)) { dueIn = 0.18; api.record('hole', ate); api.win(Math.ceil(P() * due * 0.75 * api.mult()), W / 2 + (rnd() - 0.5) * 30, H * 0.52 - m.you.R * K() * TILT - 16, due > 15); due = 0; }
+      if ((dueIn -= dt) <= 0 && due && (due > 2 || dueIn < -0.7)) { dueIn = 0.18; api.record('hole', ate); collect(); }
       view += (9.5 + m.you.R * 4.6 - view) * Math.min(1, dt * 2.5);
     },
     bot(dt) {
@@ -131,7 +132,7 @@ export function makeHole(api) {
     for (const h of m.holes) { const x = X(h.x), y = Y(h.y) - h.R * k * TILT; if (x < -60 || x > W + 60 || y < -10 || y > H + 20) continue; if (h.you) { hat(g, x, y + k * 0.45, k * 0.5); continue; } if (dino && loud && (y < 75 || y > H || x < 0 || x > W)) continue; const size = 14, bad = h.R > you.R * 1.12; g.font = `${loud ? look.weight : 600} ${size}px ${look.font}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = 4; g.strokeStyle = '#000'; const half = dino && loud ? g.measureText(h.name).width / 2 + 5 : 0, label = half ? Math.max(half, Math.min(W - half, x)) : x; g.strokeText(h.name, label, y - 12); g.fillStyle = bad ? (loud ? '#ff9a8a' : plainInk(ACCENT.hole, WARNING)) : '#fff'; g.fillText(h.name, label, y - 12); }
     if (grab && !over) { g.strokeStyle = 'rgba(255,255,255,.45)'; g.lineWidth = 2; g.beginPath(); g.arc(grab.x, grab.y, 34, 0, TAU); g.stroke(); g.fillStyle = 'rgba(255,255,255,.45)'; g.beginPath(); g.arc(grab.px, grab.py, 13, 0, TAU); g.fill(); }
     const tag = (t, x, w = 84, c = '#fff') => { if (loud) { g.fillStyle = 'rgba(24,30,48,.82)'; g.beginPath(); g.roundRect(x - w / 2, 27, w, 28, 14); g.fill(); } digit(g, t, x, 41.5, 17, c); }; const s = Math.max(0, Math.ceil(m.left)); tag(`${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`, W / 2, 66, s < 11 ? (loud ? '#ff8a7a' : plainInk(ACCENT.hole, WARNING)) : '#fff'); if (W > 280) { tag(`${ate} eaten`, 54, 92); tag(`${Math.min(100, Math.floor(m.gone / m.all / ENOUGH * 100))}%`, W - 42, 66); }
-    if (over) { g.fillStyle = 'rgba(0,0,0,.5)'; g.fillRect(0, 0, W, H); const t = shut === 'clear' ? 'ALL GONE' : shut === 'eaten' ? 'EATEN' : 'TIME'; g.font = `${loud ? look.weight : 800} 50px ${look.font}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = 9; g.strokeStyle = '#000'; g.strokeText(t, W / 2, H * 0.42); g.fillStyle = loud ? '#ffe14d' : '#fff'; g.fillText(t, W / 2, H * 0.42); digit(g, `${ate} things eaten`, W / 2, H * 0.42 + 46, 20, '#fff'); }
+    if (over) { g.fillStyle = 'rgba(0,0,0,.5)'; g.fillRect(0, 0, W, H); const t = shut === 'clear' ? 'ALL GONE' : shut === 'eaten' ? 'EATEN' : 'TIME'; g.font = `${loud ? look.weight : 800} 50px ${look.font}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = 9; g.strokeStyle = '#000'; g.strokeText(t, W / 2, H * 0.42); g.fillStyle = loud ? '#ffe14d' : '#fff'; g.fillText(t, W / 2, H * 0.42); digit(g, `${ate} ${ate === 1 ? 'thing' : 'things'} eaten`, W / 2, H * 0.42 + 46, 20, '#fff'); }
   }
   function thing(g, o, k, x, y, nice, now, q) {
     const t = KIND[o.k], z = t.wide * k * q; g.save(); g.translate(x, y); if (o.lean) g.rotate(o.lean * (1 + 0.4 * Math.sin(now / 60)));

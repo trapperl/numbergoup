@@ -64,7 +64,7 @@ const pick = l => l[Math.floor(Math.random() * l.length)];
 export function makeGo(api) {
   let W = 360, H = 400, level = 0, b = null, turn = YOU, wait = 0, got = 0, lost = 0, over = 0, won = false, born = [], look_ = [], gone = [], words = [], amp = 0, mosh = 0, cur = -1, think_ = 0, age = 0, last = -1, beat = 0, rings = [], passed = 0;
   const P = () => worth(api.s) * (gigs[level - 1] ? .85 : 1), need = () => NEED(level), full = 4;
-  const lay = () => { const n = b.n, side = Math.min(W - 40, H - 118), k = side / (n - 0.1), x = (W - k * (n - 1)) / 2, y = 66 + (H - 118 - k * (n - 1) * 0.94) / 2 + k * 0.14; return { k, x, y, ky: k * 0.94 }; };
+  const lay = () => { const n = b.n, side = Math.max(40, Math.min(W - 40, H - 118)), k = side / (n - 0.1), x = (W - k * (n - 1)) / 2, y = 66 + (H - 118 - k * (n - 1) * 0.94) / 2 + k * 0.14; return { k, x, y, ky: k * 0.94 }; };
   const spot = i => { const p = lay(); return [p.x + (i % b.n) * p.k, p.y + Math.floor(i / b.n) * p.ky]; };
   function shout(text, i, c) {
     const [x, cy] = spot(i), { k, y: top } = lay();
@@ -131,7 +131,7 @@ export function makeGo(api) {
       if (turn === THEM && (wait -= dt) <= 0) { const wit = Math.min(1, 0.15 + level * 0.07) * (owned(api.s, 'v_beer') ? 0.6 : 1), i = think(b, THEM, wit); if (i < 0) settle(THEM); else place(i, THEM); }
     },
     bot(dt) { if (over || turn !== YOU || age < 0.6 || (think_ -= dt) > 0) return; think_ = 0.7; const i = think(b, YOU, 1); if (i >= 0) place(i, YOU); },
-    draw(g) { if (b) scene(g); },
+    draw(g) { if (b && W > 80 && H > 170) scene(g); },
   };
   // ---- the venue ----
   function venue(g, p) {
@@ -148,6 +148,10 @@ export function makeGo(api) {
     const n = b.n, go = () => { g.beginPath(); for (let i = 0; i < n; i++) { g.moveTo(p.x + i * p.k, p.y); g.lineTo(p.x + i * p.k, p.y + (n - 1) * p.ky); g.moveTo(p.x, p.y + i * p.ky); g.lineTo(p.x + (n - 1) * p.k, p.y + i * p.ky); } g.stroke(); };
     if (look.n) { g.strokeStyle = 'rgba(255,47,208,.25)'; g.lineWidth = 6; go(); g.strokeStyle = '#ff7ae0'; g.lineWidth = 1.6; go(); } else { g.strokeStyle = plainInk('#6a6a6a', '#999'); g.lineWidth = look.plain ? 2 : 1.5; go(); }
   }
+  // Height above center in stone widths. Sit on the cup, clear of the steam.
+  const hatHeight = { study: .035, art: .135 };
+  const rivalHeight = { plain: .15, biz: .16, drift: .14, rave: .125 };
+  const hair = [.27, .19, -.015, .12];
   function stone(g, who, h, x, y, k, o = {}) {
     const synth = kind() === 'synth', plain = kind() === 'plain';
     const { pop = 1, danger = 0, mad = false, tilt = 0, hop = 0, nice } = o;
@@ -171,10 +175,15 @@ export function makeGo(api) {
       g.lineWidth = 2; g.strokeStyle = '#fff'; g.fillStyle = who === YOU ? '#fff' : '#000';
       g.beginPath(); g.arc(0, 0, k*.36, 0, TAU); g.fill(); g.stroke();
     }
+    // Keep the hat on the stone through the landing squash and the hop.
+    if (look.n && !tilt) {
+      const t = kind();
+      const up = synth ? hair[h] : t === 'dino' ? .236 : who === YOU ? hatHeight[t]
+        : t === 'bit' ? (h < 2 ? .01 : .07) : rivalHeight[t];
+      hat(g, 0, -k * (up ?? .2), k * (synth ? .3 : t === 'dino' ? .19 : .22), 0, .9);
+    }
     g.restore();
     if (danger && !tilt) { g.fillStyle = look.n ? '#3adfff' : '#fff'; const u = (age * 1.4) % 1; g.globalAlpha = 1 - u; g.beginPath(); g.arc(x + k * 0.34, y - k * 0.12 + u * k * 0.25, k * 0.055, 0, TAU); g.fill(); g.globalAlpha = 1; }
-    if (kind() === 'dino' && !tilt) hat(g, x, y - k*.236, k*.19, 0, .9);
-    else if (look.n && !tilt) hat(g, x, y - k * (synth ? .3 : .2) - hop, k * (synth ? .3 : .22), 0, .9);
   }
   function scene(g) {
     const p = lay(), loud = look.n, synth = kind() === 'synth', nice = loud && want('go');

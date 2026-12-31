@@ -10,9 +10,9 @@ const TAU = Math.PI * 2, rnd = Math.random;
 const GAP = 0.62;             // distance between rows; 1 is the horizon
 
 export function makeRunner(pay) {
-  let things, lane, x, next, speed, mine = 0, down = 0, pops = [], legs = 0, sees = new Map(), far = 0;
+  let things, lane, x, next, speed, mine = 0, down = 0, pops = [], legs = 0, sees = new WeakMap(), far = 0;
 
-  function start() { things = []; lane = 1; x = 1; next = 1; speed = 0.5; sees = new Map(); }
+  function start() { things = []; lane = 1; x = 1; next = 1; speed = 0.5; sees = new WeakMap(); }
   start();
 
   function row(z) {
@@ -48,8 +48,9 @@ export function makeRunner(pay) {
       if (next <= 0) { row(1.1); next += GAP; far += 2; }
       const at = Math.round(x);
       for (const t of things) {
+        const passed = t.z <= 0;       // still visible behind you, out of play
         t.z -= speed * dt;
-        if (t.z > 0 || t.gone || t.l !== at) continue;
+        if (passed || t.z > 0 || t.gone || t.l !== at) continue;
         t.gone = true;
         if (t.n) pops.push({ text: '+' + pay(t.n, mine > 0), t: 0, x: t.l });
         else { down = 1.3; mine = 0; pops.push({ text: 'bonk', t: 0, x: t.l }); return; }

@@ -36,7 +36,7 @@ export const GLOBES = {
 const DOORS = Object.keys(GLOBES), GAMES = Object.keys(CUPS);
 export const ACROSS = 10, ORDER = [...GAMES.flatMap(g => TIERS.map((_, t) => `${g}.${t}`)), ...DOORS.map(d => 'globe.' + d), 'cup'];      // how they lie on art/trophies.webp
 
-const mark = (s, g) => g === 'tap' ? s.taps : s.best[g] || 0, text = (g, n) => g === 'tap' ? `${C.fmt(n)} taps` : bestText(g, n);
+const mark = (s, g) => g === 'tap' ? s.taps : s.best[g] || 0, text = (g, n) => g === 'tap' ? `${C.fmt(n)} ${n === 1 ? 'tap' : 'taps'}` : bestText(g, n);
 export const tier = (s, g) => CUPS[g][0].filter(n => mark(s, g) >= n).length - 1;       // -1 is none yet
 export const been = s => DOORS.slice(0, s.again);
 // Every one you have, each tier on its own.

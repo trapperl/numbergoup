@@ -17,7 +17,7 @@ const shellClaim = { rake: 'fern comb, teeth first', weight: 'overhead nest', ba
 export const RIDES = {
   dino: ['a two-seat eggshell', 'still room for a second driver'],
   '': ['a shopping cart', 'made it clear across the parking lot'], fish: ['a bathtub', "fastest tub in the county"], study: ['an armchair', 'you never even stood up'], bit: ['an arcade machine', 'somebody still has a quarter on it'],
-  mini: ['a field kitchen', "most of the soup's still in it"], biz: ['an office chair', 'facilities would like it back'], synth: ['a hot tub', "it's still bubbling"], drift: ['a tricycle with a spoiler', "that's a personal best for a six year old"], rave: ['a speaker', 'the drop was mostly downhill'], art: ['a pedestal', "please don't touch the art. it's going forty"],
+  mini: ['a field kitchen', "most of the soup's still in it"], biz: ['an office chair', 'facilities would like it back'], synth: ['a hot tub', "it's still bubbling"], drift: ['a tricycle with a spoiler', "that's a personal best for a six-year-old"], rave: ['a speaker', 'the drop was mostly downhill'], art: ['a pedestal', "please don't touch the art. it's going forty"],
 };
 // What the form says, for each thing that can happen to you.
 export const CLAIM = { arm0: 'one arm, left', arm1: 'one arm, right', leg0: 'one leg, left', leg1: 'the other leg', rake: 'rake, to face', weight: 'piano, from above', ball: 'wrecking ball, other party', saw: 'saw, running', pit: 'pothole (entire vehicle)', ground: 'the ground', bump: 'repeat impact', helmet: 'helmet, one', quit: 'gave up' };
@@ -140,7 +140,7 @@ export function makeWheels(api) {
   const fresh = () => { peel = 0; pinch = null; m = makeRun(level, tell, rnd, { helmet: own('wh_hat'), grip: own('wh_grip') }); paid = []; total = 0; bits = []; cam = { x: m.seat.x + 1.5, y: m.seat.y }; stop = routes[level - 1] && m.track.things.some(o => o.k === 'ball' || o.k === 'saw') ? rnd() * 3.3 : 0; };
   const leave = () => { if (m.done) level++; fresh(); };
   const game = {
-    hint: 'hold right to go, left to stop. in the air they tip you',
+    hint: 'hold right to go, left to brake. both tilt you',
     get busy() { return !!m && m.over > 0; },
     get run() { return m; },              // for looking at from a test
     enter() { if (!level) level = (api.s.best.wheels || 0) + 1; if (!m || m.over) fresh(); held.clear(); },

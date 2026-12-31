@@ -3,7 +3,7 @@ import { sheet, frame, reduced } from './motion.js';
 import { cheers } from './cheers.js';
 import { loop } from './loops.js';
 import { want, put } from './art.js';
-import { hat, worn } from './wear.js';
+import { hat, hatRise, worn } from './wear.js';
 import { bend } from './gravity.js';
 const TAU = Math.PI * 2, INK = '#17171d';
 export const you = { photo: null, on: false, nice: false, hd: false, body: '', number: '0', mark: 0, lit: 0 };       // photo is a square picture, on says to use it. main.js keeps these up to date
@@ -55,10 +55,10 @@ export const ready = b => !b || ['', '_win', '_walk', '_head'].map(p => want(`me
 // Only the head: for driving, digging, and anything else done sitting down.
 export function head(g, x, y, r, mood = '') {
   const b = you.body, n = b && `me_${b}_head`;
-  if (b && want(n)) { const q = r / (1 + BODY[b] * 0.6), size = q / WIDE; if (b === 'hole') bend(g, x, y, size * 0.32, size * 0.95); put(g, n, x, y + size * 0.074, size); if (b !== 'hole') face(g, x, y, q * 0.93, mood); else forehead(g, x, y, q * 0.93); return hat(g, x, y - BODY[b] * q, q * 1.08, 0, 0.95, b !== 'hole'); }
+  if (b && want(n)) { const q = r / (1 + BODY[b] * 0.6), size = q / WIDE; if (b === 'hole') bend(g, x, y, size * 0.32, size * 0.95); put(g, n, x, y + size * 0.074, size); if (b !== 'hole') face(g, x, y, q * 0.93, mood); else forehead(g, x, y, q * 0.93); return hat(g, x, y - hatRise(BODY[b]) * q, q * 1.08, 0, 0.95, b !== 'hole'); }
   g.save(); const s = g.createRadialGradient(x - r * 0.3, y - r * 0.4, r * 0.1, x, y, r); s.addColorStop(0, '#fff'); s.addColorStop(0.75, '#f1f2f5'); s.addColorStop(1, '#c3c8d2');
   g.fillStyle = you.nice ? '#7d838f' : '#000'; g.beginPath(); g.arc(x, y, r * 1.14, 0, TAU); g.fill(); g.fillStyle = you.nice ? s : '#fff'; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); g.restore();
-  face(g, x, y, r * 0.93, mood); hat(g, x, y, r, 0, 0.92);
+  face(g, x, y, r * 0.93, mood); hat(g, x, y - hatRise(0) * r, r, 0, 0.92);
 }
 // The whole of you, standing on y. `size` is how big the picture is; you are about nine tenths of it tall.
 const UP = 0.402, WIDE = 0.222;              // how far the feet are below the middle of the picture, and the size of the front
@@ -89,18 +89,18 @@ export function drawYou(g, x, y, size, mood = '', step = 0, body = you.body) {
     const [dx, dy, tilt] = frame(g, im, key, i, x, y - size * UP, size, win ? cheers[key] : undefined), r = size * WIDE;
     g.save(); g.translate(x + dx, cy + dy); g.rotate(tilt);
     face(g, 0, 0, r * 0.93, mood);
-    hat(g, 0, -(BODY[body] || 0) * r, r * 1.08, 0, 0.95);
+    hat(g, 0, -hatRise(BODY[body] || 0) * r, r * 1.08, 0, 0.95);
     g.restore();
     return;
   }
-  const pose = mood === 'win' ? 'you_win' : step && Math.floor(step * 2) % 2 ? 'you_walk' : 'you', good = you.hd ? 'hd/' + pose : '', n = good && want(good) ? good : pose, r = size * WIDE, me = body && `me_${body}${pose.slice(3)}`, up = me && want(me) ? BODY[body] * r : 0;
+  const pose = mood === 'win' ? 'you_win' : step && Math.floor(step * 2) % 2 ? 'you_walk' : 'you', good = you.hd ? 'hd/' + pose : '', n = good && want(good) ? good : pose, r = size * WIDE, me = body && `me_${body}${pose.slice(3)}`, up = me && want(me) ? BODY[body] : 0;
   if (me && want(me)) { if (body === 'hole') { if (!calm) cy -= Math.sin(performance.now() / 700) * size * 0.02; if (step) bend(g, x, cy, size * 0.32, size * 0.95); } put(g, me, x, cy + size * 0.074, size); }
   else if (you.nice && want(n)) put(g, n, x, y - size * UP, size);
   else {
     g.save(); g.strokeStyle = '#fff'; g.lineWidth = Math.max(2, size * 0.035); g.lineCap = 'round'; g.beginPath(); const s = pose === 'you_walk' ? 0.05 : 0;
     for (const e of [-1, 1]) { g.moveTo(x + e * size * 0.1, cy + r * 0.8); g.lineTo(x + e * size * (0.11 + s), y); g.lineTo(x + e * size * (0.16 + s), y); const u = mood === 'win' ? -0.16 : 0.1; g.moveTo(x + e * r * 0.95, cy); g.lineTo(x + e * size * 0.33, cy + size * u); } g.stroke(); dot(g, x, cy, r * 1.08, '#fff'); g.restore();
   }
-  if (body !== 'hole') face(g, x, cy, r * 0.93, mood); else forehead(g, x, cy, r * 0.93); hat(g, x, cy - up, r * 1.08, 0, 0.95, body !== 'hole');
+  if (body !== 'hole') face(g, x, cy, r * 0.93, mood); else forehead(g, x, cy, r * 0.93); hat(g, x, cy - hatRise(up) * r, r * 1.08, 0, 0.95, body !== 'hole');
 }
 // ---- your picture. It is kept next to the save, on this device, and goes nowhere ----
 const SPOT = 'number-go-up-face', SIDE = 256;

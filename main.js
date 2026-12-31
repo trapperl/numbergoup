@@ -24,7 +24,7 @@ import { ICONS } from './home.js';
 import { paintApp, homeSheet } from './apps.js';
 import { TREE, PARTS, SHOPS, PEOPLE } from './trees.js';
 import { coat, coated, COATS, want, put as put3 } from './art.js';
-import { you, face as front, drawYou, recall, forget, open as openPicture, crop, keep, ready as meet } from './you.js';
+import { you, BODY, face as front, drawYou, recall, forget, open as openPicture, crop, keep, ready as meet } from './you.js';
 import { WEAR, DIPS, hatTag, setHat, SLOTS, ODD, RARE, BADGE, BUNDLES, worn, hatsOn, lenses, touch, drawTouch, sample } from './wear.js';
 import { clanTime, KIND } from './clan.js';
 import { makeCalc, show, KEYS } from './calc.js';
@@ -55,7 +55,8 @@ let w = 0, h = 0, shown = s.total, floats = [], message = '', messageUntil = 0, 
 
 let numWide = 0, numFor = 0, numBy = '';        // what the big number was last sized for
 let welcome = 0;                    // until when the number climbs slowly, after time away
-let doctor = false, his = false, held = false, touched = performance.now();              // is it playing itself, is this run its run, and when were you last here
+const fingers = new Map();
+let doctor = false, his = false, touched = performance.now();              // is it playing itself, is this run its run, and when were you last here
 let why = '', madeSeen = s.made;        // why the last zero was earned
 const STREAKS = ['beat', 'catch', 'match'], RUNS = [...STREAKS, 'mine', 'sky', 'stack', 'snake', 'flap', 'slice', 'fling', 'pins', 'bridge', 'hole', 'blocks', 'park', 'go', 'pinball', 'wheels'];
 let runs = {};                                  // how far the doctor got in the run you are both on
@@ -66,7 +67,7 @@ const PARTY = ['#ffffff', '#ffe600', '#ff5fe2', '#00f0ff', '#a6ff00'];
 const mirrored = () => s.hand === 'mirror';                      // then left is right, for fingers and keys too
 const api = {
   get s() { return s; }, sound, say, streak: 0, get squeezed() { return !$('shop').hidden; },
-  release: () => { if (!held) pad.classList.remove('down'); },
+  release: () => { if (!fingers.size) pad.classList.remove('down'); },
   // Small tallies for the achievements. Yours only. `most` keeps the highest instead of adding up.
   tally(k, by = 1, most = false) { if (!doctor) (most ? Deeds.reach : Deeds.bump)(s, k, by); },
   // Bests are yours to set. The doctor's do not count, nor does its share of a run you took over.
@@ -199,7 +200,7 @@ const paused = () => !$('shop').hidden || !$('home').hidden || covered();
 const covered = () => !$('report').hidden || !$('calc').hidden || !$('time').hidden || !$('pass').hidden || !$('loot').hidden || !$('junk').hidden || !$('shelf').hidden || !$('inbox').hidden || !$('ai').hidden || !$('still').hidden || !$('you').hidden || !$('beyond').hidden;
 $('apps').onclick = () => { sound.wake(); openHome($('home').hidden); $('apps').blur(); };
 // The red number goes to what it is counting. It is small, so near it will do.
-const onNumber = (e, b) => { const n = b?.querySelector('em'); if (!n || n.hidden || !e.detail) return false; const q = n.getBoundingClientRect(); return Math.abs(e.clientX - q.x - q.width / 2) < 22 && Math.abs(e.clientY - q.y - q.height / 2) < 22; };
+const onNumber = (e, b) => { const n = b?.querySelector('em'); if (!n || n.hidden || !e.detail) return false; if (e.target === n) return true; const q = n.getBoundingClientRect(); return Math.abs(e.clientX - q.x - q.width / 2) < 22 && Math.abs(e.clientY - q.y - q.height / 2) < 22; };
 $('home').onclick = e => {
   const at = e.target.closest('button'), m = at?.dataset.mode;
   if (at?.id === 'quiet') return quieten();
@@ -284,7 +285,7 @@ function next() {
   recent.push(id); if (recent.length > 30) recent.shift(); s.fed++; feedBot = 0; swiped = performance.now(); message = '';
   if (C.GAMES.includes(id)) go(id);
   else { if (!feed.on) { games[s.mode].up?.(); sound.hush(); } his = false; api.streak = 0; floats = []; events.moved('feed'); feed.show(id, s.fed); document.body.classList.add('bit'); dress(); }
-  if (s.fed === 1) say('swipe up here, or press next', 5000);
+  if (s.fed === 1) say('swipe up on the score or tap the arrows', 5000);
   if (!calm) { $('mid').classList.add('slide'); const a = stage.animate([{ transform: 'translateY(100%)' }, {}], { duration: 260, easing: 'cubic-bezier(.2,.8,.3,1)' }); a.onfinish = a.oncancel = () => $('mid').classList.remove('slide'); }
   sound.slash(); save(); refresh();
 }
@@ -294,6 +295,7 @@ $('bit').addEventListener('pointerdown', e => { e.stopPropagation(); sound.wake(
   addEventListener('pointerup', e => { if (!from) return; const dx = e.clientX - from[0], dy = e.clientY - from[1]; from = null; if (C.owned(s, 'feed') && !paused() && dy < -35 && Math.abs(dy) > Math.abs(dx)) { s.rest = 0; next(); } }); addEventListener('pointercancel', () => { from = null; }); }
 const visits = [];               // the last few games you went to, and when
 function go(mode) {
+  fingers.clear(); pad.classList.remove('down');
   visits.push([mode, performance.now()]); if (visits.length > 5) visits.shift(); if (visits.length === 5 && visits[4][1] - visits[0][1] < 60000 && new Set(visits.map(v => v[0])).size === 5 && !feed.on) Deeds.bump(s, 'five');
   if (feed.on) { feed.hide(); document.body.classList.remove('bit'); }
   s.mode = mode; his = false; runs = {}; sound.hush(); tune(); if (THEME[worn.skin]?.px) fitStage();
@@ -363,13 +365,13 @@ function fillTape() {
 tapeRun.addEventListener('animationiteration', fillTape); fillTape();
 
 // ---- small print. It is on nearly everything, and none of it matters ----
-const club = deck(['corners only have two ways out', 'the diagonal ones don’t count as neighbors', 'the spare stones are under the table', 'try to leave yourself two gaps', 'you can take a whole group at once', 'the lid doubles as a bowl', 'the club meets every other move', 'check the corners first', 'the clock’s just for show', 'a full meter takes the neighbors too']);
+const club = deck(['corners only have two ways out', 'the diagonal ones don’t count as neighbors', 'the spare stones are under the table', 'try to leave yourself two gaps', 'you can take a whole group at once', 'the lid doubles as a bowl', 'the club meets every other move', 'check the corners first', 'take your time on your turn', 'a full meter takes the neighbors too']);
 const tags = deck(TAGS), staff = deck(STAFF), terms = deck(TERMS), carrier = deck(CARRIER), onScreen = local(SCREEN, 'screen'), onCase = deck(CASE), foots = deck(FOOT), mutters = local(MUTTER, 'mutter');
 // These boards go right out to the sides, so what would be printed up the edge is muttered instead.
 const NO_EDGE = ['match', 'go', 'snake', 'catch'];
 const asides = Object.fromEntries(Object.entries(ASIDE).map(([k, l]) => [k, deck(NO_EDGE.includes(k) ? [...l, ...EDGE[k].map(q => q.toLowerCase())] : l)])), edges = Object.fromEntries(Object.entries(EDGE).map(([k, l]) => [k, deck(l)]));
 const several = (n, f) => Array.from({ length: n }, f).join(' ');
-let refit = false; document.fonts?.addEventListener('loadingdone', () => { refit = true; numFor = 0; });      // the lettering has arrived: measure again
+let refit = false; document.fonts?.addEventListener('loadingdone', () => { refit = true; numFor = 0; lastGoal = ''; });      // the lettering has arrived: measure again
 const band = asides.go;
 asides.go = () => look.n && look.theme === 'synth' ? band() : club();
 let mutter = '', mutterIn = 6, muttered = false, edgeIn = 0, edgeFor = '';
@@ -493,7 +495,7 @@ function setTab(to) {
 let whose = '';                                         // the game whose shop the first tab is
 const openShop = (on, to = mainTree()) => {
   if (on) whose = to && to !== 'looks' ? to : mainTree();
-  $('shop').hidden = !on; fromHome = false; document.body.classList.toggle('drawer', on); if (on) lip(tall);
+  $('shop').hidden = !on; fromHome = on && !$('home').hidden; document.body.classList.toggle('drawer', on); if (on) lip(tall);
   if (on) setTab(to);
   if (!$('home').hidden) openHome(false);
   if (on) { refresh(); $('close').focus({ preventScroll: true }); }
@@ -537,7 +539,7 @@ $('items').onclick = e => {
   if (switchOf(id) && C.owned(s, id) && !picked) { sound.wake(); switchOf(id).turn(); return; }
   if (performance.now() - coinAt < 90) return;         // that was the token, not the row
   if (picked) return place(id);
-  if (GAG[id] && C.owned(s, id)) { sound.wake(); openShop(false); return GAG[id](); }
+  if (GAG[id] && C.owned(s, id)) { sound.wake(); if (id === 'feed') openShop(false); return GAG[id](); }
   if (C.item(id).game && C.owned(s, id)) { sound.wake(); openShop(false); if (id !== s.mode || feed.on) go(id); return; }
   if (asked === id) return putBack();
   if (s.cuts[id] || C.hintZero(s, id, performance.now() / 1000 - hinted)) return ask(id);
@@ -562,10 +564,10 @@ function purchase(id, quick) {
     ranked = { id, text: it.said }; refresh();
     clearTimeout(rankTimer); rankTimer = setTimeout(() => { ranked = null; refresh(); }, 5000);
   }
-  if (id === 'm_up') { games.mine.enter(); setTimeout(() => say('hold above the drill to dig up', 6000), 0); }
+  if (id === 'm_up') { games.mine.enter(); setTimeout(() => say('drag up at the surface to drill skyward', 6000), 0); }
   if (GAG[id]) {                                       // straight to it, however you bought it
-    openShop(false); if (!$('home').hidden) openHome(false); GAG[id]();
-    if (id === 'panic') hint = 'red button, top right. quick, look busy'; if (id === 'feed') say('the arrow, bottom corner. or swipe up here', 5000); return;
+    if (id === 'feed') openShop(false); GAG[id]();
+    if (id === 'panic') hint = 'red button up top. quick, look busy'; if (id === 'feed') say('tap the arrows or swipe up on the score', 5000); return;
   }
   if (quick) {
     if (it.said) return say(it.said, 4000);
@@ -625,11 +627,13 @@ function wearIt() {
     $('tables').querySelector('[data-table=dino] img').src = exhibit ? 'art/table_dino_museum.webp' : 'art/table_dino.webp';
   }
   if (look.museum !== exhibit || (document.body.dataset.theme || '') !== worn.skin) {
+    refit = true;
     if (worn.skin) document.body.dataset.theme = worn.skin; else delete document.body.dataset.theme;
     setTheme(worn.skin, exhibit); fitStage(); fitSide(); fitTiny();
   }
-  tune(); sound.setPack(worn.sound); document.body.dataset.button = s.faceOn ? 'face' : worn.button; Object.assign(you, { on: s.photo && trying.face === undefined, nice: louds.length > 0 || s.quiet, hd: C.isHd(s, 'you'), body: worn.body }); meet(worn.body); document.body.dataset.hat = worn.hat; $('bw').hidden = !worn.screen;
-  $('num').className = worn.num && 'fit fit-' + worn.num;
+  tune(); sound.setPack(worn.sound); document.body.dataset.button = s.faceOn ? 'face' : worn.button; Object.assign(you, { on: !!shot || s.photo && trying.face === undefined, nice: louds.length > 0 || s.quiet, hd: C.isHd(s, 'you'), body: worn.body }); meet(worn.body); document.body.dataset.hat = worn.hat; $('bw').hidden = !worn.screen;
+  // Keep the cell background, unit and stars in the theme's colors.
+  $('num').firstElementChild.className = worn.num && 'fit fit-' + worn.num;
   $('badge').hidden = !worn.badge; $('badge').className = 'badge b-' + worn.badge; put($('badge'), BADGE[worn.badge] || '');
   fill(pad.querySelector('.hats'), s.mode === 'tap' ? hatsOn(baseOf('tap')) : ''); if (worn.hat === 'hole') lenses(pad);      // the other games draw it
 }
@@ -658,7 +662,7 @@ function upgrade(id) {
 const dips = document.createElement('div'); dips.className = 'dips'; dips.hidden = true;
 dips.innerHTML = `<h4><span></span><small></small></h4><div>${[['', 'as it came'], ...DIPS].map(([k, name]) => `<button data-dip="${k}"><img alt=""><b>${name}</b><span></span></button>`).join('')}</div>`;
 function showDips() {
-  const i = WEAR.find(i => i.slot === 'hat' && i.kind === s.wear.hat && C.owned(s, i.id)); dips.hidden = !i || !!i.prize; if (dips.hidden) return;
+  const i = WEAR.find(i => i.slot === 'hat' && i.kind === s.wear.hat && C.owned(s, i.id)); dips.hidden = !i || !!i.prize || !!i.only; if (dips.hidden) return;
   const cell = $('items').querySelector(`.cards [data-x=${i.id}]`).parentElement; if (cell.nextElementSibling !== dips) cell.after(dips);
   const now = s.dip[i.id] || '', got = DIPS.filter(([k]) => C.owned(s, `fin_${k}_${i.kind}`)).length;
   put(dips.querySelector('h4 span'), `dip ${/^(the|a) /.test(i.name) ? '' : 'the '}${i.name}`); put(dips.querySelector('small'), `${got} of ${DIPS.length}`);
@@ -677,17 +681,19 @@ function dunk(k) {
 }
 // ---- you: what you look like, and whose face it is ----
 const yo = q => $('you').querySelector(q);
-let shot = null, where = { x: 0.5, y: 0.5, zoom: 1 }, hold = null, cheer = 0;
+let previousPhoto = null, shot = null, where = { x: 0.5, y: 0.5, zoom: 1 }, hold = null, cheer = 0;
 function openYou(on) {
-  $('you').hidden = !on; shot = null; hold = null; trying = {}; if (on) { cheer = performance.now() + 900; showYou(); rails(); } else { save(); showWardrobe(); refresh(); }
+  if (!on && shot) { you.photo = previousPhoto; you.on = s.photo; }
+  previousPhoto = null;
+  $('you').hidden = !on; shot = null; hold = null; trying = {}; if (on) { $('you').scrollTop = 0; cheer = performance.now() + 900; showYou(); rails(); } else { save(); showWardrobe(); refresh(); }
 }
 function showYou(note = '') {
   const own = !!you.photo;
-  yo('.note').textContent = note || (shot ? 'drag to line up your picture' : s.photo ? 'your picture stays on this device' : 'you got up and left');
+  yo('.note').textContent = note || (shot ? 'drag to line up your picture' : s.photo ? 'save copies include your picture' : 'you got up and left');
   yo('label').hidden = !shot; yo('[data-done]').hidden = !shot; yo('[data-pick]').textContent = shot ? 'a different picture' : own ? 'change the picture' : 'use a picture of you'; yo('[data-bin]').hidden = !own || !!shot;
   yo('.opts').hidden = !!shot; yo('.which').hidden = !!shot || !C.looked(s); for (const r of RAILS) r.el.hidden = !!shot || r.list.length < 2;
   const more = WEAR.filter(i => RAILS.some(r => r.slot === i.slot) && !i.prize && !C.owned(s, i.id)).length;
-  yo('[data-shop]').textContent = more ? `${more} more things to wear in the shop` : 'you have everything, and this is how you look'; yo('[data-shop]').hidden = !C.looked(s);
+  yo('[data-shop]').textContent = more ? `${more} more ${more === 1 ? 'thing' : 'things'} to wear in the shop` : 'you have everything, and this is how you look'; yo('[data-shop]').hidden = !C.looked(s);
   yo('[data-big]').setAttribute('aria-pressed', s.faceOn); yo('[data-big]').textContent = s.faceOn ? 'take it off the big button' : 'put it on the big button too';
   const hd = yo('[data-youhd]'), had = C.owned(s, 'hd_you') > 0; hd.hidden = !C.looked(s) || !!s.wear.body; hd.textContent = had ? C.isHd(s, 'you') ? 'swap to janky' : 'swap to hd' : `hd version: ${C.short(C.cost(s, 'hd_you'))}`; hd.disabled = !had && !C.canBuy(s, 'hd_you');
 }
@@ -728,7 +734,7 @@ function roam(dt) {
   const box = drift.parentNode; pet.step(calm ? dt / 3 : dt, box.clientWidth, box.clientHeight); pet.disk(drift); drift.style.transform = `translate(${pet.x.toFixed(1)}px, ${pet.y.toFixed(1)}px)`;
 }
 function paintFaces(root) { for (const c of root.querySelectorAll('canvas[data-face]')) { const g = c.getContext('2d'), r = c.width / 2; g.clearRect(0, 0, r * 2, r * 2); g.fillStyle = '#8b8f98'; g.beginPath(); g.arc(r, r, r, 0, 7); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc(r, r, r * 0.88, 0, 7); g.fill(); front(g, r, r, r * 0.84, '', c.dataset.face === 'now' ? undefined : c.dataset.face === 'photo' && !you.photo ? '' : c.dataset.face); } }
-const paintBodies = root => { for (const c of root.querySelectorAll('canvas[data-body]')) { const g = c.getContext('2d'); g.clearRect(0, 0, c.width, c.height); drawYou(g, c.width / 2, c.height * 0.985, c.width * 0.96, '', 0, c.dataset.body); } };
+const paintBodies = root => { for (const c of root.querySelectorAll('canvas[data-body]')) { const g = c.getContext('2d'); g.clearRect(0, 0, c.width, c.height); drawYou(g, c.width / 2, c.height * 0.985, c.width * (worn.hat ? 0.85 - (BODY[c.dataset.body] || 0) * 0.17 : 0.96), '', 0, c.dataset.body); } };
 const yours = (c, mood = '', size = 0.86) => { const g = c.getContext('2d'); g.clearRect(0, 0, c.width, c.height); drawYou(g, c.width / 2, c.height * 0.97, c.width * size, mood); };
 const paintGoods = root => { paintFaces(root); paintBodies(root); for (const c of root.querySelectorAll('.pic canvas[data-kind]')) { const g = c.getContext('2d'); g.setTransform(2, 0, 0, 2, 0, 0); sample(g, 120, 72, c.dataset.kind); } };
 function frameYou(now) {                               // everything that shows you outside of a game
@@ -757,12 +763,17 @@ $('you').onclick = async e => {
 };
 yo('input[type=file]').onchange = async e => {
   const f = e.target.files[0]; e.target.value = ''; if (!f) return;
-  try { shot = await openPicture(f); } catch { return showYou('can\'t open that image. try another'); }
-  where = { x: 0.5, y: Math.min(0.5, 0.42 * Math.max(1, shot.width / shot.height)), zoom: 1 }; yo('input[type=range]').value = 1; delete trying.face; s.photo = you.on = true; crop(shot, where); showYou();
+  try {
+    const image = await openPicture(f);
+    if ($('you').hidden) return;
+    if (!shot) previousPhoto = you.photo;
+    shot = image;
+  } catch { return showYou('can\'t open that image. try another'); }
+  where = { x: 0.5, y: Math.min(0.5, 0.42 * Math.max(1, shot.width / shot.height)), zoom: 1 }; yo('input[type=range]').value = 1; delete trying.face; you.on = true; crop(shot, where); showYou();
 };
 yo('input[type=range]').oninput = e => { if (!shot) return; where.zoom = +e.target.value; crop(shot, where); };
 yo('.big').onpointerdown = e => { if (!shot) { cheer = performance.now() + 700; sound.wake(); sound.coin(); return; } yo('.big').setPointerCapture(e.pointerId); hold = { x: e.clientX, y: e.clientY }; };
-yo('.big').onpointermove = e => { if (!hold || !shot) return; const wide = yo('.big').getBoundingClientRect().width * 0.86 * 0.413, side = Math.min(shot.width, shot.height) / where.zoom, flip = document.body.classList.contains('mirror') ? -1 : 1; where.x -= flip * (e.clientX - hold.x) / wide * side / shot.width; where.y -= (e.clientY - hold.y) / wide * side / shot.height; hold = { x: e.clientX, y: e.clientY }; crop(shot, where); };
+yo('.big').onpointermove = e => { if (!hold || !shot) return; const wide = yo('.big').getBoundingClientRect().width * 0.86 * 0.413, side = Math.min(shot.width, shot.height) / where.zoom, flip = mirrored() ? -1 : 1; where.x -= flip * (e.clientX - hold.x) / wide * side / shot.width; where.y -= (e.clientY - hold.y) / wide * side / shot.height; hold = { x: e.clientX, y: e.clientY }; crop(shot, where); };
 yo('.big').onpointerup = yo('.big').onpointercancel = () => { hold = null; };
 recall().then(there => { if (s.photo && !there) { s.photo = false; } refresh(); });
 const REFUSED = ['we do not take money', 'no. keep it', 'there is nowhere to put it', 'sir, this is a number', 'we never charged for that', 'buy a sandwich'];
@@ -977,7 +988,7 @@ function showEnough() {
 }
 function openStill(on) {
   $('still').hidden = !on;
-  if (on) { s.had++; openShop(false); sound.hush(); $('still').querySelector('button').focus({ preventScroll: true }); }
+  if (on) { s.had++; sound.hush(); $('still').querySelector('button').focus({ preventScroll: true }); }
   else { s.rest = 0; C.earn(s, 1, 'tap'); sound.click(0.3); document.activeElement?.blur?.(); say('number go up', 4000); }
   save(); refresh();
 }
@@ -1070,13 +1081,14 @@ function refresh() {
   $('tabs').hidden = !many; $('shop').querySelector('h2').hidden = many;
   for (const b of $('tabs').children) { const to = b.dataset.tab; b.hidden = to === 'looks' ? !C.looked(s) : to ? !whose : !general(); b.classList.toggle('new', to !== tab && fresh.includes(to)); b.setAttribute('aria-pressed', b.dataset.tab === tab); }
   $('erase').hidden = !!tab; if (tab) $('slip').hidden = true; else slip.draw();
-  $('jump').hidden = !!tab || layers.filter(l => !l.hidden && !l.classList.contains('looks')).length < 2; $('copies').hidden = general() ? !!tab : tab !== 'tap'; showEnough(); if (!$('beyond').hidden) beyond.tick();
+  $('copies').hidden = general() ? !!tab : tab !== 'tap'; showEnough(); if (!$('beyond').hidden) beyond.tick();
   $('shop').classList.toggle('dressed', !!tab && louds.includes(tab) && !worn.skin);
   const wears = dressOf(tab, louds.includes(tab), worn.skin), key = wears ? JSON.stringify(wears) : ''; $('shop').classList.toggle('painted', !!wears);
   if ($('shop').dataset.key !== key) { $('shop').dataset.key = key; for (const k of ['--sheet', '--sink', '--card', '--buy', '--on-buy', '--face', '--heavy', '--size']) if (wears) $('shop').style.setProperty(k, wears[k]); else $('shop').style.removeProperty(k); }
   const sign = tab ? SHOPS[tab] : ['the general store', 'everything in here works everywhere'];
   $('sign').hidden = !sign; if (sign) { put($('sign').firstChild, sign[0]); put($('sign').lastChild, sign[1]); $('sign').style.setProperty('--door', wears ? 'var(--sink)' : tab ? ACCENT[tab] : '#fff'); $('sign').firstChild.style.fontFamily = !wears && tab && louds.includes(tab) ? SKIN[tab].font : ''; }
   for (const el of layers) el.hidden = tab !== (el.classList.contains('looks') ? 'looks' : '');
+  $('jump').hidden = !!tab || layers.filter(l => !l.hidden && !l.classList.contains('looks')).length < 2;
   $('wardrobe').hidden = tab !== 'looks'; if (tab === 'looks') showWardrobe();
   const shut = part => part === 'look' ? !C.isOpen(s, 'c_' + tab) && !C.owned(s, 'c_' + tab) : part === 'tables' ? !C.looked(s) : part === 'up' && !C.owned(s, 'm_up') || !TREE.some(i => i.tree === tab && i.part === part && (i.at.total || 0) <= s.total * 40);
   for (const el of trees) el.hidden = el.dataset.tree !== tab || shut(el.dataset.part);
@@ -1138,7 +1150,6 @@ const at = e => { const r = stage.getBoundingClientRect(); return [mirrored() ? 
 stage.addEventListener('pointerdown', e => {
   const his = always(); touch(...at(e)); pet.call(...at(e));
   const took = !his && takeOver();
-  if (!his) held = true;
   sound.wake();
   { const who = wander.kind; if (wander.poke(...at(e))) Deeds.bump(s, 'by.' + who); }
   if (events.down(...at(e))) { e.preventDefault(); return; }
@@ -1146,32 +1157,75 @@ stage.addEventListener('pointerdown', e => {
   if (his && s.mode !== 'tap') { e.preventDefault(); return handsOff(); }
   if (s.mode === 'tap' && !e.target.closest('#pad')) return;
   e.preventDefault();
-  games[s.mode].down(...at(e), performance.now(), e.pointerId);
+  const game = games[s.mode];
+  // A second finger can use another flipper or pedal, but can't steal a drag.
+  if (game.move && !['pinball', 'wheels'].includes(s.mode) && fingers.size) return;
+  fingers.set(e.pointerId, game);
+  game.down(...at(e), performance.now(), e.pointerId);
 });
 let sprinkled = 0;
-addEventListener('pointermove', e => { if (worn.pet && !paused() && stage.contains(e.target)) pet.call(...at(e)); if (e.buttons && !paused() && worn.touch && stage.contains(e.target) && performance.now() - sprinkled > 30) { sprinkled = performance.now(); touch(...at(e), 1); } if (e.buttons && !always() && !paused() && !e.target.closest?.('#side')) games[s.mode].move?.(...at(e), performance.now(), e.pointerId); });
-for (const t of ['pointerup', 'pointercancel']) addEventListener(t, e => { if (held) { held = false; touched = performance.now(); } pad.classList.remove('down'); if (!always()) games[s.mode].up?.(e.pointerId); sound.wake(); });
+addEventListener('pointermove', e => { if (worn.pet && !paused() && stage.contains(e.target)) pet.call(...at(e)); if (e.buttons && !paused() && worn.touch && stage.contains(e.target) && performance.now() - sprinkled > 30) { sprinkled = performance.now(); touch(...at(e), 1); } if (e.buttons && !always() && !paused() && fingers.get(e.pointerId) === games[s.mode]) games[s.mode].move?.(...at(e), performance.now(), e.pointerId); });
+function releaseFinger(id, cancel) {
+  const game = fingers.get(id);
+  if (!fingers.delete(id)) return;
+  touched = performance.now();
+  if (!fingers.size) pad.classList.remove('down');
+  if (game !== games[s.mode] || (s.mode === 'tap' && fingers.size)) return;
+  if (cancel && game.cancel) game.cancel(id);
+  else game.up?.(id);
+}
+for (const t of ['pointerup', 'pointercancel']) addEventListener(t, e => {
+  releaseFinger(e.pointerId, t === 'pointercancel' || paused());
+  sound.wake();
+});
 addEventListener('contextmenu', e => e.preventDefault());
 
 const ARROWS = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+// Leave the top page first. The statement can be opened from the half-height shop.
+function dismiss() {
+  if (!$('time').hidden) return openTime(false);
+  if (!$('still').hidden) return openStill(false);
+  if (!$('beyond').hidden) return openDoor(false);
+  if (!$('you').hidden) return openYou(false);
+  if (!$('calc').hidden) return openCalc(false);
+  if (!$('pass').hidden) return openPass(false);
+  if (!$('loot').hidden) return openLoot(false);
+  if (!$('ai').hidden) return ai.back() || openAi(false);
+  if (!$('inbox').hidden) return openInbox(false);
+  if (!$('shelf').hidden) return openShelf(false);
+  if (!$('junk').hidden) return junk.shut() || openJunk(false);
+  if (!$('report').hidden) return openReport(false);
+  if (picked || asked) return putBack();
+  if (!$('shop').hidden) return leaveShop();
+  if (!$('home').hidden) return openHome(false);
+  if (feed.on) { go(s.mode); refresh(); }
+}
+
+// One temporary history entry while browsing. At the game, Back belongs to the browser.
+let returning = false;
+function syncBack() {
+  if (returning) return;
+  const page = paused() || feed.on;
+  if (page && !history.state?.numberMenu) history.pushState({ numberMenu: true }, '');
+  else if (!page && history.state?.numberMenu) { returning = true; history.back(); }
+}
+const pages = new MutationObserver(syncBack);
+for (const el of document.querySelectorAll('body > section, #time, #home, #shop, #bit')) pages.observe(el, { attributes: true, attributeFilter: ['hidden'] });
+addEventListener('popstate', () => {
+  if (!returning && !history.state?.numberMenu) dismiss();
+  returning = false;
+  syncBack();
+});
+syncBack();
+
 addEventListener('keydown', e => {
   if (ARROWS[e.key] || e.key === ' ' && e.target === document.body) Deeds.reach(s, 'keys', 1);
   if (!$('time').hidden) return openTime(false);
-  if (!$('still').hidden) { if (e.key === 'Escape') openStill(false); return; }
-  if (e.key === 'Escape' && !$('beyond').hidden) return openDoor(false);
-  if (e.key === 'Escape' && !$('you').hidden) return openYou(false);
-  if (e.key === 'Escape' && !$('calc').hidden) return openCalc(false);
-  if (e.key === 'Escape' && !$('pass').hidden) return openPass(false);
-  if (e.key === 'Escape' && !$('loot').hidden) return openLoot(false);
-  if (e.key === 'Escape' && !$('ai').hidden) return ai.back() || openAi(false);
-  if (e.key === 'Escape' && !$('inbox').hidden) return openInbox(false);
-  if (e.key === 'Escape' && !$('shelf').hidden) return openShelf(false);
-  if (e.key === 'Escape' && !$('junk').hidden) return junk.shut() || openJunk(false);
-  if (e.key === 'Escape' && !paused() && C.owned(s, 'panic')) return openTime(true);
-  if (e.key === 'Escape' && (picked || asked)) return putBack();
-  if (e.key === 'Escape' && !$('shop').hidden) return leaveShop();
-  if (e.key === 'Escape' && !$('report').hidden) return openReport(false);
-  if (e.key === 'Escape' && !$('home').hidden) return openHome(false);
+  if (e.key === 'Escape') {
+    if (paused()) return dismiss();
+    if (C.owned(s, 'panic')) return openTime(true);
+    if (feed.on) return dismiss();
+  }
   if (paused()) return;
   if (e.key === 'n' && C.owned(s, 'feed')) { s.rest = 0; if (!$('home').hidden) openHome(false); return next(); }
   if (feed.on) { s.rest = 0; touched = performance.now(); return; }
@@ -1192,6 +1246,7 @@ addEventListener('keyup', () => { pad.classList.remove('down'); if (s.mode === '
 
 // ---- size ----
 function fitStage() {
+  refit = true;
   const k = s.mode !== 'feed' && worn.skin ? Math.min(3, devicePixelRatio || 1) : sharp();                  // slice is made of cubes already
   w = stage.clientWidth; h = stage.clientHeight;
   fx.width = w * k; fx.height = h * k;
@@ -1234,8 +1289,28 @@ function autoFingers(dt) {
 
 // ---- loop ----
 const num = $('num'), line = $('line'), streak = $('streak');
+let lastGoal = '';
+function showGoal(game) {
+  const goal = goalText(game.goal || s.mode), run = api.streak > 2 && s.mode !== 'pills';
+  const text = run ? `${api.streak} in a row, ×${api.mult().toFixed(1)} · next zero at ${goal}` : `${goal.startsWith('level') ? 'clear' : 'reach'} ${goal}, get a zero`;
+  const key = [s.mode, look.skin, look.theme, w, text].join('/');
+  if (key === lastGoal) return;
+  lastGoal = key;
+  put(streak, text);
+  streak.style.fontSize = streak.style.whiteSpace = '';
+  streak.style.top = s.mode === 'pills' && w < 400 ? '0' : '';
+  if (look.plain) return;   // Court reserves two lines
+  streak.style.whiteSpace = 'nowrap';
+  const width = () => Math.min(w, streak.clientWidth);
+  if (run && streak.scrollWidth > width()) put(streak, text.replace(' in a row,', ''));
+  if (s.mode === 'catch' && width() < 200 && streak.scrollWidth > width()) {
+    // The two counters above the game already show the streak and best.
+    put(streak, (run ? `×${api.mult().toFixed(1)} · ` : '') + 'zero at ' + goal.split(' ')[0]);
+  }
+  if (streak.scrollWidth > width()) streak.style.fontSize = Math.floor(parseFloat(getComputedStyle(streak).fontSize) * .97 * width() / streak.scrollWidth) + 'px';
+}
 const FIT = { comic: 1.02, pixel: 1.42, ledger: 1 };            // number outfits with lettering of their own, and how wide it is
-let then = performance.now(), slow = 0, tipIn = 6;                  // tipIn: until the paper clip speaks again
+let then = performance.now(), slow = 0, tipIn = 6;                  // tipIn: until the binder clip speaks again
 // Whatever goes wrong in one frame, there is always a next one. A video that breaks is swiped away; a game that keeps breaking starts over.
 let faults = 0, faultAt = 0; const told_of = new Set();
 function frame(now) {
@@ -1253,7 +1328,11 @@ function mend(e, now) {
 function beat(now) {
   const dt = Math.min(0.1, Math.max(0, (now - then) / 1000)); then = now;
   const shut = paused(), open = shut && !live(), game = games[s.mode], bit = !!feed.on;
-  if (open) sound.hush();
+  if (open) {
+    sound.hush();
+    // A drawer opened by another finger mustn't launch a held shot on return.
+    for (const id of fingers.keys()) releaseFinger(id, true);
+  }
   goat.tick(dt);
   sound.music((bit || s.mode !== 'beat' || open) && !document.hidden && $('time').hidden && $('still').hidden, 2);
   market(dt); s.rest += dt;
@@ -1269,7 +1348,7 @@ function beat(now) {
     why = ''; sound.coin(); refresh();
   }
   if (shut || (!bit && !doctor && game.busy)) touched = now;      // reading a menu, or waiting for the game, is not being away
-  const on = !open && (always() || !held && C.owned(s, 'doctor') > 0 && s.doctor === 'idle' && now - touched > (PATIENCE[s.mode] || 4) * 1000);
+  const on = !open && (always() || !fingers.size && C.owned(s, 'doctor') > 0 && s.doctor === 'idle' && now - touched > (PATIENCE[s.mode] || 4) * 1000);
   if (doctor && !on && !bit) game.up?.();
   doctor = on;
   document.body.classList.toggle('doctor', doctor);
@@ -1288,19 +1367,29 @@ function beat(now) {
     numWide = wide; numFor = innerWidth; numBy = beside;
     const plain = look.plain && !worn.num && !bit && !document.body.classList.contains('sunset');
     const most = (plain ? (p.unit ? 44 : 52) : (p.unit ? 40 : 46)) * (FIT[worn.num] ? 1 : Math.max(1, look.scale));
-    num.style.fontSize = Math.min(most, (Math.min(innerWidth, 520) * 0.94 - 8 - ($('unit').offsetWidth + $('stars').offsetWidth) * 1.05) / (Math.max(1, wide) * 0.76 * (FIT[worn.num] || look.wide))) + 'px';
+    num.style.fontSize = Math.min(most, (Math.min(innerWidth, 520) * 0.94 - 8 - ($('unit').offsetWidth + $('stars').offsetWidth + $('badge').offsetWidth) * 1.05) / (Math.max(1, wide) * 0.76 * (FIT[worn.num] || look.wide))) + 'px';
+    // Fallback fonts can be wider than the theme's. Measure only when the format changes.
+    const room = num.clientWidth - (worn.skin === 'biz' && innerWidth > 370 ? 52 : 0);
+    const excess = [...num.children].reduce((n, el) => n + (el.offsetWidth ? el.offsetWidth + 8 : 0), -8) - room;
+    if (excess > 0) {
+      const digits = $('main').offsetWidth + $('tail').offsetWidth;
+      num.style.fontSize = Math.max(12, parseFloat(num.style.fontSize) * (1 - (excess + 4) / digits)) + 'px';
+    }
   }
   num.style.transform = jolt > 0.02 ? `rotate(${(Math.sin(now / 28) * jolt * 2.5).toFixed(2)}deg) scale(${(1 + jolt * 0.07).toFixed(3)})` : '';
   const words = now < messageUntil ? message : open && !$('shop').hidden ? 'made so far' : events.kind && !bit ? events.title : doctor ? always() ? 'the doctor is playing' : 'doctor playing. touch to take over' : !bit && (!look.plain || $('home').hidden || step() >= 2) && !s.seen[s.mode] && game.hint ? LOCAL[look.theme]?.hint[s.mode] || game.hint : perkNow ? perkNow.text : mutter;
   if (refit || line.textContent !== words) { refit = false;                  // always one line: a second would push the game down and restart it
     line.textContent = words; line.style.fontSize = '';
-    if (line.scrollWidth > line.clientWidth) line.style.fontSize = Math.floor(parseFloat(getComputedStyle(line).fontSize) * 0.94 * line.clientWidth / line.scrollWidth * 10) / 10 + 'px';
+    if (line.scrollWidth > line.clientWidth) {
+      const style = getComputedStyle(line), scale = parseFloat(style.textSizeAdjust) / 100 || 1;
+      line.style.fontSize = Math.floor(parseFloat(style.fontSize) / scale * 0.96 * line.clientWidth / line.scrollWidth * 10) / 10 + 'px';
+    }
   }
   line.classList.toggle('mutter', !!mutter && words === mutter);
   line.classList.toggle('event', !!events.kind && words === events.title);
   // The next goal is always in view, behind the streak when there is one.
   streak.hidden = shut || bit || (s.mode === 'tap' && !s.made);
-  if (!streak.hidden) put(streak, `${api.streak > 2 && s.mode !== 'pills' ? `${api.streak} in a row, ×${api.mult().toFixed(1)} · next zero at ${goalText(game.goal || s.mode)}` : `${goalText(game.goal || s.mode).startsWith('level') ? 'clear' : 'reach'} ${goalText(game.goal || s.mode)}, get a zero`}`);
+  if (!streak.hidden) showGoal(game);
 
   if (sideOn() && sw) { if (!open) runner.tick(calm ? dt / 2 : dt); const skin = look.skin; setLook(louds.includes('side') ? 'side' : ''); coat.now = 'side'; runner.draw(rg, sw, sh); coat.now = s.mode; if (!tiny.hidden) drawScreens(tg, tiny.clientWidth, tiny.clientHeight, C.owned(s, 'screens'), open || calm ? 0 : dt, C.tiny(s.total)); setLook(skin); }
   smallPrint(dt, open || doctor);

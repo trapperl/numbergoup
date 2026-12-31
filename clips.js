@@ -92,7 +92,7 @@ export const CLIPS = {
       const [x, yy] = at(me, 0.72); pic(g, 'run' + Math.floor(t * 9) % 4, x, yy - H * 0.06, H * 0.5); g.restore(); g.fillStyle = '#fff'; g.fillRect(0, m - 1, w, 2);
     };
   } },
-  hack: { cap: ['as seen in a much longer video', 'number 3 will be number 3', 'why did nobody tell me'], says: ['tried it. in hospital', 'step 2 changed me', 'this is just a rock', 'my mom does this'], make() {
+  hack: { cap: ['as seen in a much longer video', 'number 3 will be number 3', 'why did nobody tell me'], says: ['tried it. at urgent care', 'step 2 changed me', 'this is just a rock', 'my mom does this'], make() {
     const [name, ...steps] = HACKS();
     return (g, w, h, t) => { const u = t % 11.5, i = Math.min(3, Math.floor(u / 2.6)), v = u - i * 2.6, s = type(w, h), m = unit(w, h); sky(g, w, h, ['#ff9a3c', '#ff6fa3', '#37c6b4', '#6a5cff'][i], '#fff1d6'); floor(g, w, h, h * 0.72, '#e8c9a0');
       if (!i) { pic(g, 'man_win', w / 2, h * 0.6, m * 0.75, Math.sin(t * 5) * 0.06); words(g, w, 'LIFE HACK', h * 0.13, s * 1.5, { font: FAT, weight: 400, color: '#ffe600' }); words(g, w, name, h * 0.29, s, { grow: pop(v * 3) }); return; }
@@ -130,7 +130,7 @@ export const CLIPS = {
     return (g, w, h, t) => { const u = Math.min(1, t % 14 / 11), s = type(w, h), top = h * 0.2, rh = h * 0.75 / 5; g.fillStyle = '#2f9e52'; g.fillRect(0, 0, w, h); g.fillStyle = '#c8553d'; g.fillRect(0, top, w, rh * 5); g.fillStyle = 'rgba(255,255,255,.75)'; for (let i = 0; i < 6; i++) g.fillRect(0, top + i * rh - 1, w, 2); for (let i = 0; i < 20; i++) { g.fillStyle = i % 2 ? '#111' : '#fff'; g.fillRect(w * 0.87, top + i * rh / 4, w * 0.03, rh / 4); g.fillStyle = i % 2 ? '#fff' : '#111'; g.fillRect(w * 0.9, top + i * rh / 4, w * 0.03, rh / 4); }
       who.forEach((p, i) => { const q = p === 'pet_snail' ? u ** 2.6 * speed[i] : speed[i] * Math.min(0.72, u * 1.6 + Math.sin(u * 9 + i) * 0.05 * u) * 1.1, size = Math.min(rh * 1.05, w * 0.24); pic(g, p, w * 0.1 + q * w * 0.82, top + (i + 0.45) * rh - Math.abs(Math.sin(t * 7 + i)) * (p === 'pet_rock' || p === 'pet_snail' ? 0 : rh * 0.12), size, 0, p === 'pet_clip' ? 1 : p === 'pet_cat' ? 1 : 1); }); words(g, w, call[Math.min(5, Math.floor(u * 5.01))], h * 0.09, s); };
   } },
-  pod: { cap: ['episode 611', 'he said what we were all not thinking', 'clip from a 4 hour conversation'], says: ['let him cook', 'i\'m 4 hours in and they\'re still introducing the guest', 'subscribed to the other guy', 'source: his buddy'], make() {
+  pod: { cap: ['episode 611', 'he said what we were all not thinking', 'clip from a 4-hour conversation'], says: ['let him cook', 'i\'m 4 hours in and they\'re still introducing the guest', 'subscribed to the other guy', 'source: his buddy'], make() {
     const l = PODS(), [a, b] = shuffle(['pet_rock', 'pet_duck', 'pet_ghost', 'man', 'beast', 'pet_cat', 'troop']);
     return (g, w, h, t) => { const each = 1.7, u = t % (each * l.length + 2.2), i = Math.floor(u / each), s = type(w, h) * 1.12, m = unit(w, h), on = i < l.length; sky(g, w, h, '#2a1c3a', '#0f0a18'); g.fillStyle = 'rgba(255,80,160,.5)'; g.fillRect(w * 0.12, h * 0.1, w * 0.3, 4); g.fillStyle = 'rgba(80,200,255,.5)'; g.fillRect(w * 0.6, h * 0.2, w * 0.28, 4);
       const talk = on ? Math.abs(Math.sin(t * 12)) * 0.05 : 0; pic(g, a, w * 0.29, h * 0.4, m * 0.5, 0, 1 - talk, 1 + talk); pic(g, b, w * 0.72, h * 0.42 + (on ? 0 : Math.abs(Math.sin(t * 5)) * -6), m * 0.44, !on || i % 2 ? Math.sin(t * 6) * 0.05 : 0); g.fillStyle = '#4a2f22'; g.fillRect(0, h * 0.58, w, h * 0.42);

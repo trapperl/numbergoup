@@ -23,7 +23,7 @@ export const PET = {
   toast: { size: 64, speed: 250, hop: 6, hat: [0, 0, 0.3] }, ring: { size: 56, speed: 300, hop: 4, hat: [0, -0.15, 0.22] }, lion: { size: 78, speed: 190, hop: 5, shy: true, hat: [0, -0.08, 0.27] }, fuzz: { size: 58, speed: 170, hop: 9, hat: [0, 0, 0.27] },
   trike: { size: 74, speed: 260, hat: [0.12, -0.13, 0.15] }, gem: { size: 56, speed: 90, float: true, hat: [0, -0.18, 0.2] }, pony: { size: 82, speed: 280, hop: 7, hat: [0.25, -0.17, 0.15] }, mat: { size: 76, speed: 70, hop: 2, plain: true, hat: [0, 0.06, 0.22] },
 };
-// The paper clip has noticed what you are doing.
+// The binder clip has noticed what you are doing.
 const TIPS = {
   tap: ['tapping a button', 'pressing the same thing again'], beat: ['making music', 'dancing with one finger'], catch: ['doing office work', 'catching a falling number'], mine: ['digging a hole', 'looking for numbercoin'], flap: ['flying into a bush'], stack: ['building a tower'], slice: ['making a salad'],
   pins: ['falling for an ad'], merge: ['doing sums'], clans: ['running a village', 'arguing with strangers'], hole: ['being a hole'], bridge: ['starting a war on a bridge'], pills: ['giving medical advice'], blocks: ['waiting for the long one'], snake: ['about to bite yourself'], fling: ['throwing a bird'], park: ['parking a car', 'moving the wrong car'], pinball: ['shaking a table', 'losing a ball'], wheels: ['falling out of a shopping cart', 'filing a claim'], match: ['matching three sweets'], go: ['counting stones', 'being surrounded'],

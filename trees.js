@@ -40,7 +40,7 @@ export const TREE = [...of('mine', [
 
   { id: 'm_hat', name: 'a hard hat', desc: 'as worn on the safety poster', said: 'hat check passed', base: 2000000, once: true, joke: true, at: { mine: 10 }, part: 'odd' },
   { id: 'm_bag', name: 'a bigger bag', desc: 'for carrying your other bags', said: 'the other bags are in it', base: 5000000, grow: 4, max: 5, joke: true, at: { mine: 25 }, part: 'odd' },
-  { id: 'm_up', name: 'dig up', desc: 'try drilling into the sky', said: 'hold above the drill and see', base: 20000000, once: true, at: { mine: 50 }, part: 'odd' },
+  { id: 'm_up', name: 'dig up', desc: 'try drilling into the sky', said: 'start at the surface and drag up', base: 20000000, once: true, at: { mine: 50 }, part: 'odd' },
   { id: 'm_more', name: 'keep digging', desc: 'a sign that says keep digging', base: 1000000, grow: 6, joke: true, at: { mine: 25 }, part: 'odd' },
 ]), ...of('tap', [
   { id: 'finger', name: 'heavier finger', desc: '+1 for every tap. games pay by the tap too', base: 50, grow: 1.45, ranks: 'fast', perk: 'taps count double', at: { total: 0 }, part: 'hand' },
@@ -66,11 +66,11 @@ export const TREE = [...of('mine', [
   { id: 's_sure', name: 'fruit insurance', desc: 'covers any fruit you drop', said: 'read the part about gravity', base: 10000000, once: true, joke: true, at: { slice: 0 }, part: 'odd' },
   { id: 's_five', name: 'five a day', desc: 'a doctor recommended it', said: 'the doctor also plays this', base: 25000000, grow: 3, max: 5, joke: true, at: { slice: 10 }, part: 'odd' },
 ]), ...of('fling', [
-  { id: 'f_line', name: 'a longer guess', desc: 'see further where it is going', base: 1000000000, once: true, at: { fling: 0 }, part: 'bird' },
+  { id: 'f_line', name: 'a longer guess', desc: 'see more of the flight path', base: 1000000000, once: true, at: { fling: 0 }, part: 'bird' },
   { id: 'f_bird', name: 'a heavier bird', desc: 'hits harder on impact', base: 1500000000, grow: 5, max: 3, at: { fling: 0 }, part: 'bird' },
   { id: 'f_more', name: 'another bird', desc: 'one more throw a level', base: 3000000000, grow: 6, max: 2, at: { fling: 2 }, part: 'bird' },
   { id: 'f_boom', name: 'a bird with a plan', desc: 'touch the screen while it flies', said: 'midair explosion, as planned', base: 12000000000, once: true, at: { fling: 4 }, part: 'bird' },
-  { id: 'f_card', name: 'a sorry card', desc: 'for the pigs', said: 'their adjuster\'s here already', base: 500000000, once: true, joke: true, at: { fling: 0 }, part: 'odd' },
+  { id: 'f_card', name: 'a sorry card', desc: 'for the gnomes', said: 'their adjuster\'s here already', base: 500000000, once: true, joke: true, at: { fling: 0 }, part: 'odd' },
   { id: 'f_no', name: 'a bird who would rather not', desc: 'he came with the others', said: 'he gets paid in hats', base: 2000000000, once: true, joke: true, at: { fling: 1 }, part: 'odd' },
 ]), ...of('beat', [
   { id: 'b_loud', name: 'a louder speaker', desc: 'every note pays half as much again', base: 2000, grow: 6, max: 4, at: { beat: 0 }, part: 'good' },
@@ -82,7 +82,7 @@ export const TREE = [...of('mine', [
 ]), ...of('catch', [
   { id: 'g_wide', name: 'a wider tray', desc: 'easier to be under things', base: 120000, grow: 6, max: 3, at: { catch: 0 }, part: 'good' },
   { id: 'g_big', name: 'bigger numbers', desc: 'every one you catch pays half as much again', base: 200000, grow: 6, max: 4, at: { catch: 0 }, part: 'good' },
-  { id: 'g_mag', name: 'a magnet', desc: 'the numbers lean towards you', base: 2000000, grow: 8, max: 2, at: { catch: 20 }, part: 'good' },
+  { id: 'g_mag', name: 'a magnet', desc: 'the numbers lean toward you', base: 2000000, grow: 8, max: 2, at: { catch: 20 }, part: 'good' },
   { id: 'g_shred', name: 'a shredder', desc: 'eats half of the minuses, and pays you for them', base: 4000000, once: true, at: { catch: 40 }, part: 'good' },
   { id: 'g_clip', name: 'a paper clip', desc: 'holds it all together', said: 'it looks like you are catching numbers', base: 50000, once: true, joke: true, at: { catch: 0 }, part: 'odd' },
   { id: 'g_meet', name: 'a meeting', desc: 'to discuss the numbers', said: 'this could have been a number', base: 300000, grow: 3, max: 5, joke: true, at: { catch: 10 }, part: 'odd' },
@@ -118,7 +118,7 @@ export const TREE = [...of('mine', [
   { id: 'k_pump', name: 'bigger buckets', desc: 'your pumps pay half as much again', base: 100000000, grow: 6, max: 4, at: { clans: 0 }, part: 'good' },
   { id: 'k_cart', name: 'a bigger cart', desc: 'raids pay half as much again', base: 150000000, grow: 6, max: 4, at: { clans: 3 }, part: 'good' },
   { id: 'k_bunk', name: 'bunk beds', desc: 'room for four more in your army', base: 200000000, grow: 6, max: 3, at: { clans: 5 }, part: 'good' },
-  { id: 'k_over', name: 'unpaid overtime', desc: 'the builders work twice as fast', base: 500000000, once: true, at: { clans: 8 }, part: 'good' },
+  { id: 'k_over', name: 'unpaid overtime', desc: 'builders work twice as fast while you\'re away', base: 500000000, once: true, at: { clans: 8 }, part: 'good' },
   { id: 'k_flag', name: 'a flag', desc: 'so they know whose village it is', said: 'they used it to find you', base: 50000000, once: true, joke: true, at: { clans: 0 }, part: 'odd' },
   { id: 'k_peace', name: 'a peace treaty', desc: 'signed by everyone', said: 'they raided the signing', base: 120000000, grow: 3, max: 5, joke: true, at: { clans: 3 }, part: 'odd' },
 ]), ...of('hole', [
@@ -131,7 +131,7 @@ export const TREE = [...of('mine', [
 ]), ...of('bridge', [
   { id: 'r_men', name: 'volunteers', desc: 'four more to start with', base: 150000000, grow: 6, max: 3, at: { bridge: 0 }, part: 'good' },
   { id: 'r_pay', name: 'danger money', desc: 'everything you shoot pays half as much again', base: 200000000, grow: 6, max: 4, at: { bridge: 0 }, part: 'good' },
-  { id: 'r_gun', name: 'nicer guns', desc: 'you shoot a fifth faster from the start', base: 300000000, grow: 6, max: 4, at: { bridge: 3 }, part: 'good' },
+  { id: 'r_gun', name: 'nicer guns', desc: 'start with 20% more firepower per rank', base: 300000000, grow: 6, max: 4, at: { bridge: 3 }, part: 'good' },
   { id: 'r_last', name: 'reserves', desc: 'out of troops? get 12 more, once', base: 900000000, once: true, at: { bridge: 5 }, part: 'good' },
   { id: 'r_medal', name: 'a medal', desc: 'for bravery', said: 'it says you watched the whole ad', base: 70000000, once: true, joke: true, at: { bridge: 0 }, part: 'odd' },
   { id: 'r_shut', name: 'a bigger ×', desc: 'to close the ad with', said: 'printed right on the ad', base: 150000000, grow: 3, max: 5, joke: true, at: { bridge: 2 }, part: 'odd' },
@@ -139,7 +139,7 @@ export const TREE = [...of('mine', [
   { id: 'q_pay', name: 'stronger medicine', desc: 'every dose pays half as much again', base: 200000000, grow: 6, max: 4, at: { pills: 0 }, part: 'good' },
   { id: 'q_slow', name: 'a sedative', desc: 'they fall more slowly', base: 250000000, grow: 6, max: 3, at: { pills: 0 }, part: 'good' },
   { id: 'q_again', name: 'a repeat prescription', desc: 'a full bottle only costs you half your levels', base: 600000000, once: true, at: { pills: 3 }, part: 'good' },
-  { id: 'q_two', name: 'a second opinion', desc: 'a full bottle is half emptied instead, once a level', base: 1200000000, once: true, at: { pills: 5 }, part: 'good' },
+  { id: 'q_two', name: 'a second opinion', desc: 'clear pieces above halfway once per level. germs stay', base: 1200000000, once: true, at: { pills: 5 }, part: 'good' },
   { id: 'q_sugar', name: 'a sugar pill', desc: 'just sugar', said: 'refills by the spoonful', base: 50000000, grow: 3, max: 5, joke: true, at: { pills: 0 }, part: 'odd' },
   { id: 'q_side', name: 'side effects', desc: 'sold separately', said: 'may cause copays', base: 180000000, once: true, joke: true, at: { pills: 2 }, part: 'odd' },
 ]), ...of('blocks', [
@@ -180,7 +180,7 @@ export const TREE = [...of('mine', [
   { id: 'wh_sign', name: 'a bumper sticker', desc: "it says how's my driving", said: 'eleven people have called', base: 50000000, grow: 3, max: 5, joke: true, at: { wheels: 2 }, part: 'odd' },
 ]), ...of('park', [
   { id: 'p_pay', name: 'higher fees', desc: 'every car pays half as much again', base: 2500000000, grow: 6, max: 4, at: { park: 0 }, part: 'good' },
-  { id: 'p_bus', name: 'coach parties', desc: 'buses pay three times', base: 4000000000, once: true, at: { park: 2 }, part: 'good' },
+  { id: 'p_bus', name: 'tour groups', desc: 'buses pay three times', base: 4000000000, once: true, at: { park: 2 }, part: 'good' },
   { id: 'p_soft', name: 'rubber bumpers', desc: 'a bump only costs you half your streak', base: 5000000000, once: true, at: { park: 3 }, part: 'good' },
   { id: 'p_tow', name: 'a tow truck', desc: 'takes the first car that is stuck, every level', base: 10000000000, once: true, at: { park: 5 }, part: 'good' },
   { id: 'p_tree', name: 'a tree that smells of car', desc: 'for the car that smells of tree', said: 'it has made things worse', base: 900000000, once: true, joke: true, at: { park: 0 }, part: 'odd' },
@@ -188,7 +188,7 @@ export const TREE = [...of('mine', [
 ]), ...of('match', [
   { id: 'y_pay', name: 'more sugar', desc: 'every sweet pays half as much again', base: 4000000000, grow: 6, max: 4, at: { match: 0 }, part: 'good' },
   { id: 'y_fizz', name: 'fizz', desc: 'chains pay more, and more after that', base: 6000000000, grow: 6, max: 3, at: { match: 0 }, part: 'good' },
-  { id: 'y_wrap', name: 'a stripy one', desc: 'line up four and the whole row goes', base: 12000000000, once: true, at: { match: 10 }, part: 'good' },
+  { id: 'y_wrap', name: 'a striped one', desc: 'four clear the whole row or column', base: 12000000000, once: true, at: { match: 10 }, part: 'good' },
   { id: 'y_less', name: 'fewer flavors', desc: 'four kinds instead of five', base: 30000000000, once: true, at: { match: 20 }, part: 'good' },
   { id: 'y_brush', name: 'a toothbrush', desc: 'for afterwards', said: 'still in the wrapper', base: 1200000000, once: true, joke: true, at: { match: 0 }, part: 'odd' },
   { id: 'y_lives', name: 'five lives', desc: 'in case you run out', said: 'you\'ve always had unlimited lives', base: 3000000000, grow: 3, max: 5, joke: true, at: { match: 5 }, part: 'odd' },

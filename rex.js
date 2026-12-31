@@ -18,7 +18,7 @@ const views = {
   beast1: [1, 0.143503, -0.234889, 0.516624],
 };
 
-// Each wardrobe shares its right-facing bird between flap and fling.
+// Most wardrobes share a right-facing bird between flap and fling.
 // Fit the profile to its head, independently of wings and tail.
 const birds = {
   fish: [8, .178, -.066, .81], art: [8, .237, -.202, .402],
@@ -38,7 +38,9 @@ export function profile(g, worn, view, x, y, size, draw, tilt = 0, facing = 1) {
   let fit = views[view];
   if (view === 'flap' || view === 'fling') {
     if (look.theme === 'dino') fit = view === 'flap' ? views.k_bird : views.bird;
-    else fit = birds[look.theme] || (view === 'flap' ? [8, .03, -.13, 1.15] : [0, .067, -.135, 1.06]);
+    else if (view === 'fling' && !look.theme) fit = [8, .042, -.345, .52];
+    else if (view === 'fling' && look.theme === 'study') fit = [8, .02, -.325, .52];
+    else fit = birds[look.theme] || [8, .03, -.13, 1.15];
   }
   const [i, dx, dy, scale] = fit, cell = sheet.width / 6, width = size * scale;
   function layer(side) {

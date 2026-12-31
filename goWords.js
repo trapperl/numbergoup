@@ -5,8 +5,8 @@ import { gigs } from './levels.js';
 const boards = {
   dino: {
     round: 'herd', teams: ['chalk', 'slate'], meter: 'tracks', full: 'stampede',
-    hint: 'tap a crossing to place a pale trike. surround the dark ones',
-    goal: 'pen in N slate trikes', win: 'limestone wins', lose: 'slate wins',
+    hint: 'tap a crossing. trap the dark trikes',
+    goal: 'pen in N slate trikes', win: 'chalk wins', lose: 'slate wins',
     take: ['penned in', 'one for the herd', 'good cut', 'in the pen'], drop: ['tight turn', 'that horn counts', 'out of room'],
     won: ['the whole herd fits through a nine-foot gate in single file', 'we’re counting heads this year instead of horns'],
     lost: ['leave a little room for the frill', 'you can turn a trike around in three moves if the fence is low enough'],
@@ -14,7 +14,7 @@ const boards = {
   },
   plain: {
     round: 'game', teams: ['shell', 'slate'], meter: 'sweep', full: 'clean sweep',
-    hint: 'tap a crossing to play white. box in black to score',
+    hint: 'tap empty crossings to surround black',
     goal: 'take N black stones', win: 'white wins', lose: 'black wins',
     take: ['in the bowl', 'last gap', 'nice cut', 'that counts'], drop: ['my corner', 'bit tight', 'down one', 'keep count'],
     won: ['you can put the lid back on', 'we’ll need a bigger bowl', 'white takes the board and the folding chair'],
@@ -53,7 +53,7 @@ const boards = {
     hint: 'tap a crossing. surround a rival to score',
     goal: 'knock N rivals offstage', win: 'encore', lose: 'booed off',
     take: ['oi', 'oi oi', 'anarchy', 'louder', 'encore', 'we rock', 'stage dive'],
-    drop: ['oi', 'mind the hair', 'that took hours', 'not the hair', 'we were mid song', 'my mom is here', 'sellout'],
+    drop: ['oi', 'mind the hair', 'that took hours', 'not the hair', 'we were mid-song', 'my mom is here', 'sellout'],
     won: ['they split up again', 'they want to go solo', 'you got the encore', 'they were more of a studio band'],
     lost: ['creative differences', 'your bassist has left', 'the drummer has joined them', 'the van would not start'],
     names: gigs.map(([name]) => name),
@@ -82,7 +82,7 @@ const boards = {
     goal: 'stop N tires', win: 'first place', lose: 'lapped',
     take: ['pit now', 'flat spot', 'park it', 'brake late'], drop: ['wide turn', 'lost grip', 'in the pits'],
     won: ['you’re clear to do donuts in lot c', 'they’re checking your engine size', 'keep the trophy upright on the ride home'],
-    lost: ['you left the parking brake on', 'we’ll tow you round for another lap', 'those were the practice tires'],
+    lost: ['you left the parking brake on', 'we’ll tow you around for another lap', 'those were the practice tires'],
     names: 'hairpin|twin exhaust|escape lane|shortcut|one lane|overpass|chicane|hill climb|pit box|photo finish',
   },
   rave: {

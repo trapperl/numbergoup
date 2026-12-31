@@ -1,5 +1,5 @@
 import { towers } from './levels.js';
-// Fling: pull back, let go, and something falls over. Break every piggy bank before you run out of birds.
+// Fling: pull back, let go, and something falls over. Break every gnome bank before you run out of birds.
 import { worth, owned } from './core.js';
 import { digit } from './games.js';
 import { look, mix, ACCENT, face, plainInk } from './look.js';
@@ -78,6 +78,7 @@ export function makeFling(api) {
       if (!from || !pull) return; let dx = (x - from[0]) / K(), dy = (y - from[1]) / K(); const len = Math.hypot(dx, dy), k = len > PULL ? PULL / len : 1;
       pull = { x: Math.min(0.3, dx * k), y: Math.min(dy * k, -SLING.y - BIRD) };
     },
+    cancel() { from = pull = null; },
     up() { if (from && pull) launch(); from = null; },
     turn(dx, dy) {                                       // arrows aim, and the space bar is a tap: see down()
       if (over || bird || !birds) return; pull ||= { x: -1.4, y: 0.5 }; const a = Math.atan2(pull.y, pull.x) + (dy || -dx) * -0.06; pull = { x: Math.cos(a) * PULL, y: Math.sin(a) * PULL };

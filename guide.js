@@ -42,7 +42,7 @@ export function makeGuide(io) {
   const WHERE = { buy: () => seen('#now'), got: () => seen('#pad'), shop: () => seen('#open'), inside: () => [...document.querySelectorAll('#items [data-id]')].find(n => n.offsetWidth && C.canBuy(io.state(), n.dataset.id))?.querySelector('.price'), game: () => seen('#now'), home: () => seen('#apps'), icon: () => [...document.querySelectorAll('#home [data-mode]')].find(b => b.offsetWidth && b.dataset.mode !== 'tap' && C.GAMES.includes(b.dataset.mode) && C.hasGame(io.state(), b.dataset.mode)), feed: () => seen('#next'), zero: () => onto() && seen('#token') };
   const onto = () => { const top = $('#tray').getBoundingClientRect().bottom; return [...document.querySelectorAll('#items [data-id]')].find(n => { const r = n.getBoundingClientRect(); return r.height && r.top > top && r.bottom < innerHeight && C.canCut(io.state(), n.dataset.id); })?.querySelector('.price'); };      // a price in view that a zero would work on
   const got = () => last === 'auto' ? 'now it taps on its own' : `every tap counts for ${C.fmt(C.power(io.state()))} now`;
-  const SAYS = { buy: () => 'hey, look down here. you can buy this', got: () => (io.state().taught.helped ? "ok, i got it for you. " : "that's what you bought. ") + got(), shop: () => "there's more in the shop", inside: () => 'tap an item to buy it. the bottom bar\'s a shortcut', game: () => "this one's a whole other game", home: () => 'your games are on the home screen', icon: () => "that's the one you just got", feed: () => "the feed picks what comes next", zero: () => 'drag a zero onto a price to knock off a 0' };
+  const SAYS = { buy: () => 'hey, look down here. you can buy this', got: () => (io.state().taught.helped ? "ok, i got it for you. " : "that's what you bought. ") + got(), shop: () => "there's more in the shop", inside: () => 'tap a price to buy. the bottom bar\'s a shortcut', game: () => "this one's a whole other game", home: () => 'your games are on the home screen', icon: () => "tap an icon to play", feed: () => "the feed picks what comes next", zero: () => 'drag a zero onto a price to knock off a 0' };
   function end(k = on) { if (k) { io.state().taught[k] = 1; io.save(); } on = ''; el.hidden = true; pressing = 0; rest = performance.now() + (k === 'buy' ? 300 : 1800); }
   function press() {
     const k = on, it = WHERE[k](); if (!it || pressing) return; pressing = 1; io.state().taught.helped = 1; hand.classList.add('press');
@@ -67,7 +67,9 @@ export function makeGuide(io) {
       const s = io.state(), v = io.view();
       if (on) {
         if (step(s, v) !== on) { const k = on; if (k === 'shop' ? v.shop : k === 'inside' ? !v.shop : k === 'home' ? v.home : k === 'icon' ? !v.home : k === 'buy' || k === 'game' ? s.taught[k] : false) end(k); else { on = ''; el.hidden = true; } return; }      // did it, or something got in the way
-        const it = WHERE[on](); if (!it) { el.hidden = true; return; } el.hidden = false; place(it);
+        const it = WHERE[on](); if (!it) { el.hidden = true; return; } el.hidden = false;
+        if (!box.hidden && v.mode !== 'tap' && !v.home && !v.shop) { box.hidden = true; io.say(SAYS[on](), 6000); }      // a game opened under it
+        place(it);
         const n = s.taps - taps, t = now - since; if (on === 'feed' && s.fed > fed) return end();
         if (on === 'got' && (t > 5500 || n > 25 && t > 2500)) end();
         else if ((on === 'buy' || on === 'game') && n >= PATIENCE) press();

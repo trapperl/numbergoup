@@ -4,6 +4,10 @@ const dot = (x, y, r, on = true) => `<circle cx="${x}" cy="${y}" r="${r}"${on ? 
 const box = (x, y, w, h, on = true) => `<rect x="${x}" y="${y}" width="${w}" height="${h}"${on ? ' fill="currentColor" stroke="none"' : ''}/>`;
 const num = (x, y, n, s) => `<text x="${x}" y="${y}" font-size="${s}" font-weight="700" text-anchor="middle" font-family="Archivo, Arial, sans-serif" fill="currentColor" stroke="none">${n}</text>`;
 
+const bandages = sym('<g transform="rotate(-45 16 16)"><rect x="1" y="12" width="30" height="8" rx="4"/>' +
+    '<path d="M12 12V5a4 4 0 0 1 8 0v7m0 8v7a4 4 0 0 1-8 0v-7"/>' +
+    box(12, 13.5, 8, 5) + [5, 9, 23, 27].map(n => dot(n, 16, 1.2) + dot(16, n, 1.2)).join('') + '</g>');
+
 export const ICONS = {
   tap: sym(dot(16, 16, 9)),
   beat: sym(dot(16, 16, 5) + dot(16, 16, 11, false)),
@@ -19,7 +23,7 @@ export const ICONS = {
   clans: sym('<path d="M5 28V12h4V8h4v4h6V8h4v4h4v16zM16 8V3h6l-2 2 2 2h-6"/>' + box(13, 20, 6, 8)),
   pills: sym('<g transform="rotate(-45 16 16)"><rect x="4" y="10.5" width="24" height="11" rx="5.5"/><path d="M16 10.5h6.5a5.5 5.5 0 0 1 0 11H16z" fill="currentColor"/></g>'),
   side: sym('<path d="M13 4L4 28M19 4l9 24M16 6v3M16 14v4M16 23v5"/>'),
-  doctor: sym('<path d="M12 5h8v7h7v8h-7v7h-8v-7H5v-8h7z"/>'),
+  doctor: bandages,
   stats: sym('<path d="M5 5v22h22M9 22l6-6 4 3 8-11"/>'),
   prestige: sym('<path d="M16 3l3 7 7 .500-5.500 4.500 2 7-6.500-4-6.500 4 2-7L6 10.500l7-.500z"/><path d="M10 27l6-3 6 3"/>'),
   hand: sym('<path d="M11 17V8a2 2 0 0 1 4 0v7V6a2 2 0 0 1 4 0v9V8a2 2 0 0 1 4 0v11c0 5-3 8-7 8-4 0-6-2-8-6l-3-5c1-2 3-2 4-1l2 3"/>'),
@@ -84,7 +88,7 @@ export const ICONS = {
   s_sure: sym('<path d="M16 4l10 4v8c0 6-4 10-10 12C10 26 6 22 6 16V8z"/><path d="M12 13l8 8M20 13l-8 8"/>'),
   s_five: sym(num(16, 24, 5, 24)),
   f_line: sym(dot(5, 24, 2) + dot(10, 16, 2) + dot(16, 11, 2) + dot(22, 10, 2) + dot(28, 13, 2)),
-  f_bird: sym(dot(15, 18, 9) + '<path d="M24 16l5 2-5 2M8 6h14"/>'),
+  f_bird: sym('<path stroke-linejoin="round" d="M6 16C5 8 9 3 17 3c7 0 11 5 11 12l-4-5H13l-3 7Z M14 4l-1 6m6-7 1 7 M6 16C3 19 3 24 4 25l4-3c2 5 10 7 15 3l3-4 M9 24l-2 5h6m6-2 1 2h5 M20 19l5-2 5 2-5 2Z M28 15l-1 3"/>' + dot(16, 15, 1.7) + dot(22, 14, 1.55)),
   f_more: sym(dot(11, 19, 6) + '<path d="M24 9v10M19 14h10"/>'),
   f_boom: sym(dot(16, 16, 5) + [0, 45, 90, 135, 180, 225, 270, 315].map(a => `<path d="M16 3v5" transform="rotate(${a} 16 16)"/>`).join('')),
   f_card: sym(box(5, 8, 22, 17, false) + '<path d="M5 8l11 9 11-9"/>'),
@@ -143,7 +147,7 @@ export const ICONS = {
   r_last: sym(dot(6, 14, 3) + dot(16, 14, 3) + dot(26, 14, 3) + '<path d="M16 28v-7M12 24l4-4 4 4M4 6h24"/>'),
   r_medal: sym(dot(16, 21, 7, false) + '<path d="M12 14L8 3M20 14l4-11M13 3l3 9 3-9"/>'),
   r_shut: sym('<path d="M7 7l18 18M25 7L7 25" stroke-width="4"/>'),
-  q_pay: sym('<path d="M12 4h8v8h8v8h-8v8h-8v-8H4v-8h8z"/>'),
+  q_pay: bandages,
   q_slow: sym('<path d="M5 8h9L5 19h9M18 15h8l-8 11h8"/>'),
   q_again: sym('<path d="M26 16a10 10 0 1 1-3-7M24 3v7h-7"/>'),
   q_two: sym(box(4, 6, 15, 11, false) + box(13, 15, 15, 11)),

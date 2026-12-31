@@ -22,7 +22,7 @@ export const GAMES = ['tap', 'beat', 'catch', 'mine', 'flap', 'stack', 'slice', 
 // One thing at a time: `node tools/first.mjs` prints the first half hour.
 export const ITEMS = [
   { id: 'beat', layer: 1, name: 'a beat', desc: 'tap along with the beat', base: 600, once: true, game: true },
-  { id: 'luck', layer: 1, name: 'good luck', desc: 'surprises and lucky hits come more often', base: 1500, from: 2500, grow: 4, ranks: 'slow', perk: 'lucky hits pay +×5' },
+  { id: 'luck', layer: 1, name: 'good luck', desc: 'surprises and lucky hits come more often', base: 1500, from: 2500, grow: 4, ranks: 'slow', perk: 'add 5 to the lucky multiplier' },
   { id: 'double', layer: 1, name: 'twice as much', desc: 'everything counts double', base: 6000, from: 10000, grow: 8, ranks: 'slow', perk: 'golden buttons pay double' },
   { id: 'catch', layer: 2, name: 'gravity', desc: 'numbers fall. catch them', base: 200000, once: true, game: true },
   { id: 'mine', layer: 2, name: 'a shovel', desc: 'number go up, you go down', base: 560000, once: true, game: true },
@@ -54,7 +54,7 @@ export const ITEMS = [
   { id: 'blocks', layer: 4, name: 'falling blocks', desc: 'the long one is on its way', base: 17000000000, once: true, game: true, late: true },
   { id: 'snake', layer: 4, name: 'hunger', desc: 'the button eats numbers', base: 56000000000, once: true, game: true },
   { id: 'go', layer: 4, name: 'go', desc: 'surround stones to take them off the board', base: 130000000000, once: true, game: true, late: true },
-  { id: 'fling', layer: 4, name: 'fling', desc: 'launch birds at piggy banks', base: 360000000000, once: true, game: true, late: true },
+  { id: 'fling', layer: 4, name: 'fling', desc: 'launch birds at gnome banks', base: 360000000000, once: true, game: true, late: true },
   { id: 'park', layer: 5, name: 'parking', desc: 'everybody wants to leave at once', base: 1000000000000, once: true, game: true, late: true },
   { id: 'match', layer: 5, name: 'three in a row', desc: 'line them up and they add up', base: 3000000000000, once: true, game: true },
 ];
@@ -513,7 +513,7 @@ export function perks(s) {
   add('luck', pct + '%', `good luck: ${pct}% of hits pay ×${luckyPays(s)}`);
   add('double', '×' + tiny(2 ** owned(s, 'double')), `twice as much: everything counts ×${fmt(2 ** owned(s, 'double'))}`);
   add('streak', '×' + (3 + owned(s, 'streak')), `longer streaks: up to ×${3 + owned(s, 'streak')}, was ×3`);
-  const all = idleRate(s); add('sleep', `${tiny(all * 3600)}/h`, all ? `insomnia: +${fmt(all * 3600)} an hour away, up to ${AWAY_CAP / 3600} hours` : 'insomnia: needs “it taps itself” to work');
+  const all = idleRate(s); add('sleep', `${tiny(all * 3600)}/h`, all ? `insomnia: +${fmt(all * 3600)} an hour away, up to ${AWAY_CAP / 3600} hours` : 'insomnia: needs auto taps or a crew');
   return out;
 }
 

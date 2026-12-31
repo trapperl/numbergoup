@@ -70,6 +70,9 @@ export function makeMore(api) {
   let W = 360, H = 400;
 
   // ---- flap ----
+  // Heads away from the middle of the bird, in flap radii.
+  const perch = { dino: [.61, -.135, .29], synth: [.53, -1.02, .32], rave: [.47, -.69, .54],
+    art: [.64, -.55, .42], fish: [.48, -.11, .67], mini: [.43, -.45, .61], bit: [.27, -.30, .7] };
   let y, vy, gates, score, live, rest, wing, prior, cover = 0, safe = 0, far = 0;
   const FX = () => W * 0.28, R = () => Math.min(20, W * 0.065), GW = 50;
   const flap = {
@@ -103,7 +106,7 @@ export function makeMore(api) {
       gates = gates.filter(g => g.x > -GW - 10);
       if (dead) {
         if (!score) api.tally?.('bonk');
-        api.say(!score ? 'bonk' : score > prior ? `${score} gaps. your best` : score === 1 ? '1 gap' : `${score} gaps`);
+        api.say(!score ? 'bonk' : `${score} ${score === 1 ? 'gap' : 'gaps'}${score > prior ? '. your best' : ''}`);
         api.sound.thud(); api.streak = 0; this.enter(); rest = 0.5;
       }
     },
@@ -121,8 +124,9 @@ export function makeMore(api) {
         g.save(); g.translate(FX(), y * H); g.rotate(Math.max(-0.4, Math.min(1.2, vy * 0.8)));
         const dino = look.theme === 'dino';
         if (!inSkull(g, 'flap', 0, 0, R() * (dino ? 3.38 : 2.75), () => LOUD.bird(g, R(), wing))) {
-          if (dino) hat(g, R() * .61, -R() * .135, R() * .29);
-          else hat(g, 0, 0, R() * 1.02);
+          const [dx, dy, size] = perch[look.theme] || [0, 0, 1.02];
+          const lift = worn.hat === 'helm' ? size * .38 : 0;
+          hat(g, R() * dx, R() * (dy - lift) * (dino ? 1 : 1 + wing * .08), R() * size);
         }
         g.restore();
         if (look.theme === 'dino' && safe > 1.25) {
@@ -226,15 +230,13 @@ export function makeMore(api) {
       } else board().forEach((v, i) => { if (v) { const c = cellAt(i); tile(v, c.x, c.y, c.k, !look.n ? 1 : i === fresh ? 0.2 + 0.8 * popT : joined.includes(i) ? 1 + Math.sin(popT * Math.PI) * 0.16 : 1); } });
       const i = board().indexOf(Math.max(...board())), c = cellAt(i);
       if (board()[i] > 4) {
-        // The skull has a chin strap. Keep it above the type, even during a pop.
-        if (worn.hat !== 'rex') hat(g, c.x + c.k * .2, c.y + c.k * .3, c.k * .19, -.22);
-        else {
-          // Follow the upper or left tile so its partner can't slide under the jaw.
-          const from = slideT < 1 && moves.reduce((a, m) => m.to === i && (!a || m.from < a.from) ? m : a, null);
-          const a = from ? cellAt(from.from) : c, t = (1 - slideT) ** 2;
-          const tall = look.scale > 1.2;
-          hat(g, c.x + (a.x - c.x) * t + c.k * .15, c.y + (a.y - c.y) * t + c.k * (tall ? .03 : .115), c.k * (tall ? .08 : .096), -.16);
-        }
+        // Follow the leading tile during slides. Leave room for the tallest digits and the merge pop.
+        const from = slideT < 1 && moves.reduce((a, m) => m.to === i && (!a || m.from < a.from) ? m : a, null);
+        const a = from ? cellAt(from.from) : c, t = (1 - slideT) ** 2;
+        const tall = look.scale > 1.2, skull = worn.hat === 'rex';
+        const up = skull ? (tall ? .03 : .115) : (tall ? .145 : .22);
+        const size = skull ? (tall ? .08 : .096) : (tall ? .12 : .16);
+        hat(g, c.x + (a.x - c.x) * t + c.k * .15, c.y + (a.y - c.y) * t + c.k * up, c.k * size, skull ? -.16 : -.22);
       }
     },
   };
@@ -255,7 +257,7 @@ export function makeMore(api) {
   const kinds = () => KINDS - own('y_less');
   const settle = () => {
     hits = lines(grid, own('y_wrap'));
-    if (!hits.size) { phase = 'idle'; idle = 0; hint = null; if (!findMove(grid)) { grid = deal(kinds()); api.say('no moves left. new numbers'); } return; }
+    if (!hits.size) { phase = 'idle'; idle = 0; hint = null; if (!findMove(grid)) { grid = deal(kinds()); api.say('out of moves. dealing again'); } return; }
     chain++; phase = 'clear'; clock = 0;
     const sum = [...hits].reduce((n, i) => n + grid[i], 0), c = cell(), [first] = hits;
     api.sound.note(chain * 2 + 2);
@@ -273,7 +275,7 @@ export function makeMore(api) {
     hint: 'swap two to line up three',
     get busy() { return phase !== 'idle'; },
     bot() { if (phase === 'idle' && idle > 1.6) { const m = findMove(grid); if (m) swap(...m); } },
-    enter() { if (!grid) { grid = deal(kinds()); off = grid.map(() => 0); } phase = 'idle'; pick = -1; idle = 0; hint = null; off.fill(0); chain = 0; },
+    enter() { if (!grid) { grid = deal(kinds()); off = grid.map(() => 0); phase = 'idle'; clock = chain = 0; } pick = -1; idle = 0; hint = null; used = true; },
     tick(dt) {
       clock += dt;
       if (phase === 'idle') { idle += dt; if (idle > 5 && !hint) hint = findMove(grid); }

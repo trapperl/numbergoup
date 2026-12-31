@@ -113,7 +113,7 @@ export function makePills(api) {
   };
 
   const pills = {
-    hint: 'line up 4 of one color. drag, tap to turn, swipe down',
+    hint: 'drag, tap to turn. line up 4 of one color',
     enter() { if (!b) begin((api.s.best.pills || 0) + 1); pressed = false; },
     get busy() { return phase !== 'play'; },
     tick(dt) {
@@ -133,6 +133,7 @@ export function makePills(api) {
       while (Math.abs(x - sx) >= k * 0.8) { const d = Math.sign(x - sx); sx += d * k * 0.8; sy = y; moved = true; shift(d); }
       if (y - sy > 44) { moved = true; pressed = false; if (phase === 'play') fast = true; }
     },
+    cancel() { pressed = false; },
     up() { if (pressed && !moved && phase === 'play') rotate(); pressed = false; },
     turn(dx, dy) { if (phase !== 'play') return; if (dx) shift(dx); else if (dy > 0) fast = true; else rotate(); },
     // The doctor: try every landing spot, take the best one.
@@ -190,10 +191,13 @@ export function makePills(api) {
       });
       if (cur) for (const [n, [x, y, c]] of halves(cur).entries()) if (y >= 0) half(x, y, c, cur.up ? 0 : n ? -1 : 1, cur.up ? (n ? 1 : -1) : 0);
       if (look.n && look.theme === 'dino') digit(g, b.filter(v => v?.germ).length, ox+w/2, oy-25, 13, '#fff6d1');
+      // On a narrow board the goal needs the first line to itself.
+      g.save(); if (W < 400) g.translate(0, 13);
       const mini = (x, c) => { g.fillStyle = COLOR[c]; g.fillRect(x, 14, 14, 14); };
       digit(g, `level ${level}`, 48, 22, 16, '#fff');
       if (look.n) { LOUD.capsule(g, W - 54, 11, 22, COLOR[next.a], 1, 0, 1); LOUD.capsule(g, W - 32, 11, 22, COLOR[next.b], -1, 0, 1); } else { mini(W - 44, next.a); mini(W - 30, next.b); }
       digit(g, 'next', W - (look.n ? 88 : 68), 22, 16, '#fff');
+      g.restore();
     },
   };
   return { games: { pills }, resize(w, h) { W = w; H = h; } };

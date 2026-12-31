@@ -11,7 +11,7 @@ const RACKS = {
   party: [['two', 'two party hats', 'invite a plus one', 2], ['gift', 'a present', 'leave the bow on for pictures', 4], ['cake', 'birthday cake', 'you are nine figures old today', 8], ['pine', 'pineapple', 'a party for one, tropical', 15], ['sad', 'the morning after', 'cake for breakfast', 30]],
   cone: [['corn', 'candy corn', 'the traffic cone of candy', 2], ['ice', 'dropped ice cream', 'ten second rule if it\'s on carpet', 5], ['tree', 'the tree', 'up since november', 10], ['wizard', 'wizard hat', 'you shall not park', 22], ['rocket', 'rocket', 'the only hat that goes up', 60]],
   chef: [['muffin', 'muffin', 'a cupcake with a job', 2], ['pancake', 'short stack', 'the syrup is structural', 4], ['burger', 'hamburger', 'worn medium rare', 9], ['pot', 'the pasta pot', 'chef al dente', 16], ['tall', 'head chef', 'the taller the hat, the smaller the food', 40]],
-  cowboy: [['sheriff', 'sheriff', 'this town is big enough. plenty of parking', 2], ['bad', 'the bad guy', 'you can tell by the hat', 3], ['cow', 'cow, boy', 'we read it literally', 5], ['pink', 'bachelorette', 'it is her weekend', 8], ['gallon', 'ten gallon', 'we measured. it holds three quarts', 12], ['horse', 'horse', 'the horse has its own hat', 25]],
+  cowboy: [['sheriff', 'sheriff', 'this town is big enough. plenty of parking', 2], ['bad', 'the bad guy', 'you can tell by the hat', 3], ['cow', 'cow, boy', 'we read it literally', 5], ['pink', 'bachelorette', 'it is her weekend', 8], ['gallon', 'ten-gallon', 'we measured. it holds three quarts', 12], ['horse', 'horse', 'the horse has its own hat', 25]],
   helm: [['pot', 'saucepan', 'breakfast is included', 0.3], ['bucket', 'bucket', 'he can hear the ocean', 0.5], ['viking', 'viking helmet', 'horns by special request of the lodge', 2], ['roman', 'centurion', 'also good for sweeping', 4], ['coif', 'chainmail', 'catches on every zipper', 9]],
   prop: [['fan', 'ceiling fan', 'pull chain for a draft', 2], ['mill', 'windmill', 'a giant, according to one man', 3], ['bee', 'bee', 'banned at the company picnic', 6], ['heli', 'helicopter', 'roof parking only', 12], ['ufo', 'weather balloon', 'that is the official story', 25]],
   top: [['rabbit', 'rabbit included', 'he was in there the whole time', 2], ['snow', 'snowman hat', 'may cause dancing', 3], ['plant', 'potted cactus', 'mist every leap year', 4], ['cash', 'just the money', 'we skipped the hat', 8], ['stack', 'all your hats', 'a hat for the hat', 12]],
@@ -118,7 +118,7 @@ export const WEAR = [
     ['p_kiwi', 'kiwi', "it's 40% fruit by weight", 49000000, 2],
     ['p_hermit', 'hermit crab in a teacup', "he's been looking at mugs", 98000000, 2],
     ['p_cuckoo', 'cuckoo chick', "his parents say he's big for his age", 270000000, 3],
-    ['p_clip', 'paper clip', 'it looks like you are buying a paper clip', 25000000, 2],
+    ['p_clip', 'binder clip', 'it looks like you are buying a binder clip', 25000000, 2],
     ['p_cat', 'cat', 'follows you when it feels like it', 75000000, 2],
     ['p_bass', 'big dumb bass', "won him at the fair playing a ring toss", 200000000, 2],
     ['p_pretty', 'pretty pony', "the other pony's brother. he does shampoo commercials", 350000000, 3],
@@ -266,7 +266,14 @@ export const ODD = [
 // ---- drawing ----
 const TAU = Math.PI * 2;
 export const worn = {};                  // slot: kind, dip: what the hat has been dipped in, and hd: { slot: 'hd/' } for what is worn in the good version. main.js keeps it up to date
-export const model = slot => { const low = worn[slot] === 'gibus' && performance.now() % 9000 < 1500 && want('hat_gibus_folded') ? 'hat_gibus_folded' : `${slot}_${worn[slot]}`, dip = slot === 'hat' && worn.dip && `fin/hat_${worn.hat}`, good = worn.hd?.[slot] ? 'hd/' + low : ''; if (dip && want(dip)) return `${dip}_${worn.dip}`; return good && want(good) ? good : low; };      // the plain one stands in until the good one is here
+export const model = slot => { const low = worn[slot] === 'gibus' && performance.now() % 9000 < 1500 && want('hat_gibus_folded') ? 'hat_gibus_folded' : `${slot}_${worn[slot]}`, dip = slot === 'hat' && worn.dip && `fin/hat_${worn.hat}`, good = worn.hd?.[slot] ? 'hd/' + low : ''; if (dip && want(dip)) return `${dip}:${worn.dip}`; return good && want(good) ? good : low; };      // the plain one stands in until the good one is here
+// Keep the skull around the face and the visor and water drops above the number.
+export function hatRise(up = 0) {
+  if (worn.hat === 'rex') return Math.min(up, 0.15);
+  if (worn.hat === 'helm') return Math.max(up, 0.39);
+  if (worn.hat === 'helm_coif' || (worn.hat === 'helm_roman' && worn.dip === 'water')) return Math.max(up, 0.13);
+  return up;
+}
 const HAT_AT = k => Math.sqrt(1 - (0.6 * k) ** 2) * 0.93 + 0.62 * k;       // how far above the middle of a head the hat's picture goes
 // A hat on a round head at x, y. `a` is how far the head leans, `k` how big the hat is for it.
 export function hat(g, x, y, r, a = 0, k = 1, pull = true) {
@@ -302,7 +309,7 @@ function spots(base) {                    // x, y, width, lean
     const r = base === 'face' ? 0.5 : 0.44;
     return [[0.5, 0.5 - 0.41 * r, 3.4 * r, 0]];
   }
-  if (base === 'face') return [[0.5, 0.5 - HAT_AT(0.9) * 0.5, 1.215, 0]];
+  if (base === 'face') return [[0.5, 0.5 - (HAT_AT(0.9) + hatRise()) * 0.5, 1.215, 0]];
   const many = base === 'cookie' && THEMED[look.theme]; if (many) return many.map(([x, y, r], i) => [x, y - r * 1.05, r * 3.5, (i * 47) % 25 - 12]);
   if (base === 'cookie' && (look.theme || worn.hat === 'hole')) return [[0.5, 0.5 - HAT_AT(0.8) * 0.46, 1.0, 0]];       // a bobber, a coin or a smile has one head
   if (!heads) return [[0.56, 0.5 - HAT_AT(0.7) / 2, 0.945, 9]];
@@ -350,7 +357,7 @@ export function drawTouch(g, dt, calm) {
 // A still picture of one, for its card.
 export function sample(g, w, h, kind) {
   const k = BIT[kind]; g.clearRect(0, 0, w, h);
-  [[0.2, 0.62, 1], [0.36, 0.3, 0.8], [0.52, 0.66, 1.15], [0.68, 0.32, 0.95], [0.83, 0.6, 0.75]].forEach(([x, y, s], i) => paintBit(g, { k, i, x: x * w, y: y * h, a: (i - 2) * 0.2, s: s * 1.15, t: k.lit ? i * 0.12 : 0 }));
+  [[0.2, 0.62, 1], [0.36, 0.3, 0.8], [0.52, 0.66, 1.15], [0.68, 0.32, 0.95], [0.83, 0.6, 0.75]].forEach(([x, y, s], i) => paintBit(g, { k, i, x: x * w, y: y * h, a: (i - 2) * 0.2, s: s * (kind === 'spanner' ? 0.83 : 1.15), t: k.lit ? i * 0.12 : 0 }));
 }
 // The round windows around a black hole have to know how big they are, so they are set going once they are on the page.
 export const lenses = root => { for (const l of root.querySelectorAll('.lens')) if (l.offsetWidth) lensOn(l, l.offsetWidth, 0.17); };

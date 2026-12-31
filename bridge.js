@@ -79,25 +79,26 @@ export function makeBridge(api) {
   const own = id => owned(api.s, id), P = () => worth(api.s) * extra(api.s, 'r_pay');
   const burst = (x, y, n, colors, far = 1) => { for (let i = 0; i < n; i++) bits.push({ x, y, vx: (rnd() - 0.5) * 240 * far, vy: -60 - rnd() * 200 * far, t: 0, c: colors[i % colors.length] }); if (bits.length > 140) bits = bits.slice(-140); };
   const FOE = () => on.dressed() ? [on.pal().hot, on.pal().rail[0]] : ['#e3222b', '#8d0f18'], WOOD = ['#b06c30', '#7a4a24', '#5b6068'];
+  let steered = false; const chat = line => { if (steered || m.wave > 1) api.say(line); };       // the how-to stays up until they've had a go at steering
   function tell(what, o) {
     if (what === 'kill') { api.streak++; const [x, y] = at(o.x, o.y); api.win(P() * (o.boss ? o.big ? 90 : 25 : 4) * api.mult(), x, y - 20, o.big); burst(x, y - 12, o.boss ? 36 : 8, FOE(), o.boss ? 1.6 : 1); if (o.boss) { api.sound.boom(); shake = 1; kick = 1; dents.fill(0); } else api.sound.click(0.3); }
     else if (what === 'door') { const [x, y] = at(LANE, DOOR, 0.2); burst(x, y, 26, WOOD, 1.2); api.sound.thud(); shake = Math.max(shake, 0.4); }
     else if (what === 'boss') api.sound.thud();
-    else if (what === 'gun') { api.sound.fanfare(); api.say('bigger guns'); words.push({ t: 0, text: 'UPGRADE', c: '#ffe14d' }); }
+    else if (what === 'gun') { api.sound.fanfare(); chat('bigger guns'); words.push({ t: 0, text: 'UPGRADE', c: '#ffe14d' }); }
     else if (what === 'more') { if (o.k === 'gate' && o.op === '+') api.sound.click(0.5); else api.sound.coin(); navigator.vibrate?.(o.k === 'gate' ? 6 : 15); words.push({ t: 0, small: o.op !== '×', text: (o.op || '+') + short(Math.trunc(o.v)), c: '#7dffb0' }); if (words.length > 5) words.shift(); }
-    else if (what === 'less') { api.tally?.('gate'); api.sound.thud(); api.say('99% pick that one'); words.push({ t: 0, text: '−' + short(Math.abs(Math.trunc(o.v))), c: '#ff7a6b' }); }
+    else if (what === 'less') { api.tally?.('gate'); api.sound.thud(); chat('99% pick that one'); words.push({ t: 0, text: '−' + short(Math.abs(Math.trunc(o.v))), c: '#ff7a6b' }); }
     else if (what === 'lost') { if (shake < 0.4) api.sound.click(0.4); shake = Math.max(shake, 0.5); api.streak = 0; }
-    else if (what === 'spare') { api.sound.fanfare(); api.say('here come the last 12'); words.push({ t: 0, text: '+12', c: '#7dffb0' }); }
-    else if (what === 'wave') { api.record('bridge', o.w); api.win(P() * 90, W / 2, H * 0.4, true); api.say(`wave ${o.w}. ${short(m.n)} troops`, 1800); }
+    else if (what === 'spare') { api.sound.fanfare(); chat('here come the last 12'); words.push({ t: 0, text: '+12', c: '#7dffb0' }); }
+    else if (what === 'wave') { api.record('bridge', o.w); api.win(P() * 90, W / 2, H * 0.4, true); if (steered || o.w > 1) api.say(`wave ${o.w}. ${short(m.n)} troops`, 1800); }
     else if (what === 'end') { over = 2; api.sound.boom(); api.say(`wave ${m.wave}. ${LOST[Math.floor(rnd() * LOST.length)]}`, 3000); }
   }
   const fresh = () => { m = makeMarch(tell, rnd, { men: own('r_men'), gun: own('r_gun'), last: own('r_last') }); over = 0; to = 0; bits = []; shots = []; words = []; dents = Array(9).fill(0); kick = 0; };
   const steer = x => { to = Math.max(-1.2, Math.min(1.2, x)); };
   const game = {
-    hint: 'more troops on the left, barrels on the right. mind the middle',
+    hint: 'drag left for troops, right for barrels',
     get busy() { return over > 0; },
     enter() { if (!m || m.end) fresh(); grab = null; },
-    down(x) { grab = { x, to }; },
+    down(x) { grab = { x, to }; steered = true; },
     move(x) { if (!grab) { grab = { x, to }; return; } steer(grab.to + (x - grab.x) / at(0, 0)[2] * 1.3); if (Math.abs(to) === 1.2) grab = { x, to }; },
     up() { grab = null; },
     turn(dx) { steer(to + dx * 0.6); },
@@ -157,6 +158,20 @@ export function makeBridge(api) {
     if (!shown) between();
   }
   const outline = (g, t, x, y, size, dark, color = '#fff', thick = 0.17) => { g.font = `${look.n ? look.weight : 800} ${size}px ${look.font}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = size * thick; g.strokeStyle = dark; g.strokeText(t, x, y); g.fillStyle = color; g.fillText(t, x, y); };
+  // Many gates and barrels share one sign. Stroke it once at 64 px.
+  const signs = new Map();
+  function sign(g, t, x, y, size, dark) {
+    const key = [t, dark, look.weight, look.font, look.n].join('/');
+    let c = signs.get(key);
+    if (!c) {
+      if (signs.size >= 32) signs.clear();
+      c = document.createElement('canvas'); c.width = 64 * (t.length + 1); c.height = 128;
+      outline(c.getContext('2d'), t, c.width / 2, 64, 64, dark);
+      if (document.fonts?.status !== 'loading') signs.set(key, c);
+    }
+    const w = size * (t.length + 1);
+    g.drawImage(c, x - w / 2, y - size, w, size * 2);
+  }
   function scene(g) {
     const loud = look.n, kit = on.dressed(), dino = kit && look.theme === 'dino', way = kit ? 'br_way_' + look.theme : 'br_way', nice = loud && want('bridge') && want(way) && (!kit || want('march')), now = performance.now(), k = K(), pl = kit && on.pal();
     const edge = (x, y0, y1) => { g.beginPath(); for (let i = 0; i <= 24; i++) { const y = y0 + (y1 - y0) * i / 24, [a, b] = at(Math.sign(x) * (Math.abs(x) + off(y)), y); g.lineTo(a, b); } };
@@ -183,7 +198,7 @@ export function makeBridge(api) {
       if (o.k === 'gate') {
         const bad = o.op === '+' && o.v < 0, w = s * 0.6, h = s * 0.3, v = Math.trunc(o.v), t = o.op === '×' ? '×' + o.v : (v < 0 ? '−' : '+') + short(Math.abs(v)), lean = s * 0.05, box = () => { g.beginPath(); g.moveTo(x - w / 2, y - h); g.lineTo(x + w / 2, y - h + lean); g.lineTo(x + w / 2, y + lean); g.lineTo(x - w / 2, y); g.closePath(); };
         if (loud) { const f = g.createLinearGradient(0, y - h, 0, y); f.addColorStop(0, bad ? '#ff8a6a' : o.op === '×' ? '#ffe27a' : '#7ccbff'); f.addColorStop(1, bad ? '#d31a1e' : o.op === '×' ? '#f29a12' : '#1d78e8'); g.fillStyle = 'rgba(0,0,0,.28)'; g.fillRect(x - w / 2, y + lean, w, s * 0.05); g.fillStyle = f; box(); g.fill(); g.strokeStyle = bad ? '#8b0d10' : o.op === '×' ? '#a85a00' : '#0f4fb0'; } else { g.fillStyle = '#111'; box(); g.fill(); g.strokeStyle = bad ? plainInk('#777', WARNING) : '#fff'; } g.lineWidth = Math.max(1, s * 0.018); box(); g.stroke();
-        outline(g, t, x, y - h / 2 + lean / 2, Math.min(s * 0.27, w * 1.45 / t.length) * (1 + (o.bump || 0) * 0.15), loud ? bad ? '#6b0a06' : o.op === '×' ? '#7a3c00' : '#0a3c86' : '#000');
+        sign(g, t, x, y - h / 2 + lean / 2, Math.min(s * 0.27, w * 1.45 / t.length) * (1 + (o.bump || 0) * 0.15), loud ? bad ? '#6b0a06' : o.op === '×' ? '#7a3c00' : '#0a3c86' : '#000');
       } else if (o.k === 'door') {
         const z = s * 0.76, dy = d.hurt ? (rnd() - 0.5) * 3 : 0; if (nice) g.drawImage(pic('br_door'), x - z / 2, y - z * 0.72 + dy, z, z); else { g.fillStyle = loud ? '#985a24' : '#000'; g.strokeStyle = '#fff'; g.lineWidth = 2; g.fillRect(x - z / 2, y - z * 0.4 + dy, z, z * 0.4); if (!loud) g.strokeRect(x - z / 2, y - z * 0.4 + dy, z, z * 0.4); }
         const t = short(Math.ceil(d.hp * 10)); outline(g, t, x, y - z * 0.22 + dy, Math.min(s * 0.3, z * 1.5 / t.length), loud ? '#2a1406' : '#000');
@@ -191,7 +206,7 @@ export function makeBridge(api) {
         const z = s * 0.72, gun = o.k === 'gun', roll = ((Math.floor(-o.y / 0.25 / 0.1309) % 4) + 4) % 4; if (loud) { g.fillStyle = 'rgba(0,0,0,.3)'; g.beginPath(); g.ellipse(x, y + z * 0.02, z * 0.48, z * 0.14, 0, 0, TAU); g.fill(); }
         if (gun) { if (nice) put(g, 'gunbox', x, y - z * 0.35, z); else { g.strokeStyle = '#fff'; g.lineWidth = 2; g.strokeRect(x - z * 0.3, y - z * 0.6, z * 0.6, z * 0.6); } return; }
         if (nice) put(g, 'br_roll' + roll, x, y - z * 0.3, z * 1.12); else { g.fillStyle = loud ? '#b06c30' : '#000'; g.strokeStyle = '#fff'; g.lineWidth = 1.5; g.beginPath(); g.roundRect(x - z * 0.46, y - z * 0.6, z * 0.92, z * 0.6, z * 0.14); g.fill(); if (!loud) g.stroke(); }
-        const t = '+' + short(o.v); outline(g, t, x, y - z * 0.3, Math.min(z * 0.42, z * 1.35 / t.length), loud ? '#3a1c00' : '#000');
+        const t = '+' + short(o.v); sign(g, t, x, y - z * 0.3, Math.min(z * 0.42, z * 1.35 / t.length), loud ? '#3a1c00' : '#000');
       }
     };
     crowd(g, nice ? (dino ? ['ghoul', 'ghoul1', 'tuft0', 'tuft1'] : kit ? ['ghoul'] : ['br_red0', 'br_red1', 'br_red2', 'br_red3']).map(n => pic(n)) : [], loud ? '#d3222b' : plainInk('#777', '#999'), now, boss);

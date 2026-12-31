@@ -162,6 +162,7 @@ export function makeGames(api) {
       const want = low.find(d => d.n), bad = low.find(d => !d.n && d.y > H * 0.6);
       let to = want ? want.x : W / 2;
       if (bad && Math.abs(bad.x - to) < PW / 2 + 20) to = bad.x + (bad.x < W / 2 ? 1 : -1) * (PW / 2 + 26);
+      to = Math.max(PW / 2, Math.min(W - PW / 2, to));
       px += Math.max(-dt * 420, Math.min(dt * 420, to - px));
     },
     turn(dx) { px = Math.max(PW / 2, Math.min(W - PW / 2, px + dx * 44)); },
@@ -316,11 +317,12 @@ export function makeGames(api) {
       dir = queue.shift() || dir;
       const head = { x: (body[0].x + dir.x + cols) % cols, y: (body[0].y + dir.y + rows) % rows };
       const ate = Math.max(Math.abs(head.x - food.x), Math.abs(head.y - food.y)) <= (own('n_lick') ? 1 : 0);
+      const long = body.length;
       if (!ate) body.pop();
       const bit = body.findIndex(b => b.x === head.x && b.y === head.y);
       if (bit > 2 && tail) { tail = 0; body.length = bit; api.sound.thud(); api.say('tail off, still in play'); }
       else if (bit >= 0) {
-        const long = body.length; api.tally?.('bite');
+        api.tally?.('bite');
         api.say(long > was ? `${long} long. your best` : `${long} long`);
         api.sound.thud(); api.streak = 0;
         return this.enter();
@@ -360,7 +362,14 @@ export function makeGames(api) {
       if (pick && pick !== dir) steer(pick.x, pick.y);
     },
     draw(g) {
-      if (look.n) return LOUD.snake(g, { ox, oy, cell, cols, rows, body, food, dir });
+      const close = food.x === body[0].x && food.y === body[0].y - 1;
+      const cap = (g, x, y, r) => hat(g, x, y, close ? cell * 0.25 : r);
+      if (look.n) {
+        // Leave the top row clear of the goal without changing the grid mid-run.
+        const top = look.theme === 'dino' ? 0 : 28;
+        const size = Math.max(1, Math.min(cell, Math.floor((H - top - 6) / rows)));
+        return LOUD.snake(g, { ox: (W - cols * size) / 2, oy: top + (H - top - rows * size) / 2, cell: size, cols, rows, body, food, dir, cap });
+      }
       g.fillStyle = 'rgba(255,255,255,.16)';
       for (let i = 0; i <= cols; i++) for (let j = 0; j <= rows; j++) g.fillRect(ox + i * cell - 1, oy + j * cell - 1, 2, 2);
       digit(g, food.n, ox + (food.x + .5) * cell, oy + (food.y + .55) * cell, cell * 0.95, look.plain ? '#fff' : ACCENT.snake);
@@ -375,7 +384,7 @@ export function makeGames(api) {
         g.arc(hx + dir.x * cell * .16 + dir.y * s * cell * .2, hy + dir.y * cell * .16 + dir.x * s * cell * .2, cell * .09, 0, TAU);
         g.fill();
       }
-      hat(g, hx, hy, cell * 0.55);
+      cap(g, hx, hy, cell * 0.55);
     },
   };
 

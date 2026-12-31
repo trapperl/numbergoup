@@ -29,7 +29,7 @@ usb | usb stick | goes in on the third try | .8
 floppy | floppy disk | holds almost one photo | .9
 bulb | light bulb | give it a shake. ok, now it's broken | .95
 adapter | travel adapter | fits every wall except the one you're looking at | .9
-tape | mix tape | side b is just my dad looking for the stop button
+tape | mixtape | side b is just my dad looking for the stop button
 webcam | webcam | there's tape on it, so they only got the audio`) },
   desk: { name: 'work stuff', paper: '#d8d2c4', things: list(`
 stapler | stapler | it's empty. you find that out in front of people | 1.1
@@ -140,7 +140,7 @@ watch | pocket watch | he checked it every hour and he was late to everything
 pipe | pipe | he never lit it. he just pointed with it | .9
 monocle | monocle | half price if you buy two | .9
 teeth | dentures | prop department, set of 32 | .9
-medal | third place medal | sack race, 1961. there were three of them | .95
+medal | third-place medal | sack race, 1961. there were three of them | .95
 harmonica | harmonica | knew one song and it wasn't that one
 camera | film camera | there's a roll in it from the wrong wedding | 1.15
 compass | compass | calibrated to fridge north | .9

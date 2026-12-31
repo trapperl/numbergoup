@@ -154,15 +154,15 @@ export function stackBlock(g, x, y, w, h, i, alpha, shade, DEEP) {
 }
 // What a snake is made of: two tiles, turn about.
 const SNAKE = { mini: [6, 14], study: [1, 15], biz: [15, 12], synth: [9, 11], drift: [0, 15], rave: [2, 11], art: [0, 8] };
-export function snake(g, { ox, oy, cell, cols, rows, body, food, dir }) {
+export function snake(g, { ox, oy, cell, cols, rows, body, food, dir, cap }) {
   if (look.theme === 'dino') {
     behind(g, .22);
-    return quarry.neck(g, { ox, oy, cell, cols, rows, body, food, dir });
+    return quarry.neck(g, { ox, oy, cell, cols, rows, body, food, dir, cap });
   }
   const W = cols * cell, H = rows * cell; behind(g, 0.2); slab(g, 14, ox - 10, oy - 10, W + 20, H + 20); g.beginPath(); g.rect(ox, oy, W, H); pave(g, 'k_floor', ox, oy, cell * 4, 1, 0.34);
   for (let i = body.length - 1; i > 0; i--) { const b = body[i], s = cell * (i === body.length - 1 ? 0.72 : 0.94); tile(g, (SNAKE[look.theme] || [5, 4])[i % 2], ox + b.x * cell + (cell - s) / 2, oy + b.y * cell + (cell - s) / 2, s); }
   const fx = ox + (food.x + 0.5) * cell, fy = oy + (food.y + 0.5) * cell, z = cell * (1.12 + Math.sin(performance.now() / 180) * 0.07); tile(g, 0, fx - z / 2, fy - z / 2, z); say(g, food.n, fx, fy + 1, cell * 0.74);
-  const hx = ox + (body[0].x + 0.5) * cell, hy = oy + (body[0].y + 0.5) * cell; g.save(); g.translate(hx, hy); if (dir.x < 0) g.scale(-1, 1); else g.rotate(Math.atan2(dir.y, dir.x)); put(g, 'k_head', 0, 0, cell * 1.22); g.restore(); hat(g, hx, hy, cell * 0.62);
+  const hx = ox + (body[0].x + 0.5) * cell, hy = oy + (body[0].y + 0.5) * cell; g.save(); g.translate(hx, hy); if (dir.x < 0) g.scale(-1, 1); else g.rotate(Math.atan2(dir.y, dir.x)); put(g, 'k_head', 0, 0, cell * 1.22); g.restore(); cap(g, hx, hy, cell * 0.62);
 }
 // The top of the water, from below, with the reason to stay down here.
 function surface(g, w, far) {
@@ -214,7 +214,15 @@ export function dirt(g, col, row, x, y, k, l, rock) {
   }
   tile(g, rock ? 13 : layer(l), x, y, k + 0.5); const v = hash(col, row); g.fillStyle = v > 0.5 ? `rgba(255,255,255,${(v - 0.5) * 0.2})` : `rgba(0,0,0,${(0.5 - v) * 0.4})`; g.fillRect(x, y, k + 0.5, k + 0.5); if (rock) { g.strokeStyle = 'rgba(0,0,0,.5)'; g.lineWidth = 2; g.beginPath(); g.moveTo(x + k * 0.2, y + k * 0.3); g.lineTo(x + k * 0.45, y + k * 0.5); g.lineTo(x + k * 0.35, y + k * 0.8); g.moveTo(x + k * 0.45, y + k * 0.5); g.lineTo(x + k * 0.8, y + k * 0.4); g.stroke(); } }
 export function dug(g, x, y, k, l) { if (look.theme === 'dino') return; tile(g, layer(l), x, y, k + 0.5); g.fillStyle = pal().dug; g.fillRect(x, y, k + 1, k + 1); }
-export function ore(g, n, x, y, k) { glow(g, x, y, k * 0.62, pal().glow, 0.55); if (want('gold')) put(g, 'g' + n, x, y, k * (0.92 + n * 0.014)); else say(g, n, x, y, k * 0.6); }
+export function ore(g, n, x, y, k) {
+  glow(g, x, y, k * 0.62, pal().glow, 0.55);
+  if (!want('gold')) return say(g, n, x, y, k * 0.6);
+  // Separate the relief from the rock where the two have the same value.
+  if (!['dino', 'mini', 'biz'].includes(look.theme)) {
+    g.fillStyle = 'rgba(16,10,21,.78)'; g.beginPath(); g.arc(x, y, k * .45, 0, TAU); g.fill();
+  }
+  put(g, 'g' + n, x, y, k * (0.92 + n * 0.014));
+}
 const TURF = { fish: 1, biz: 12, synth: 9, drift: 13, rave: 10, art: 15 };        // not everywhere has grass
 export const turf = (g, w, y, k) => { for (let x = 0; x < w; x += k) slab(g, TURF[look.theme] ?? 4, x, y - k * 0.06, k + 0.5, k * 0.26); };
 export function yard(g, w, y, k, row) { const p = pal();

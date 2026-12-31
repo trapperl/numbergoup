@@ -155,7 +155,7 @@ export function makeMine(api) {
 
   const mine = {
     get goal() { return r < -1 ? 'sky' : 'mine'; },
-    hint: 'a stick, wherever your thumb is. push down',
+    hint: 'tap to dig once or drag down to keep digging',
     enter() {
       rows = []; sky = []; c = 3; r = -1; step = null; dir = finger = owed = null; face = Math.PI / 2;
       battery = full(); cam = r - middle() / K(); bits = []; rest = 0.4; spare = own('spare');
