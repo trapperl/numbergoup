@@ -20,7 +20,7 @@ import { makeGuide } from './guide.js';
 import { makeGoat } from './goat.js';
 import { makeRunner } from './runner.js';
 import { ICONS } from './home.js';
-import { paintApp } from './apps.js';
+import { paintApp, homeSheet } from './apps.js';
 import { TREE, PARTS, SHOPS, PEOPLE } from './trees.js';
 import { coat, coated, COATS, want, put as put3 } from './art.js';
 import { you, face as front, drawYou, recall, forget, open as openPicture, crop, keep, ready as meet } from './you.js';
@@ -174,13 +174,13 @@ const switchOf = id => SWITCH[id] || LOOK_SWITCH[id];
 const TOOLS = ['prestige', 'shelf', 'feed', ...Object.keys(SWITCH), 'calc', 'panic', 'crates', 'junk', 'inbox', 'ai', 'pass', 'hand'];
 const app = (m, i) => `<button data-mode="${m}" data-n="${i}" style="--accent:${ACCENT[m]}">${ICONS[m]}<canvas aria-hidden="true"></canvas><em hidden></em><span>${m}</span></button>`;
 $('home').innerHTML = `<i class="clouds" aria-hidden="true"><i></i><i></i><i></i></i><p><span><span id="clock"></span><i id="carrier" aria-hidden="true"></i></span><span class="bars"><i></i><i></i><i></i><i></i><b id="battery"></b></span></p>
-  <div class="widgets"><button data-mode="stats"><svg viewBox="0 0 120 44" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40L14 37 28 38 42 30 56 31 70 21 84 22 98 11 120 3"/></svg><b>it went up</b></button><button data-mode="music"><i class="disc"></i><span></span></button></div>
+  <div class="widgets"><button data-mode="stats"><svg viewBox="0 0 120 44" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40L14 37 28 38 42 30 56 31 70 21 84 22 98 11 120 3"/></svg><canvas hidden aria-hidden="true"></canvas><b>it went up</b></button><button data-mode="music"><i class="disc"></i><canvas hidden aria-hidden="true"></canvas><span></span></button></div>
   <div class="grid">${C.GAMES.map(app).join('')}</div><h3>not games</h3><button data-mode="you" id="stand" aria-label="you"><i class="lens" hidden></i><canvas width="240" height="280"></canvas></button><div class="grid tools">${TOOLS.map(app).join('')}</div>
   <div class="volume">${[['music', 'music'], ['sound', 'sounds']].map(([k, name]) => `<label><span>${name}<output></output></span><input type="range" min="0" max="11" step="1" data-vol="${k}"></label>`).join('')}</div><small id="hint" aria-hidden="true"></small>`;
 // How far the home screen has come: black and white, then gray with a little color, then the sunset, then the good sunset.
 const step = () => louds.length ? s.total >= 1e9 ? 3 : s.total >= 1e6 ? 2 : 1 : s.total >= 1e4 ? 1 : 0;
 const apps = [...$('home').querySelectorAll('button')].filter(b => b.dataset.mode && b.id !== 'stand');
-const LOUDER = { 0: 'nothing', 11: '11' }, showVolume = () => { for (const i of $('home').querySelectorAll('[data-vol]')) { const v = s.vol[i.dataset.vol]; i.value = v; put(i.parentNode.querySelector('output'), LOUDER[v] || String(v)); } };
+const LOUDER = { 0: 'nothing', 11: '11' }, showVolume = () => { for (const i of $('home').querySelectorAll('[data-vol]')) { const v = s.vol[i.dataset.vol]; i.value = v; i.style.setProperty('--level', 100 * v / i.max + '%'); put(i.parentNode.querySelector('output'), LOUDER[v] || String(v)); } };
 $('home').addEventListener('input', e => { const k = e.target.dataset.vol; if (!k) return; const v = +e.target.value, was = s.vol[k]; if (v === was) return; s.vol[k] = v; if (v > was) C.earn(s, 1, 'tap'); if (s.mute) { s.mute = false; sound.setMute(false); } sound.wake(); sound.setVolume(s.vol); if (k === 'sound') sound.coin(); if (v === 11) say('it is one louder', 2500); else if (!v) say(k === 'music' ? 'the band is miming' : 'shh', 2500); showVolume(); save(); refresh(); });
 const openHome = on => { if (on) { showVolume(); $('carrier').textContent = carrier(); $('hint').textContent = onScreen(); } $('home').hidden = !on; $('apps').setAttribute('aria-expanded', on); refresh(); };
 // How many of a game's upgrades you could buy this minute. Phones call this a notification.
@@ -351,12 +351,15 @@ function fillTape() {
 tapeRun.addEventListener('animationiteration', fillTape); fillTape();
 
 // ---- small print. It is on nearly everything, and none of it matters ----
+const club = deck(['corners only have two ways out', 'the diagonal ones don’t count as neighbors', 'the spare stones are under the table', 'try to leave yourself two gaps', 'you can take a whole group at once', 'the lid doubles as a bowl', 'the club meets every other move', 'check the corners first', 'the clock’s just for show', 'a full meter takes the neighbors too']);
 const tags = deck(TAGS), staff = deck(STAFF), terms = deck(TERMS), carrier = deck(CARRIER), onScreen = local(SCREEN, 'screen'), onCase = deck(CASE), foots = deck(FOOT), mutters = local(MUTTER, 'mutter');
 // These boards go right out to the sides, so what would be printed up the edge is muttered instead.
 const NO_EDGE = ['match', 'go', 'snake', 'catch'];
 const asides = Object.fromEntries(Object.entries(ASIDE).map(([k, l]) => [k, deck(NO_EDGE.includes(k) ? [...l, ...EDGE[k].map(q => q.toLowerCase())] : l)])), edges = Object.fromEntries(Object.entries(EDGE).map(([k, l]) => [k, deck(l)]));
 const several = (n, f) => Array.from({ length: n }, f).join(' ');
 let refit = false; document.fonts?.addEventListener('loadingdone', () => { refit = true; numFor = 0; });      // the lettering has arrived: measure again
+const band = asides.go;
+asides.go = () => look.n && look.theme === 'synth' ? band() : club();
 let mutter = '', mutterIn = 6, muttered = false, edgeIn = 0, edgeFor = '';
 function smallPrint(dt, busy) {
   const chatty = s.total >= 10000 && !busy;
@@ -989,17 +992,23 @@ function refresh() {
     $('clock').textContent = new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
     put($('battery'), `${100 + C.digits(s.total)}%`);
     const lit = louds.length > 0; { const h = $('home'), k = String(step()); h.classList.toggle('lit', lit); if (h.dataset.step !== k) h.dataset.step = k; }
-    const sort = AI.sorted(s);
+    $('home').classList.toggle('covered', covered() || !$('shop').hidden || document.hidden);
+    const sort = AI.sorted(s), sheet = homeSheet(worn.skin);
     for (const b of apps) {
       const id = b.dataset.mode;
-      if (id === 'stats') continue;
+      if (id === 'stats' || id === 'music') {
+        const icon = b.querySelector('canvas');
+        icon.hidden = !sheet || step() < 2;
+        if (!icon.hidden && b.dataset.done !== sheet && paintApp(icon, id, worn.skin, 0, false, sheet)) b.dataset.done = sheet;
+        if (id === 'stats') continue;
+      }
       if (id === 'music') { const on = playing(); b.hidden = !mixtape().length; b.firstChild.className = `disc d-${on?.kind || 'none'}`; b.classList.toggle('on', !!on); put(b.lastChild, on ? `music\n${on.name}` : 'music off'); continue; }
       const tool = TOOLS.includes(id), have = id === 'tap' || id === 'hand' || id === 'prestige' || id === 'shelf' || C.owned(s, id) > 0, name = have ? AI.nameOf(s, id, id === 'side' ? 'screen' : id === 'ai' ? 'uppity' : id === 'shelf' ? 'trophies' : id) : id === 'side' ? 'screen' : id;
       b.style.order = sort ? name.toLowerCase().charCodeAt(1) : '';
-      const can = !have && C.canBuy(s, id), loud = have && (tool && id !== 'side' ? step() > 1 : louds.includes(id)), art = (loud ? 'x' : 'o') + worn.skin + (worn.skin === 'mini' ? Math.round(coated(id) * 8) : '');
+      const can = !have && C.canBuy(s, id), loud = have && (tool && id !== 'side' ? step() > 1 : louds.includes(id)), art = (loud ? 'x' : 'o') + worn.skin + sheet + (worn.skin === 'mini' ? Math.round(coated(id) * 8) : '');
       b.hidden = id === 'shelf' ? !Shelf.won(s).length : id === 'prestige' ? !s.again && C.depth(s) < 2 : !have && C.opensAt(C.item(id)) > s.total;
       b.classList.toggle('locked', !have); b.classList.toggle('can', can); b.classList.toggle('mine', have);
-      if (have && !b.hidden && b.dataset.done !== art && paintApp(b.querySelector('canvas'), id, worn.skin, +b.dataset.n, !loud)) b.dataset.done = art;
+      if (have && !b.hidden && b.dataset.done !== art && paintApp(b.querySelector('canvas'), id, worn.skin, +b.dataset.n, !loud, sheet)) b.dataset.done = art;
       const n = have && !b.hidden ? id === 'prestige' ? +C.canPrestige(s) : id === 'pass' ? ready(s.pass) : id === 'crates' ? crates(s.loot) : id === 'junk' ? unseen(s.junk) : id === 'shelf' ? Shelf.unseen(s) : id === 'inbox' ? s.inbox.n : id === 'ai' ? s.ai.news : tool ? 0 : nagging(id) : 0, badge = b.querySelector('em'); badge.hidden = !n; if (id === 'inbox') { if (n && badge.textContent !== every(n)) { put(badge, every(n)); swell(b, n); } } else put(badge, String(n));
       put(b.lastChild, id === 'prestige' ? `${name}\n${C.canPrestige(s) ? 'now' : C.short(C.prestigeAt(s))}` : !have ? `${name}\n${can ? 'buy now' : C.short(C.cost(s, id))}` : id === 'hand' && !(s.ai.on && 'hand' in s.ai.names) ? { right: 'right hand', mirror: 'left hand', left: 'real left hand' }[s.hand] : id === 'pass' && ready(s.pass) ? `pass\n${ready(s.pass)} to claim` : SWITCH[id] ? `${name} ${SWITCH[id].state()}` : name);
     }
@@ -1283,7 +1292,7 @@ function catchUp() {
   openShop(false); go(s.mode); drawDefinition(); save(); refresh();
 }
 for (const e of ['pointerdown', 'keydown', 'focus']) addEventListener(e, catchUp, true);
-document.addEventListener('visibilitychange', () => { if (document.hidden) { save(); pose(); sound.hush(); sound.stopMusic(); } else { then = performance.now(); if (stale) catchUp(); back(); } });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { $('home').classList.add('covered'); save(); pose(); sound.hush(); sound.stopMusic(); } else { then = performance.now(); if (stale) catchUp(); back(); } });
 addEventListener('pagehide', save);
 setInterval(() => { if (!document.hidden) save(); }, 3000);
 

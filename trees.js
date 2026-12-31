@@ -11,14 +11,14 @@ export const SHOPS = {
   pinball: ['the back of the arcade', 'mind the carpet'], wheels: ['the emergency room gift shop', 'balloons half off'],
   clans: ['the trading post', 'no refunds, no survivors'], hole: ['a hole in the wall', 'mind the step'], bridge: ['army surplus', 'lightly used'],
   pills: ['the pharmacy', 'ask your doctor for his score'], blocks: ['the block market', 'no questions asked'], snake: ['the snack bar', 'eat yourself last'],
-  fling: ['going cheep', 'every bird must go'], park: ['pay and display', 'mostly pay'], go: ['the merch table', 'it was cheaper at the last gig'], match: ['the sweet shop', 'no samples since the field trip'],
+  fling: ['going cheep', 'every bird must go'], park: ['pay and display', 'mostly pay'], go: ['the go club', 'please put the stones back in the right bowls'], match: ['the sweet shop', 'no samples since the field trip'],
 };
 export const PARTS = {
   mine: [['down', 'equipment'], ['up', 'the cloud'], ['odd', 'questionable']],
   tap: [['hand', 'your finger'], ['crew', 'other fingers'], ['odd', 'questionable']],
   slice: [['blade', 'sharp things'], ['odd', 'questionable']],
   fling: [['bird', 'better birds'], ['odd', 'questionable']],
-  ...Object.fromEntries(Object.entries({ beat: 'loud things', catch: 'stationery', flap: 'in-flight', stack: 'building materials', pins: 'under the counter', merge: 'on the shelves', clans: 'for the village', hole: 'depth', bridge: 'supplies', pills: 'prescriptions', blocks: 'fell off a truck', snake: 'on the menu', park: 'by the hour', pinball: 'under the glass', wheels: 'coverage', go: 'official merch', match: 'pick and mix' })
+  ...Object.fromEntries(Object.entries({ beat: 'loud things', catch: 'stationery', flap: 'in-flight', stack: 'building materials', pins: 'under the counter', merge: 'on the shelves', clans: 'for the village', hole: 'depth', bridge: 'supplies', pills: 'prescriptions', blocks: 'fell off a truck', snake: 'on the menu', park: 'by the hour', pinball: 'under the glass', wheels: 'coverage', go: 'club supplies', match: 'pick and mix' })
     .map(([game, name]) => [game, [['good', name], ['odd', 'questionable']]])),
 };
 const of = (tree, list) => list.map(i => ({ ...i, tree }));
@@ -157,13 +157,13 @@ export const TREE = [...of('mine', [
   { id: 'n_batt', name: 'a better battery', desc: 'for the phone', said: 'it still says 100%. it has since 2001', base: 150000000, once: true, joke: true, at: { snake: 0 }, part: 'odd' },
   { id: 'n_veg', name: 'a vegetable', desc: 'for balance', said: 'you went around it', base: 400000000, grow: 3, max: 5, joke: true, at: { snake: 5 }, part: 'odd' },
 ]), ...of('go', [
-  { id: 'v_pay', name: 'a record deal', desc: 'everything pays half as much again', base: 600000000, grow: 6, max: 4, at: { go: 0 }, part: 'good' },
-  { id: 'v_amp', name: 'a warm amp', desc: 'it starts every gig half full', base: 1200000000, once: true, at: { go: 1 }, part: 'good' },
-  { id: 'v_beer', name: 'a longer rider', desc: 'the other band has had a few. they play worse', base: 2500000000, once: true, at: { go: 3 }, part: 'good' },
-  { id: 'v_early', name: 'an early soundcheck', desc: 'two of yours are already on stage', base: 5000000000, once: true, at: { go: 5 }, part: 'good' },
-  { id: 'v_gel', name: 'hair gel', desc: 'by the bucket', said: 'took two shampoos to get out', base: 300000000, once: true, joke: true, at: { go: 0 }, part: 'odd' },
-  { id: 'v_tri', name: 'a triangle solo', desc: 'eleven minutes', said: 'the crowd has gone for a sandwich', base: 700000000, grow: 3, max: 5, joke: true, at: { go: 1 }, part: 'odd' },
-  { id: 'v_mum', name: 'your mom on merch', desc: 'she offered', said: 'she wants to know who priced these shirts', base: 1500000000, once: true, joke: true, at: { go: 2 }, part: 'odd' },
+  { id: 'v_pay', name: 'tournament prizes', desc: 'everything pays half as much again', base: 600000000, grow: 6, max: 4, at: { go: 0 }, part: 'good' },
+  { id: 'v_amp', name: 'a head start', desc: 'your meter starts half full each game', base: 1200000000, once: true, at: { go: 1 }, part: 'good' },
+  { id: 'v_beer', name: 'a shorter clock', desc: 'less thinking time for them, more mistakes', base: 2500000000, once: true, at: { go: 3 }, part: 'good' },
+  { id: 'v_early', name: 'a two-stone handicap', desc: 'start with two extra stones on the board', base: 5000000000, once: true, at: { go: 5 }, part: 'good' },
+  { id: 'v_gel', name: 'a spare stone', desc: 'in case one rolls under the fridge', said: 'turns out there were six under there', base: 300000000, once: true, joke: true, at: { go: 0 }, part: 'odd' },
+  { id: 'v_tri', name: 'a thicker board', desc: 'another inch of solid wood', said: 'we’ll have to raise the chairs', base: 700000000, grow: 3, max: 5, joke: true, at: { go: 1 }, part: 'odd' },
+  { id: 'v_mum', name: 'a club jacket', desc: 'with a little grid on the pocket', said: 'you’ll have to sew on your own rank', base: 1500000000, once: true, joke: true, at: { go: 2 }, part: 'odd' },
 ]), ...of('pinball', [
   { id: 'pb_pay', name: 'a louder bell', desc: 'everything on the table pays half as much again', base: 25000000, grow: 6, max: 4, at: { pinball: 0 }, part: 'good' },
   { id: 'pb_save', name: 'a ball on a string', desc: 'the first one you lose each game comes back', base: 40000000, once: true, at: { pinball: 0 }, part: 'good' },

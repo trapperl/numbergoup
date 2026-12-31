@@ -38,6 +38,130 @@
 [data-theme=art] #home { --sky: #f4f2ee; --round: 0; --tray: #e6e1d8; --ring: #c0392b; --soft: none; } [data-theme=art] .grid :is(svg, canvas) { width: min(100% - 12px, 54px); margin: 6px; box-shadow: 0 0 0 3px #fff, 0 0 0 6px #1b1b1b, 0 6px 8px 5px rgb(60 50 30 / .3) !important; } [data-theme=art] .grid svg { background: #fff; color: #1b1b1b; } [data-theme=art] #home .grid .locked svg { background: #e6e1d8; color: #77705f; outline: 0; } [data-theme=art] #home .grid .can svg { color: #1b1b1b; } [data-theme=art] #home .grid [aria-current=true] :is(svg, canvas) { outline-offset: 7px; } [data-theme=art] #home .widgets button { border-radius: 0; background: #fff; color: #1b1b1b; box-shadow: 0 0 0 1px #cfcac0; } [data-theme=art] .widgets path { stroke: #1b1b1b; } [data-theme=art] .tools { border-radius: 0; } [data-theme=art] #home .grid em { background: #1b1b1b; } [data-theme=art] .bars b { background: #1b1b1b; color: #fff; }
 [data-theme=fish] #home { --sky: radial-gradient(circle at 12% 70%, #fff3 0 6px, transparent 7px), radial-gradient(circle at 88% 40%, #fff3 0 9px, transparent 10px), radial-gradient(circle at 80% 48%, #fff2 0 4px, transparent 5px), linear-gradient(#46c3dc, #1a6f9f 45%, #0b3a58); --round: 32%; --tray: rgb(4 40 62 / .5); --ring: #ffd23f; } [data-theme=fish] #home .widgets button { background: #8a5f38; box-shadow: inset 0 2px #b98a5a, 0 3px 0 #2c1a0c; } [data-theme=fish] .widgets path { stroke: #ffd23f; } [data-theme=fish] #home .grid em { background: #e3372f; color: #fff; } [data-theme=fish] #home button { font-size: 12px; }
 
-.lit .grid em { background: #c9211a; } [data-theme=fish] #home > p { color: #062b42; text-shadow: none; }
+.lit .grid em { background: #c9211a; }
 
 [data-theme=mini] #home { --sky: var(--place); --round: 14%; --tray: rgb(10 30 25 / .5); --ring: #ffcb55; } [data-theme=mini] .grid :is(svg, canvas) { box-shadow: 0 0 0 3px #17191d, inset 0 0 0 1px #000, 0 2px 0 4px #ffffff1f !important; } [data-theme=mini] #home .widgets button { background: #b93226; box-shadow: inset 0 2px #e2604d, 0 3px 0 #5c150f; } [data-theme=mini] .widgets path { stroke: #ffcb55; } [data-theme=mini] #home .grid em { background: #ffcb55; color: #122e2a; } [data-theme=mini] #home button { font-size: 12.5px; }
+
+[data-theme=drift].lefty #home [data-mode=hand] :is(svg,canvas) { transform: skewX(-9deg) scaleX(-1); }
+
+/* The wall stays in the scrollport. Keep the old sky underneath in case the file is missing. */
+[data-theme=fish] #home { background: linear-gradient(#03213866, #021f3926 45%, #031c353d), url(art/home/fish-wall.webp) center 62% / cover no-repeat, var(--sky); }
+[data-theme=drift] #home { background: linear-gradient(#050a1c59, #06092199 52%, #07092145), url(art/home/drift-wall.webp) center / cover no-repeat, var(--sky); }
+:is([data-theme=fish], [data-theme=drift]) #home {
+  container-type: size; --soft: 0 1px 2px #001022, 0 0 4px #001022, 0 0 8px #000;
+  --tray: rgb(4 12 29 / .54);
+}
+:is([data-theme=fish], [data-theme=drift]) #home :is(p, #hint) { color: #fff; text-shadow: var(--soft); }
+:is([data-theme=fish], [data-theme=drift]) #home .grid span { text-shadow: var(--soft); font-weight: 600; }
+:is([data-theme=fish], [data-theme=drift]) #home .grid .mine canvas { box-shadow: 0 3px 7px #00122588, 0 0 0 1px #ffffff4d; }
+:is([data-theme=fish], [data-theme=drift]) .tools { backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px); }
+#home .widgets button:has(canvas:not([hidden])) { display: flex; align-items: center; gap: 8px; padding-inline: 7px; }
+.widgets canvas { position: relative; width: 34px; height: 34px; flex: none; border-radius: var(--round); }
+.widgets .disc:has(+ canvas:not([hidden])), .widgets svg:has(+ canvas:not([hidden])) { display: none; }
+[data-theme=drift] #home .widgets button { background: #b11a12; box-shadow: inset 0 -3px #690e0c, inset 0 1px #ff8677; }
+[data-theme=fish] #home .widgets button { background: #754020; }
+@media (max-width: 389px) {
+  #home .widgets button:has(canvas:not([hidden])) b { font-size: 13px; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :is([data-theme=fish], [data-theme=drift]) #home .clouds {
+    display: block; position: sticky; height: 100cqh; margin: 0 -16px -100cqh; overflow: clip; top: 0; z-index: -1; pointer-events: none;
+  }
+  :is([data-theme=fish], [data-theme=drift]) .clouds i { display: none; }
+  [data-theme=fish] .clouds i:first-child {
+    display: block; top: 34cqh; left: -168px; width: 145px; aspect-ratio: 512/236;
+    background: url(art/home/shoal.webp) center / contain no-repeat; opacity: .79;
+    animation: shoal 46s linear -8s infinite;
+  }
+  [data-theme=drift] .clouds i:nth-child(-n+2) {
+    display: block; top: 54cqh; left: 50%; width: 16px; height: 3px; border-radius: 50%;
+    background: #ffb186; box-shadow: 0 0 5px 2px #ff361c, 0 0 16px 4px #fc160e;
+    animation: taillights 14s linear infinite;
+  }
+  [data-theme=drift] .clouds i:nth-child(2) {
+    background: #eeffff; box-shadow: 0 0 5px 2px #86ebff, 0 0 16px 4px #0385fa;
+    animation: headlights 18s linear -8s infinite;
+  }
+}
+@keyframes shoal {
+  0% { transform: translate(0, 0); }
+  22% { transform: translate(calc(50vw + 82px), -32px); }
+  44%, 100% { transform: translate(calc(100vw + 170px), 25px); }
+}
+@keyframes taillights {
+  0% { transform: translate(-56vw, 6cqh) scale(2); }
+  80%, 100% { transform: translate(-7vw, 0) scale(.2); opacity: 0; }
+}
+@keyframes headlights {
+  0%, 20% { transform: translate(8vw, 0) scale(.2); opacity: 0; }
+  100% { transform: translate(54vw, 6cqh) scale(2); }
+}
+#home.covered .clouds i { animation-play-state: paused; }
+
+/* Keep the native range input and its whole hit area. Each pair shares a rail and thumb. */
+.volume {
+  --fill: #ffd400; --rail: #42424d; --knob: radial-gradient(circle, #15151b 22%, #ffd400 26%);
+  --rim: 2px solid #fff; --curve: 12px; --end: 50%; --bevel: 0 2px 3px #0008;
+}
+.volume input {
+  --track: linear-gradient(to right, var(--fill) var(--level), var(--rail) var(--level));
+  appearance: none; -webkit-appearance: none; background: transparent;
+  accent-color: var(--fill); border-radius: 3px;
+}
+.volume input:focus-visible { outline: 2px solid currentColor; outline-offset: 1px; }
+.volume input::-webkit-slider-runnable-track {
+  height: 8px; border-radius: var(--curve); background: var(--pattern, none), var(--track);
+  box-shadow: inset 0 1px 2px #0006, 0 1px #fff3;
+}
+.volume input::-moz-range-track {
+  height: 8px; border-radius: var(--curve); background: var(--pattern, none), var(--track);
+  box-shadow: inset 0 1px 2px #0006, 0 1px #fff3;
+}
+.volume input::-webkit-slider-thumb {
+  -webkit-appearance: none; box-sizing: border-box; width: 20px; height: 20px; margin-top: -6px;
+  border-radius: var(--end); background: var(--knob); border: var(--rim); box-shadow: var(--bevel);
+}
+.volume input::-moz-range-thumb {
+  box-sizing: border-box; width: 20px; height: 20px;
+  border-radius: var(--end); background: var(--knob); border: var(--rim); box-shadow: var(--bevel);
+}
+[data-theme=fish] .volume {
+  --fill: #5fe9ec; --rail: #1e596b; --rim: 1px solid #100f24;
+  --knob: radial-gradient(circle at 30% 20%, #fff 0 7%, transparent 11%), linear-gradient(15deg,#fff 47%,#21212c 48% 54%,#ff3c32 55%);
+}
+[data-theme=fish] .volume label { background: #042937e8; box-shadow: inset 0 2px #75f4ff70; }
+[data-theme=drift] .volume {
+  --fill: #ff5227; --rail: #545966; --curve: 0; --rim: 3px solid #101118;
+  --pattern: repeating-linear-gradient(-60deg, transparent 0 8px, #14151f 8px 10px);
+  --knob: radial-gradient(circle, #ffad29 22%, transparent 28%), repeating-conic-gradient(#e0e5ef 0 31deg,#292b34 31deg 72deg);
+  --bevel: 0 0 0 1px #eee, 0 2px 4px #000;
+}
+[data-theme=drift] .volume label { border-radius: 5px; background: #0c0e17e8; border-left: 3px solid #ff3926; }
+[data-theme=bit] .volume {
+  --fill: #70ee89; --rail: #50537a; --curve: 0; --end: 0; --rim: 3px solid #161531;
+  --knob: linear-gradient(#fff6cd 24%, #ffae43 24% 76%, #bd4d36 76%);
+  --pattern: repeating-linear-gradient(to right,transparent 0 calc(100% / 11 - 2px),#191632 calc(100% / 11 - 2px) calc(100% / 11));
+}
+[data-theme=bit] .volume label { background: #191632; font-size: 18px; box-shadow: inset 0 0 0 2px #ffcd75; }
+[data-theme=biz] .volume {
+  --fill: #000080; --rail: #fff; --curve: 0; --end: 0; --knob: linear-gradient(to right,#c3c3c3 45%,#666 45% 52%,#fff 52% 59%,#c3c3c3 59%);
+  --rim: none; --bevel: inset 2px 2px #fff, inset -2px -2px #555, 1px 1px #000;
+}
+[data-theme=art] .volume { --fill: #be3424; --rail: #dcd5cd; --knob: #171717; --rim: 3px solid #fff; --bevel: 0 0 0 1px #171717; --end: 0; --curve: 0; }
+[data-theme=study] .volume {
+  --fill: #ffb360; --rail: #944952; --rim: 2px dashed #ffe3b1;
+  --knob: repeating-linear-gradient(40deg,#b74042 0 2px,#ef7b68 2px 4px);
+}
+[data-theme=study] .volume label { background: #4d2d3b; outline: 1px dashed #f9c99a; outline-offset: -4px; color: #ffedd9; }
+[data-theme=synth] .volume { --fill: #51ecff; --rail: #64367c; --knob: linear-gradient(#ffce67,#fa269e); --rim: 2px solid #fff; --bevel: 0 0 9px #ff2fd0; }
+[data-theme=synth] .volume label { background: #12022e; border: 1px solid #ff2fd0; }
+[data-theme=rave] .volume { --fill: #ccff00; --rail: #5710a4; --knob: radial-gradient(circle,#ff20c4 28%,#220031 33%); --rim: 3px solid var(--fill); --bevel: 0 0 8px var(--fill); }
+[data-theme=rave] .volume label { border-radius: 28px; background: #220031; padding-inline: 17px; }
+[data-theme=rave] .volume label + label { --fill: #00eaff; --rim: 3px solid var(--fill); --bevel: 0 0 8px var(--fill); }
+[data-theme=mini] .volume {
+  --fill: #fa6851; --rail: #67747f; --end: 4px; --curve: 3px; --rim: 2px solid #1b2126;
+  --knob: linear-gradient(#fff 0 12%,#bac4ca 12% 39%,#f84c38 39% 75%,#952826 75%); --bevel: 0 3px #090c0f;
+}
+[data-theme=mini] .volume label { background: #152323; border: 2px solid #101517; box-shadow: inset 0 2px #526259; border-radius: 8px; }
+@media (forced-colors: active) { .volume input { appearance: auto; } }

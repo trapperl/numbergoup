@@ -407,10 +407,10 @@ body:not([data-skin=quiet]) #apps[aria-expanded=true] { background: #fff; } body
 [data-skin=wheels] :is(#open, #now), [data-skin=wheels] :is(#apps, #next) { background: linear-gradient(#6fcf5a, #3a9a34); color: #fff; border: 3px solid #fff; border-radius: 12px; box-shadow: 0 4px 0 #1c4a1a; text-shadow: 0 2px 1px #1c4a1a; font-weight: 400; }
 
 /* go */
-[data-skin=go] { --bg: linear-gradient(#0d0221, #12022e); --hot: #fff23a; font-family: "Audiowide", Arial, sans-serif; }
-[data-skin=go] h1 { color: #ff5fc8; text-shadow: 0 0 16px #ff2fd0; } [data-skin=go] #perks button { opacity: 1; }
-[data-skin=go] #tape { background: #fff23a; margin-top: 0; }
-[data-skin=go] :is(#open, #now), [data-skin=go] :is(#apps, #next) { background: #16082e; color: #fff23a; border: 2px solid #ff2fd0; border-radius: 3px; box-shadow: 0 0 10px #ff2fd088; } [data-skin=go] #apps i { background: #5ff4ff; }
+[data-skin=go] { --bg: #301e18; --hot: #ffd688; font-family: "Source Serif 4", Georgia, serif; }
+[data-skin=go] h1 { color: #ffe3b1; } [data-skin=go] #perks button { opacity: 1; }
+[data-skin=go] #tape { background: #ffdda0; margin-top: 0; }
+[data-skin=go] :is(#open, #now, #apps, #next) { background: #ffdfae; color: #382115; border-radius: 5px; } [data-skin=go] #apps i { background: #382115; }
 
 /* the crew, tapping away under the button */
 #crew { position: absolute; left: 6px; right: 6px; bottom: 34px; display: flex; justify-content: center; gap: 4px; pointer-events: none; font-size: 13px; font-weight: 500; font-variant-numeric: tabular-nums; text-align: center; } [data-skin=tap] #crew { bottom: 46px; text-shadow: 0 1px 2px #0b3350, 0 0 4px #0b3350; }

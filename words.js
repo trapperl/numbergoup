@@ -1571,7 +1571,7 @@ waiting for sign-off from regional
 turning it off and on again
 the wizard will now guide you
 finding the right cable
-`), pills: ["the supply closet is full. level N", "level N delivered. here are the next ones"], hint: {"pills": "drag to move, tap to turn, swipe down. these are deadlines", "park": "tap a chair to roll it straight ahead", "flap": "tap to flap. it's only a memo", "pins": "pull the pins. gold is a bonus, lava is hr", "bridge": "slide to steer. they reply all by themselves", "hole": "drag anywhere. start with the small departments", "go": "surround them. it's called a merger", "match": "swap two to line up three. use company supplies"} },
+`), pills: ["the supply closet is full. level N", "level N delivered. here are the next ones"], hint: {"pills": "drag to move, tap to turn, swipe down. these are deadlines", "park": "tap a chair to roll it straight ahead", "flap": "tap to flap. it's only a memo", "pins": "pull the pins. gold is a bonus, lava is hr", "bridge": "slide to steer. they reply all by themselves", "hole": "drag anywhere. start with the small departments", "match": "swap two to line up three. use company supplies"} },
   synth: { car: 'wedge', news: list(`
 video store closing in 1989 again
 teen arrives at video store 6 minutes into late fee

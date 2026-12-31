@@ -37,7 +37,7 @@ export const SKIN = {
   bridge: { font: '"Luckiest Guy", "Lilita One", Arial, sans-serif', weight: 400, scale: 1, wide: 0.95 },     // the other advert
   hole: { font: '"Lilita One", Arial, sans-serif', weight: 400, scale: 1.05, wide: 0.88 },     // the one with the hole
   blocks: { font: '"Russo One", "Arial Black", Arial, sans-serif', weight: 400, scale: 0.94, wide: 1 },     // the one with the long one
-  go: { font: '"Audiowide", Arial, sans-serif', weight: 400, scale: 0.95, wide: 1 },          // the gig
+  go: { font: '"Source Serif 4", Georgia, serif', weight: 600, scale: 1, wide: 1 },             // the club
   pinball: { font: '"Russo One", "Arial Black", Arial, sans-serif', weight: 400, scale: 0.94, wide: 1 },     // the machine in the corner
   wheels: { font: '"Titan One", "Lilita One", Arial, sans-serif', weight: 400, scale: 0.95, wide: 0.98 },     // the one with the accidents
   park: { font: '"Titan One", "Lilita One", Arial, sans-serif', weight: 400, scale: 0.95, wide: 0.98 },     // the car park

@@ -5,7 +5,7 @@ export const COLORS = {
   tap: ['#f7e3bd', '#3a2415', '#fff9ea', '#ffb84d'], beat: ['#170a33', '#ffd6f2', '#2a1458', '#ff4f9f'], catch: ['#c0c0c0', '#111111', '#ffffff', '#000080'], flap: ['#ded895', '#4a3339', '#f9f6d2', '#57b02c'], stack: ['#fff0e6', '#5a3444', '#ffffff', '#ffa270'],
   slice: ['#fff3d6', '#3a1405', '#ffffff', '#ff7a5c'], pins: ['#2a1650', '#ffffff', '#43267a', '#ffc21a'], merge: ['#f4efe2', '#574c40', '#fffdf6', '#f2b179'], clans: ['#e9dcc0', '#3b2a18', '#fffaf0', '#7ccb3f'], hole: ['#dcecff', '#17335e', '#ffffff', '#5fb0ff'],
   bridge: ['#dcefff', '#0a2f5c', '#ffffff', '#ffc53d'], pills: ['#0a0a2a', '#ffffff', '#1f1f56', '#ffe14d'], blocks: ['#120e33', '#e6ecff', '#241d5a', '#22d3ee'], snake: ['#b5c98a', '#1d2a10', '#c9dba0', '#1d2a10'], fling: ['#d9f1ff', '#17415e', '#ffffff', '#ffd23f'],
-  park: ['#e9edf4', '#232a38', '#ffffff', '#ffc21a'], go: ['#1a0640', '#a5f5ff', '#2b0a5a', '#ff4fc0'], match: ['#ffe3f6', '#5a0f4a', '#ffffff', '#7be04a'],
+  park: ['#e9edf4', '#232a38', '#ffffff', '#ffc21a'], go: ['#eed3a3', '#3b2116', '#fff5de', '#9f381c'], match: ['#ffe3f6', '#5a0f4a', '#ffffff', '#7be04a'],
   pinball: ['#1c1450', '#ffffff', '#33248a', '#ffd23f'], wheels: ['#fdf6dc', '#3a2d1c', '#ffffff', '#5fd0ff'],
 };
 export const WORN = { fish: ['#0f4a63', '#ffffff', '#17607d', '#ffd23f'], bit: ['#29366f', '#ffffff', '#1a1c2c', '#ffcd75'], study: ['#3a2738', '#ffe9cf', '#553a48', '#ffc67a'], biz: ['#c3c3c3', '#000000', '#ffffff', '#000080'], synth: ['#180636', '#ffffff', '#2f0e5e', '#ff5fd8'], mini: ['#1f3a33', '#fff3d8', '#2f5a4d', '#ffcb55'], drift: ['#141418', '#ffffff', '#27272f', '#ff2a1f'], rave: ['#1a0a2e', '#ffffff', '#3b1570', '#ffe600'], art: ['#f4f2ee', '#1b1b1b', '#ffffff', '#1b1b1b'] };

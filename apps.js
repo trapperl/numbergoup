@@ -1,10 +1,16 @@
-// The icons on the home screen: one set, made in Blender (tools/blender/icons.py), all on one sheet, six across.
+// The icons on the home screen: Blender sheets (tools/blender/icons.py and homeicons.py), six across.
 // art/icons_0.webp is the same set in gray with one color each: what you get before a game's graphics.
-// Each is then finished in the style of whatever skin is being worn.
+// New homes share the same slots, with two extra cells for the music and stats widgets.
 import { want, pics, coated } from './art.js';
 const ON_SHEET = 'tap beat catch mine flap stack slice pins merge clans hole blocks go park bridge pills snake fling match side feed doctor calc panic crates junk inbox ai pass hand prestige shelf pinball wheels';
 export const PAINTED = ON_SHEET.split(' ');
-const SIDE = 192;
+const SIDE = 192, HOME = [...PAINTED, 'music', 'stats'], PUNKS = 35;      // the band is only on synthwave's go icon
+// Readiness is part of the home screen's paint key. Keep the old pictures until the new set arrives.
+const hasHome = skin => skin === 'fish' || skin === 'drift';
+export function homeSheet(skin) {
+  const name = 'home/' + skin;
+  return hasHome(skin) && want(name) ? name : '';
+}
 
 // What each skin does to a finished icon. `wash` colours it, `dots` is how many pixels it is allowed, `steps` how many shades.
 const FINISH = {
@@ -18,9 +24,10 @@ const FINISH = {
   mini: { wash: ['#a4acb8', '#707a88'], dry: true },            // gray until its game is painted
 };
 // Paints one. False until the sheet has arrived: ask again.
-export function paintApp(canvas, id, skin, i = 0, plain = false) {
-  const sheet = plain ? 'icons_0' : 'icons', at = PAINTED.indexOf(id); if (!want(sheet)) return false;
-  const f = FINISH[skin] || {}, n = f.dots || SIDE, g = canvas.getContext('2d'); if (canvas.width !== n) canvas.width = canvas.height = n;
+export function paintApp(canvas, id, skin, i = 0, plain = false, home = homeSheet(skin)) {
+  const sheet = plain ? 'icons_0' : home || 'icons', at = !home && id === 'go' && skin === 'synth' ? PUNKS : (home ? HOME : PAINTED).indexOf(id);
+  if (at < 0 || !want(sheet)) return false;
+  const f = home || (plain && hasHome(skin)) ? {} : FINISH[skin] || {}, n = f.dots || SIDE, g = canvas.getContext('2d'); if (canvas.width !== n) canvas.width = canvas.height = n;
   g.setTransform(n / 64, 0, 0, n / 64, 0, 0); g.imageSmoothingQuality = 'high'; g.drawImage(pics[sheet], at % 6 * SIDE, Math.floor(at / 6) * SIDE, SIDE, SIDE, 0, 0, 64, 64);
   const wash = f.wash || f.each?.[i % f.each.length];
   if (wash) { const s = g.createLinearGradient(0, 0, 20, 64); wash.forEach((c, k) => s.addColorStop(k / (wash.length - 1), c)); g.save(); g.globalCompositeOperation = 'color'; g.globalAlpha = f.dry ? 1 - coated(id) : f.much; g.fillStyle = s; g.fillRect(0, 0, 64, 64); g.restore(); }

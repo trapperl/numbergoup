@@ -50,7 +50,7 @@ export const ITEMS = [
   { id: 'pills', layer: 4, name: 'a prescription', desc: 'cure the bottle of its minuses', base: 6000000000, once: true, game: true },
   { id: 'blocks', layer: 4, name: 'falling blocks', desc: 'the long one is on its way', base: 17000000000, once: true, game: true, late: true },
   { id: 'snake', layer: 4, name: 'hunger', desc: 'the button eats numbers', base: 56000000000, once: true, game: true },
-  { id: 'go', layer: 4, name: 'go', desc: 'battle of the bands on a go board', base: 130000000000, once: true, game: true, late: true },
+  { id: 'go', layer: 4, name: 'go', desc: 'surround stones to take them off the board', base: 130000000000, once: true, game: true, late: true },
   { id: 'fling', layer: 4, name: 'fling', desc: 'launch birds at piggy banks', base: 360000000000, once: true, game: true, late: true },
   { id: 'park', layer: 5, name: 'parking', desc: 'everybody wants to leave at once', base: 1000000000000, once: true, game: true, late: true },
   { id: 'match', layer: 5, name: 'three in a row', desc: 'line them up and they add up', base: 3000000000000, once: true, game: true },
@@ -59,7 +59,7 @@ export const ITEMS = [
 const SELL = {
   tap: 'legally distinct from a cookie', beat: 'the eighties, but you were not there', catch: 'now it looks like work', mine: 'fresh coat of pixels', flap: 'hedges by the mile',
   stack: 'realtor took the photos', slice: 'fancy grocery store fruit', merge: 'fourteen shades of beige', clans: 'the village has roofs now', pills: 'eight whole bits', snake: 'worse, on purpose',
-  hole: 'a nicer town, for a while', blocks: 'corners. shiny ones', park: 'die-cast cars', go: 'gel by the gallon',
+  hole: 'a nicer town, for a while', blocks: 'corners. shiny ones', park: 'die-cast cars', go: 'a wooden board and a face on every stone',
   bridge: 'your troops have legs now', pins: 'exactly like the ad, for once', pinball: 'bulbs from an old movie sign', wheels: 'a real shopping cart', fling: 'they were birds the whole time', match: 'candy by the scoop', side: 'he has a hat',
 };
 export const LOOKS = [...GAMES.slice(1), 'side', 'tap'].map(g => ({ id: 'c_' + g, look: g, layer: g === 'tap' ? 4 : 0, name: (g === 'side' ? 'second screen' : g === 'tap' ? 'button' : g === 'clans' ? 'cash of clans' : g) + ' graphics', desc: SELL[g], base: g === 'tap' ? 100000000 : ITEMS.find(i => i.id === g).base / 2, once: true }));

@@ -33,7 +33,11 @@ export const coat = { of: {}, now: 'tap' };                      // seconds play
 export const COATS = 300;
 export const coated = (game = coat.now) => Math.min(1, 0.04 + (coat.of[game] || 0) / COATS);
 const FLAT = /k_(t\d+|floor|road)$|_wall$/, GRAY = /^(sl_|wh_|)mini(?=[_/]|$)/, SPLIT = 14, mixed = new Map();
-const turnOf = n => { let v = 7; for (const c of n) v = (v * 31 + c.charCodeAt(0)) % 9973; return v / 9973 * 0.74; };       // when it is this one's turn
+const turnOf = n => {
+  // Each Go figure gets the same paint on and off the board. Alternate the two armies.
+  const go = /^mini\/go_([pc])([0-3])(?:_x)?$/.exec(n);
+  if (go) return .06 + (.18 * Number(go[2])) + (go[1] === 'c' ? .09 : 0);
+  let v = 7; for (const c of n) v = (v * 31 + c.charCodeAt(0)) % 9973; return v / 9973 * 0.74; };       // when it is this one's turn
 export const coatOn = (n, p = coated()) => Math.max(0, Math.min(1, (p - turnOf(n.replace(/_h$/, ''))) / 0.26));
 function painted(key) {
   const done = pics[key], bare = done && GRAY.test(key) && pics[key.replace(GRAY, '$1mini0')]; if (!bare) return done;

@@ -1,10 +1,9 @@
 import { gigs } from './levels.js';
-// Go, but punk: the pieces are rocks, so this is punk rock. The rules are the old ones, played to first blood:
-// a group with no gaps left around it is carried off, and whoever carries off enough first has won the gig.
+// First capture race. The graphics and vocabulary follow the current look.
 import { worth, owned, extra } from './core.js';
-import { digit } from './games.js';
-import { look, ACCENT } from './look.js';
-import * as on from './guise.js';
+import { look } from './look.js';
+import { boardWords } from './goWords.js';
+import { kind, surface, scores, burst } from './goBoard.js';
 import { hat } from './wear.js';
 import { want, put } from './art.js';
 
@@ -49,7 +48,17 @@ export function think(b, who, wit, r = Math.random) {
   return best;
 }
 
-const OI = ['oi', 'oi oi', 'anarchy', 'louder', 'encore', 'we rock', 'stage dive'], HEY = ['oi', 'mind the hair', 'that took hours', 'not the hair', 'we were mid song', 'my mom is here', 'sellout'], WON = ['they split up again', 'they want to go solo', 'you got the encore', 'they were more of a studio band'], LOST = ['creative differences', 'your bassist has left', 'the drummer has joined them', 'the van would not start'];
+function captureSound(sound) {
+  switch (kind()) {
+    case 'plain': case 'biz': return sound.click(.8);
+    case 'fish': case 'rave': return sound.pop();
+    case 'bit': return sound.twang();
+    case 'art': return sound.slash();
+    case 'study': return sound.crumb();
+    case 'drift': return sound.woosh();
+    default: return sound.crack(1);
+  }
+}
 const pick = l => l[Math.floor(Math.random() * l.length)];
 
 export function makeGo(api) {
@@ -57,23 +66,31 @@ export function makeGo(api) {
   const P = () => worth(api.s) * (gigs[level - 1] ? .85 : 1), need = () => NEED(level), full = 4;
   const lay = () => { const n = b.n, side = Math.min(W - 40, H - 118), k = side / (n - 0.1), x = (W - k * (n - 1)) / 2, y = 66 + (H - 118 - k * (n - 1) * 0.94) / 2 + k * 0.14; return { k, x, y, ky: k * 0.94 }; };
   const spot = i => { const p = lay(); return [p.x + (i % b.n) * p.k, p.y + Math.floor(i / b.n) * p.ky]; };
-  const shout = (text, i, c) => { const [x, y] = spot(i); words.push({ text, x, y: y - lay().k * 0.6, c, t: 0 }); if (words.length > 3) words.shift(); };
+  function shout(text, i, c) {
+    const [x, cy] = spot(i), { k, y: top } = lay();
+    // Keep the top row's words below the opening name as they float up.
+    const y = Math.max(cy - k * .6, top - k * .56 + 25);
+    // A power play can put two captions on the same row. Keep the latest one there.
+    words = words.filter(o => Math.abs(o.y - o.t * 22 - y) > 23 || Math.abs(o.x - x) > 170);
+    words.push({ text, x, y, c, t: 0 });
+    if (words.length > 3) words.shift();
+  }
   function build() { b = makeBoard(SIZE(level)); turn = YOU; got = lost = over = passed = 0; amp = owned(api.s, 'v_amp') ? 2 : 0; born = []; look_ = Array.from({ length: b.n * b.n }, () => 0); gone = []; words = []; cur = -1; last = -1; age = 0; rings = []; wait = 0;
     const opening = gigs[level - 1];
     if (opening) [...opening[1].replaceAll(' ', '')].forEach((c, i) => { b.at[i] = '.xo'.indexOf(c); look_[i] = (i + level) % 4; });
     if (owned(api.s, 'v_early')) for (const i of [b.n + 1, b.n * b.n - b.n - 2]) { b.at[i] = YOU; look_[i] = Math.floor(Math.random() * 4); } }
   function take(list, who) {
-    for (const i of list) { const [x, y] = spot(i); gone.push({ who, h: look_[i], x, y, vx: (Math.random() - 0.5) * 220, vy: -330 - Math.random() * 160, r: 0, t: 0 }); }
+    for (const i of list) { const [x, y] = spot(i); gone.push({ i, who, spray: Math.ceil(10 / Math.sqrt(list.length)), h: look_[i], x, y, vx: (Math.random() - 0.5) * 220, vy: -330 - Math.random() * 160, r: 0, t: 0 }); }
     if (!list.length) return; mosh = Math.min(1, 0.5 + list.length * 0.2);
     if (who === THEM) {
       got += list.length; api.streak++; amp = Math.min(full, amp + list.length); const [x, y] = spot(list[0]);
-      api.win(P() * 36 * list.length * extra(api.s, 'v_pay') * api.mult(), x, y, list.length > 1); api.sound.crack(1); navigator.vibrate?.([20, 30, 20]); shout(pick(OI), list[0], '#ff5fc8');
-    } else { lost += list.length; api.streak = Math.floor(api.streak / 2); api.sound.thud(); navigator.vibrate?.(40); shout(pick(HEY), list[0], '#ff5fc8'); }
+      api.win(P() * 36 * list.length * extra(api.s, 'v_pay') * api.mult(), x, y, list.length > 1); captureSound(api.sound); navigator.vibrate?.([20, 30, 20]); shout(pick(boardWords().take), list[0], '#ff5fc8');
+    } else { lost += list.length; api.streak = Math.floor(api.streak / 2); api.sound.thud(); navigator.vibrate?.(40); shout(pick(boardWords().drop), list[0], '#ff5fc8'); }
   }
   function finish(good) {
     won = good; over = 2.6; const [x, y] = [W / 2, H * 0.4];
-    if (good) { api.record('go', level); api.win(P() * (90 + 14 * Math.min(level, 20)) * extra(api.s, 'v_pay') * api.mult(), x, y, true); api.sound.fanfare(); mosh = 1; api.say(`${pick(WON)}`, 3000); }
-    else { api.streak = 0; api.sound.thud(); api.say(`${pick(LOST)}. again`, 3000); }
+    if (good) { api.record('go', level); api.win(P() * (90 + 14 * Math.min(level, 20)) * extra(api.s, 'v_pay') * api.mult(), x, y, true); api.sound.fanfare(); mosh = 1; api.say(pick(boardWords().won), 3000); }
+    else { api.streak = 0; api.sound.thud(); api.say(pick(boardWords().lost) + (kind() === 'synth' ? '. again' : ''), 3000); }
   }
   // After every stone: has somebody won, and can anybody still move?
   function settle(who) {
@@ -88,7 +105,7 @@ export function makeGo(api) {
     if (who === YOU && !list.length) { const [x, y] = spot(i); api.win(P() * 8 * extra(api.s, 'v_pay') * api.mult(), x, y - lay().k * 0.3); }
     // The amp: when it is full the next stone plays a power chord, and everybody next to it falls off the stage.
     if (who === YOU && amp >= full && !list.length) {
-      const hit = b.near(i).filter(j => b.at[j] === THEM); if (hit.length) { for (const j of hit) b.at[j] = 0; amp = 0; b.ko = -1; rings.push({ i, t: 0, big: true }); take(hit, THEM); amp = 0; api.sound.boom(); shout('power chord', i, '#fff23a'); }
+      const hit = b.near(i).filter(j => b.at[j] === THEM); if (hit.length) { for (const j of hit) b.at[j] = 0; amp = 0; b.ko = -1; rings.push({ i, t: 0, big: true }); take(hit, THEM); amp = 0; api.sound.boom(); shout(boardWords().full, i, '#fff23a'); }
     }
     settle(who); return true;
   }
@@ -96,10 +113,10 @@ export function makeGo(api) {
   function mine(i) {
     if (i < 0 || over || turn !== YOU) return;
     if (place(i, YOU)) { cur = -1; return; }
-    if (!b.at[i]) { api.sound.click(0.15); api.say(i === b.ko ? 'can\'t take it right back. house rules' : 'no gaps there. it would fall off the stage', 2500); }
+    if (!b.at[i]) { api.sound.click(0.15); api.say(i === b.ko ? 'can\'t take it right back. house rules' : kind() === 'synth' ? 'no gaps there. it would fall off the stage' : 'no gaps left there. try another crossing', 2500); }
   }
   const game = {
-    hint: 'tap a crossing. surround a rival to score',
+    get hint() { return boardWords().hint; },
     get busy() { return over > 0; },
     enter() { if (!level) level = (api.s.best.go || 0) + 1; if (!b) build(); },
     down(x, y) { mine(nearest(x, y)); },
@@ -118,7 +135,6 @@ export function makeGo(api) {
   };
   // ---- the venue ----
   function venue(g, p) {
-    const kit = on.dressed(), P = kit && on.pal(); if (kit) { on.wall(g, W, H, 0.3); const m = p.k * 0.62, w = p.k * (b.n - 1) + m * 2, h = p.ky * (b.n - 1) + m * 2; on.slab(g, 14, p.x - m - 12, p.y - m - 12, w + 24, h + 30); g.beginPath(); g.rect(p.x - m, p.y - m, w, h); on.pave(g, 'k_road', p.x - m, p.y - m, p.k * 2, p.ky / p.k); if (look.theme === 'drift') { g.fillStyle = 'rgba(38,40,50,.86)'; g.fillRect(p.x - m, p.y - m, w, h); } return; }
     const s = g.createLinearGradient(0, 0, 0, H); s.addColorStop(0, '#12022e'); s.addColorStop(0.55, '#4a0f7a'); s.addColorStop(1, '#1a0436'); g.fillStyle = s; g.fillRect(0, 0, W, H);
     const pulse = 0.5 + 0.5 * Math.cos(beat * TAU * 1.7);
     g.save(); g.globalCompositeOperation = 'lighter'; for (let i = 0; i < 5; i++) { const a = Math.PI / 2 + Math.sin(beat * 0.5 + i * 1.7) * 0.6, x = W * (i + 0.5) / 5, l = H * 1.2, c = ['255,47,208', '95,244,255', '255,225,77', '122,43,255', '255,63,148'][i], q = g.createLinearGradient(x, 0, x + Math.cos(a) * l, Math.sin(a) * l); q.addColorStop(0, `rgba(${c},${0.2 + mosh * 0.25})`); q.addColorStop(1, `rgba(${c},0)`); g.fillStyle = q; g.beginPath(); g.moveTo(x - 4, 0); g.lineTo(x + 4, 0); g.lineTo(x + Math.cos(a - 0.09) * l, Math.sin(a - 0.09) * l); g.lineTo(x + Math.cos(a + 0.09) * l, Math.sin(a + 0.09) * l); g.fill(); } g.restore();
@@ -130,34 +146,64 @@ export function makeGo(api) {
   }
   function lines(g, p) {
     const n = b.n, go = () => { g.beginPath(); for (let i = 0; i < n; i++) { g.moveTo(p.x + i * p.k, p.y); g.lineTo(p.x + i * p.k, p.y + (n - 1) * p.ky); g.moveTo(p.x, p.y + i * p.ky); g.lineTo(p.x + (n - 1) * p.k, p.y + i * p.ky); } g.stroke(); };
-    if (on.dressed()) { g.strokeStyle = on.pal().edge; g.lineWidth = 4.5; go(); g.strokeStyle = on.pal().line; g.lineWidth = 2; go(); } else if (look.n) { g.strokeStyle = 'rgba(255,47,208,.25)'; g.lineWidth = 6; go(); g.strokeStyle = '#ff7ae0'; g.lineWidth = 1.6; go(); } else { g.strokeStyle = '#6a6a6a'; g.lineWidth = 1.5; go(); }
+    if (look.n) { g.strokeStyle = 'rgba(255,47,208,.25)'; g.lineWidth = 6; go(); g.strokeStyle = '#ff7ae0'; g.lineWidth = 1.6; go(); } else { g.strokeStyle = '#6a6a6a'; g.lineWidth = 1.5; go(); }
   }
   function stone(g, who, h, x, y, k, o = {}) {
-    const loud = look.n, nice = loud && want('go'), { pop = 1, danger = 0, mad = false, tilt = 0, hop = 0 } = o, sc = pop < 1 ? 0.6 + 0.4 * pop + Math.sin(pop * Math.PI) * 0.25 : 1;
-    g.save(); if (!tilt) { g.fillStyle = 'rgba(0,0,0,.4)'; g.beginPath(); g.ellipse(x, y + k * 0.27, k * 0.4, k * 0.12, 0, 0, TAU); g.fill(); if (loud && who === YOU) { g.strokeStyle = '#fff'; g.lineWidth = Math.max(2, k * 0.06); g.beginPath(); g.ellipse(x, y + k * 0.36, k * 0.6, k * 0.2, 0, 0, TAU); g.stroke(); } }
-    g.translate(x + (danger ? Math.sin(age * 38 + x) * k * 0.025 : 0), y - hop); g.rotate(tilt); g.scale(sc, 2 - sc > 1.4 ? 1.4 : 2 - sc);
-    if (nice) put(g, `go_${who === YOU ? 'p' : 'c'}${h}${mad ? '_x' : ''}`, 0, -k * 0.15, k * 1.66);
-    else {                                                                    // before the graphics: a stone, and the hair it means to have
-      const r = k * 0.36, c = loud ? who === YOU ? '#ff2f9e' : '#19d8ff' : who === YOU ? '#fff' : '#000'; g.lineWidth = 2; g.strokeStyle = loud ? c : '#fff'; g.fillStyle = c; g.beginPath(); for (let i = -2; i < 3; i++) { const a = -Math.PI / 2 + i * 0.3; g.moveTo(Math.cos(a - 0.13) * r * 0.9, Math.sin(a - 0.13) * r * 0.9); g.lineTo(Math.cos(a) * r * 1.5, Math.sin(a) * r * 1.5); g.lineTo(Math.cos(a + 0.13) * r * 0.9, Math.sin(a + 0.13) * r * 0.9); } g.fill(); g.stroke(); g.beginPath(); g.arc(0, 0, r, 0, TAU); g.fill(); g.stroke();
+    const synth = kind() === 'synth', plain = kind() === 'plain';
+    const { pop = 1, danger = 0, mad = false, tilt = 0, hop = 0, nice } = o;
+    const sc = pop < 1 ? 0.6 + 0.4 * pop + Math.sin(pop * Math.PI) * 0.25 : 1;
+    g.save();
+    if (!tilt && look.n) {
+      g.fillStyle = 'rgba(0,0,0,.31)'; g.beginPath();
+      if (plain) g.ellipse(x + k*.02, y + k*.055, k*.45, k*(who === YOU ? .42 : .37), 0, 0, TAU);
+      else g.ellipse(x, y + k*.32, k*.35, k*.11, 0, 0, TAU);
+      g.fill();
+      if (synth && who === YOU) {
+        g.strokeStyle = '#fff'; g.lineWidth = Math.max(2, k*.05);
+        g.beginPath(); g.ellipse(x, y+k*.32, k*.46, k*.14, 0, 0, TAU); g.stroke();
+      }
+    }
+    g.translate(x + (danger ? Math.sin(age * 38 + x) * k * 0.025 : 0), y - hop); g.rotate(tilt); if (synth) g.scale(sc, 2 - sc); else g.scale(sc, sc);
+    if (nice) {
+      const name = `go_${who === YOU ? 'p' : 'c'}${h}${tilt || synth && mad ? '_x' : ''}`;
+      put(g, name, 0, synth ? -k*.045 : 0, k*(synth ? 1.19 : 1));
+    } else {
+      g.lineWidth = 2; g.strokeStyle = '#fff'; g.fillStyle = who === YOU ? '#fff' : '#000';
+      g.beginPath(); g.arc(0, 0, k*.36, 0, TAU); g.fill(); g.stroke();
     }
     g.restore();
-    if (danger && !tilt) { g.fillStyle = loud ? '#bff4ff' : '#fff'; const u = (age * 1.4) % 1; g.globalAlpha = 1 - u; g.beginPath(); g.arc(x + k * 0.34, y - k * 0.12 + u * k * 0.25, k * 0.055, 0, TAU); g.fill(); g.globalAlpha = 1; }
-    if (!tilt) hat(g, x, y - k * 0.3 - hop, k * 0.3, 0, 0.9);
+    if (danger && !tilt) { g.fillStyle = look.n ? '#3adfff' : '#fff'; const u = (age * 1.4) % 1; g.globalAlpha = 1 - u; g.beginPath(); g.arc(x + k * 0.34, y - k * 0.12 + u * k * 0.25, k * 0.055, 0, TAU); g.fill(); g.globalAlpha = 1; }
+    if (look.n && !tilt) hat(g, x, y - k * (synth ? .3 : .2) - hop, k * (synth ? .3 : .22), 0, .9);
   }
   function scene(g) {
-    const p = lay(), loud = look.n; if (loud) venue(g, p); lines(g, p);
+    const p = lay(), loud = look.n, synth = kind() === 'synth', nice = loud && want('go');
+    g.save();
+    if (synth) venue(g, p);
+    if (!loud || synth) lines(g, p);
+    else surface(g, W, H, p, b.n);
     const seen = new Map(); for (let i = 0; i < b.at.length; i++) if (b.at[i] && !seen.has(i)) { const q = b.group(i); for (const j of q.stones) seen.set(j, q.gaps.length); }
     // where a rival group is down to one gap, the gap is lit
-    if (turn === YOU && !over) for (const [i, n] of seen) if (n === 1 && b.at[i] === THEM) { const [x, y] = spot(b.group(i).gaps[0]); g.strokeStyle = loud ? '#fff23a' : ACCENT.go; g.lineWidth = 3; g.globalAlpha = 0.55 + 0.45 * Math.sin(age * 7); g.beginPath(); g.arc(x, y, p.k * 0.2, 0, TAU); g.stroke(); g.globalAlpha = 1; }
-    for (const o of rings) { const [x, y] = spot(o.i); g.strokeStyle = o.big ? '#fff23a' : loud ? '#fff' : '#999'; g.globalAlpha = 1 - o.t; g.lineWidth = o.big ? 7 : 2.5; g.beginPath(); g.arc(x, y, p.k * (o.big ? 0.4 + o.t * 1.6 : 0.36 + o.t * 0.4), 0, TAU); g.stroke(); g.globalAlpha = 1; }
-    for (let i = 0; i < b.at.length; i++) if (b.at[i]) { const [x, y] = spot(i); stone(g, b.at[i], look_[i], x, y, p.k, { pop: born[i] ?? 1, danger: seen.get(i) === 1, mad: seen.get(i) === 1 || mosh > 0.25 || (i === last && born[i] < 1), hop: loud ? Math.abs(Math.sin(beat * 5.3 + i)) * p.k * (0.02 + mosh * 0.16) : 0 }); }
-    if (cur >= 0 && turn === YOU && !over) { const [x, y] = spot(cur); g.strokeStyle = '#fff'; g.lineWidth = 2.5; g.setLineDash([5, 4]); g.beginPath(); g.arc(x, y, p.k * 0.46, 0, TAU); g.stroke(); g.setLineDash([]); }
-    for (const q of gone) { g.globalAlpha = Math.min(1, (1.6 - q.t) * 2.5); stone(g, q.who, q.h, q.x, q.y, p.k, { mad: true, tilt: q.r || 0.01 }); } g.globalAlpha = 1;
-    // the scores, and the amp between them
-    const tag = (x, n, c, name) => { if (loud) { g.fillStyle = 'rgba(10,1,24,.8)'; g.beginPath(); g.roundRect(x - 46, 25, 92, 30, 8); g.fill(); g.strokeStyle = c; g.lineWidth = 2; g.stroke(); } digit(g, `${name} ${n}/${need()}`, x, 40.5, 14, loud ? c : '#fff'); }; tag(54, got, '#ff7ac6', 'you'); tag(W - 54, lost, '#5ff4ff', 'them');
-    const aw = Math.min(104, W - 218), ax = W / 2 - aw / 2, hot = amp >= full; if (aw > 40) { g.fillStyle = loud ? '#16131f' : '#000'; g.strokeStyle = hot ? '#fff23a' : loud ? '#6b5a8a' : '#777'; g.lineWidth = 2; g.beginPath(); g.roundRect(ax, 25, aw, 30, 5); g.fill(); g.stroke(); digit(g, hot ? 'power chord' : 'amp', W / 2, 34, hot ? 11 : 10, hot ? '#fff23a' : '#fff'); for (let i = 0; i < full; i++) { g.fillStyle = i < amp ? loud ? ['#2effa0', '#b4ff2e', '#ffd23f', '#ff2f6e'][i] : '#fff' : loud ? '#3a3050' : '#333'; g.fillRect(ax + 7 + i * (aw - 14) / full, 43, (aw - 14) / full - 3, 6); } }
-    for (const o of words) { const size = 17; g.font = `${loud ? look.weight : 600} ${size}px ${look.font}`; const bw = g.measureText(o.text).width, x = Math.max(bw / 2 + 6, Math.min(W - bw / 2 - 6, o.x)); g.globalAlpha = Math.min(1, (1 - o.t) * 3); g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = 5; g.strokeStyle = '#0a0118'; g.strokeText(o.text, x, o.y - o.t * 22); g.fillStyle = loud ? o.c : '#fff'; g.fillText(o.text, x, o.y - o.t * 22); } g.globalAlpha = 1;
-    if (over) { digit(g, won ? 'encore' : 'booed off', W / 2, H / 2, 44, '#0a0118'); g.lineWidth = 10; g.strokeStyle = '#0a0118'; g.strokeText(won ? 'encore' : 'booed off', W / 2, H / 2); digit(g, won ? 'encore' : 'booed off', W / 2, H / 2, 44, won ? '#fff23a' : '#fff'); }
+    if (turn === YOU && !over) for (const [i, n] of seen) if (n === 1 && b.at[i] === THEM) { const [x, y] = spot(b.group(i).gaps[0]); g.beginPath(); g.arc(x, y, p.k * 0.2, 0, TAU); g.strokeStyle = loud ? '#15121c' : '#000'; g.lineWidth = 5; g.stroke();
+      g.strokeStyle = loud ? '#fff23a' : '#fff'; g.lineWidth = 3; g.globalAlpha = 0.55 + 0.45 * Math.sin(age * 7); g.beginPath(); g.arc(x, y, p.k * 0.2, 0, TAU); g.stroke(); g.globalAlpha = 1; }
+    for (const o of rings) { const [x, y] = spot(o.i); g.strokeStyle = o.big && loud ? '#fff23a' : loud ? '#fff' : '#999'; g.globalAlpha = 1 - o.t; g.lineWidth = o.big ? 7 : 2.5; g.beginPath(); g.arc(x, y, p.k * (o.big ? 0.4 + o.t * 1.6 : 0.36 + o.t * 0.4), 0, TAU); g.stroke(); g.globalAlpha = 1; }
+    for (let i = 0; i < b.at.length; i++) if (b.at[i]) { const [x, y] = spot(i); stone(g, b.at[i], look_[i], x, y, p.k, { nice, pop: born[i] ?? 1, danger: seen.get(i) === 1, mad: seen.get(i) === 1 || mosh > 0.25 || (i === last && born[i] < 1), hop: synth || kind() === 'rave' ? Math.abs(Math.sin(beat * 5.3 + i)) * p.k * (0.02 + mosh * 0.16) : 0 }); }
+    if (cur >= 0 && turn === YOU && !over) { const [x, y] = spot(cur); g.strokeStyle = '#000'; g.lineWidth = 4.5; g.beginPath(); g.arc(x, y, p.k * 0.46, 0, TAU); g.stroke(); g.strokeStyle = '#fff'; g.lineWidth = 2.5; g.setLineDash([5, 4]); g.beginPath(); g.arc(x, y, p.k * 0.46, 0, TAU); g.stroke(); g.setLineDash([]); }
+    for (const q of gone) { g.globalAlpha = Math.min(1, (1.6 - q.t) * 2.5); stone(g, q.who, q.h, q.x, q.y, p.k, { nice, mad: true, tilt: q.r || 0.01 }); } g.globalAlpha = 1;
+    if (loud) {
+      for (const q of gone) if (q.t < .65) burst(g, ...spot(q.i), p.k, q.t / .65, q.spray);
+      if (over && won) burst(g, W/2, 0, W/2, 1-over/2.6, 24, true);
+    }
+    scores(g,W,H,p,b.n,level,need(),got,lost,amp,full,over,won,nice,turn);
+    for (const o of words) {
+      g.font = `${loud ? look.weight : 600} 17px ${look.font}`;
+      const half = g.measureText(o.text).width / 2 + 6;
+      const x = Math.max(half, Math.min(W - half, o.x)), y = o.y - o.t * 22;
+      g.globalAlpha = Math.min(1, (1 - o.t) * 3);
+      g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
+      g.lineWidth = 5; g.strokeStyle = loud ? '#0a0118' : '#000'; g.strokeText(o.text, x, y);
+      g.fillStyle = synth ? o.c : '#fff'; g.fillText(o.text, x, y);
+    }
+    g.restore();
   }
   return { games: { go: game }, resize(a, c) { W = a; H = c; } };
 }
