@@ -1,8 +1,10 @@
 // The loud version of every game, drawn over exactly the same shapes and rules as the quiet one.
+import { wings, crumbs, tracks } from './quarry.js';
+import { clearing, perch, flyerHat, leafStroke } from './dinoTown.js';
 import { sheet, frame } from './motion.js';
 import { face, look, lift } from './look.js';
 import { want, put, pics, pic as pic_, pixels, glow } from './art.js';
-import { worn, hat, round, buttonHole } from './wear.js';
+import { worn, hat, inSkull, round, buttonHole } from './wear.js';
 import * as on from './guise.js';
 import { courses, course, passing } from './courses.js';
 const TAU = Math.PI * 2;
@@ -98,7 +100,7 @@ function lcd(g, n, x, y) {                                    // three red digit
   });
 }
 const began = typeof performance === 'undefined' ? 0 : performance.now();
-export function fall(g, w, h, drops, x, bump, pw, streak = 0, best = 0) { if (on.dressed()) return on.fall(g, w, h, drops, x, bump, pw, streak, best);
+export function fall(g, w, h, drops, x, bump, pw, streak = 0, best = 0, caught, pull) { if (on.dressed()) return on.fall(g, w, h, drops, x, bump, pw, streak, best, caught, pull);
   bevel(g, 4, 2, w - 8, h - 4);
   const bar = g.createLinearGradient(8, 0, w - 8, 0); bar.addColorStop(0, '#000a7a'); bar.addColorStop(1, '#1b84d1');
   g.fillStyle = bar; g.fillRect(8, 6, w - 16, 22);
@@ -154,7 +156,7 @@ export function stackAir(g, w, h, now, cam) {
   print = courses();
   if (print) passing(g, print, w, h, now, cam);
   for (let i = 0; i < 26; i++) { const r = 1 + hash(i, 4) * 3, y = h - (now / (30 + hash(i, 7) * 60) + hash(i, 9) * h * 2) % (h + 20); g.fillStyle = `rgba(255,255,255,${0.12 + hash(i, 2) * 0.35})`; g.beginPath(); g.arc(hash(i, 5) * w + Math.sin(now / 1400 + i) * 8, y, r, 0, TAU); g.fill(); } }
-export function stackRing(g, x, y, w, h, t) { const q = 6 + t * 34, dx = DEEP, dy = 14; g.strokeStyle = `rgba(255,255,255,${(1 - t) * 0.9})`; g.lineWidth = 3.5 * (1 - t) + 0.5; g.beginPath(); g.moveTo(x - q, y + h + q * 0.4); g.lineTo(x + dx - q * 0.6, y + h - dy - q * 0.4); g.lineTo(x + w + dx + q, y + h - dy - q * 0.4); g.lineTo(x + w + q * 0.6, y + h + q * 0.4); g.closePath(); g.stroke(); }
+export function stackRing(g, x, y, w, h, t) { if (look.theme === 'dino') wings(g, x, y, w, t); const q = 6 + t * 34, dx = DEEP, dy = 14; g.strokeStyle = `rgba(255,255,255,${(1 - t) * 0.9})`; g.lineWidth = 3.5 * (1 - t) + 0.5; g.beginPath(); g.moveTo(x - q, y + h + q * 0.4); g.lineTo(x + dx - q * 0.6, y + h - dy - q * 0.4); g.lineTo(x + w + dx + q, y + h - dy - q * 0.4); g.lineTo(x + w + q * 0.6, y + h + q * 0.4); g.closePath(); g.stroke(); }
 
 // ---- snake: one screen, two colours, no colour ----
 export function snake(g, k) { if (on.dressed()) return on.snake(g, k);
@@ -239,6 +241,7 @@ export function matchBoard(g, c, cols, rows) { if (on.dressed()) return on.match
 }
 // A sweet going off: a flash, a ring, and bits of itself.
 export function pop(g, n, x, y, k, t) {
+  if (look.theme === 'dino') return crumbs(g, x, y, k, t);
   const rgb = ['', '255,60,90', '255,190,40', '70,220,90', '80,160,255', '200,90,255'][n]; g.save(); g.globalCompositeOperation = 'lighter';
   glow(g, x, y, k * (0.5 + t * 0.5), rgb, 1 - t); g.strokeStyle = `rgba(255,255,255,${1 - t})`; g.lineWidth = 4 * (1 - t) + 0.5; g.beginPath(); g.arc(x, y, k * (0.2 + t * 0.5), 0, TAU); g.stroke();
   for (let i = 0; i < 8; i++) { const a = i / 8 * TAU + n, d = k * (0.2 + t * 0.75); g.fillStyle = `rgba(${i % 2 ? '255,255,255' : rgb},${1 - t})`; g.beginPath(); g.arc(x + Math.cos(a) * d, y + Math.sin(a) * d, k * 0.07 * (1.3 - t), 0, TAU); g.fill(); }
@@ -246,6 +249,10 @@ export function pop(g, n, x, y, k, t) {
 }
 export function sweet(g, n, x, y, r, picked) {
   if (r < 1) return;
+  if (look.theme === 'dino' && want('match')) {
+    if (picked) glow(g, x, y, r * 1.4, '255,228,161', .76);
+    return put(g, 'sweet' + n, x, y - (picked ? .17 * r : 0), r * (picked ? 2.22 : 1.95));
+  }
   if (want('match')) { if (picked) { glow(g, x, y, r * 1.7, '255,255,255', 0.95); r *= 1.1; } put(g, 'sweet' + n, x, y + r * 0.03, r * 2.42); return; }
   const [hi, mid, lo] = SWEET[n], draw = (dy, c, s = 1) => { g.save(); g.translate(x, y + dy); g.beginPath(); SHAPE[n](g, r * s); g.closePath(); g.lineJoin = 'round'; g.fillStyle = g.strokeStyle = c; g.lineWidth = r * 0.16; g.fill(); g.stroke(); g.restore(); };
   if (picked) draw(0, '#fff', 1.14);
@@ -286,6 +293,7 @@ export function turf(g, w, y, k) { if (on.dressed()) return on.turf(g, w, y, k);
 }
 // Only as light as your lamp makes it.
 export function dark(g, w, h, x, y, k, deep) {
+  if (look.theme === 'dino') return glow(g, x, y, k * 1.74, '255,205,99', .21);
   const a = Math.min(0.88, deep / 45); if (a <= 0) return;
   const s = g.createRadialGradient(x, y, k * 1.1, x, y, k * 5.2); s.addColorStop(0, 'rgba(4,2,12,0)'); s.addColorStop(0.45, `rgba(4,2,12,${a * 0.42})`); s.addColorStop(1, `rgba(4,2,12,${a})`); g.fillStyle = s; g.fillRect(0, 0, w, h);
   g.save(); g.globalCompositeOperation = 'soft-light'; glow(g, x, y, k * 3.2, '255,200,110', a * 0.8); g.restore();
@@ -334,6 +342,7 @@ export function bottle(g, ox, oy, w, h) { if (on.dressed()) return on.bottle(g, 
 
 // ---- the second screen: a boy, some trains, and no reason to stop ----
 export function run(g, w, h, o) {
+  if (look.theme === 'dino' && on.dressed()) return tracks(g, w, h, o, on.HOUSE.dino);
   const { things, x, legs, down, pops, next, GAP, k, X, Y, sky, floor } = o, near = -0.12, TALL = 1.5;
   const poly = (c, p) => { g.fillStyle = c; g.beginPath(); p.forEach(([a, b], i) => g[i ? 'lineTo' : 'moveTo'](a, b)); g.fill(); }, strip = (a, b, z0, z1, c) => poly(c, [[X(a, z0), Y(z0)], [X(b, z0), Y(z0)], [X(b, z1), Y(z1)], [X(a, z1), Y(z1)]]);
   const kit = on.dressed(), P9 = kit && on.pal(); if (kit) { on.sky(g, w, sky, h); on.sunAt(g, w * 0.72, sky * 0.35, w * 0.05); on.strip(g, 'k_hills', w, sky + 4, sky * 0.62, performance.now() / 90); } else {
@@ -394,6 +403,10 @@ const splat = (g, x, y, r, seed) => { g.beginPath(); for (let i = 0; i <= 22; i+
 const paper = (g, x, y, r, seed) => { for (let i = 0; i < 7; i++) { const a = hash(i, seed) * TAU, d = r * hash(i, seed + 2) * 1.1, s = r * (0.16 + hash(i, seed + 4) * 0.2); g.fillRect(Math.round((x + Math.cos(a) * d) / 6) * 6, Math.round((y + Math.sin(a) * d) / 6) * 6, s, s); } };
 // The blade in each skin, and what comes out of the fruit. `c` is for when it is not juice.
 const CHOP = {
+  dino: { glow: '#b1d068', edge: '#79a449', core: '#fff2b4', drop(g, r, t, l) {
+    g.beginPath(); g.ellipse(0, 0, r*(1 + l/350), r*.87, 0, 0, TAU); g.fill();
+    g.fillStyle = '#fff8'; g.beginPath(); g.arc(-r*.25, -r*.33, r*.31, 0, TAU); g.fill();
+  } },
   plain: { glow: '#5fd0ff', edge: 'rgba(120,215,255,.75)', core: '#ffffff' },
   fish: { glow: '#9fe8ff', edge: 'rgba(170,235,255,.8)', core: '#ffffff', c: '#d8f1f8', drop(g, r, t) { g.rotate(t * 6 + r); g.scale(1, 0.35 + Math.abs(Math.cos(t * 9)) * 0.65); g.beginPath(); g.arc(0, 0, r * 1.15, 0, TAU); g.fill(); g.strokeStyle = 'rgba(40,110,140,.5)'; g.lineWidth = 1; g.stroke(); } },      // scales, and a wet patch
   study: { glow: '#ffc67a', edge: 'rgba(255,198,122,.7)', core: '#fff4e0', drop(g, r, t) { g.strokeStyle = g.fillStyle; g.lineWidth = r * 0.5; g.lineCap = 'round'; g.rotate(t * 5); g.beginPath(); g.arc(0, 0, r * 1.3, 0, 4); g.stroke(); } },      // bits of wool
@@ -411,7 +424,7 @@ export function slice(g, w, h, { things, halves, juice, stains, trail, crosses, 
   if (wall) { const k = Math.max((w + 16) / wall.width, (h + 16) / wall.height); g.drawImage(wall, (w - wall.width * k) / 2, (h - wall.height * k) * 0.4, wall.width * k, wall.height * k); } else { g.fillStyle = '#4a2a14'; g.fillRect(-8, -8, w + 16, h + 16); }
   for (const o of stains) { g.globalAlpha = 0.5 * (1 - o.t) ** 0.7; g.fillStyle = bits.c || o.c; (bits.stain || splat)(g, o.x, o.y + o.t * 14, o.r, o.seed); } g.globalAlpha = 1;
   const show = (name, o, a, s = 2.2) => { g.save(); g.translate(o.x + o.r * 0.12, o.y + o.r * 0.22); g.globalAlpha = 0.28; g.fillStyle = '#000'; g.beginPath(); g.arc(0, 0, o.r * 0.95, 0, TAU); if (!/_[ht]$/.test(name)) g.fill(); g.globalAlpha = 1; g.translate(-o.r * 0.12, -o.r * 0.22); g.rotate(a); if (nice) put(g, pre + name, 0, 0, o.r * s); else { g.fillStyle = o.f?.juice || '#222'; g.beginPath(); g.arc(0, 0, o.r, 0, name.endsWith('_h') ? Math.PI : TAU); g.fill(); } g.restore(); };
-  for (const o of halves) if (on === 'fish') show(o.f.k + (o.tail ? '_t' : '_h'), o, o.a, 2.7); else show(o.f.k + '_h', o, o.a);
+  for (const o of halves) if (on === 'fish' || on === 'dino') show(o.f.k + (o.tail ? '_t' : '_h'), o, o.a, on === 'fish' ? 2.7 : 2.2); else show(o.f.k + '_h', o, o.a);
   for (const o of things) {
     if (o.in > 0) continue;
     if (o.f) { show(o.f.k, o, o.a); hat(g, o.x, o.y, o.r, o.a, 0.85); continue; }
@@ -422,8 +435,9 @@ export function slice(g, w, h, { things, halves, juice, stains, trail, crosses, 
   for (const o of juice) { g.globalAlpha = 1 - o.t * o.t; g.fillStyle = bits.c || o.c; const l = Math.hypot(o.vx, o.vy) || 1; g.save(); g.translate(o.x, o.y); if (bits.drop) bits.drop(g, o.r, o.t, l); else { g.rotate(Math.atan2(o.vy, o.vx)); g.beginPath(); g.ellipse(0, 0, o.r * (1 + l / 260), o.r * 0.85, 0, 0, TAU); g.fill(); } g.restore(); } g.globalAlpha = 1;
   if (trail.length > 1) {                                             // the blade: thin at both ends, white in the middle
     for (const e of two ? [1, -1] : [1]) { g.save(); if (e < 0) { g.translate(w, 0); g.scale(-1, 1); g.globalAlpha = 0.75; }
-    const side = (k, wide) => trail.map((p, i) => { const a = trail[Math.max(0, i - 1)], b = trail[Math.min(trail.length - 1, i + 1)], dx = b.x - a.x, dy = b.y - a.y, l = Math.hypot(dx, dy) || 1, q = wide * (1 - p.t) * Math.min(1, i / 2) * (i === trail.length - 1 ? 0.2 : 1); return [p.x - dy / l * q * k, p.y + dx / l * q * k]; });
-    g.save(); g.shadowColor = bits.glow; g.shadowBlur = 14; for (const [wide, c] of [[8, bits.edge], [4.5, bits.core]]) { g.fillStyle = c; g.beginPath(); [...side(1, wide), ...side(-1, wide).reverse()].forEach(([x, y], i) => g[i ? 'lineTo' : 'moveTo'](x, y)); g.fill(); } g.restore(); g.restore(); }
+    if (on === 'dino') trail = leafStroke(trail);
+    const side = (k, wide) => trail.map((p, i) => { const a = trail[Math.max(0, i - 1)], b = trail[Math.min(trail.length - 1, i + 1)], dx = b.x - a.x, dy = b.y - a.y, l = Math.hypot(dx, dy) || 1, q = wide * (1 - p.t) * (on === 'dino' ? Math.sin(Math.PI * i / (trail.length - 1)) : Math.min(1, i / 2) * (i === trail.length - 1 ? 0.2 : 1)); return [p.x - dy / l * q * k, p.y + dx / l * q * k]; });
+    g.save(); g.shadowColor = bits.glow; g.shadowBlur = 14; for (const [wide, c] of on === 'dino' ? [[13, bits.edge], [2, bits.core]] : [[8, bits.edge], [4.5, bits.core]]) { g.fillStyle = c; g.beginPath(); [...side(1, wide), ...side(-1, wide).reverse()].forEach(([x, y], i) => g[i ? 'lineTo' : 'moveTo'](x, y)); g.fill(); } g.restore(); g.restore(); }
   }
   for (const c of crosses) { const s = c.t < 0.15 ? 1 + (0.15 - c.t) * 6 : 1; if (c.t < 1.6) { g.globalAlpha = Math.min(1, (1.6 - c.t) * 2); text(g, '✕', c.x, h - 30, 38 * s, '#ff2a1a', '#3a0500', 6); } } g.globalAlpha = 1;
   g.restore();
@@ -435,7 +449,8 @@ export function slice(g, w, h, { things, halves, juice, stains, trail, crosses, 
 // ---- fling: blue sky, green hills, and no hard feelings ----
 export function fling(g, o) {
   const { W: w, H: h, k, at, base, world, bird, birds, pull, bits, dust, trail, SLING, BIRD, BANK } = o, nice = want('fling'), now = performance.now();
-  if (on.dressed()) on.meadow(g, w, h, base); else g.drawImage(pixels(`hills${w}x${h}`, Math.ceil(w) * 2, Math.ceil(h) * 2, c => {
+  const basin = look.theme === 'dino';
+  if (basin) clearing(g, w, h, base); else if (on.dressed()) on.meadow(g, w, h, base); else g.drawImage(pixels(`hills${w}x${h}`, Math.ceil(w) * 2, Math.ceil(h) * 2, c => {
     c.scale(2, 2); const s = c.createLinearGradient(0, 0, 0, base); s.addColorStop(0, '#4fb4ee'); s.addColorStop(0.65, '#a8e2f7'); s.addColorStop(1, '#eaf9e4'); c.fillStyle = s; c.fillRect(0, 0, w, h);
     glow(c, w * 0.16, h * 0.16, w * 0.5, '255,250,200', 0.85); c.fillStyle = '#fffbe2'; c.beginPath(); c.arc(w * 0.16, h * 0.16, w * 0.055, 0, TAU); c.fill();
     const hill = (y, tall, seed, a, b, trees) => { const f = c.createLinearGradient(0, base - tall * 1.6, 0, base); f.addColorStop(0, a); f.addColorStop(1, b); const top = x => y - tall * (0.55 + 0.45 * Math.sin(x / w * 5.2 + seed) + 0.16 * Math.sin(x / w * 13 + seed * 2)); if (trees) for (let i = 0; i < 26; i++) { const x = hash(i, seed) * w, r = 5 + hash(i, seed + 2) * 9; c.fillStyle = i % 2 ? a : b; c.beginPath(); c.arc(x, top(x) - r * 0.6, r, 0, TAU); c.arc(x + r * 0.8, top(x) - r * 0.3, r * 0.75, 0, TAU); c.fill(); } c.fillStyle = f; c.beginPath(); c.moveTo(0, h); for (let x = 0; x <= w + 6; x += 6) c.lineTo(x, top(x)); c.lineTo(w, h); c.fill(); };
@@ -449,24 +464,40 @@ export function fling(g, o) {
   for (const b of world.list) {
     const [x, y] = at(b.x, b.y), low = Math.min(1, Math.max(0, 1 + b.y / 3)); if (b === bird) continue;
     g.fillStyle = `rgba(30,50,10,${0.22 * low})`; g.beginPath(); g.ellipse(x + 4, base + 5, (b.r || b.reach * 0.8) * k, 3.5, 0, 0, TAU); g.fill();
-    if (b.k === 'bank') { pic('pig', x, y, BANK * 2.9 * k, b.a); hat(g, x, y, BANK * k, b.a, 0.9); continue; }
+    if (b.k === 'bank') {
+      const size = BANK * 2.9 * k;
+      if (!inSkull(g, nice && look.theme === 'fish' && 'bass', x, y, size, () => pic('pig', x, y, size, b.a), b.a))
+        hat(g, x, y, BANK * k, b.a, 0.9);
+      continue;
+    }
     g.save(); g.translate(x, y); g.rotate(b.a + (b.h > b.w ? Math.PI / 2 : 0)); const L = Math.max(b.w, b.h) * k, T = Math.min(b.w, b.h) * k;
     if (nice) { const im = pic_(b.k), u = im.width / 2, a = b.k === 'crate' ? 1.9 : 0.45; g.drawImage(im, u * (1 - 0.95), u * (1 - a / 2), u * 1.9, u * a, -L / 2, -T / 2, L, T); } else { g.fillStyle = { pane: '#a8e4ff', plank: '#c98a45', beam: '#9da3a8', crate: '#b67a38' }[b.k]; g.fillRect(-L / 2, -T / 2, L, T); }
     const hurt = { pane: 3, plank: 7.5, crate: 8, beam: 16 }[b.k]; if (b.hp < hurt * 0.75) { g.strokeStyle = b.k === 'pane' ? 'rgba(255,255,255,.95)' : 'rgba(30,12,0,.75)'; g.lineWidth = 1.3; g.beginPath(); for (let i = 0; i < (b.hp < hurt * 0.4 ? 4 : 2); i++) { const x0 = (hash(i, b.m * 9) - 0.5) * L * 0.8; g.moveTo(x0, -T / 2); g.lineTo(x0 + T * 0.25, -T * 0.1); g.lineTo(x0 - T * 0.12, T * 0.12); g.lineTo(x0 + T * 0.2, T / 2); } g.stroke(); } g.restore();
   }
+  function flyer(x, y, size, r, angle = 0, lean = angle) {
+    if (inSkull(g, nice && 'fling', x, y, size, () => pic('bird', x, y, size, angle), angle)) return;
+    if (basin) flyerHat(g, x, y, size, lean);
+    else hat(g, x, y, r, lean);
+  }
   // The slingshot: one band behind the bird, one in front.
   const [sx, sy] = at(SLING.x, SLING.y), size = (-SLING.y + 0.35) * k * 1.12, wait = !bird && birds > 0, p = pull || { x: 0, y: 0 }, [bx, by] = at(SLING.x + p.x, SLING.y + p.y), len = Math.hypot(p.x, p.y) || 1, back = [bx + p.x / len * BIRD * k * 0.8, by + p.y / len * BIRD * k * 0.8], fork = [sx + size * 0.15, sy - size * 0.02], near = [sx - size * 0.16, sy - size * 0.02];
   const band = (from, c, lw) => { g.strokeStyle = c; g.lineWidth = lw; g.lineCap = 'round'; g.beginPath(); g.moveTo(...from); g.lineTo(...back); g.stroke(); g.lineCap = 'butt'; };
-  for (let i = 0; i < birds - (wait ? 1 : 0); i++) { const hop = Math.max(0, Math.sin(now / 260 + i * 1.9) - 0.75) * 22; pic('bird', sx - k * 0.95 - i * k * 0.55, base - BIRD * k * 0.85 - hop, BIRD * 2.35 * k); hat(g, sx - k * 0.95 - i * k * 0.55, base - BIRD * k * 0.85 - hop, BIRD * k * 0.85); }
-  if (o.no) { const x = w - k * 0.8, y = base - BIRD * k * 0.85; pic('bird', x, y, BIRD * 2.35 * k, Math.sin(now / 1400) > 0.8 ? Math.sin(now / 60) * 0.18 : 0); hat(g, x, y, BIRD * k * 0.85); if (Math.sin(now / 1400) > 0.8) text(g, 'no', x, y - k, 17, '#fff', '#28323a', 4); }
-  if (wait && pull) band(fork, '#3a130b', Math.max(4, k * 0.2));
+  if (basin && nice) perch(g, k, sx, base, birds - (wait ? 1 : 0));
+  else for (let i = 0; i < birds - (wait ? 1 : 0); i++) { const hop = Math.max(0, Math.sin(now / 260 + i * 1.9) - 0.75) * 22; flyer(sx - k * 0.95 - i * k * 0.55, base - BIRD * k * 0.85 - hop, BIRD * 2.35 * k, BIRD * k * 0.85); }
+  if (o.no) { const x = w - k * 0.8, y = base - BIRD * k * 0.85; flyer(x, y, BIRD * 2.35 * k, BIRD * k * 0.85, Math.sin(now / 1400) > 0.8 ? Math.sin(now / 60) * 0.18 : 0, 0); if (Math.sin(now / 1400) > 0.8) text(g, 'no', x, y - k, 17, '#fff', '#28323a', 4); }
+  if (wait && pull) {
+    band(fork, basin ? '#304623' : '#3a130b', Math.max(4, k * 0.2));
+    if (basin) { band(near, '#668a38', k * .22); band(near, '#b8cb70', 2); }
+  }
   pic('sling', sx, sy + size * 0.42, size * 1.08);
-  if (wait) { aim(g, o); pic('bird', bx, by, BIRD * 2.75 * k, pull ? Math.max(-0.6, Math.min(0.6, Math.atan2(-p.y, -p.x) * 0.5)) : 0); hat(g, bx, by, BIRD * k); if (pull) { band(near, '#5b2114', Math.max(4, k * 0.2)); g.fillStyle = '#2d0d06'; g.beginPath(); g.arc(...back, k * 0.13, 0, TAU); g.fill(); } }
-  if (bird) { const [x, y] = at(bird.x, bird.y); pic('bird', x, y, BIRD * 2.75 * k, bird.a); hat(g, x, y, BIRD * k, bird.a); }
+  if (wait) { aim(g, o); const a = pull ? Math.max(-0.6, Math.min(0.6, Math.atan2(-p.y, -p.x) * 0.5)) : 0;
+    flyer(bx, by, BIRD * 2.75 * k, BIRD * k, a, basin ? a : 0);
+    if (pull && !basin) { band(near, '#5b2114', Math.max(4, k * 0.2)); g.fillStyle = '#2d0d06'; g.beginPath(); g.arc(...back, k * 0.13, 0, TAU); g.fill(); } }
+  if (bird) { const [x, y] = at(bird.x, bird.y); flyer(x, y, BIRD * 2.75 * k, BIRD * k, bird.a); }
   for (const d of dust) for (let i = 0; i < 8; i++) { const a = i / 8 * TAU, r = k * (0.3 + d.t * 0.8); g.fillStyle = `rgba(255,255,255,${(1 - d.t) * 0.8})`; g.beginPath(); g.arc(d.x + Math.cos(a) * r, d.y + Math.sin(a) * r, k * 0.26 * (1 - d.t * 0.6), 0, TAU); g.fill(); }
   for (const b of bits) {
     g.globalAlpha = Math.min(1, (1 - b.t) * 2); g.save(); g.translate(b.x, b.y); g.rotate(b.a);
     if (b.coin && want('events')) { g.scale(Math.max(0.2, Math.abs(Math.cos(b.a))), 1); put(g, 'gcoin', 0, 0, k * 0.62); } else { const s = k * 0.2 * b.s; g.fillStyle = b.coin ? '#ffc21a' : { bank: '#ff86a8', pane: '#c4ecff', plank: '#c98a45', crate: '#a86c2c', beam: '#8d9398' }[b.k]; g.beginPath(); g.moveTo(-s, -s * 0.6); g.lineTo(s, -s * 0.3); g.lineTo(s * 0.4, s * 0.8); g.closePath(); g.fill(); g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(-s * 0.5, -s * 0.45, s * 0.7, s * 0.25); } g.restore();
   } g.globalAlpha = 1;
 }
-const aim = (g, { far, pull, SLING: s, PULL: p, SPEED: v0, FALL: f, at }) => { if (!pull) return; const l = Math.hypot(pull.x, pull.y); if (l < 0.35) return; const v = v0 * l / p; for (let i = 1; i < (far ? 21 : 11); i++) { const t = i * 0.055, [x, y] = at(s.x + pull.x - pull.x / l * v * t, s.y + pull.y - pull.y / l * v * t + f * t * t / 2); g.globalAlpha = 1 - i / (far ? 22 : 12); g.fillStyle = '#fff'; g.strokeStyle = 'rgba(40,60,70,.6)'; g.lineWidth = 1; g.beginPath(); g.arc(x, y, 4.6 - i * (far ? 0.11 : 0.22), 0, TAU); g.fill(); g.stroke(); } g.globalAlpha = 1; };
+const aim = (g, { far, pull, SLING: s, PULL: p, SPEED: v0, FALL: f, at }) => { if (!pull) return; const l = Math.hypot(pull.x, pull.y); if (l < 0.35) return; const v = v0 * l / p; for (let i = 1; i < (far ? 21 : 11); i++) { const t = i * 0.055, [x, y] = at(s.x + pull.x - pull.x / l * v * t, s.y + pull.y - pull.y / l * v * t + f * t * t / 2); if (look.theme === 'dino' && y > at(0, 0)[1]) break; g.globalAlpha = 1 - i / (far ? 22 : 12); g.fillStyle = '#fff'; g.strokeStyle = 'rgba(40,60,70,.6)'; g.lineWidth = 1; g.beginPath(); if (look.theme === 'dino') { g.fillStyle = '#fff4be'; g.ellipse(x, y, 5-i*.14, 3-i*.08, i*.19, 0, TAU); } else g.arc(x, y, 4.6 - i * (far ? 0.11 : 0.22), 0, TAU); g.fill(); g.stroke(); } g.globalAlpha = 1; };

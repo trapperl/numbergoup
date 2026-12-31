@@ -1459,6 +1459,62 @@ the sky had a baby, one second
 // Each theme has its own town, with its own news. Half of what is said while a theme is on comes from here.
 // Under the number on the widget that is inside the game.
 export const LOCAL = {
+  dino: { car: 'ride', news: list(`
+please board the ankylosaur from the end without the club
+the salad bar's added a second floor for the long-necks
+four more eggs have qualified for the carpool lane
+the new family rate covers one nest up to the first crack
+dig crew finds the rest of the animal on the back of the slab
+the last six feet of the field trip are still in the crosswalk
+the new fossil's on loan from the other half of the museum
+we've moved the measuring tape to the outside of the jaws
+the two tracks merge at the point where the smaller tracks stop
+first prize for the longest tail will be awarded in the parking lot
+the mud bath's closed until we can account for all the towels
+survey crew revises estimate of herd size after rain erases return trip
+`), mutter: list(`
+can you hold the tape at the tip of the tail
+that's the cast, the original's under the highway
+i've got six left feet in this tray
+how much of this skeleton is plaster
+we'll need the wide lens for the group shot
+i'm counting hips this time
+if it's got a serial number, it's one of ours
+we found the tooth before we found the bite
+i thought you said the eggs were empty
+is the saddle supposed to go over that plate
+that's a thumbprint in the glue
+i'd leave the brush in for scale
+`), screen: list(`
+allow 80 feet for a left turn
+keep your tail inside the dotted line
+dry feathers before weighing in
+no hatching on the shoulder
+low branches • lunch exit
+claw sharpening while you wait
+wet clay • sign with one foot
+check overhead clearance before unfolding
+return clubs at the far end
+brake for the rest of the bus
+shells only in the blue bin
+two seats per frill
+`), loads: list(`
+brushing the sand out of the joints
+matching the teeth to the sockets
+checking the scale on the map
+turning the slab over
+putting the ribs in order
+waiting for the plaster to set
+`), pills: ["the reed's full at level N", "level N clear, pollen count zero"], hint: {
+    beat: 'tap when the ring hits the rim', catch: 'drag to catch eggs, dodge the burrs',
+    mine: 'push down to dig, tap for one swing', flap: 'tap to fly between the pillars',
+    stack: 'tap to drop the next ledge', slice: 'swipe the fruit, skip the burr',
+    pins: 'pull the pins for gold, keep lava out', merge: 'swipe to join equal stones',
+    wheels: 'hold right to roll, left to stop', hole: 'drag the tar pit, start small',
+    bridge: 'slide left for troops, right for barrels', pills: 'match four seeds, tap to turn',
+    snake: 'swipe to steer toward the berries', fling: 'pull back and release the flyer',
+    park: 'tap a ride to send it straight ahead', match: 'swap two to line up three snacks',
+  } },
   fish: { car: 'boat', ...SEA, pills: ["the cooler's full on level N", "level N clear. puffers released"], hint: {"pills": "drag to move, tap to turn, swipe down. keep frozen",  flap: 'tap to swim', slice: 'swipe through the fish', park: 'tap a boat to send it straight ahead', bridge: 'slide to steer. mind the jellyfish' } },
   study: { car: 'slipper', news: list(`
 library extends hours, everyone still leaves it till the last one

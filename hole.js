@@ -1,3 +1,4 @@
+import { ground } from './dinoTown.js';
 // The hole: it is a hole. Small things fall in, it gets bigger, so bigger things fall in.
 import { worth, owned, extra } from './core.js';
 import { digit } from './games.js';
@@ -96,9 +97,9 @@ export function makeHole(api) {
     const k = K(), loud = look.n, nice = loud && want('hole'), you = m.you, X = x => W / 2 + (x - you.x) * k, Y = y => H * 0.52 + (y - you.y) * k * TILT, r = (x, y, w, h, c, rad = 0) => { g.fillStyle = c; g.beginPath(); g.roundRect(X(x), Y(y), w * k, h * k * TILT, rad * k); g.fill(); }, step = BLOCK + ROAD;
     local = nice && look.theme && want('o_lot0');
     sheet = nice && !look.theme && want('districts') && pic('districts');
-    const kit = on.dressed(), P = kit && on.pal();
-    const flat = local && kit && (paving[look.theme] || [P.board, P.cell]);
-    const lay = (n, size) => on.pave(g, n, X(0), Y(0), size * k, TILT);
+    const dino = look.theme === 'dino', kit = on.dressed(), P = kit && on.pal();
+    const flat = local && kit && (dino ? ['#766858', '#a6aa75'] : paving[look.theme] || [P.board, P.cell]);
+    const lay = (n, size) => (look.theme === 'dino' ? ground : on.pave)(g, n, X(0), Y(0), size * k, TILT);
     if (loud) {
       g.fillStyle = kit ? P.sea[1] : '#7ec8e8'; g.fillRect(0, 0, W, H);
       r(-1.2, -1.2, SIZE + 2.4, SIZE + 2.4, kit ? P.kerb : '#f3dfa6', 1);
@@ -120,22 +121,33 @@ export function makeHole(api) {
     }
     const now = performance.now();
     for (const h of [...m.holes].sort((a, b) => a.R - b.R)) {
-      const x = X(h.x), y = Y(h.y), R = h.R * k * (h.you ? 1 + pop * 0.04 : 1), c = h.you ? (loud ? '#2f7bff' : '#fff') : loud ? ['#ff4b6e', '#ff9f1c', '#9b5cff'][NAMES.indexOf(h.name) % 3] : '#8a8a8a'; if (x < -R || x > W + R || y < -R || y > H + R) continue;
-      const s = g.createLinearGradient(0, y - R * TILT, 0, y + R * TILT); s.addColorStop(0, loud ? '#3a3f55' : '#000'); s.addColorStop(0.45, '#07080d'); s.addColorStop(1, '#000'); g.fillStyle = s; g.beginPath(); g.ellipse(x, y, R, R * TILT, 0, 0, TAU); g.fill();
+      const x = X(h.x), y = Y(h.y), R = h.R * k * (h.you ? 1 + pop * 0.04 : 1), c = h.you ? (loud ? dino ? '#fff1bd' : '#2f7bff' : '#fff') : loud ? ['#ff4b6e', '#ff9f1c', '#9b5cff'][NAMES.indexOf(h.name) % 3] : '#8a8a8a'; if (x < -R || x > W + R || y < -R || y > H + R) continue;
+      const s = g.createLinearGradient(0, y - R * TILT, 0, y + R * TILT); s.addColorStop(0, loud ? dino ? '#533427' : '#3a3f55' : '#000'); s.addColorStop(0.45, '#07080d'); s.addColorStop(1, '#000'); g.fillStyle = s; g.beginPath(); g.ellipse(x, y, R, R * TILT, 0, 0, TAU); g.fill();
       g.save(); g.beginPath(); g.ellipse(x, y, R, R * TILT, 0, 0, Math.PI); g.lineTo(x - R, y - R * 6 - 400); g.lineTo(x + R, y - R * 6 - 400); g.closePath(); g.clip(); for (const o of m.list) if (o.fall && o.by === h) thing(g, o, k, X(o.x), Y(o.y) + o.fall * o.fall * KIND[o.k].h * k * 2.1 + o.fall * k * 0.4, nice, now, 1 - o.fall * 0.25); g.restore();
       g.strokeStyle = c; g.lineWidth = Math.max(2, k * 0.09); g.beginPath(); g.ellipse(x, y, R, R * TILT, 0, 0, TAU); g.stroke();
     }
     const near = m.list.filter(o => { if (o.fall) return false; const x = X(o.x), y = Y(o.y), q = KIND[o.k].wide * k; return x > -q && x < W + q && y > -q && y < H + q; }).sort((a, b) => a.y - b.y);
     for (const o of near) { const behind = o.y > you.y && Math.abs(o.x - you.x) < 1.6 + you.R * 0.6 && o.y - you.y < KIND[o.k].h * 0.95 + you.R; g.globalAlpha = behind && KIND[o.k].h > 1.5 ? 0.45 : 1; thing(g, o, k, X(o.x), Y(o.y), nice, now, 1); } g.globalAlpha = 1;
-    for (const h of m.holes) { const x = X(h.x), y = Y(h.y) - h.R * k * TILT; if (x < -60 || x > W + 60 || y < -10 || y > H + 20) continue; if (h.you) { hat(g, x, y + k * 0.45, k * 0.5); continue; } const size = 14, bad = h.R > you.R * 1.12; g.font = `${loud ? look.weight : 600} ${size}px ${look.font}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = 4; g.strokeStyle = '#000'; g.strokeText(h.name, x, y - 12); g.fillStyle = bad ? (loud ? '#ff9a8a' : plainInk(ACCENT.hole, WARNING)) : '#fff'; g.fillText(h.name, x, y - 12); }
+    for (const h of m.holes) { const x = X(h.x), y = Y(h.y) - h.R * k * TILT; if (x < -60 || x > W + 60 || y < -10 || y > H + 20) continue; if (h.you) { hat(g, x, y + k * 0.45, k * 0.5); continue; } if (dino && loud && (y < 75 || y > H || x < 0 || x > W)) continue; const size = 14, bad = h.R > you.R * 1.12; g.font = `${loud ? look.weight : 600} ${size}px ${look.font}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = 4; g.strokeStyle = '#000'; const half = dino && loud ? g.measureText(h.name).width / 2 + 5 : 0, label = half ? Math.max(half, Math.min(W - half, x)) : x; g.strokeText(h.name, label, y - 12); g.fillStyle = bad ? (loud ? '#ff9a8a' : plainInk(ACCENT.hole, WARNING)) : '#fff'; g.fillText(h.name, label, y - 12); }
     if (grab && !over) { g.strokeStyle = 'rgba(255,255,255,.45)'; g.lineWidth = 2; g.beginPath(); g.arc(grab.x, grab.y, 34, 0, TAU); g.stroke(); g.fillStyle = 'rgba(255,255,255,.45)'; g.beginPath(); g.arc(grab.px, grab.py, 13, 0, TAU); g.fill(); }
     const tag = (t, x, w = 84, c = '#fff') => { if (loud) { g.fillStyle = 'rgba(24,30,48,.82)'; g.beginPath(); g.roundRect(x - w / 2, 27, w, 28, 14); g.fill(); } digit(g, t, x, 41.5, 17, c); }; const s = Math.max(0, Math.ceil(m.left)); tag(`${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`, W / 2, 66, s < 11 ? (loud ? '#ff8a7a' : plainInk(ACCENT.hole, WARNING)) : '#fff'); if (W > 280) { tag(`${ate} eaten`, 54, 92); tag(`${Math.min(100, Math.floor(m.gone / m.all / ENOUGH * 100))}%`, W - 42, 66); }
     if (over) { g.fillStyle = 'rgba(0,0,0,.5)'; g.fillRect(0, 0, W, H); const t = shut === 'clear' ? 'ALL GONE' : shut === 'eaten' ? 'EATEN' : 'TIME'; g.font = `${loud ? look.weight : 800} 50px ${look.font}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = 9; g.strokeStyle = '#000'; g.strokeText(t, W / 2, H * 0.42); g.fillStyle = loud ? '#ffe14d' : '#fff'; g.fillText(t, W / 2, H * 0.42); digit(g, `${ate} things eaten`, W / 2, H * 0.42 + 46, 20, '#fff'); }
   }
   function thing(g, o, k, x, y, nice, now, q) {
     const t = KIND[o.k], z = t.wide * k * q; g.save(); g.translate(x, y); if (o.lean) g.rotate(o.lean * (1 + 0.4 * Math.sin(now / 60)));
+    if (nice && look.theme === 'dino' && !o.fall && t.h < 1.5 && !o.local) {
+      const w = (o.k === 'man' ? .46 : o.k === 'tree' ? .85 : t.wide*.5)*k;
+      g.fillStyle = '#2b1c153d'; g.beginPath();
+      g.ellipse(.065*k, o.k === 'man' ? 0 : .095*k, w*.47, w*.18, o.d % 2 ? Math.PI/2 : 0, 0, TAU); g.fill();
+    }
+    if (nice && look.theme === 'dino' && o.k === 'man') {
+      const hop = Math.abs(Math.sin(now / 160 + o.a)) * k * .06;
+      put(g, o.a < 4.5 ? 'walker' : 'walker2', 0, -k*.32 - hop, z*1.68);
+      if (!o.fall) hat(g, k*.015, -k*.58 - hop, k*.21);
+      g.restore(); return;
+    }
     if (sheet && o.cell !== undefined) drawLot(g, sheet, o, k * q);
-    else if (local && (o.local || t.h > 1.5)) drawLocal(g, pic(o.local || t.pic), o, k * q, look.theme === 'mini');
+    else if (local && (o.local || t.h > 1.5)) drawLocal(g, pic(o.local || t.pic), o, k * q * (look.theme === 'dino' ? .88 : 1), look.theme === 'mini' || look.theme === 'dino');
     else if (nice) { const n = o.k === 'tree' ? 'tree' + (o.v || 0) : o.k === 'car' ? `car_${o.c}${o.d}` : o.k === 'bus' ? 'bus' + o.d : t.pic; if (o.k === 'man') { const hop = Math.abs(Math.sin(now / 160 + o.a)) * k * 0.06; g.fillStyle = 'rgba(0,0,0,.2)'; g.beginPath(); g.ellipse(0, 0, k * 0.26, k * 0.1, 0, 0, TAU); g.fill(); put(g, n, 0, -k * 0.4 - hop, z); } else put(g, n, 0, 0, z); }
     else { const v = { man: 255, cone: 170, hydrant: 200, bench: 150, tree: 110, car: 220, bus: 190, house: 130, shop: 150, flats: 95, tower: 75 }[o.k], c = `rgb(${v},${v},${v})`; g.fillStyle = c; if (/^(man|cone|hydrant|tree)$/.test(o.k)) { g.beginPath(); g.arc(0, 0, k * (o.k === 'tree' ? 0.6 : 0.24) * q, 0, TAU); g.fill(); } else { const [a, b] = { bench: [1.4, 0.4], car: o.d % 2 ? [0.75, 1.6] : [1.6, 0.75], bus: o.d % 2 ? [0.8, 2.6] : [2.6, 0.8], house: [1.9, 1.7], shop: [2.3, 1.8], flats: [2.3, 2.1], tower: [2.4, 2.4] }[o.k]; g.fillRect(-a / 2 * k * q, -b / 2 * k * TILT * q, a * k * q, b * k * TILT * q); if (t.h > 1.5) { g.strokeStyle = '#000'; g.lineWidth = 2; g.strokeRect(-a / 2 * k * q + 4, -b / 2 * k * TILT * q + 4, a * k * q - 8, b * k * TILT * q - 8); } } }
     if (o.k === 'man' && !o.fall && !(sheet && o.cell !== undefined)) hat(g, 0, -k * 0.4, k * 0.23); g.restore();

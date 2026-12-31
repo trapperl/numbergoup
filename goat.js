@@ -13,7 +13,7 @@ export function makeGoat(io) {
   }
   const hide = () => { el.hidden = true; going = false; el.classList.remove('going'); };
   no.onclick = () => {
-    if (going || t < 0.4) return; going = true; t = 0; stay = 3.6; no.hidden = true; text.textContent = 'fine. tap your zeros if you miss me'; pose('leave'); el.classList.add('going'); io.stop();
+    if (going || t < 0.4) return; going = true; t = 0; stay = 3.6; no.hidden = true; text.textContent = "fine. i'll stop. tap a zero if you want me back"; pose('leave'); el.classList.add('going'); io.stop();
   };
   return {
     nag(words, back) { hide(); if (!words) return; text.textContent = words; no.hidden = !!back; t = 0; stay = back ? 4 : 8; pose('bleat'); el.hidden = false; place(); io.sound.goat(); },

@@ -1,5 +1,6 @@
 // How things look. A game is either quiet (white on black, one accent) or loud: dressed up
 // as the kind of game it is making fun of. No DOM in here.
+import { DINO } from './dino.js';
 const PLAIN = '"Archivo", "Helvetica Neue", Arial, sans-serif';
 // Skins you can buy: one style for every game. `px` draws everything that many times too big.
 export const THEME = {
@@ -11,10 +12,11 @@ export const THEME = {
   drift: { font: '"Russo One", "Arial Black", Arial, sans-serif', weight: 400, scale: 0.92, wide: 1 },
   rave: { font: '"Titan One", "Lilita One", Arial, sans-serif', weight: 400, scale: 0.92, wide: 0.98 },
   mini: { font: '"Lilita One", Arial, sans-serif', weight: 400, scale: 1.02, wide: 0.88 },
+  dino: DINO,
   art: { font: '"Jost", "Century Gothic", sans-serif', weight: 400, scale: 1.05, wide: 0.85 },
 };
 let theme = null;
-export const look = { get plain() { return !this.n && !theme; }, n: 0, skin: '', font: PLAIN, weight: 500, scale: 1, wide: 1 };
+export const look = { get plain() { return !this.n && !theme; }, n: 0, skin: '', museum: false, font: PLAIN, weight: 500, scale: 1, wide: 1 };
 
 // A warning is the one shared game color. Purchased art and themes keep their own palettes.
 export const WARNING = '#ff7878';
@@ -47,7 +49,7 @@ export const SKIN = {
   snake: { font: '"VT323", monospace', weight: 400, scale: 1.4, wide: 0.7 },                 // the old phone
   match: { font: '"Lilita One", Arial, sans-serif', weight: 400, scale: 1.08, wide: 0.85 },  // the sweets
 };
-export function setTheme(kind) { theme = THEME[kind] || null; look.theme = theme ? kind : ''; setLook(look.skin); }
+export function setTheme(kind, museum = false) { look.museum = kind === 'dino' && museum; theme = THEME[kind] || null; look.theme = theme ? kind : ''; setLook(look.skin); }
 export function setLook(skin) {
   const k = theme || SKIN[skin];
   look.n = skin ? 1 : 0; look.skin = skin || '';

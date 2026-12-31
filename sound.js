@@ -1,3 +1,4 @@
+import { fieldSound } from './dinomusic.js';
 // All sound is synthesised, so there are no audio files to load.
 import { makeBand } from './band.js';
 import { TRACKS, makeTrack } from './music.js';
@@ -70,6 +71,10 @@ function mini(f0, f1, len, vol, t, action) {
   }
 }
 const PACK = {
+  dino(f0, f1, len, vol, t, action) {
+    fieldSound(ac, out, f0, f1, len, vol, t, action);
+    if (action === 'win' || action === 'high') noise('bandpass', 1200, 520, 0.24, vol * 0.31, 1, t - ac.currentTime);
+  },
   mini,
   synth(f0, f1, len, vol, t) {                         // two saws and a filter that shuts behind them
     const f = ac.createBiquadFilter(), g = ac.createGain(), l = Math.max(0.16, len * 1.4); f.type = 'lowpass'; f.Q.value = 2; f.frequency.setValueAtTime(2200, t); f.frequency.exponentialRampToValueAtTime(240, t + l);
@@ -150,6 +155,7 @@ export const buySound = () => [0, 1, 2, 4].forEach((n, i) => tone('triangle', pi
 let fuzz = null;
 function noise(type, f0, f1, len, vol, q = 1, late = 0) {
   if (!ac || ac.state !== 'running' || muted || pack === 'none') return;
+  if (pack === 'dino') { if (vol <= 0.3) vol *= 1.65; type = 'bandpass'; f0 = Math.min(1250, f0 * 0.55); f1 = Math.min(970, f1 * 0.56); q = Math.min(q, 1.6); }
   if (!fuzz) { fuzz = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const d = fuzz.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
   const t = ac.currentTime + late, s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
   s.buffer = fuzz; f.type = type; f.Q.value = q; f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(f1, t + len);
@@ -205,4 +211,15 @@ export function hush() {           // leaving the game: the band stops, includin
   if (!band) return;
   const { bus } = band, t = ac.currentTime; band = null;
   bus.gain.setValueAtTime(1, t); bus.gain.linearRampToValueAtTime(0, t + 0.15); setTimeout(() => bus.disconnect(), 300);
+}
+
+// Log band. The player's track keeps its own lead and timing.
+export function logHit(step) {
+  if (pack || muted || !ac || ac.state !== 'running') return;
+  tone('sine', 253, 134, .105, .24);
+  for (let i = 0; i < 3; i++) noise('bandpass', 4500, 2700, .045, .091, 2, i * .029);
+  if (step % 8 === 0) {
+    noise('bandpass', 190, 297, .29, .21, 4);
+    sing('sawtooth', [[0,92],[.18,119],[1,98]], [[0,372],[1,228]], [[0,.01],[.19,.9],[1,.01]], .25, .083, ac.currentTime);
+  }
 }

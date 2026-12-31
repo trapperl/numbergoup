@@ -189,6 +189,7 @@ export function makePills(api) {
         g.fillRect(mx - r * 0.45, my - r * 0.13, r * 0.9, r * 0.26); hat(g, mx, my, r);
       });
       if (cur) for (const [n, [x, y, c]] of halves(cur).entries()) if (y >= 0) half(x, y, c, cur.up ? 0 : n ? -1 : 1, cur.up ? (n ? 1 : -1) : 0);
+      if (look.n && look.theme === 'dino') digit(g, b.filter(v => v?.germ).length, ox+w/2, oy-25, 13, '#fff6d1');
       const mini = (x, c) => { g.fillStyle = COLOR[c]; g.fillRect(x, 14, 14, 14); };
       digit(g, `level ${level}`, 48, 22, 16, '#fff');
       if (look.n) { LOUD.capsule(g, W - 54, 11, 22, COLOR[next.a], 1, 0, 1); LOUD.capsule(g, W - 32, 11, 22, COLOR[next.b], -1, 0, 1); } else { mini(W - 44, next.a); mini(W - 30, next.b); }

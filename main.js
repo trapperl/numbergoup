@@ -95,7 +95,8 @@ const api = {
     C.earn(s, amount, from);
     s.seen[s.mode] = true;
     if (word || big || C.definition(s) > 0.2) {
-      floats.push({ text: word + '+' + C.short(amount), gold: !!word, tilt: (Math.random() - .5) * look.n, color: (!look.plain || feed.on) && C.noise(s) > 0.6 && !calm ? PARTY[Math.floor(Math.random() * PARTY.length)] : '#fff', x: x + (Math.random() - .5) * (s.mode === 'tap' ? padBox.r * 1.8 : 40), y: y - 20, t: 0, big: big || !!word });
+      const rim = look.theme === 'dino' && look.n && s.mode === 'tap' && !word && x === padBox.x;
+      floats.push({ text: word + '+' + (rim && amount > 0 && amount < 1 ? +amount.toFixed(2) : C.short(amount)), gold: !!word, tilt: (Math.random() - .5) * look.n, color: (!look.plain || feed.on) && C.noise(s) > 0.6 && !calm ? PARTY[Math.floor(Math.random() * PARTY.length)] : '#fff', x: rim ? x + (s.taps % 2 ? 1 : -1) * Math.min(x - 48, padBox.r * 1.22) : x + (Math.random() - .5) * (s.mode === 'tap' ? padBox.r * 1.8 : 40), y: rim ? y + padBox.r * .78 : y - 20, t: 0, big: big || !!word });
       if (floats.length > 24) floats.shift();
     }
   },
@@ -443,7 +444,9 @@ const picOf = i => i.slot === 'hat' ? hatTag(i.kind, fine(i), s.dip[i.id]) : i.s
   : i.slot === 'body' ? `<canvas width="240" height="240" data-body="${i.kind}"></canvas>`
   : i.slot === 'num' ? `<span class="fit fit-${i.kind}">1,234</span>` : i.slot === 'badge' ? `<i class="badge b-${i.kind}">${BADGE[i.kind]}</i>` : i.slot === 'screen' ? '<i class="half"></i>' : i.id === 'x_box' ? '<img src="art/crate.webp" alt="">' : '<i class="none"></i>';
 const KINDS = { body: 'avatar', face: 'face', skin: 'skin', music: 'song', sound: 'sounds', num: 'number', touch: 'touch', badge: 'badge', pet: 'pet', button: 'button', hat: 'hat', screen: 'art' };
-const both = i => i.prize || i.only ? card(i) : i.slot === 'hat' || i.slot === 'pet' ? `<div class="cell">${card(i)}<button data-hd="${i.id}" class="r${i.rare}" hidden><img loading="lazy" src="art/hd/${i.slot}_${i.kind}.webp" alt=""><span></span></button></div>` : card(i);
+const museum = C.item('hd_x_k_dino');
+const both = i => i.id === museum.hd ? `<div class="cell">${card(i)}<button data-hd="${i.id}" class="r${i.rare}" hidden><b>${museum.name}</b><small>${museum.desc}</small><span></span></button></div>`
+  : i.prize || i.only ? card(i) : i.slot === 'hat' || i.slot === 'pet' ? `<div class="cell">${card(i)}<button data-hd="${i.id}" class="r${i.rare}" hidden><img loading="lazy" src="art/hd/${i.slot}_${i.kind}.webp" alt=""><span></span></button></div>` : card(i);
 const rackOf = i => i.slot ? WEAR.filter(o => o.of === i.kind && o.slot === i.slot) : [];
 const card = i => `<button data-x="${i.id}" class="r${i.rare ?? 0}"><span class="pic">${picOf(i)}${rackOf(i).length ? `<i class="more" hidden>+${rackOf(i).length} more</i>` : ''}</span><b>${i.name}</b>${i.slot ? `<em>${i.prize ? 'prestige' : RARE[i.rare]}</em>` : ''}<small>${i.desc}</small><span class="price"></span></button>`;
 const rack = i => rackOf(i).length ? `<div class="rack" data-of="${i.kind}" hidden><h4>${i.name}: the rest<small></small></h4><div class="cards">${rackOf(i).map(both).join('')}</div></div>` : '';
@@ -610,13 +613,21 @@ const baseOf = mode => mode && mode !== 'tap' ? '' : s.faceOn ? 'face' : !s.quie
 const fill = (el, html) => { if (el.dataset.is !== html) { el.dataset.is = html; el.innerHTML = html; } };
 let wearing = '', trying = {};                        // trying: what is on in front of the mirror and not paid for
 function wearIt() {
-  const on = { ...s.wear, ...trying }, now = JSON.stringify([on, s.mode, louds.includes('tap'), louds.length > 0, s.photo, s.faceOn, s.low, s.dip, s.own.hd_you, s.quiet]);
+  const on = { ...s.wear, ...trying }, now = JSON.stringify([on, s.mode, louds.includes('tap'), louds.length > 0, s.photo, s.faceOn, s.low, s.dip, s.own.hd_you, s.own[museum.id], s.quiet]);
   if (now === wearing) return;
   wearing = now; numFor = 0;
   for (const [slot] of SLOTS) worn[slot] = s.quiet && LOUD_SLOTS.includes(slot) ? '' : on[slot] || '';
   worn.dip = worn.hat ? s.dip['x_' + worn.hat] || '' : '';
   worn.hd = Object.fromEntries(['hat', 'pet'].map(k => [k, worn[k] && fine(WEAR.find(i => i.slot === k && i.kind === worn[k]))]));
-  if ((document.body.dataset.theme || '') !== worn.skin) { if (worn.skin) document.body.dataset.theme = worn.skin; else delete document.body.dataset.theme; setTheme(worn.skin); fitStage(); fitSide(); fitTiny(); }
+  const exhibit = worn.skin === 'dino' && C.isHd(s, museum.hd);
+  if (look.museum !== exhibit) {
+    document.body.toggleAttribute('data-museum', exhibit);
+    $('tables').querySelector('[data-table=dino] img').src = exhibit ? 'art/table_dino_museum.webp' : 'art/table_dino.webp';
+  }
+  if (look.museum !== exhibit || (document.body.dataset.theme || '') !== worn.skin) {
+    if (worn.skin) document.body.dataset.theme = worn.skin; else delete document.body.dataset.theme;
+    setTheme(worn.skin, exhibit); fitStage(); fitSide(); fitTiny();
+  }
   tune(); sound.setPack(worn.sound); document.body.dataset.button = s.faceOn ? 'face' : worn.button; Object.assign(you, { on: s.photo && trying.face === undefined, nice: louds.length > 0 || s.quiet, hd: C.isHd(s, 'you'), body: worn.body }); meet(worn.body); document.body.dataset.hat = worn.hat; $('bw').hidden = !worn.screen;
   $('num').className = worn.num && 'fit fit-' + worn.num;
   $('badge').hidden = !worn.badge; $('badge').className = 'badge b-' + worn.badge; put($('badge'), BADGE[worn.badge] || '');
@@ -639,6 +650,7 @@ function steady(id, run) {
 }
 function upgrade(id) {
   sound.wake(); const had = C.owned(s, 'hd_' + id); if (!C.swapHd(s, id)) return;
+  if (id === museum.hd && s.quiet) bright();
   if (had) sound.click(0.3); else { sound.fanfare(); navigator.vibrate?.(40); }
   save(); steady(id, refresh); if (!calm) $('items').querySelector(`.cards [data-x=${id}] .pic`)?.animate([{ transform: 'scale(1.18)' }, {}], { duration: 260, easing: 'ease-out' });
 }
@@ -811,7 +823,12 @@ function showWardrobe() {
   for (const b of hds) {
     const id = b.dataset.hd, i = C.item(id), has = C.owned(s, 'hd_' + id) > 0, wet = s.dip[id], on = C.isHd(s, id) && !wet, im = b.querySelector('img'), at = v => `art/${v ? 'hd/' : ''}${i.slot}_${i.kind}.webp`, show = (el, src) => { if (el.getAttribute('src') !== src) el.setAttribute('src', src); };
     b.hidden = !C.owned(s, id); if (b.hidden) continue;
-    show(im, at(!on)); { const main = b.previousElementSibling.querySelector('.pic img'); if (i.slot === 'hat') setHat(main, i.kind, on, wet); else show(main, at(on)); } b.disabled = !has && !C.canBuy(s, 'hd_' + id); b.classList.toggle('has', has);
+    if (im) {
+      show(im, at(!on));
+      const main = b.previousElementSibling.querySelector('.pic img');
+      if (i.slot === 'hat') setHat(main, i.kind, on, wet); else show(main, at(on));
+    }
+    b.disabled = !has && !C.canBuy(s, 'hd_' + id); b.classList.toggle('has', has);
     put(b.querySelector('span'), has ? (on ? 'swap to janky' : 'swap to hd') : `hd version: ${C.short(C.cost(s, 'hd_' + id))}`);
   }
   const hush_ = $('items').querySelector('[data-quiet]'); hush_.classList.toggle('on', s.quiet); hush_.classList.add('own'); hush_.setAttribute('aria-pressed', s.quiet); put(hush_.querySelector('.price'), s.quiet ? 'wearing' : 'put on');
@@ -920,12 +937,19 @@ for (const kind of ['pointerup', 'pointercancel']) addEventListener(kind, e => {
   else if (d.moved) { if (over) place(over); else { if (d.from) Deeds.bump(s, 'lift'); putBack(); save(); } }                        // let go anywhere else: back in the tray
   else if (d.from) { C.liftZero(s, d.from); Deeds.bump(s, 'lift'); askBox.remove(); asked = ''; picked = true; refresh(); }
   else if (picked || asked) putBack();
-  else { picked = true; refresh(); }
+  else { picked = true; refresh(); if (!d.from) missed(); }
 });
 token.onclick = e => { if (!e.detail && s.zeros > 0) { if (picked) putBack(); else { picked = true; refresh(); } } };   // from a keyboard
 // "10,000" for the button, "15 high" for a game
 const goalText = mode => mode === 'pinball' ? `${C.goal(s, mode).toLocaleString('en-US')} points` : ['pills', 'fling', 'pins', 'park', 'wheels'].includes(mode) ? `level ${C.goal(s, mode)}` : mode === 'tap' ? C.short(C.goal(s, 'tap')) : bestText(mode, C.goal(s, mode));
-$('zeros').onclick = () => { sound.wake(); $('zeros').blur(); if (s.hush) { s.hush = false; save(); return goat.nag('you called?', true); } say(`takes a 0 off a price. next one at ${goalText(s.mode)}`, 6000); };
+// Told to stop, the goat comes back when you tap a zero, up there or in the shop.
+const missed = () => { if (!s.hush) return false; s.hush = false; save(); goat.nag('you called?', true); return true; };
+$('zeros').onclick = () => {
+  sound.wake(); $('zeros').blur(); if (missed()) return; const shop = !$('shop').hidden && s.zeros > 0;
+  if (shop && !calm) token.animate([{}, { transform: 'translateY(-9px) scale(1.15)' }, {}], { duration: 320, iterations: 3, easing: 'ease-in-out' });
+  say(shop ? 'drag the yellow 0 onto a price' : `takes a 0 off a price. next one at ${goalText(s.mode)}`, 6000);
+};
+$('tray').querySelector('p').onclick = () => $('zeros').onclick();
 // ---- a copy of the save, to keep somewhere else ----
 const copies = makeCopies($('copies'), { saved: () => Deeds.bump(s, 'copy'), state: () => s, sound, phone, face: () => { try { return localStorage.getItem('number-go-up-face') || ''; } catch { return ''; } },
   use({ s: n, face }) { n.last = Date.now(); stale = true; if (face) localStorage.setItem('number-go-up-face', face); else forget(); localStorage.setItem(KEY, JSON.stringify(n)); location.reload(); } });      // nothing may save over it on the way out
@@ -969,7 +993,7 @@ const CREW = TREE.filter(i => i.rate);
 function showCrew() {
   const here = s.mode === 'tap' && !feed.on ? CREW.filter(i => C.owned(s, i.id)) : [], wide = louds.includes('tap');
   $('crew').hidden = !here.length;
-  fill($('crew'), here.map((i, n) => `<span style="--n:${n}"><i>${wide ? `<img src="art/h_${i.id.slice(2)}.webp" alt="">${worn.hat && n < 2 && here[n].rate < 9 ? hatTag(worn.hat, worn.hd.hat, worn.dip, '', 'hat') : ''}` : ICONS[i.id]}</i>${C.fmt(C.owned(s, i.id))}</span>`).join(''));
+  fill($('crew'), here.map((i, n) => `<span style="--n:${n}"><i>${wide ? `<img src="art/${worn.skin === 'dino' ? 'w_dino_crew' : 'h_' + i.id.slice(2)}.webp" alt="">${worn.hat && n < 2 && here[n].rate < 9 ? hatTag(worn.hat, worn.hd.hat, worn.dip, '', 'hat') : ''}` : ICONS[i.id]}</i>${C.fmt(C.owned(s, i.id))}</span>`).join(''));
 }
 function refresh() {
   wearIt();
@@ -999,8 +1023,9 @@ function refresh() {
   $('zeros').textContent = s.zeros === 1 ? '1 zero' : `${C.fmt(s.zeros)} zeros`;
   token.disabled = s.zeros < 1;
   token.setAttribute('aria-pressed', picked);
-  put($('tray').querySelector('b'), $('zeros').textContent);
-  put($('tray').querySelector('small'), s.zeros < 1 ? Object.keys(s.cuts).length ? 'drag it off to move it' : `next one at ${goalText('tap')}` : !rows.some(b => tabOf(C.item(b.dataset.id)) === tab && C.canCut(s, b.dataset.id)) ? tab === 'looks' ? "they don't work on cosmetics" : 'nothing here to use one on' : picked ? 'now pick a price' : 'drag to take a 0 off a price');
+  const cuts = rows.some(b => tabOf(C.item(b.dataset.id)) === tab && C.canCut(s, b.dataset.id)), held = picked && s.zeros > 0 && cuts;
+  put($('tray').querySelector('b'), held ? '' : $('zeros').textContent);     // holding one, the words say what it does
+  put($('tray').querySelector('small'), s.zeros < 1 ? Object.keys(s.cuts).length ? 'drag it off to move it' : `next one at ${goalText('tap')}` : !cuts ? tab === 'looks' ? 'not for cosmetics' : 'nothing to use one on' : held ? drag ? 'drop it on a price to take a 0 off' : 'pick a price to take a 0 off' : 'drag onto a price');
   $('stars').hidden = !s.again; put($('stars'), s.again > 5 ? `★×${s.again}` : '★'.repeat(s.again));
   $('open').hidden = s.total < C.SHOP_AT;
   $('open').classList.toggle('can', [...TREE.filter(i => i.tree === mine && !i.joke), ...C.ITEMS].some(i => C.canBuy(s, i.id)));
@@ -1200,7 +1225,7 @@ function autoFingers(dt) {
     g.translate(padBox.x, padBox.y);
     g.rotate(spin + i / n * Math.PI * 2);
     g.translate(0, -(padBox.r * 1.2 + 6 - p * padBox.r * 0.3));
-    if (look.n && want('tap')) { g.shadowColor = 'rgba(0,0,0,.4)'; g.shadowBlur = 5; put3(g, 'hand', 0, -18, 44); g.restore(); continue; }
+    if (look.n && want('tap')) { g.shadowColor = 'rgba(0,0,0,.4)'; g.shadowBlur = 5; put3(g, look.theme === 'dino' && i % 2 ? 'track' : 'hand', 0, -18, 44); g.restore(); continue; }
     g.fillStyle = '#fff'; g.fillRect(-1.5, -20, 3, 22);      // a hammer, like a typewriter's
     g.beginPath(); g.arc(0, 0, 4.5, 0, Math.PI * 2); g.fill();
     g.restore();
@@ -1266,7 +1291,7 @@ function beat(now) {
     num.style.fontSize = Math.min(most, (Math.min(innerWidth, 520) * 0.94 - 8 - ($('unit').offsetWidth + $('stars').offsetWidth) * 1.05) / (Math.max(1, wide) * 0.76 * (FIT[worn.num] || look.wide))) + 'px';
   }
   num.style.transform = jolt > 0.02 ? `rotate(${(Math.sin(now / 28) * jolt * 2.5).toFixed(2)}deg) scale(${(1 + jolt * 0.07).toFixed(3)})` : '';
-  const words = now < messageUntil ? message : open && !$('shop').hidden ? 'waiting for you' : events.kind && !bit ? events.title : doctor ? always() ? 'the doctor is playing' : 'doctor playing. touch to take over' : !bit && (!look.plain || $('home').hidden || step() >= 2) && !s.seen[s.mode] && game.hint ? LOCAL[look.theme]?.hint[s.mode] || game.hint : perkNow ? perkNow.text : mutter;
+  const words = now < messageUntil ? message : open && !$('shop').hidden ? 'made so far' : events.kind && !bit ? events.title : doctor ? always() ? 'the doctor is playing' : 'doctor playing. touch to take over' : !bit && (!look.plain || $('home').hidden || step() >= 2) && !s.seen[s.mode] && game.hint ? LOCAL[look.theme]?.hint[s.mode] || game.hint : perkNow ? perkNow.text : mutter;
   if (refit || line.textContent !== words) { refit = false;                  // always one line: a second would push the game down and restart it
     line.textContent = words; line.style.fontSize = '';
     if (line.scrollWidth > line.clientWidth) line.style.fontSize = Math.floor(parseFloat(getComputedStyle(line).fontSize) * 0.94 * line.clientWidth / line.scrollWidth * 10) / 10 + 'px';
@@ -1280,6 +1305,7 @@ function beat(now) {
   if (sideOn() && sw) { if (!open) runner.tick(calm ? dt / 2 : dt); const skin = look.skin; setLook(louds.includes('side') ? 'side' : ''); coat.now = 'side'; runner.draw(rg, sw, sh); coat.now = s.mode; if (!tiny.hidden) drawScreens(tg, tiny.clientWidth, tiny.clientHeight, C.owned(s, 'screens'), open || calm ? 0 : dt, C.tiny(s.total)); setLook(skin); }
   smallPrint(dt, open || doctor);
   g.clearRect(0, 0, w, h); coat.of = s.paint; coat.now = s.mode;
+  if (look.theme === 'dino') look.seconds = C.playTime(s);
   if (!bit) game.draw(g, w, h, performance.now());
   if (!open && !bit) autoFingers(dt);
   if (worn.pet === 'clip' && !open && !bit && !events.kind && now > messageUntil && (tipIn -= dt) <= 0) { tipIn = 25 + Math.random() * 20; say(tip(s.mode), 4500); }

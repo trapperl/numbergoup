@@ -1,10 +1,12 @@
 // Pets. They follow your finger, more or less, and go and sit in the corner when nothing is happening.
 import { sheet, frame, petFrame, reduced } from './motion.js';
 import { want, put } from './art.js';
-import { hat, worn, model } from './wear.js';
+import { poses } from './poses.js';
+import { hat, worn, model, inSkull } from './wear.js';
 
 // speed in pixels a second, how it moves, and where a hat goes: x, y, radius, in shares of its size.
 export const PET = {
+  rail: { speed: 206, size: 84, hat: [0.235, -0.181, 0.081] },
   rock: { speed: 0, size: 56, hat: [0, 0.02, 0.27] },
   snail: { speed: 16, size: 54, hat: [-0.08, -0.04, 0.24] },
   duck: { speed: 210, size: 52, hop: 5, hat: [0.13, -0.14, 0.2] },
@@ -45,6 +47,12 @@ export function makePet() {
     x = Math.max(home[0], Math.min(w - home[0], x)); y = Math.max(k.size * 0.6, Math.min(home[1], y));
     const dx = x - p.x, dy = y - p.y, d = Math.hypot(dx, dy); p.moving = d > 5;
     let speed = k.speed;
+    if (p.kind === 'rail' && !reduced()) {
+      // Short dashes, then a double peck after a couple of looks around.
+      p.loops = 2;
+      speed *= 0.85 + 0.42 * Math.sin(14 * p.walk);
+      if (!p.moving && p.still < 2.5) p.face = p.tx > p.x ? 1 : -1;
+    }
     if (k.hurt && !reduced()) {
       // Fold the wing before setting off, including when the target changes mid-display.
       const show = !p.moving && p.still < 1.48 && want('pet_killdeer_broken');
@@ -67,7 +75,19 @@ export function makePet() {
     const up = calm || motion ? 0 : k.float ? Math.sin(now / 420) * 5 : p.moving && k.hop ? Math.abs(Math.sin(p.walk * 11)) * k.hop : 0, squash = calm || motion ? 1 : p.kind === 'snail' && p.moving ? 1 + Math.sin(p.walk * 5) * 0.06 : 1 + Math.sin(now / 700) * 0.012, s = k.size;
     g.save(); if (!k.float) { g.fillStyle = 'rgba(0,0,0,.25)'; g.beginPath(); g.ellipse(p.x, p.y + s * 0.4, s * 0.34, s * 0.08, 0, 0, 7); g.fill(); }
     g.translate(p.x, p.y - up); g.scale((k.plain ? 1 : p.face) * squash, 2 - squash); if (k.float) g.globalAlpha = 0.86; g.globalAlpha *= p.thin; if (k.flop && !im && !calm) g.rotate(p.moving ? Math.sin(p.walk * 22) * 0.16 : now % 5200 < 700 ? Math.sin(now % 5200 / 700 * 19) * 0.1 : 0);      // flops along, and now and then on the spot
-    const [dx, dy, tilt] = im ? frame(g, im, key, wing ? 33 + wing : petFrame(p, s), 0, 0, s) : [0, 0, wing === 3 ? 0.242 : 0];
+    const i = im && (wing ? 33 + wing : petFrame(p, s));
+    if (worn.hat === 'rex' && ['rail', 'duck', 'cat', 'kiwi', 'bass', 'pretty', 'pony', 'killdeer'].includes(p.kind)) {
+      // Read the head pose before painting the frame so the back teeth go underneath.
+      const pose = im && poses[key][i >= 34 ? 2 : 1], j = (i % 34) * 3;
+      const dx = pose ? pose[j] / 10000 : 0, dy = pose ? pose[j + 1] / 10000 : 0;
+      const tilt = pose ? pose[j + 2] / 10000 : wing === 3 ? .242 : 0;
+      const r = p.kind === 'rail' ? .288263 : at[2] * 3.42;
+      const pitch = { pretty: .43, pony: .24, kiwi: .15, bass: -.21 }[p.kind] || 0;
+      inSkull(g, 'side', (at[0] + dx) * s, (at[1] + dy) * s, r * s,
+        () => im ? frame(g, im, key, i, 0, 0, s) : put(g, n, 0, 0, s), tilt + pitch);
+      g.restore(); return;
+    }
+    const [dx, dy, tilt] = im ? frame(g, im, key, i, 0, 0, s) : [0, 0, wing === 3 ? 0.242 : 0];
     if (!im) put(g, n, 0, 0, s);
     hat(g, at[0] * s + dx, at[1] * s + dy, at[2] * s, 0.08 + tilt); g.restore();
   };

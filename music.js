@@ -1,3 +1,4 @@
+import { lowWater } from './dinomusic.js';
 // The music in the cosmetics shop. All of it is made up on the spot, by the same instruments as the rhythm game's band.
 // Works on any audio context, so a track can also be rendered and looked at.
 import { makeKit, makeBand, tuneNote } from './band.js';
@@ -8,6 +9,7 @@ const hz = m => 440 * 2 ** ((m - 69) / 12);
 // chords: one a bar, bass note first. `play` gets a 16th note: n in the bar, bar, t when, S how long a 16th is, and
 // heat 0, 1 or 2: how much of the band is in. `lead` is the voice your taps have in the rhythm game.
 export const TRACKS = {
+  dino: lowWater,
   lofi: {
     bpm: 82, game: 82, swing: 0.24, chords: [[38, 57, 60, 64, 65], [43, 53, 57, 59, 64], [36, 55, 59, 62, 64], [33, 55, 59, 60, 64]],
     play({ k, n, bar, t, S, heat, chord: [low, ...up] }) {

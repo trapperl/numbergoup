@@ -1,14 +1,15 @@
 // The icons on the home screen: Blender sheets (tools/blender/icons.py and homeicons.py), six across.
 // art/icons_0.webp is the same set in gray with one color each: what you get before a game's graphics.
 // New homes share the same slots, with two extra cells for the music and stats widgets.
+import { look } from './look.js';
 import { want, pics, coated } from './art.js';
 const ON_SHEET = 'tap beat catch mine flap stack slice pins merge clans hole blocks go park bridge pills snake fling match side feed doctor calc panic crates junk inbox ai pass hand prestige shelf pinball wheels';
 export const PAINTED = ON_SHEET.split(' ');
 const SIDE = 192, HOME = [...PAINTED, 'music', 'stats'], PUNKS = 35;      // the band is only on synthwave's go icon
 // Readiness is part of the home screen's paint key. Keep the old pictures until the new set arrives.
-const hasHome = skin => ['fish', 'drift', 'study', 'rave', 'bit', 'biz', 'synth', 'art', 'mini'].includes(skin);
+const hasHome = skin => ['dino', 'fish', 'drift', 'study', 'rave', 'bit', 'biz', 'synth', 'art', 'mini'].includes(skin);
 export function homeSheet(skin) {
-  const name = 'home/' + skin;
+  const name = 'home/' + (skin === 'dino' && look.museum ? 'dino_museum' : skin);
   return hasHome(skin) && want(name) ? name : '';
 }
 

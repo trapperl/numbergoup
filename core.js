@@ -2,6 +2,7 @@
 //
 // The one law: `total` never goes down. Buying things adds to `spent`,
 // and what you can spend is the difference.
+import { fieldColors } from './dino.js';
 import { newDeeds, loadDeeds } from './deeds.js';
 import { TREE, WORRY } from './trees.js';
 import { WEAR, HD, DIPPED, ODD, BUNDLES, prizes } from './wear.js';
@@ -490,7 +491,7 @@ export function comeBack(s, now) {
 }
 
 // For the widget: enough to do the sum in comeBack without the game, and what one press out there is worth.
-export const note = (s, skin) => ({ total: s.total, at: s.last, rate: owned(s, 'sleep') ? idleRate(s) : 0, cap: AWAY_CAP, tap: tapPays(s), skin });
+export const note = (s, skin) => ({ total: s.total, at: s.last, rate: owned(s, 'sleep') ? idleRate(s) : 0, cap: AWAY_CAP, tap: tapPays(s), skin, ...(skin === 'dino' ? { colors: fieldColors } : {}) });
 export function pressed(s, n) { if (!(n > 0)) return 0; s.taps += n; return earn(s, Math.floor(n * tapPays(s)), 'tap'); }
 
 // Rhythm: how good is a tap this many milliseconds from the note?

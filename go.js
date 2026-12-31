@@ -165,7 +165,7 @@ export function makeGo(api) {
     }
     g.translate(x + (danger ? Math.sin(age * 38 + x) * k * 0.025 : 0), y - hop); g.rotate(tilt); if (synth) g.scale(sc, 2 - sc); else g.scale(sc, sc);
     if (nice) {
-      const name = `go_${who === YOU ? 'p' : 'c'}${h}${tilt || synth && mad ? '_x' : ''}`;
+      const name = `go_${who === YOU ? 'p' : 'c'}${h}${tilt || kind() === 'dino' && passed && who !== turn || synth && mad ? '_x' : ''}`;
       put(g, name, 0, synth ? -k*.045 : 0, k*(synth ? 1.19 : 1));
     } else {
       g.lineWidth = 2; g.strokeStyle = '#fff'; g.fillStyle = who === YOU ? '#fff' : '#000';
@@ -173,7 +173,8 @@ export function makeGo(api) {
     }
     g.restore();
     if (danger && !tilt) { g.fillStyle = look.n ? '#3adfff' : '#fff'; const u = (age * 1.4) % 1; g.globalAlpha = 1 - u; g.beginPath(); g.arc(x + k * 0.34, y - k * 0.12 + u * k * 0.25, k * 0.055, 0, TAU); g.fill(); g.globalAlpha = 1; }
-    if (look.n && !tilt) hat(g, x, y - k * (synth ? .3 : .2) - hop, k * (synth ? .3 : .22), 0, .9);
+    if (kind() === 'dino' && !tilt) hat(g, x, y - k*.236, k*.19, 0, .9);
+    else if (look.n && !tilt) hat(g, x, y - k * (synth ? .3 : .2) - hop, k * (synth ? .3 : .22), 0, .9);
   }
   function scene(g) {
     const p = lay(), loud = look.n, synth = kind() === 'synth', nice = loud && want('go');
@@ -187,6 +188,12 @@ export function makeGo(api) {
       g.strokeStyle = loud ? '#fff23a' : '#fff'; g.lineWidth = 3; g.globalAlpha = (look.plain ? 0.8 : 0.55) + (look.plain ? 0.2 : 0.45) * Math.sin(age * 7); g.beginPath(); g.arc(x, y, p.k * 0.2, 0, TAU); g.stroke(); g.globalAlpha = 1; }
     for (const o of rings) { const [x, y] = spot(o.i); g.strokeStyle = o.big && loud ? '#fff23a' : loud ? '#fff' : '#999'; g.globalAlpha = 1 - o.t; g.lineWidth = o.big ? 7 : 2.5; g.beginPath(); g.arc(x, y, p.k * (o.big ? 0.4 + o.t * 1.6 : 0.36 + o.t * 0.4), 0, TAU); g.stroke(); g.globalAlpha = 1; }
     for (let i = 0; i < b.at.length; i++) if (b.at[i]) { const [x, y] = spot(i); stone(g, b.at[i], look_[i], x, y, p.k, { nice, pop: born[i] ?? 1, danger: seen.get(i) === 1, mad: seen.get(i) === 1 || mosh > 0.25 || (i === last && born[i] < 1), hop: synth || kind() === 'rave' ? Math.abs(Math.sin(beat * 5.3 + i)) * p.k * (0.02 + mosh * 0.16) : 0 }); }
+    if (kind() === 'dino' && last >= 0 && b.at[last]) {
+      const [x,y] = spot(last);
+      g.beginPath(); g.arc(x,y,p.k*.448,0,TAU);
+      g.strokeStyle = '#432515'; g.lineWidth = 4; g.stroke();
+      g.strokeStyle = '#ffda50'; g.lineWidth = 2; g.stroke();
+    }
     if (cur >= 0 && turn === YOU && !over) { const [x, y] = spot(cur); g.strokeStyle = '#000'; g.lineWidth = 4.5; g.beginPath(); g.arc(x, y, p.k * 0.46, 0, TAU); g.stroke(); g.strokeStyle = '#fff'; g.lineWidth = 2.5; g.setLineDash([5, 4]); g.beginPath(); g.arc(x, y, p.k * 0.46, 0, TAU); g.stroke(); g.setLineDash([]); }
     for (const q of gone) { g.globalAlpha = Math.min(1, (1.6 - q.t) * 2.5); stone(g, q.who, q.h, q.x, q.y, p.k, { nice, mad: true, tilt: q.r || 0.01 }); } g.globalAlpha = 1;
     if (loud) {

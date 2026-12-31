@@ -169,3 +169,43 @@ body[data-theme=mini][data-skin=tap]:not([data-button=donut], [data-button=pizza
 body[data-theme=mini][data-skin=beat]:not([data-button=face]) #pad .cap { background: url(art/w_mini0_cookie.webp) center / 108% no-repeat; }
 body[data-theme=mini][data-skin=tap]:not([data-button=donut], [data-button=pizza], [data-button=egg], [data-button=record], [data-button=rotary], [data-button=raviolo], [data-button=popper], [data-button=face]) #pad .cap::before, body[data-theme=mini][data-skin=beat]:not([data-button=face]) #pad .cap::before { content: ""; position: absolute; inset: 0; background: url(art/w_mini_cookie.webp) center / 100% no-repeat; -webkit-mask-image: linear-gradient(8deg, #000 var(--wet, 0%), transparent calc(var(--wet, 0%) + 3%)); mask-image: linear-gradient(8deg, #000 var(--wet, 0%), transparent calc(var(--wet, 0%) + 3%)); }
 body[data-theme=mini][data-skin=beat]:not([data-button=face]) #pad .cap::before { background-size: 108%; }
+
+.t-dino { --b: linear-gradient(110deg, #102520dd, #24382f44), var(--gorge, url(art/home/dino-wall.webp)) center 4% / cover; --i: #fff0cd; --s: 24px; --f: "DejaVu Sans", sans-serif; }
+.d-dino { --c: #d6a256; } .w-dino u { background: linear-gradient(#ffe6b2 12%, #be702d 14%, #853d24 85%, #e9c387 87%); }
+[data-theme=dino] { --type: "DejaVu Sans", sans-serif; --fat: 700; --wall: linear-gradient(#192d2b, #30433c); --ink: #f4e2bd; --hot: #e1ad60; --on-hot: #29251e; --shine: 0 3px #111e1d; --btn: #d6a256; --btn-ink: #222a22; --btn-line: 2px solid #edbe76; }
+:root body[data-theme=dino] :is(#open, #now, #apps, #next) { border-radius: 13px 16px 10px 14px; box-shadow: 0 3px #765034; font-weight: 700; }
+
+.cards button[data-hd=x_k_dino] { flex-direction: column !important; align-items: start; gap: 3px; padding: 9px 12px; }
+.cards [data-hd=x_k_dino] b { font-size: 14px; }
+.cards [data-hd=x_k_dino] span { color: var(--rare); font-weight: 700; }
+body[data-theme=dino][data-museum] {
+  --gorge: url(art/home/dino_museum-wall.webp);
+  --shell: url(art/w_dino_museum_cookie.webp);
+  --shut: url(art/w_dino_museum_press.webp);
+  --glance: url(art/w_dino_museum_glance.webp);
+}
+
+/* The stone stays put while the shell closes. */
+body[data-theme=dino]:is([data-skin=tap][data-button=""], [data-skin=beat]) #pad {
+  & .cap { background: var(--shell, url(art/w_dino_cookie.webp)) center / 100% no-repeat; }
+  &.down .cap { background-image: var(--shut, url(art/w_dino_press.webp)); }
+  & :is(.shade,.rim,.dish,.base) { display: none; }
+}
+body[data-theme=dino][data-skin=beat] #pad .cap { inset: 0; background-size: 106%; box-shadow: none; transform: none; }
+body[data-theme=dino][data-skin=beat] #pad.down .cap { transform: scale(.97); }
+body[data-theme=dino][data-skin=tap][data-button=face] #pad .cap { background: radial-gradient(circle, #ecd8ac 57%, #bd904e 58%, #55321b 64%, #ad733c 66%, #29211c 69%) !important; box-shadow: none !important; }
+body[data-theme=dino][data-skin=tap][data-button=face] #pad .front { inset: 10%; width: 80%; height: 80%; }
+@media (prefers-reduced-motion: no-preference) {
+  body[data-theme=dino][data-skin=tap][data-button=""] #pad:not(.down) .cap::before { content: ""; position: absolute; inset: 0; background: var(--glance, url(art/w_dino_glance.webp)) center / contain no-repeat; animation: glance 7s steps(1) infinite; }
+}
+@keyframes glance { 0%, 84% { opacity: 0; } 73% { opacity: 1; } }
+body[data-theme=dino][data-skin=tap] #crew .hat { width: 35%; left: 32.5%; top: -17%; }
+body[data-theme=dino][data-skin=catch] #streak { bottom: 24px; }
+body[data-theme=dino][data-skin=tap] { --place: linear-gradient(#7e999f, #ffdc9f); }
+body[data-theme=dino][data-skin=tap] #crew { z-index: 1; }
+body[data-theme=dino][data-skin=beat] { --place: #352316; }
+body[data-theme=dino][data-skin=snake] #streak { background: #192d2b; }
+body[data-theme=dino][data-skin=tap] #crew i::before { content: ""; position: absolute; inset: 90% 19% -2%; border-radius: 50%; background: #37210fa8; z-index: -1; }
+/* The lower jaw extends below the usual brim. Leave room under the dip, too. */
+.cards [data-x=x_rex] .pic .ahat { height: 98px; translate: none; }
+.dips img[data-hat^="rex "] { width: 74px; height: 74px; margin: 0 !important; }

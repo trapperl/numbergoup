@@ -6,6 +6,7 @@ import { look, ACCENT, face as type, plainInk } from './look.js';
 import * as on from './guise.js';
 import { head } from './you.js';
 import { want, put, glow, pic, decal, stickers } from './art.js';
+import { bath } from './dinoBath.js';
 import { MACHINES, makeMachine, drawMachine, ready } from './machines.js';
 
 const TAU = Math.PI * 2, rnd = Math.random, G = 92, R = 2.7, FAST = 215, STEP = 1 / 480;
@@ -15,6 +16,7 @@ const PIVOT = [[29, 130], [63, 130]], REST = 0.5, UP = -0.52, SWING = 17, HOLE =
 // name: what it says on the machine. lanes: three letters along the top. drop: four targets to knock down. side: which wall they are on (1 is right).
 // bumps: where the round ones are. say: [all the targets are down, extra balls, one is lost, that was the last one]
 export const TABLES = {
+  dino: bath,
   mini: { name: 'WET PAINT', lanes: 'DIP', drop: 'COAT', side: -1, bumps: [[32, 49], [59, 56], [41, 76]], say: ["first COAT's on. aim for the hole", 'mind the wet ones', 'check the carpet', 'we can still use that bit for gravel'] },
   '': { name: 'NUMBER GO UP: THE MACHINE', lanes: 'SUM', drop: 'MORE', side: 1, bumps: [[33, 54], [59, 54], [46, 72]], say: ["that's MORE. the hole's open", 'more balls. good luck watching all of them', 'right down the middle', "game over. check coin return for change"] },
   fish: { name: 'BASS EFFECT', lanes: 'COD', drop: 'BAIT', side: -1, bumps: [[40, 50], [62, 58], [45, 74], [66, 78]], say: ["they've taken the BAIT. the hole's open", 'they come in schools', 'it got away', 'it was this big'] },
@@ -125,11 +127,15 @@ export function makePinball(api) {
     else if (what === 'stuck') { shake = 0.5; api.sound.thud(); }
     else if (what === 'shove') { shake = 1; api.sound.thud(); navigator.vibrate?.(20); }
     else if (what === 'tilt') { api.tally?.('tilt'); shake = 1; api.sound.boom(); api.say('tilt. easy on the glass', 2600); }
-    else if (what === 'again') api.say(!m.used && (m.used = m.free) ? "that one didn't count" : 'the string pulled it back', 1800);
+    else if (what === 'again') api.say(!m.used && (m.used = m.free) ? "that one didn't count" : m.kind === 'dino' ? 'one more dip' : 'the string pulled it back', 1800);
     else if (what === 'drop') { api.sound.thud(); if (!o.more) { api.streak = Math.floor(api.streak / 2); api.say(m.T.say[2], 2200); } }
     else if (what === 'end') { api.s.ball.out = true; over = 3; api.streak = 0; api.sound.boom(); api.say(m.T.say[3], 3000); }
   }
   const NEWS = {
+    fern() { api.sound.coin(); show('both ferns lit. one free dip'); },
+    neck() { api.sound.woosh(); show('long way round'); },
+    tooth() { api.sound.crack(); },
+    soak() { api.sound.note(9); show('aim for the whirlpool'); },
     dip(q) { api.sound.twang(); if (!m.rack.down && m.rack.dry <= 0) show(q.side < 0 ? 'red for the cottage' : 'blue for the tower'); },
     paint(p) { api.sound.pop(); show(['a red roof for the cottage', 'the mill takes either color', 'blue on the battlements'][p.i]); },
     lower() { api.sound.woosh(); show('drying rack on the right'); },

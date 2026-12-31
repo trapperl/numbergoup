@@ -281,6 +281,9 @@ const L = {
     ['a150', 'your friends can see this', 'got 150', 't:pins.2', s => count(s) >= 150],
     ['poke', "it's just a pin", 'pressed your achievements 50 times', 'j:desk.tack', s => n(s, 'poke') >= 50],
     ['last*', "that's all of them", 'got every other one. you can put the phone down', 'hat_mortarboard', s => count(s) >= DEEDS.length - 1],
+    ['brood', 'nesting pair', 'wore the eggshell with the feathered runner', 'hat_shell', s => on(s, 'hat') === 'shell' && on(s, 'pet') === 'rail'],
+    ['perch', 'carry-on', 'got the sleeping pterosaur and the horned button', 'hat_roost', s => own(s, 'x_roost') && own(s, 'x_b_frill')],
+    ['strata*', 'in the same layer', 'found all three dinosaur hats', 'hat_rex', s => ['rex', 'shell', 'roost'].every(k => own(s, 'x_' + k))],
   ],
 };
 export const DEEDS = Object.entries(L).flatMap(([kind, l]) => l.map(([key, name, how, pic, test]) => ({ id: key.replace('*', ''), kind, name, how, pic, test, hidden: key.endsWith('*') })));

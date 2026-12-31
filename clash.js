@@ -1,9 +1,11 @@
+import { ground } from './dinoTown.js';
 // Cash of clans: a village that makes number, and strangers to raid. Every one of them is made up.
 // Nobody can take anything from you. They can only find that out for themselves.
 import { worth, pay, wallet, tiny, spendZero, owned, extra } from './core.js';
 import { digit } from './games.js';
 import { mix, tone, look, face, plainInk, WARNING } from './look.js';
 import * as on from './guise.js';
+import { hat } from './wear.js';
 import { want, pic } from './art.js';
 import * as V from './clan.js';
 
@@ -13,7 +15,7 @@ let ready = 0;
 const loadPix = () => { if (ready || typeof Image === 'undefined') return; ready = 1; for (const n of NAMES) { const im = new Image(); im.onload = () => { PIX[n] = im; }; im.src = `art/${n}.webp`; } };
 const rich = () => look.n && (look.theme ? on.dressed() && [want('clans'), want('town')].every(Boolean) : Object.keys(PIX).length === NAMES.length), of = n => look.theme ? pic(n) : PIX[n];
 const LEAN = 0.783;                                      // the camera looks down at a slant, so squares are wider than tall
-const stamp = (g, name, x, y, k, size = 1, flip) => { const s = k * 2 * size; if (flip) { g.save(); g.translate(x, 0); g.scale(-1, 1); g.drawImage(of(name), -s / 2, y - s * 0.5995, s, s); g.restore(); } else g.drawImage(of(name), x - s / 2, y - s * 0.5995, s, s); };
+const stamp = (g, name, x, y, k, size = 1, flip) => { const s = k * 2 * size * (look.theme === 'dino' && name.startsWith('tree') ? .55 : 1); if (flip) { g.save(); g.translate(x, 0); g.scale(-1, 1); g.drawImage(of(name), -s / 2, y - s * 0.5995, s, s); g.restore(); } else g.drawImage(of(name), x - s / 2, y - s * 0.5995, s, s); };
 
 const TAU = Math.PI * 2, rnd = Math.random, pick = a => a[Math.floor(rnd() * a.length)];
 const PLAINFACE = '"Archivo", "Helvetica Neue", Arial, sans-serif', PANEL = 56, LINE = 17, RAID = 45;
@@ -219,6 +221,7 @@ export function makeClash(api) {
       if (scene !== 'home') for (const m of [...f.men].sort((a, b) => a.y - b.y)) {
         if (art) {
           const s = { 1: 0.72, 7: 0.85, 9: 1.15 }[m.n]; stamp(g, (scene === 'raid' ? 't' : 'f') + m.n, X(m.x), Y(m.y) - Math.abs(Math.sin(m.bob)) * k * 0.09, k, s, m.aim && m.aim.x < m.x - 0.2);
+          if (look.theme === 'dino') hat(g, X(m.x), Y(m.y) - (Math.abs(Math.sin(m.bob)) * .09 + s * .59) * k, s * k * .16);
           if (m.hp < m.full) bar(g, X(m.x), Y(m.y) - k * s * 0.85, k * 0.42, m.hp / m.full, plainInk('#5ff07f')); continue;
         }
         const hop = Math.abs(Math.sin(m.bob)) * k * 0.1, size = k * { 1: 0.42, 7: 0.56, 9: 0.82 }[m.n];
@@ -229,7 +232,7 @@ export function makeClash(api) {
       if (lift?.moved) house(g, lift.it, lift.x, lift.y - k * 0.2, k * 1.15, now);
       for (const q of sparks) {
         g.globalAlpha = 1 - q.t;
-        if (q.to && art) { const t = (q.t - 0.75) * 4, x = X(q.x + (q.to[0] - q.x) * t), y = Y(q.y + (q.to[1] - q.y) * t) - k * 0.35 - Math.sin(t * Math.PI) * k * 0.25; g.globalAlpha = 1; glow(g, X(q.x), Y(q.y) - k * 0.4, k * 0.45 * (1 - t), '255,190,60'); g.fillStyle = '#1b1d22'; g.beginPath(); g.arc(x, y, k * 0.1, 0, TAU); g.fill(); g.fillStyle = '#ffffff88'; g.beginPath(); g.arc(x - k * 0.03, y - k * 0.03, k * 0.03, 0, TAU); g.fill(); }
+        if (q.to && art) { const t = (q.t - 0.75) * 4, x = X(q.x + (q.to[0] - q.x) * t), y = Y(q.y + (q.to[1] - q.y) * t) - k * 0.35 - Math.sin(t * Math.PI) * k * 0.25; g.globalAlpha = 1; glow(g, X(q.x), Y(q.y) - k * 0.4, k * 0.45 * (1 - t), '255,190,60'); g.fillStyle = look.theme === 'dino' ? '#793316' : '#1b1d22'; g.beginPath(); if (look.theme === 'dino') g.ellipse(x, y, k * .1, k * .144, .4, 0, TAU); else g.arc(x, y, k * 0.1, 0, TAU); g.fill(); g.fillStyle = '#ffffff88'; g.beginPath(); g.arc(x - k * 0.03, y - k * 0.03, k * 0.03, 0, TAU); g.fill(); }
         else if (q.to) { g.strokeStyle = loud ? '#ffb02e' : '#fff'; g.lineWidth = 3; g.globalAlpha = 1; g.beginPath(); g.moveTo(X(q.x), Y(q.y)); g.lineTo(X(q.to[0]), Y(q.to[1])); g.stroke(); }
         else if (q.text) digit(g, q.text, X(q.x), Y(q.y), Math.max(14, k * 0.36), plainInk(q.color));
         else if (art) { glow(g, X(q.x), Y(q.y) - k * 0.2, k * (0.14 + q.t * 0.3), q.color === '#ffd400' ? '222,196,150' : '235,235,225'); if (q.color === '#ffd400') { g.fillStyle = '#e8a80e'; g.beginPath(); g.ellipse(X(q.x), Y(q.y) - k * 0.2, k * 0.07, k * 0.07 * Math.abs(Math.cos(q.t * 14 + q.x)), 0, 0, TAU); g.fill(); g.strokeStyle = '#fff0a0'; g.lineWidth = 1; g.stroke(); } }
@@ -265,7 +268,7 @@ export function makeClash(api) {
   const glow = (g, x, y, r, rgb) => { if (r <= 0) return; const s = g.createRadialGradient(x, y, 0, x, y, r); s.addColorStop(0, `rgba(${rgb},.95)`); s.addColorStop(1, `rgba(${rgb},0)`); g.fillStyle = s; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); };
   function lawn(g, p) {                                   // the grass goes on past the village, with trees along the far side
     const { k, ky, ox, oy } = p, w = k * 10, h = ky * 10;
-    if (look.theme) { g.beginPath(); g.rect(0, 0, W, H); on.pave(g, 'k_floor', ox, oy, k * 4, ky / k); } else
+    if (look.theme) { g.beginPath(); g.rect(0, 0, W, H); (look.theme === 'dino' ? ground : on.pave)(g, 'k_floor', ox, oy, k * 4, ky / k); } else
     for (let y = oy - 2 * ky - h; y < H; y += h) { if (y + h < 0) continue; g.drawImage(PIX.grass, ox - 2 * k, y, w + 0.5, h + 0.5); }
     for (let y = 0; y < V.N; y++) for (let x = 0; x < V.N; x++) { g.fillStyle = (x + y) % 2 ? 'rgba(240,255,170,.15)' : 'rgba(20,60,0,.1)'; g.fillRect(ox + x * k, oy + y * ky, k + 0.5, ky + 0.5); }
     [[-0.2, -0.35, 0, 1], [0.75, -0.55, 1, 0.8], [5.2, -0.5, 0, 0.9], [6.15, -0.3, 1, 1.05]].forEach(([x, y, n, s]) => stamp(g, 'tree' + n, ox + x * k, oy + y * ky, k, s));
@@ -276,8 +279,19 @@ export function makeClash(api) {
     if (rich()) {
       g.save(); if (b.l === 0) g.globalAlpha *= 0.55;
       const [r, d] = joins || [], a = b.aim ?? 0.6;
-      stamp(g, { hall: 'hall', camp: 'camp', pump: (b.p || 0) > 60 ? 'pump1' : 'pump0', cannon: 'cannon' + (Math.round(a / (Math.PI / 4)) & 7), wall: `wall_${b.l > 1 ? 'gold' : 'stone'}${(r ? 1 : 0) + (d ? 2 : 0)}` }[b.k], x, y + k * 0.12, k, { hall: 1.12, wall: 1, camp: 0.95, pump: 1.02, cannon: 1.12 }[b.k]);
-      if (b.l > 1 && k > 24 && b.k !== 'wall') { g.fillStyle = '#20390b'; g.beginPath(); g.arc(x + k * 0.36, y + k * 0.3, k * 0.15, 0, TAU); g.fill(); g.strokeStyle = '#ffe28a'; g.lineWidth = 1.5; g.stroke(); digit(g, b.l, x + k * 0.36, y + k * 0.315, k * 0.2, '#fff'); }
+      const dino = look.theme === 'dino';
+      if (dino) {
+        g.fillStyle = '#281c1544'; g.beginPath();
+        g.ellipse(x + k*.03, y + k*.235, k*(b.k === 'wall' ? .22 : .45), k*.155, 0, 0, TAU); g.fill();
+      }
+      if (dino && b.l > 1) {
+        g.save();
+        const rise = (b.l - 1) * .044;
+        g.translate(x, y + k*.31); g.scale(1 + rise*.32, 1 + rise); g.translate(-x, -y - k*.31);
+      }
+      stamp(g, { hall: 'hall', camp: 'camp', pump: (b.p || 0) > 60 ? 'pump1' : 'pump0', cannon: 'cannon' + (Math.round(a / (Math.PI / 4)) & 7), wall: `${dino && b.l <= 1 ? 'wall_wood' : 'wall_' + (b.l > (dino ? 2 : 1) ? 'gold' : 'stone')}${(r ? 1 : 0) + (d ? 2 : 0)}` }[b.k], x, y + k * 0.12, k, { hall: 1.12, wall: 1, camp: 0.95, pump: 1.02, cannon: 1.12 }[b.k]);
+      if (dino && b.l > 1) g.restore();
+      if (b.l > 1 && k > 24 && (dino || b.k !== 'wall')) { g.fillStyle = '#20390b'; g.beginPath(); g.arc(x + k * 0.36, y + k * 0.3, k * 0.15, 0, TAU); g.fill(); g.strokeStyle = '#ffe28a'; g.lineWidth = 1.5; g.stroke(); digit(g, b.l, x + k * 0.36, y + k * 0.315, k * 0.2, '#fff'); }
       g.restore(); return;
     }
     const shape = (color, pts) => { g.fillStyle = color; g.beginPath(); pts.forEach(([a, c], i) => g[i ? 'lineTo' : 'moveTo'](x + a * k, y + c * k)); g.closePath(); g.fill(); g.stroke(); };

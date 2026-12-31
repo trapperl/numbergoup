@@ -222,7 +222,7 @@ function emblem(el, calm) {
       el.dataset.material = material;
       const level = look.plain ? Math.max(1, a.shown) : a.shown, star = !level;
       el.style.setProperty('--film', `url("art/uppity/${star ? 'star' : material}.${look.plain ? 'svg' : 'webp'}")`);
-      if (star && look.theme) el.style.setProperty('--hat', `url("art/uppity/star_${look.theme}.webp")`); else el.style.removeProperty('--hat');
+      if (star && look.theme) el.style.setProperty('--hat', `url("art/uppity/star_${look.museum ? 'dino_museum' : look.theme}.webp")`); else el.style.removeProperty('--hat');
       el.dataset.level = level;
     }
     // Start at the user’s line, slide toward undo when something changed,

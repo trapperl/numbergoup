@@ -1,10 +1,11 @@
+import { herd, ground } from './dinoTown.js';
 import { lots } from './levels.js';
 // Parking: everybody wants to leave and somebody is always in the way. Tap a car and it goes where it is pointing.
 import { worth, owned, extra } from './core.js';
 import { LOCAL } from './words.js';
 import { look, ACCENT, face, plainInk, WARNING } from './look.js';
 import * as on from './guise.js';
-import { hat } from './wear.js';
+import { hat, inSkull } from './wear.js';
 import { head } from './you.js';
 import { want, put } from './art.js';
 
@@ -84,13 +85,13 @@ export function makePark(api) {
   }
   function scene(g) {
     const k = K(), loud = look.n, nice = loud && want('park'), { C, R } = lot, r = (x0, y0, x1, y1, c, rad = 0) => { const [a, b] = at(x0, y0), [p, q] = at(x1, y1); g.fillStyle = c; g.beginPath(); g.roundRect(a, b, p - a, q - b, rad); g.fill(); };
-    const far = 30;
+    const far = 30, pave = look.theme === 'dino' ? ground : on.pave;
     if (loud) {
-      const kit = on.dressed(), P = kit && on.pal(); g.fillStyle = '#8ccf5a'; g.fillRect(0, 0, W, H); if (kit) { g.beginPath(); g.rect(0, 0, W, H); on.pave(g, 'k_floor', ...at(0, 0), k * 3); } else for (let i = 0; i < 60; i++) { const u = Math.abs(Math.sin(i * 12.9) * 4375.5) % 1, v = Math.abs(Math.sin(i * 78.2) * 4375.5) % 1; g.fillStyle = i % 3 ? '#7dc04c' : '#9bdb69'; g.beginPath(); g.ellipse(u * W, v * H, 9, 5, 0, 0, TAU); g.fill(); }
+      const kit = on.dressed(), P = kit && on.pal(); g.fillStyle = '#8ccf5a'; g.fillRect(0, 0, W, H); if (kit) { g.beginPath(); g.rect(0, 0, W, H); pave(g, 'k_floor', ...at(0, 0), k * 3); } else for (let i = 0; i < 60; i++) { const u = Math.abs(Math.sin(i * 12.9) * 4375.5) % 1, v = Math.abs(Math.sin(i * 78.2) * 4375.5) % 1; g.fillStyle = i % 3 ? '#7dc04c' : '#9bdb69'; g.beginPath(); g.ellipse(u * W, v * H, 9, 5, 0, 0, TAU); g.fill(); }
       for (const [a, b, c, d] of [[-far, -1.55, C + far, -0.35], [-far, R + 0.35, C + far, R + 1.55], [-1.55, -far, -0.35, R + far], [C + 0.35, -far, C + 1.55, R + far]]) r(a, b, c, d, kit ? P.kerb : '#f0eee6');
-      for (const [a, b, c, d] of [[-far, -1.45, C + far, -0.45], [-far, R + 0.45, C + far, R + 1.45], [-1.45, -far, -0.45, R + far], [C + 0.45, -far, C + 1.45, R + far]]) { r(a, b, c, d, '#565d6e'); if (kit) on.pave(g, 'k_road', ...at(0, 0), k * 2.4, 1, 0.25); }
+      for (const [a, b, c, d] of [[-far, -1.45, C + far, -0.45], [-far, R + 0.45, C + far, R + 1.45], [-1.45, -far, -0.45, R + far], [C + 0.45, -far, C + 1.45, R + far]]) { r(a, b, c, d, '#565d6e'); if (kit) pave(g, 'k_road', ...at(0, 0), k * 2.4, 1, 0.25); }
       g.strokeStyle = kit ? P.line : 'rgba(255,255,255,.75)'; g.lineWidth = Math.max(1.5, k * 0.05); g.setLineDash([k * 0.32, k * 0.3]); g.beginPath(); for (const y of [-0.95, R + 0.95]) { const [a, b] = at(-far, y); g.moveTo(a, b); g.lineTo(at(C + far, y)[0], b); } for (const x of [-0.95, C + 0.95]) { const [a, b] = at(x, -far); g.moveTo(a, b); g.lineTo(a, at(x, R + far)[1]); } g.stroke(); g.setLineDash([]);
-      r(-0.36, -0.36, C + 0.36, R + 0.36, kit ? P.kerb : '#f0eee6', k * 0.12); r(-0.24, -0.24, C + 0.24, R + 0.24, '#7c8496', k * 0.1); if (kit) on.pave(g, 'k_road', ...at(0, 0), k * 2);
+      r(-0.36, -0.36, C + 0.36, R + 0.36, kit ? P.kerb : '#f0eee6', k * 0.12); r(-0.24, -0.24, C + 0.24, R + 0.24, '#7c8496', k * 0.1); if (kit) pave(g, 'k_road', ...at(0, 0), k * 2);
       g.strokeStyle = 'rgba(255,255,255,.28)'; g.lineWidth = Math.max(1, k * 0.035); g.beginPath(); for (let i = 0; i <= C; i++) for (let j = 0; j <= R; j++) { const [a, b] = at(i, j), l = k * 0.1; g.moveTo(a - l, b); g.lineTo(a + l, b); g.moveTo(a, b - l); g.lineTo(a, b + l); } g.stroke();
     } else { const [a, b] = at(-0.2, -0.2), [p, q] = at(C + 0.2, R + 0.2); g.strokeStyle = '#555'; g.lineWidth = 2; g.setLineDash([8, 7]); g.strokeRect(a, b, p - a, q - b); g.setLineDash([]); }
     const all = [...lot.cones.map(c => ({ c, x: c.x + 0.5, y: c.y + 0.5 })), ...lot.cars.filter(c => !c.out || c.gone < 26).map((c, i) => { const [x, y, d] = spot(c); return { c, x, y, d, i }; })].sort((a, b) => a.y - b.y);
@@ -100,10 +101,19 @@ export function makePark(api) {
       const mine = c === picked && !c.out; g.save(); g.translate(px + shake, py + drop);
       if (mine) { g.strokeStyle = '#fff'; g.lineWidth = 3; const [a, b] = d % 2 ? [k * 0.5, c.len / 2 * k * TILT] : [c.len / 2 * k, k * 0.45]; g.beginPath(); g.roundRect(-a, -b - k * 0.1, a * 2, b * 2 + k * 0.1, 8); g.stroke(); }
       const free = !c.out && c.bump === undefined;
-      if (nice) put(g, c.c === 'bus' ? 'bus' + d : `car_${c.c}${d}`, 0, 0, k * 3.2);
+      if (nice && look.theme === 'dino') {
+        herd(g, c, d, k, free); g.restore(); g.globalAlpha = 1; continue;
+      }
+      let skull = false;
+      if (nice) {
+        const bus = c.c === 'bus', side = free && !(d % 2) && (bus ? look.theme === 'rave' : look.theme === 'art');
+        // The balloon dog and the duck bus have heads at the leading end.
+        skull = inSkull(g, side && 'side', WAY[d][0] * k * (bus ? .88 : .37), -k * .45, k * (bus ? 1.08 : .88),
+          () => put(g, bus ? 'bus' + d : `car_${c.c}${d}`, 0, 0, k * 3.2), 0, WAY[d][0]);
+      }
       else { const [a, b] = d % 2 ? [k * 0.36, (c.len / 2 - 0.1) * k * TILT] : [(c.len / 2 - 0.1) * k, k * 0.33]; g.fillStyle = loud ? FLAT[c.c] : c.out ? '#fff' : c.bump !== undefined ? plainInk(ACCENT.park, WARNING) : c.c === 'bus' ? '#8d8d8d' : '#d6d6d6'; g.beginPath(); g.roundRect(-a, -b, a * 2, b * 2, k * 0.14); g.fill(); }
       if (free || !nice) { const u = k * (nice ? 0.15 : 0.2), lift = nice ? (c.len > 2 ? -k * 0.47 : -k * 0.37) : 0; g.save(); g.translate(0, lift); if (d % 2) g.translate(0, nice ? k * 0.02 : 0); g.rotate(d * Math.PI / 2); g.fillStyle = nice ? '#fff' : '#000'; if (nice) { g.strokeStyle = 'rgba(0,0,0,.55)'; g.lineWidth = 2.5; } g.beginPath(); for (const [a, b] of [[1.25, 0], [0.1, -1], [0.1, -0.4], [-1.2, -0.4], [-1.2, 0.4], [0.1, 0.4], [0.1, 1]]) g.lineTo(a * u, b * u); g.closePath(); if (nice) g.stroke(); g.fill(); g.restore(); }
-      g.restore(); g.globalAlpha = 1; const [fx, fy] = WAY[d]; if (c.out || c.bump !== undefined) head(g, px + shake - fx * k * 0.42, py + drop - fy * k * 0.42 - (nice ? k * 0.2 : 0), k * 0.27, c.bump !== undefined ? 'sad' : ''); else hat(g, px + shake - fx * k * 0.42, py + drop - fy * k * 0.42 - (nice ? k * 0.16 : 0), k * 0.3, 0, 0.95);
+      g.restore(); g.globalAlpha = 1; const [fx, fy] = WAY[d]; if (c.out || c.bump !== undefined) head(g, px + shake - fx * k * 0.42, py + drop - fy * k * 0.42 - (nice ? k * 0.2 : 0), k * 0.27, c.bump !== undefined ? 'sad' : ''); else if (!skull) hat(g, px + shake - fx * k * 0.42, py + drop - fy * k * 0.42 - (nice ? k * 0.16 : 0), k * 0.3, 0, 0.95);
     }
     for (const o of words) { const size = 16; g.font = `${loud ? look.weight : 600} ${size}px ${look.font}`; const bw = g.measureText(o.text).width + 22, x = Math.max(bw / 2 + 4, Math.min(W - bw / 2 - 4, o.x)), y = Math.max(20, o.y - 12); g.globalAlpha = Math.min(1, (1 - o.t) * 4); g.fillStyle = '#fff'; g.beginPath(); g.roundRect(x - bw / 2, y - 15, bw, 30, 15); g.fill(); g.beginPath(); g.moveTo(o.x - 6, y + 13); g.lineTo(o.x + 6, y + 13); g.lineTo(o.x, y + 23); g.fill(); g.fillStyle = '#111'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(o.text, x, y + 1); g.globalAlpha = 1; }
     const name = lots[level - 1]?.[0];
@@ -114,7 +124,7 @@ export function makePark(api) {
       g.font = `600 14px ${look.font}`; g.textAlign = 'center'; g.textBaseline = 'middle';
       g.fillStyle = '#fff'; g.fillText(name, W / 2, 41.5, 132);
     }
-    const tag = (t, x) => { if (loud) { g.fillStyle = 'rgba(30,36,52,.85)'; g.beginPath(); g.roundRect(x - 40, 27, 80, 27, 14); g.fill(); } g.fillStyle = '#fff'; g.font = face(loud ? 17 : 16); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t, x, 41.5, 72); }; tag(`level ${level}`, 48); const n = lot.left().length; tag(`${n} ${LOCAL[look.theme]?.car || 'car'}${n === 1 ? '' : 's'}`, W - 48);
+    const tag = (t, x) => { if (loud) { g.fillStyle = 'rgba(30,36,52,.85)'; g.beginPath(); g.roundRect(x - 40, 27, 80, 27, 14); g.fill(); } g.fillStyle = '#fff'; g.font = face(loud ? 17 : 16); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t, x, 41.5, 72); }; tag(`level ${level}`, 48); const n = lot.left().length; tag(`${n} ${LOCAL[look.theme]?.car || (look.theme === 'dino' ? 'ride' : 'car')}${n === 1 ? '' : 's'}`, W - 48);
   }
   return { games: { park: game }, resize(a, b) { W = a; H = b; } };
 }

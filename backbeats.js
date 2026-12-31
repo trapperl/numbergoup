@@ -1,5 +1,6 @@
 // Motion is driven by the song's existing beat phase. This layer has no
 // knowledge of the note queue, the hit window or when the player tapped.
+import { band } from './quarry.js';
 import { want, pic } from './art.js';
 import { look } from './look.js';
 
@@ -26,6 +27,8 @@ export function backbeat(g, w, h, now, ph) {
     g.fill();
   };
   switch (look.theme) {
+    case 'dino':
+      g.restore(); band(g, w, h, ph); return true;
     case 'bit':
       for (let i = 0; i < 6; i++) actor(0, 45 + i * 63 + 15 * drift, 118 - kick * 16, 49);
       actor(3, 203 - 87 * drift, 424 + 7 * swing, 78);

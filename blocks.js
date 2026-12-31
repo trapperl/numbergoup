@@ -1,4 +1,5 @@
 // Blocks: they fall, you make rows, the rows go away. The long one is always on its way.
+import { shelf } from './quarry.js';
 import { worth, owned, extra } from './core.js';
 import { digit } from './games.js';
 import { look, mix, ACCENT, plainInk, WARNING } from './look.js';
@@ -120,14 +121,14 @@ export function makeBlocks(api) {
     const q = w.rows.length ? 1 - Math.max(0, w.wait) / 0.3 : 0;
     for (let i = 0; i < w.b.length; i++) if (w.b[i]) { const cx = i % COLS, cy = Math.floor(i / COLS), hot = w.rows.includes(cy); if (hot && Math.abs(cx - 4.5) < q * 5.2) continue; tile(g, ox + cx * k, oy + cy * k, k, w.b[i] - 1); if (hot) { g.fillStyle = 'rgba(255,255,255,.6)'; g.fillRect(ox + cx * k, oy + cy * k, k, k); } }
     if (w.cur) {
-      const f = w.floor(); for (const [a, c] of f.at) { const x = ox + (f.x + a) * k, yy = oy + (f.y + c) * k; g.strokeStyle = loud ? HOT[f.k] : plainInk('#777', '#ccc'); g.globalAlpha = 0.75; g.lineWidth = 1.5; g.strokeRect(x + 2, yy + 2, k - 4, k - 4); g.globalAlpha = 1; }
+      const f = w.floor(); for (const [a, c] of f.at) { const x = ox + (f.x + a) * k, yy = oy + (f.y + c) * k; g.strokeStyle = loud && look.theme === 'dino' ? '#c9f475' : loud ? HOT[f.k] : plainInk('#777', '#ccc'); g.globalAlpha = 0.75; g.lineWidth = 1.5; g.strokeRect(x + 2, yy + 2, k - 4, k - 4); g.globalAlpha = 1; }
       for (const [a, c] of w.cur.at) if (w.cur.y + c >= 0) tile(g, ox + (w.cur.x + a) * k, oy + (w.cur.y + c) * k, k, loud ? w.cur.k : -1);
     }
-    g.restore(); if (w.cur) { const [a, c] = [...w.cur.at].sort((p, q) => p[1] - q[1] || Math.abs(p[0] - w.cur.n / 2 + 0.5) - Math.abs(q[0] - w.cur.n / 2 + 0.5))[0]; hat(g, ox + (w.cur.x + a + 0.5) * k, oy + (w.cur.y + c + 0.5) * k, k * 0.52); }
+    g.restore(); if (w.cur) { const [a, c] = [...w.cur.at].filter(p => !loud || look.theme !== 'dino' || w.cur.y + p[1] >= 0).sort((p, q) => p[1] - q[1] || Math.abs(p[0] - w.cur.n / 2 + 0.5) - Math.abs(q[0] - w.cur.n / 2 + 0.5))[0] || w.cur.at[0]; hat(g, ox + (w.cur.x + a + 0.5) * k, oy + (w.cur.y + c + 0.5) * k, k * 0.52); }
     if (big && loud) glow(g, W / 2, oy + h0 * 0.7, W * 0.6, '255,240,150', big * 0.6);
     // what is next, and how it is going
     const n = w.next, s = small() ? 11 : Math.min(17, k * 0.72, n.k ? 99 : 11.5), nx = small() ? W - 34 : ox + w0 + (W - ox - w0) / 2 + 3, ny = small() ? 46 : oy + 54, xs = n.at.map(p => p[0]), ys = n.at.map(p => p[1]), mx = (Math.min(...xs) + Math.max(...xs) + 1) / 2, my = (Math.min(...ys) + Math.max(...ys) + 1) / 2;
-    if (!small()) { if (loud) { g.fillStyle = 'rgba(13,10,36,.82)'; for (const [cx, hh] of [[nx, 84], [ox / 2 - 3, 84]]) { g.beginPath(); g.roundRect(cx - 27, oy, 54, hh, 8); g.fill(); } } digit(g, 'next', nx, oy + 16, 13, '#fff'); digit(g, 'rows', ox / 2 - 3, oy + 16, 13, '#fff'); digit(g, String(w.lines), ox / 2 - 3, oy + 52, 22, loud ? '#ffe14d' : '#fff'); }
+    if (!small()) { if (loud && look.theme === 'dino') { shelf(g, nx, oy); shelf(g, ox / 2 - 3, oy); } else if (loud) { g.fillStyle = 'rgba(13,10,36,.82)'; for (const [cx, hh] of [[nx, 84], [ox / 2 - 3, 84]]) { g.beginPath(); g.roundRect(cx - 27, oy, 54, hh, 8); g.fill(); } } digit(g, 'next', nx, oy + 16, 13, '#fff'); digit(g, 'rows', ox / 2 - 3, oy + 16, 13, '#fff'); digit(g, String(w.lines), ox / 2 - 3, oy + 52, 22, loud ? '#ffe14d' : '#fff'); }
     else digit(g, `${w.lines} rows`, 40, 46, 15, '#fff');
     for (const [a, c] of n.at) tile(g, nx + (a - mx) * s, ny + (c - my) * s, s, loud ? n.k : -1);
     if (over) { g.fillStyle = 'rgba(0,0,0,.55)'; g.fillRect(ox, oy, w0, h0); digit(g, 'full', W / 2, oy + h0 * 0.42, 44, loud ? '#ff5a4d' : plainInk(ACCENT.blocks, WARNING)); }

@@ -1,10 +1,11 @@
+import { SAMPLE } from './dino.js';
 import { look } from './look.js';
 // Pictures rendered from models (the models are in tools/art). Each set is fetched the first time a game asks for it.
 const list = (name, ...n) => n.map(i => name + i), GOLD = list('g', 1, 2, 3, 4, 5, 6, 7, 8, 9);
 const CARS = ['car_red', 'car_blue', 'car_gold', 'car_green', 'bus'].flatMap(n => list(n, 0, 1, 2, 3));
 const CUT = ['bomb', ...['melon', 'orange', 'apple', 'kiwi', 'lemon', 'coco'].flatMap(k => [k, k + '_h'])];
 const SETS = { tap: ['cookie', 'hand'], match: list('sweet', 1, 2, 3, 4, 5), side: [...GOLD, ...list('run', 0, 1, 2, 3, 'f'), ...list('train', 0, 1, 2)], events: [...GOLD, 'gcoin'],
-  slice: [...CUT, 'sl_wall'], ...Object.fromEntries(['fish', 'study', 'bit', 'biz', 'synth', 'drift', 'rave', 'art', 'mini'].map(t => ['slice_' + t, [`sl_${t}`, `sl_${t}_wall`]])), fling: ['bird', 'pig', 'plank', 'beam', 'pane', 'crate', 'sling'], pins: ['man', 'man_win', 'man_sad', 'beast', 'boulder', 'pol'], bridge: ['troop', 'ghoul', 'gunbox', 'beast', 'pol', 'br_tower'],
+  slice: [...CUT, 'sl_wall'], ...Object.fromEntries(['fish', 'study', 'bit', 'biz', 'synth', 'drift', 'rave', 'art', 'mini'].map(t => ['slice_' + t, [`sl_${t}`, `sl_${t}_wall`]])), fling: ['bird', 'pig', 'plank', 'beam', 'pane', 'crate', 'sling'], pins: ['man', 'man_win', 'man_sad', 'beast', 'boulder', 'pol'], bridge: ['troop', 'ghoul', 'gunbox', 'beast', 'br_kit'], march: ['br_roll0', 'br_roll1', 'br_roll2', 'br_roll3', 'br_door'],
   go: ['p', 'c'].flatMap(t => [0, 1, 2, 3].flatMap(h => [`go_${t}${h}`, `go_${t}${h}_x`])),
   pinball: ['pb'], wheels: ['wh'], park: ['o_cone', ...CARS], hole: ['man', 'tree0', 'tree1', ...CARS, ...['cone', 'hydrant', 'bench', 'house', 'shop', 'flats', 'tower'].map(n => 'o_' + n)] };
 // One file with a whole skin on it, four across. It is cut up when it arrives.
@@ -12,6 +13,9 @@ const SHEETS = Object.fromEntries(['fish', 'study', 'bit', 'biz', 'synth', 'drif
 SHEETS.sl_fish.push(...CUT.filter(n => n.endsWith('_h')).map(n => `sl_fish_${n.replace('_h', '_t')}`));      // a fish has a different other half
 SHEETS.wh = ['cart', 'fish', 'study', 'bit', 'biz', 'synth', 'drift', 'rave', 'art', 'wheel', 'rake', 'spring', 'piano', 'ball', 'saw'].map(n => 'wh_' + n); SHEETS.pb = ['bump0', 'bump1', 'bump2', 'ball'].map(n => 'pb_' + n);      // tools/blender/rides.py
 SHEETS.pol = ['br_post', 'br_isle', 'br_buoy', 'pn_pull', 'pn_collar', 'pn_coin0', 'pn_coin1', 'pn_coin2'];      // tools/blender/polish.py
+// march.py supplies the first five cells. cast.py packs the plain walks after them.
+SHEETS.br_kit = [...SETS.march, ...list('br_red', 0, 1, 2, 3), ...list('br_big', 0, 1, 2, 3)];
+SHEETS.br_troop = list('br_troop', 0, 1, 2, 3);
 // What passes through (wander.js), all on one sheet.
 SHEETS.go_by = ['printer0', 'printer1', ...list('chair', 0, 1, 2, 3, 4, 5, 6, 7), 'moth0', 'moth1', 'fin0', 'fin1', 'tire0', 'goat0', 'goat1', 'goat2', 'gnome0', 'vacuum0', 'ufo0', 'pigeon0', 'pigeon1', 'pigeon2'].map(n => 'go_by_' + n);
 export const PASSING = SHEETS.go_by;
@@ -21,6 +25,7 @@ const WARDROBE = { tap: SETS.tap, match: SETS.match, gold: [...GOLD, 'gcoin'], r
   kit: [...list('k_t', ...Array(16).keys()), 'k_capr', 'k_capy', 'k_capb', 'k_pillr', 'k_pilly', 'k_pillb', 'k_germr', 'k_germy', 'k_germb', 'k_mine', 'k_pad', 'k_pipe', 'k_lip', 'k_bird', 'k_drill', 'k_head', 'k_sun'], land: ['k_hills', 'k_bush', 'k_floor', 'k_road'] };
 // Game-specific sheets. Each group is requested only by its own renderer.
 WARDROBE.lots = list('o_lot', 0, 1, 2, 3, 4, 5);
+WARDROBE.march = SETS.march;
 WARDROBE.blocks = [...Array.from({ length: 7 }, (_, i) => 'cargo' + i + '_block'), 'hold'];
 WARDROBE.stack = ['courses'];
 WARDROBE.pins = ['pn_loot', 'pn_heavy', 'pn_water', 'pn_lava', 'pn_grip', 'pn_guard'];
@@ -37,7 +42,26 @@ SETS.kit = [...WARDROBE.kit, ...WARDROBE.land]; for (const k of ['clans', 'gold'
 const LAND = [[0, 0, 1024, 384], [0, 384, 1024, 256], [0, 640, 256, 256], [256, 640, 256, 256]];
 export const pics = {};
 const cut = (im, key, x, y, w, h) => { const c = pics[key] = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(im, x, y, w, h, 0, 0, w, h); };
-const worn = n => look.theme && RACK[n] ? `${look.theme}/${n}` : n;
+// The dinosaurs' sheets hold a few things the other themes don't have.
+SHEETS.wh_dino = ['shell', 'wheel', 'rake', 'spring', 'weight', 'pod', 'saw', 'cap'].map(n => 'wh_dino_' + n);
+SETS.slice_dino = ['sl_dino', 'sl_dino_wall'];
+SHEETS.sl_dino = [...CUT, ...CUT.filter(n => n.endsWith('_h')).map(n => n.replace('_h', '_t'))].map(n => 'sl_dino_' + n);
+const DINO_SHEETS = ['march', 'tap', 'kit', 'land', 'beat', 'gold', 'stack', 'match', 'folk', 'pins', 'blocks', 'run', 'go', 'cars', 'clans', 'town', 'lots', 'fling'];
+const dinoExtras = { tap: ['track'], folk: ['club1', 'club2', 'club3', 'resting'], clans: list('wall_wood', 0, 1, 2, 3), town: ['walker', 'walker2'] };
+WARDROBE.sample = SAMPLE;
+// Capture the finish when starting a request. A late reply can only populate
+// its own cache, even if the shop swaps coats while the image is in flight.
+const museumSheets = new Set(['sample', 'tap', 'gold', 'kit', 'beat', 'stack', 'folk', 'run', 'go', 'cars', 'town', 'clans', 'fling']);
+const dinoSheet = group => look.museum && museumSheets.has(group) ? 'dino_museum' : 'dino';
+// Sample poses take priority over duplicate slots, regardless of load order.
+const dinoRack = Object.fromEntries([...DINO_SHEETS, 'sample'].flatMap(group =>
+  WARDROBE[group].concat(dinoExtras[group] || []).map(n => [n, group])));
+const rack = n => look.theme === 'dino' ? dinoRack[n] : RACK[n];
+const wardrobe = (t, group) => t === 'dino' ? dinoSheet(group) : t;
+const worn = n => {
+  const group = look.theme && rack(n);
+  return group ? `${wardrobe(look.theme, group)}/${n}` : n;
+};
 export const pic = n => painted(worn(n)) || pics[n];
 
 // ---- the painting club: every piece of that skin is there twice, in gray plastic and painted. Playing a game is what gets it painted ----
@@ -62,8 +86,10 @@ function painted(key) {
   g.globalCompositeOperation = 'destination-over'; g.drawImage(bare, 0, 0); if (m.size > 2) m.delete(m.keys().next().value); m.set(v, c); return c;       // two games can be on the screen at once
 }
 function fetchOn(t, group) {                    // a whole group at once, in the skin that is on
-  const f = `w_${t}_${group}`; if (asked.has(f)) return; asked.add(f);
-  const im = new Image(); im.onload = () => WARDROBE[group].forEach((n, i) => cut(im, `${t}/${n}`, ...(group === 'land' ? LAND[i] : cuts[group]?.(i) || [i % 4 * 256, Math.floor(i / 4) * 256, 256, 256]))); im.src = `art/${f}.webp`;
+  const key = wardrobe(t, group);
+  const f = key === 'dino_museum' && group === 'sample' ? 'w_dino_museum' : `w_${key}_${group}`; if (asked.has(f)) return; asked.add(f);
+  const names = t === 'dino' ? WARDROBE[group].concat(dinoExtras[group] || []) : WARDROBE[group];
+  const im = new Image(); im.onload = () => names.forEach((n, i) => (t !== 'dino' || dinoRack[n] === group) && cut(im, `${key}/${n}`, ...(group === 'land' ? LAND[i] : cuts[group]?.(i) || [i % 4 * 256, Math.floor(i / 4) * 256, 256, 256]))); im.src = `art/${f}.webp`;
 }
 // A hat in everything it can be dipped in: art/fin/hat_<name>.webp, four across, in this order.
 export const DIP_ORDER = ['polka', 'tartan', 'ice', 'air', 'earth', 'water', 'fire', 'gold'];
@@ -72,7 +98,7 @@ const asked = new Set();
 export function want(set) {
   if (typeof Image === 'undefined') return false;
   const all = SETS[set] || [set];               // a name on its own is a set of one
-  for (const n of all) if (worn(n) !== n) { fetchOn(look.theme, RACK[n]); if (look.theme === 'mini') fetchOn('mini0', RACK[n]); } else if (!asked.has(n)) { asked.add(n); const im = new Image(); im.onload = () => { const dips = n.startsWith('fin/') && DIP_ORDER.map(k => `${n}_${k}`), c = dips ? 336 : 256; (dips || SHEETS[n])?.forEach((k, i) => { asked.add(k); cut(im, k, i % 4 * c, Math.floor(i / 4) * c, c, c); }); pics[n] = im; }; im.src = `art/${n}.webp`; }
+  for (const n of all) if (worn(n) !== n) { fetchOn(look.theme, rack(n)); if (look.theme === 'mini') fetchOn('mini0', RACK[n]); } else if (!asked.has(n)) { asked.add(n); const im = new Image(); im.onload = () => { const dips = n.startsWith('fin/') && DIP_ORDER.map(k => `${n}_${k}`), c = dips ? 336 : 256; (dips || SHEETS[n])?.forEach((k, i) => { asked.add(k); cut(im, k, i % 4 * c, Math.floor(i / 4) * c, c, c); }); pics[n] = im; }; im.src = `art/${n}.webp`; }
   return all.every(n => pics[worn(n)] && (look.theme !== 'mini' || !RACK[n] || pics['mini0/' + n]));
 }
 export const put = (g, name, x, y, size) => g.drawImage(pic(name), x - size / 2, y - size / 2, size, size);

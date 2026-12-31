@@ -7,6 +7,7 @@ import { boardWords } from './goWords.js';
 const TAU = 2 * Math.PI;
 const colors = {
   // backdrop, bottom, panel, accent, lettering, grid
+  dino:  ['#44584a','#162b29','#252b24','#ffce76','#fff5dc','#55341e'],
   plain: ['#48291f','#251714','#321c15','#ffc879','#fff5dd','#492a15'],
   bit:   ['#172052','#5468ae','#111631','#ffce41','#fff','#204276'],
   biz:   ['#126d78','#007f81','#001575','#c2eeff','#fff','#7b8998'],
@@ -117,6 +118,21 @@ function scenery(g,W,H,p,n,t) {
   g.translate(x,y);
   rect(g,'#0005',-5,6,w+10,h+6,7);
   switch(t) {
+    case 'dino':
+      rect(g,'#462d21',-7,-4,w+14,h+16,20);
+      rect(g,'#805033',-6,-7,w+12,h+12,19);
+      rect(g,'#f2ce93',-2,-3,w+4,h+5,15);
+      rect(g,fade(g,0,h,'#d7a361','#e9bd80','#cb9255'),0,0,w,h,14);
+      g.save(); g.beginPath(); g.roundRect(0,0,w,h,14); g.clip();
+      for (let i=1;i<34;i++) {
+        g.beginPath(); const radius=i*w*.024;
+        for (let j=0;j<=140;j++) {
+          const a=j*TAU/140, u=radius*(1+.034*Math.sin(5*a+i*.17)+.021*Math.sin(8*a+i*.21));
+          g.lineTo(w*.39+Math.sin(a)*u,h*.48+Math.cos(a)*u*.94);
+        }
+        g.strokeStyle=i%4?'#76462820':'#fff5c929'; g.lineWidth=1+rand(); g.stroke();
+      }
+      g.restore(); break;
     case 'plain':
       rect(g,fade(g,h-3,15,'#7b4020','#a75c2c','#633115'),-2,1,w+4,h+11,6);
       rect(g,'#ffe1a0',-2,-3,w+4,h+4,5);
@@ -234,6 +250,11 @@ function scenery(g,W,H,p,n,t) {
   for(let i=0;i<n;i++) for(let j=0;j<n;j++) {
     const u=m+i*p.k,v=m+j*p.ky;
     switch (t) {
+      case 'dino':
+        if ((i===1 || i===n-2) && (j===1 || j===n-2) || i===end/2 && j===i) {
+          dot(g,ink,u,v,5); dot(g,'#c18b4e',u,v,3,1);
+        }
+        break;
       case 'plain':
         if ((i===1 || i===n-2) && (j===1 || j===n-2) || i===end/2 && j===i) dot(g,ink,u,v,3.8);
         break;
@@ -267,7 +288,15 @@ export function scores(g,W,H,p,n,level,need,got,lost,amp,full,over,won,ready,tur
     const x=mid-wide/2+i*(wide-box), color=synth?(i?'#5ff4ff':'#ff7ac6'):accent;
     if (!quiet) plate(x,box,turn===i+1?color:'#ffffff60');
     const icon=ready?Math.min(box*.34,tall*.85):0;
-    if (ready) put(g,'go_'+(i?'c':'p')+'0',x+icon*.6+3,y,icon*(synth?1.28:1));
+    if (t==='dino' && ready) {
+      const cx=x+icon*.6+3, cy=y+icon*.33;
+      g.fillStyle='#ad6530'; g.beginPath(); g.ellipse(cx,cy,icon*.36,icon*.19,0,0,Math.PI); g.fill();
+      g.fillStyle='#553922'; g.beginPath(); g.ellipse(cx,cy,icon*.36,icon*.095,0,0,TAU); g.fill();
+      g.strokeStyle='#ecb967'; g.lineWidth=1; g.stroke();
+      for (let j=0;j<Math.min(6,i?lost:got);j++)
+        dot(g,'#ffe4a6',cx+((j%3)-1)*icon*.17,cy-icon*.074*Math.floor(j/3),icon*.067);
+    }
+    if (ready) put(g,'go_'+(i?'c':'p')+'0',x+icon*.6+3,t==='dino'?y-icon*.12:y,icon*(t==='dino' ? .8 : synth?1.28:1));
     const u=x+box/2+icon*.48;
     const team=quiet ? (i?'black':'you') : (i || synth ? b.teams[i] : 'you · '+b.teams[i]);
     label(g,team,u,y-tall*.19,Math.min(14,tall*.36),synth?color:ink,box-icon-12);
@@ -304,7 +333,7 @@ export function burst(g,x,y,k,time,count,win=false) {
   const t=kind(), [,,,hot,ink]=colors[t];
   if (time>=1 || t==='quiet') return;
   g.save(); g.globalAlpha=Math.min(1,(1-time)*3);
-  const third={plain:'#ba4939',bit:'#84ffce',biz:'#60ed94',art:'#ef4235',study:'#bf7649',fish:'#59f4ff',drift:'#ff5624',rave:'#ff39df',mini:'#ef5346',synth:'#ff52bf'}[t];
+  const third={dino:'#d78040',plain:'#ba4939',bit:'#84ffce',biz:'#60ed94',art:'#ef4235',study:'#bf7649',fish:'#59f4ff',drift:'#ff5624',rave:'#ff39df',mini:'#ef5346',synth:'#ff52bf'}[t];
   for (let i=0;i<count;i++) {
     const a=i*2.4, r=(.23+time*(.62+i%3*.18))*k;
     const c=[hot,ink,third][i%3];

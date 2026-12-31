@@ -4,7 +4,8 @@ import { worth, owned, extra } from './core.js';
 import { digit } from './games.js';
 import { look, mix, ACCENT, face, plainInk, WARNING } from './look.js';
 import * as on from './guise.js';
-import { hat } from './wear.js';
+import { restingRex } from './quarry.js';
+import { hat, inSkull, worn } from './wear.js';
 import { drawYou } from './you.js';
 import { want, put, pic, pixels, glow } from './art.js';
 
@@ -161,13 +162,21 @@ export function makePins(api) {
       const hop = run.end === 'win' ? Math.abs(Math.sin(now / 110)) * k * 0.3 : 0, fail = run.end === 'lose';
       if (themed) {
         const x = mx + (run.end ? 0 : Math.sin(now / 40) * 0.8), y = my - hop - k * 0.14;
-        put(g, run.end === 'win' ? 'man_win' : fail ? 'man_sad' : 'man', x, y, 1.58 * k);
-        hat(g, x, y - 0.23 * k, 0.45 * k);
+        const view = look.theme === 'dino' && (fail ? 'mans' : run.end === 'win' ? 'manw' : 'man0');
+        const skull = inSkull(g, view, x, y, 1.58 * k, () =>
+          put(g, run.end === 'win' ? 'man_win' : fail ? 'man_sad' : 'man', x, y, 1.58 * k));
+        if (look.theme === 'dino') {
+          const perch = worn.hat === 'shell' || worn.hat === 'roost';
+          const up = perch ? (fail ? -.055 : run.end === 'win' ? .544 : .405) : (fail ? .14 : run.end === 'win' ? .566 : .463);
+          if (!skull) hat(g, x + k * .49, y - k * up, k * .126);
+          if (fail) { g.fillStyle = '#dfbf87aa'; for (let j = 0; j < 7; j++) { g.beginPath(); g.arc(x + k*(j-3)*.15, y+k*(.52+.04*Math.sin(j)), k*.082, 0, TAU); g.fill(); } }
+        } else hat(g, x, y - 0.23 * k, 0.45 * k);
         return;
       }
       drawYou(g, mx + (!run.end ? Math.sin(now / 40) * 0.8 : 0), my + k * 0.56, k * 1.5, run.end === 'win' ? 'win' : fail ? 'sad' : '');
     };
-    const c = run.beast; if (c && c.dead < 0.7) { const [x, y] = at(c.x, c.y), q = 1 - c.dead / 0.7; g.save(); g.globalAlpha = q; g.translate(x, y + (1 - q) * k * 0.4); g.scale(1 + (1 - q) * 0.5, q); if (nice) put(g, 'beast', 0, Math.sin(now / 130) * k * 0.03 - k * (themed ? 0.15 : 0.05), k * 1.45); else { g.fillStyle = plainInk(ACCENT.pins, WARNING); g.beginPath(); for (let i = 0; i < 18; i++) { const a = i / 18 * TAU, d = k * (i % 2 ? 0.42 : 0.56); g.lineTo(Math.cos(a) * d, Math.sin(a) * d); } g.fill(); g.fillStyle = '#000'; g.beginPath(); g.arc(0, -k * 0.05, k * 0.14, 0, TAU); g.fill(); } hat(g, 0, 0, k * 0.44); g.restore(); }
+    const rex = themed && look.theme === 'dino';
+    const c = run.beast; if (!rex && c && c.dead < 0.7) { const [x, y] = at(c.x, c.y), q = 1 - c.dead / 0.7; g.save(); g.globalAlpha = q; g.translate(x, y + (1 - q) * k * 0.4); g.scale(1 + (1 - q) * 0.5, q); if (nice) put(g, 'beast', 0, Math.sin(now / 130) * k * 0.03 - k * (themed ? 0.15 : 0.05), k * 1.45); else { g.fillStyle = plainInk(ACCENT.pins, WARNING); g.beginPath(); for (let i = 0; i < 18; i++) { const a = i / 18 * TAU, d = k * (i % 2 ? 0.42 : 0.56); g.lineTo(Math.cos(a) * d, Math.sin(a) * d); } g.fill(); g.fillStyle = '#000'; g.beginPath(); g.arc(0, -k * 0.05, k * 0.14, 0, TAU); g.fill(); } hat(g, 0, 0, k * 0.44); g.restore(); }
     drawMan();
     // what falls
     for (const [kind, big, dark] of [['water', '#1c86e6', '#7fd4ff'], ['lava', '#e2390c', '#ffcf3a']]) {
@@ -217,6 +226,7 @@ export function makePins(api) {
       else if (b.k === 'gold') { g.strokeStyle = '#fff'; g.lineWidth = 1.8; g.beginPath(); g.moveTo(x - k * b.r * 0.7, y); g.lineTo(x + k * b.r * 0.7, y); g.moveTo(x, y - k * b.r * 0.7); g.lineTo(x, y + k * b.r * 0.7); g.stroke(); }
       else { g.fillStyle = mix('#8b8f98', 90); g.beginPath(); for (let i = 0; i < 7; i++) g.lineTo(x + Math.cos(b.a + i * 0.9) * k * b.r, y + Math.sin(b.a + i * 0.9) * k * b.r); g.fill(); }
     }
+    if (rex && c && c.dead < 0.7) restingRex(g, ...at(c.x, c.y), k, 1 - c.dead / 0.7);
     // walls
     const lines = (w, color, dy = 0) => { g.strokeStyle = color; g.lineWidth = w; g.lineCap = 'round'; g.lineJoin = 'round'; g.beginPath(); for (const [a, b, c, d] of p.walls) { const [x1, y1] = at(a, b), [x2, y2] = at(c, d); g.moveTo(x1, y1 + dy); g.lineTo(x2, y2 + dy); } g.stroke(); };
     if (nice && !kit) pipes(g, p.walls, k); else if (look.n) { const M = kit ? P.metal : ['#1d1026', '#8d93ad', '#cdd3ea']; lines(k * 0.29, M[0]); lines(k * 0.2, M[1]); lines(k * 0.07, M[2], -k * 0.04); if (kit === true && look.theme === 'study') { g.setLineDash([k * 0.14, k * 0.1]); lines(k * 0.045, '#fff6e6'); g.setLineDash([]); } } else lines(k * 0.12, '#666');
@@ -228,7 +238,7 @@ export function makePins(api) {
         const r = k * 0.09;
         const finish = g.createLinearGradient(0, -r, 0, r);
         finish.addColorStop(0, '#fffdd3');
-        finish.addColorStop(0.48, P.hot);
+        finish.addColorStop(0.48, look.theme === 'dino' ? '#ffe6b3' : P.hot);
         finish.addColorStop(1, '#a55312');
         g.fillStyle = finish;
         g.strokeStyle = '#291329';

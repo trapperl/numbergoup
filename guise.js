@@ -1,5 +1,7 @@
 // What the drawn games are made of once a skin is on: tiles, capsules, pipes and scenery out of art/w_<skin>_kit and _land.
 // Same shapes and rules as skins.js, which calls these when look.theme is set.
+import * as quarry from './quarry.js';
+import { coast, fernBank } from './dino.js';
 import { face, look, lift } from './look.js';
 import { want, put, pic, pixels, glow, coated } from './art.js';
 import { hat, round, buttonHole } from './wear.js';
@@ -8,6 +10,7 @@ const TAU = Math.PI * 2;
 const hash = (a, b) => { const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return v - Math.floor(v); };
 // The colors each skin paints what is not a picture. board: under a board, cell: an empty place on it, line: marks on a road.
 export const PAL = {
+  dino: { sky: ['#7e999f', '#ffdc9f'], sea: ['#93a08a', '#374b45'], deck: ['#d0a982', '#735543'], rail: ['#82813c', '#e2c18e'], board: '#213933', cell: '#475046', line: '#fff1c4', kerb: '#dc994d', sun: '#fff4bb', glow: '255,227,122', dug: '#242625', metal: ['#372f26', '#91734e', '#ecc58d'], hot: '#df9335', ink: '#fff6d6', edge: '#102724' },
   mini: { sky: ['#4b977a', '#205c49'], sea: ['#53a6aa', '#306574'], board: '#215d4d', cell: '#34765f', line: '#ffedc2', kerb: '#abb1b5', deck: ['#b17641', '#85512e'], rail: ['#ed3624', '#fff0ca'], sun: '#ffdc7e', glow: '255,220,126', dug: 'rgba(13,45,37,.75)', metal: ['#533521', '#cb8c36', '#ffe2a0'], hot: '#ffcb55', ink: '#fff3d8', edge: '#122e2a' },
   fish: { sky: ['#46c3dc', '#17608f'], sea: ['#2fa3c4', '#0c3f63'], board: '#0e3a4d', cell: '#17576e', line: '#fff1c9', kerb: '#f2ead6', deck: ['#8a6a48', '#7b5d3e'], rail: ['#e3372f', '#fbfbf7'], sun: '#e9fbff', glow: '190,245,255', dug: 'rgba(4,28,42,.72)', metal: ['#0d2a38', '#8aa4b0', '#e6f4f8'], hot: '#ffd23f', ink: '#ffffff', edge: '#0b3245' },
   study: { sky: ['#f0c79a', '#fdebd0'], sea: ['#a9cbbf', '#5d8f8f'], board: '#4a262e', cell: '#6b3b44', line: '#fff1d8', kerb: '#fbe6c4', deck: ['#c08a62', '#b27c55'], rail: ['#d4564a', '#fff1d8'], sun: '#fff3cf', glow: '255,214,140', dug: 'rgba(38,18,20,.74)', metal: ['#3a1e22', '#b98d63', '#ecc99a'], hot: '#ffcf6b', ink: '#fff6e6', edge: '#3a1e22' },
@@ -19,7 +22,7 @@ export const PAL = {
   art: { sky: ['#b9cbd8', '#f6efe2'], sea: ['#b5c9cc', '#7d989f'], board: '#a57a2a', cell: '#e9e2d4', line: '#d9a53a', kerb: '#ffffff', deck: ['#f0ebe0', '#e4ddcf'], rail: ['#d9a53a', '#ffffff'], sun: '#fff8e0', glow: '255,232,170', dug: 'rgba(40,32,24,.68)', metal: ['#5a3f10', '#d9a53a', '#fff0c0'], hot: '#ffd76a', ink: '#ffffff', edge: '#3a2c16' },
 };
 // Five house colors for the street the runner goes down.
-export const HOUSE = { mini: ['#c8382a', '#2f7d8c', '#e0a53a', '#5d8f4a', '#7a5aa0'], fish: ['#c9503f', '#2f7f9a', '#d9a441', '#5f9a7a', '#7a6a9a'], study: ['#c8574a', '#e0a94f', '#6d9a8c', '#9a6a86', '#7f9a55'], bit: ['#b13e53', '#ef7d57', '#3b5dc9', '#5d275d', '#38b764'], biz: ['#c0c0c0', '#008080', '#800000', '#808000', '#000080'], synth: ['#3a0a6e', '#5a0f86', '#1b0a4a', '#7a1fb0', '#2b0a55'], drift: ['#2a2e38', '#3a3f4a', '#5a2a1e', '#1f2e44', '#23262f'], rave: ['#5a1a8a', '#8a1a6a', '#1a4a8a', '#2a7a4a', '#34135a'], art: ['#e9e2d4', '#d8cdb8', '#c9d3d6', '#e4d3c9', '#d3d8c8'] };
+export const HOUSE = { dino: ['#8a5438','#966544','#845637','#88573e','#976b45'], mini: ['#c8382a', '#2f7d8c', '#e0a53a', '#5d8f4a', '#7a5aa0'], fish: ['#c9503f', '#2f7f9a', '#d9a441', '#5f9a7a', '#7a6a9a'], study: ['#c8574a', '#e0a94f', '#6d9a8c', '#9a6a86', '#7f9a55'], bit: ['#b13e53', '#ef7d57', '#3b5dc9', '#5d275d', '#38b764'], biz: ['#c0c0c0', '#008080', '#800000', '#808000', '#000080'], synth: ['#3a0a6e', '#5a0f86', '#1b0a4a', '#7a1fb0', '#2b0a55'], drift: ['#2a2e38', '#3a3f4a', '#5a2a1e', '#1f2e44', '#23262f'], rave: ['#5a1a8a', '#8a1a6a', '#1a4a8a', '#2a7a4a', '#34135a'], art: ['#e9e2d4', '#d8cdb8', '#c9d3d6', '#e4d3c9', '#d3d8c8'] };
 export const pal = () => look.theme === 'mini' ? bench() : PAL[look.theme];
 // Before anybody has painted anything, the colors are primer.
 const SHADES = [], hexes = (c, f) => typeof c === 'string' ? /^#/.test(c) ? f(c) : c : c.map(f);
@@ -48,7 +51,7 @@ export function pave(g, name, ox, oy, size, squash = 1, shade = 0) {
 const PAVE = new WeakMap();
 // The wall from the slicing game, for anything played in front of one.
 export function wall(g, w, h, dim = 0.3) {
-  const name = `sl_${look.theme}_wall`; if (!want(name) || look.theme === 'mini' && !want('sl_mini0_wall')) { sky(g, w, h, h); return; } const im = pic(name), k = Math.max((w + 20) / im.width, (h + 20) / im.height); g.drawImage(im, (w - im.width * k) / 2, (h - im.height * k) * 0.4, im.width * k, im.height * k); if (dim) { g.fillStyle = `rgba(0,0,0,${dim})`; g.fillRect(-10, -10, w + 20, h + 20); }
+  const name = `sl_${look.theme}_wall`; if (!want(name) || look.theme === 'mini' && !want('sl_mini0_wall')) { sky(g, w, h, h); return; } const im = pic(name), k = Math.max((w + 20) / im.width, (h + 20) / im.height); g.drawImage(im, (w - im.width * k) / 2, (h - im.height * k) * 0.4, im.width * k, im.height * k); if (look.theme === 'dino') quarry.shore(g, w, h); if (dim) { g.fillStyle = `rgba(0,0,0,${dim})`; g.fillRect(-10, -10, w + 20, h + 20); }
 }
 // The same wall with the pattern turned down, for games where the pieces have to stand out.
 const MEAN = new WeakMap();
@@ -61,6 +64,7 @@ export function hushed(g, w, h, dim = 0.3) {
 const behind = (g, dim) => { g.save(); wall(g, g.canvas.clientWidth, g.canvas.clientHeight, dim); g.restore(); };
 export function sky(g, w, to, h = to) {
   const p = pal(), s = g.createLinearGradient(0, 0, 0, to); s.addColorStop(0, p.sky[0]); s.addColorStop(1, p.sky[1]); g.fillStyle = s; g.fillRect(-10, -10, w + 20, h + 20);
+  if (look.theme === 'dino' && look.skin !== 'flap') UP.dino(g, w, to, performance.now());
   if (look.theme === 'fish') return water(g, w, to);
   if (/synth|drift|bit/.test(look.theme)) for (let i = 0; i < 46; i++) { g.fillStyle = `rgba(255,255,255,${0.15 + hash(i, 4) * 0.55})`; const s = i % 7 ? 1.5 : 3; g.fillRect(hash(i, 1) * w, hash(i, 2) * to * 0.7, s, s);   UP[look.theme]?.(g, w, to, performance.now());
 }
@@ -68,6 +72,7 @@ export function sky(g, w, to, h = to) {
 // What is up there, theme by theme. All of it slow and faint: the game goes on in front of it.
 const round_ = (n, w, h, now, speed, f) => { for (let i = 0; i < n; i++) f((hash(i, 21) * (w + 160) + now / (speed + i * 40)) % (w + 160) - 80, (0.06 + hash(i, 22) * 0.6) * h, i); };
 const UP = {
+  dino: quarry.horizon,
   study(g, w, h, now) {                          // the string of little lights from every bedroom in every picture
     g.strokeStyle = 'rgba(90,50,40,.55)'; g.lineWidth = 1.5; for (const [y, d] of [[h * 0.05, 26], [h * 0.13, 34]]) { g.beginPath(); for (let x = -10; x <= w + 10; x += 6) g.lineTo(x, y + Math.abs(Math.sin(x / w * Math.PI * 2 + y)) * d); g.stroke(); for (let i = 0; i < 11; i++) { const x = (i + 0.5) / 11 * w, q = y + Math.abs(Math.sin(x / w * Math.PI * 2 + y)) * d + 5, on = 0.45 + 0.4 * Math.sin(now / 900 + i * 2.1 + y); glow(g, x, q, 15, '255,200,110', on); g.fillStyle = ['#ffe9b0', '#ffc0a0', '#fff6dc'][i % 3]; g.beginPath(); g.ellipse(x, q, 2.6, 4, 0, 0, TAU); g.fill(); } }
   },
@@ -119,7 +124,7 @@ const panel = (g, t, x, y) => { g.font = face(15); const w = Math.max(44, g.meas
 // ---- the games ----
 export function tap(g, w, h, now, p, snacks) {
   g.save(); g.beginPath(); g.rect(0, 0, w, h); round(g, p); g.clip();       // this is drawn over the button, so it leaves a hole for it
-  const c = pal(); sky(g, w, h); strip(g, 'k_hills', w, h - 26, Math.min(230, h * 0.34), now / 160); snacks(); strip(g, 'k_bush', w, h - 14, Math.min(110, h * 0.17), now / 60);
+  const c = pal(); sky(g, w, h); strip(g, 'k_hills', w, h - 26, Math.min(230, h * 0.34), now / 160); if (look.theme === 'dino') sunAt(g, w * .77, h * .19, 28); else snacks(); strip(g, 'k_bush', w, h - 14, Math.min(110, h * 0.17), now / 60);
   g.beginPath(); g.rect(0, h - 18, w, 20); pave(g, 'k_floor', -(now / 40) % 72, h - 18, 72); glow(g, p.x, p.y, p.r * 2.1, c.glow, 0.5); g.restore(); buttonHole(g, p);
 }
 export function beat(g, w, h, now, p, notes, lead, flash, ph) {
@@ -131,13 +136,14 @@ export function beat(g, w, h, now, p, notes, lead, flash, ph) {
     for (let i = 0; i < n; i++) { const v = Math.round((0.2 + 0.8 * Math.abs(Math.sin(now / 260 + i * 1.3))) * (0.45 + pulse * 0.55) * Math.min(6, (h - hy) / k + 1)); for (let j = 0; j < v; j++) tile(g, [4, 3, 2, 1, 0, 11, 10][j], i * k + 1, h - (j + 1) * k, k - 2); }
   }
   g.restore();
+  if (look.theme === 'dino') return quarry.ripples(g, w, h, now, p, notes, lead, flash);
   g.globalAlpha = 1; if (flash > 0) { glow(g, p.x, p.y, p.r * (1.5 + (1 - flash) * 1.4), c.glow, flash); for (let i = 0; i < 12; i++) { const a = i / 12 * TAU, d = p.r + 20 + (1 - flash) * 110, s = 26 * flash; tile(g, i, p.x + Math.cos(a) * d - s / 2, p.y + Math.sin(a) * d - s / 2, s); } }
   for (const o of notes) { const left = (o.at - now) / lead; if (left > 1) continue; const q = 1 - Math.max(0, left), r = p.r + (1 - q) * Math.max(w, h) * 0.42; g.globalAlpha = 0.3 + 0.7 * q; for (const [s, lw] of [[c.edge, 11], [q > 0.75 ? c.hot : c.rail[0], 7], ['#fff', 2]]) { g.strokeStyle = s; g.lineWidth = lw; if (look.theme === 'study') g.setLineDash([12, 6]); g.beginPath(); g.arc(p.x, p.y, r + 5, 0, TAU); g.stroke(); g.setLineDash([]); } }
   g.globalAlpha = 1;
 }
 const NUMBER = [0, 7, 4, 0, 9, 1, 6, 10, 2, 11];
-export function fall(g, w, h, drops, x, bump, pw, streak, best) {
-  wall(g, w, h, 0.28); const by = h - 50 - lift(h) + bump * 3;
+export function fall(g, w, h, drops, x, bump, pw, streak, best, caught, pull) {
+  wall(g, w, h, 0.28); if (look.theme === 'dino') return quarry.sorting(g, w, h, drops, x, bump, pw, streak, best, caught, pull); const by = h - 50 - lift(h) + bump * 3;
   g.beginPath(); g.rect(0, h - 20, w, 20); pave(g, 'k_floor', 0, h - 20, 80);
   for (const d of drops) { const s = 48; g.fillStyle = 'rgba(0,0,0,.28)'; g.beginPath(); g.ellipse(d.x + 4, d.y + s * 0.5, s * 0.46, s * 0.16, 0, 0, TAU); g.fill(); if (d.n) { tile(g, NUMBER[d.n], d.x - s / 2, d.y - s / 2, s); say(g, d.n, d.x, d.y + 1, 30); } else put(g, 'k_mine', d.x, d.y, s * 1.3); }
   const im = pic('k_pad'); g.drawImage(im, 0, 92, 256, 72, x - pw / 2, by - 4, pw, 38); hat(g, x, by + 14, 26); panel(g, streak + ' in a row', 62, 34); panel(g, 'best ' + best, w - 48, 34);
@@ -149,6 +155,10 @@ export function stackBlock(g, x, y, w, h, i, alpha, shade, DEEP) {
 // What a snake is made of: two tiles, turn about.
 const SNAKE = { mini: [6, 14], study: [1, 15], biz: [15, 12], synth: [9, 11], drift: [0, 15], rave: [2, 11], art: [0, 8] };
 export function snake(g, { ox, oy, cell, cols, rows, body, food, dir }) {
+  if (look.theme === 'dino') {
+    behind(g, .22);
+    return quarry.neck(g, { ox, oy, cell, cols, rows, body, food, dir });
+  }
   const W = cols * cell, H = rows * cell; behind(g, 0.2); slab(g, 14, ox - 10, oy - 10, W + 20, H + 20); g.beginPath(); g.rect(ox, oy, W, H); pave(g, 'k_floor', ox, oy, cell * 4, 1, 0.34);
   for (let i = body.length - 1; i > 0; i--) { const b = body[i], s = cell * (i === body.length - 1 ? 0.72 : 0.94); tile(g, (SNAKE[look.theme] || [5, 4])[i % 2], ox + b.x * cell + (cell - s) / 2, oy + b.y * cell + (cell - s) / 2, s); }
   const fx = ox + (food.x + 0.5) * cell, fy = oy + (food.y + 0.5) * cell, z = cell * (1.12 + Math.sin(performance.now() / 180) * 0.07); tile(g, 0, fx - z / 2, fy - z / 2, z); say(g, food.n, fx, fy + 1, cell * 0.74);
@@ -160,18 +170,33 @@ function surface(g, w, far) {
   g.beginPath(); g.moveTo(-10, -10); for (let x = -10; x <= w + 10; x += 8) g.lineTo(x, wave(x)); g.lineTo(w + 10, -10); g.fillStyle = 'rgba(214,248,255,.9)'; g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 2; g.beginPath(); for (let x = -10; x <= w + 10; x += 8) g.lineTo(x, wave(x)); g.stroke();
 }
 export function flapWorld(g, w, h, gates, gw, far) {
-  const gy = h - 30; sky(g, w, gy, h); sunAt(g, w * 0.78, h * 0.17, w * 0.06); if (look.theme === 'fish') surface(g, w, far); strip(g, 'k_hills', w, gy + 4, h * 0.3, far * 0.18); strip(g, 'k_bush', w, gy + 6, h * 0.15, far * 0.42);
+  const gy = h - 30; sky(g, w, gy, h);
+  const dino = look.theme === 'dino';
+  if (dino) coast(g, w, h, far, look.seconds);
+  else { sunAt(g, w * 0.78, h * 0.17, w * 0.06); if (look.theme === 'fish') surface(g, w, far); strip(g, 'k_hills', w, gy + 4, h * 0.3, far * 0.18); strip(g, 'k_bush', w, gy + 6, h * 0.15, far * 0.42); }
   const pipe = pic('k_pipe'), lip = pic('k_lip'), L = gw * 0.42, tube = (x, a, b) => { g.save(); g.beginPath(); g.rect(x, a, gw, b - a); g.clip(); for (let y = a; y < b; y += gw * 0.98) g.drawImage(pipe, 12, 0, 232, 256, x + 3, y, gw - 6, gw); g.restore(); };
-  for (const t of gates) { const a = t.top * h, b = (t.top + t.gap) * h; if (a > 0) tube(t.x, 0, a - L * 0.6); tube(t.x, b + L * 0.6, gy); for (const y of [a - L, b]) g.drawImage(lip, 0, 76, 256, 104, t.x - 3, y, gw + 6, L); }
+  for (const t of gates) {
+    const a = t.top * h, b = (t.top + t.gap) * h;
+    if (a > 0) tube(t.x, 0, a - L * 0.6);
+    tube(t.x, b + L * 0.6, dino ? h : gy);
+    if (dino) { g.save(); g.translate(0, a); g.scale(1, -1); }
+    g.drawImage(lip, 0, 76, 256, 104, t.x - 3, dino ? 0 : a - L, gw + 6, L);
+    if (dino) g.restore();
+    g.drawImage(lip, 0, 76, 256, 104, t.x - 3, b, gw + 6, L);
+  }
+  if (dino) return fernBank(g, w, h, far);
   g.beginPath(); g.rect(0, gy, w, h - gy + 2); pave(g, 'k_floor', -(far % 80), gy, 80); g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(0, gy, w, 2);
 }
-export const bird = (g, r, wing) => { g.save(); g.scale(1, 1 + (wing || 0) * 0.08); put(g, 'k_bird', 0, 0, r * 2.75); g.restore(); };
+export const bird = (g, r, wing) => {
+  if (look.theme === 'dino') return put(g, wing > 0.4 ? 'k_bird_up' : 'k_bird', 0, 0, r * 3.38);
+  g.save(); g.scale(1, 1 + (wing || 0) * 0.08); put(g, 'k_bird', 0, 0, r * 2.75); g.restore(); };
 // Merge is a number on a color, in every skin. Each skin starts somewhere else on the wheel.
 const RISE = ['#9a6c49', '#bb5849', '#ca423f', '#b53c6e', '#833c95', '#5945ad', '#2e54a7', '#08758d', '#06826a', '#43862e', '#af721c', '#be4726'], FIRST = { study: 0, synth: 4, biz: 6, rave: 3, bit: 5, art: 1, fish: 10, drift: 2, mini: 2 };
 const bare = hex => { const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)), l = r * 0.3 + g * 0.59 + b * 0.11, k = coated(); return `rgb(${[r, g, b].map(v => Math.round(l + 12 + (v - l - 12) * k))})`; };      // mini painting's are gray until they're painted
 export function mergeBoard(g, cells) {
-  g.save(); hushed(g, g.canvas.clientWidth, g.canvas.clientHeight, 0.2); g.restore(); const a = cells[0], z = cells[15], c = pal(); for (const f of [c.cell, 'rgba(0,0,0,.38)']) { g.fillStyle = f; g.beginPath(); g.roundRect(a.x - 9, a.y - 9, z.x + z.k - a.x + 18, z.y + z.k - a.y + 18, 12); g.fill(); } for (const q of cells) { g.fillStyle = c.cell; g.beginPath(); g.roundRect(q.x, q.y, q.k, q.k, 7); g.fill(); } }
+  g.save(); hushed(g, g.canvas.clientWidth, g.canvas.clientHeight, 0.2); g.restore(); const a = cells[0], z = cells[15], c = pal(); if (look.theme === 'dino') quarry.measure(g, a, z); for (const f of [c.cell, 'rgba(0,0,0,.38)']) { g.fillStyle = f; g.beginPath(); g.roundRect(a.x - 9, a.y - 9, z.x + z.k - a.x + 18, z.y + z.k - a.y + 18, 12); g.fill(); } for (const q of cells) { g.fillStyle = c.cell; g.beginPath(); g.roundRect(q.x, q.y, q.k, q.k, 7); g.fill(); } }
 export function mergeTile(g, v, x, y, k, grow = 1) {
+  if (look.theme === 'dino') return quarry.stone(g, v, x, y, k, grow);
   const up = Math.log2(v) - 1, t = String(v), s = k * grow, r = look.theme === 'bit' || look.theme === 'biz' ? 2 : 9, hex = RISE[(up + FIRST[look.theme]) % 12];
   x += (k - s) / 2; y += (k - s) / 2;
   g.fillStyle = look.theme === 'mini' ? bare(hex) : hex; g.beginPath(); g.roundRect(x, y, s, s, r); g.fill();
@@ -179,21 +204,29 @@ export function mergeTile(g, v, x, y, k, grow = 1) {
   g.fillStyle = '#fff'; g.fillText(t, x + s / 2, y + s * 0.53, s * 0.86); g.restore();
 }
 export function matchBoard(g, c, cols, rows) {
-  const p = pal(); behind(g, 0.2); slab(g, 14, c.x - 11, c.y - 11, c.k * cols + 22, c.k * rows + 22);
+  const p = pal(); behind(g, 0.2); slab(g, look.theme === 'dino' ? 15 : 14, c.x - 11, c.y - 11, c.k * cols + 22, c.k * rows + 22);
   for (let i = 0; i < cols * rows; i++) { const x = c.x + (i % cols) * c.k, y = c.y + Math.floor(i / cols) * c.k; g.fillStyle = p.cell; g.fillRect(x, y, c.k + 0.5, c.k + 0.5); g.fillStyle = (i + Math.floor(i / cols)) % 2 ? 'rgba(0,0,0,.28)' : 'rgba(0,0,0,.14)'; g.fillRect(x + 1, y + 1, c.k - 2, c.k - 2); }
 }
 const LAYER = { '#a35a22': 14, '#7c8797': 12, '#7a3dff': 9, '#f0321a': 0, '#4a3a70': 8 }, layer = l => LAYER[l.face] ?? 14;
-export function dirt(g, col, row, x, y, k, l, rock) { tile(g, rock ? 13 : layer(l), x, y, k + 0.5); const v = hash(col, row); g.fillStyle = v > 0.5 ? `rgba(255,255,255,${(v - 0.5) * 0.2})` : `rgba(0,0,0,${(0.5 - v) * 0.4})`; g.fillRect(x, y, k + 0.5, k + 0.5); if (rock) { g.strokeStyle = 'rgba(0,0,0,.5)'; g.lineWidth = 2; g.beginPath(); g.moveTo(x + k * 0.2, y + k * 0.3); g.lineTo(x + k * 0.45, y + k * 0.5); g.lineTo(x + k * 0.35, y + k * 0.8); g.moveTo(x + k * 0.45, y + k * 0.5); g.lineTo(x + k * 0.8, y + k * 0.4); g.stroke(); } }
-export function dug(g, x, y, k, l) { tile(g, layer(l), x, y, k + 0.5); g.fillStyle = pal().dug; g.fillRect(x, y, k + 1, k + 1); }
+export function dirt(g, col, row, x, y, k, l, rock) {
+  if (look.theme === 'dino' && rock && want('sweet4')) {
+    tile(g, 13, x, y, k + .5); put(g, 'sweet4', x + k/2, y + k/2, k * .79); return;
+  }
+  tile(g, rock ? 13 : layer(l), x, y, k + 0.5); const v = hash(col, row); g.fillStyle = v > 0.5 ? `rgba(255,255,255,${(v - 0.5) * 0.2})` : `rgba(0,0,0,${(0.5 - v) * 0.4})`; g.fillRect(x, y, k + 0.5, k + 0.5); if (rock) { g.strokeStyle = 'rgba(0,0,0,.5)'; g.lineWidth = 2; g.beginPath(); g.moveTo(x + k * 0.2, y + k * 0.3); g.lineTo(x + k * 0.45, y + k * 0.5); g.lineTo(x + k * 0.35, y + k * 0.8); g.moveTo(x + k * 0.45, y + k * 0.5); g.lineTo(x + k * 0.8, y + k * 0.4); g.stroke(); } }
+export function dug(g, x, y, k, l) { if (look.theme === 'dino') return; tile(g, layer(l), x, y, k + 0.5); g.fillStyle = pal().dug; g.fillRect(x, y, k + 1, k + 1); }
 export function ore(g, n, x, y, k) { glow(g, x, y, k * 0.62, pal().glow, 0.55); if (want('gold')) put(g, 'g' + n, x, y, k * (0.92 + n * 0.014)); else say(g, n, x, y, k * 0.6); }
 const TURF = { fish: 1, biz: 12, synth: 9, drift: 13, rave: 10, art: 15 };        // not everywhere has grass
 export const turf = (g, w, y, k) => { for (let x = 0; x < w; x += k) slab(g, TURF[look.theme] ?? 4, x, y - k * 0.06, k + 0.5, k * 0.26); };
-export function yard(g, w, y, k, row) { const p = pal(); g.fillStyle = p.sky[1]; g.fillRect(0, y - 1, w, k + 2); if (row === -2 && look.theme !== 'fish') sunAt(g, w * 0.83, y, k * 0.3); if (row === -1) strip(g, 'k_hills', w, y + k * 1.02, k * 1.9); }
+export function yard(g, w, y, k, row) { const p = pal();
+  if (look.theme === 'dino') {
+    const top = y-(row+5)*k, mist = g.createLinearGradient(0, top, 0, top+4*k);
+    mist.addColorStop(0, p.sky[0]); mist.addColorStop(1, p.sky[1]); g.fillStyle = mist;
+  } else g.fillStyle = p.sky[1]; g.fillRect(0, y - 1, w, k + 2); if (row === -2 && look.theme !== 'fish') sunAt(g, w * 0.83, y, k * 0.3); if (row === -1) strip(g, 'k_hills', w, y + k * 1.02, k * 1.9); }
 export function drill(g, R, tip, way, spin) { g.save(); if (Math.cos(way) < -0.5) g.scale(-1, 1); else g.rotate(way); g.translate(R * 0.28 + Math.sin(spin * 4) * 0.6, 0); g.scale(0.86 + tip * 0.09, 1); put(g, 'k_drill', 0, 0, R * 3.1); g.restore(); }
 const RYB = ['r', 'y', 'b'], ryb = c => RYB[['#e8213c', '#f8c81c', '#2c5cf0'].indexOf(c)] || 'r';
 export function germ(g, x, y, k, color, step) { g.save(); g.translate(x, y); g.rotate(step ? 0.12 : -0.12); put(g, 'k_germ' + ryb(color), 0, 0, k * 1.12); g.restore(); }
 export function capsule(g, px, py, k, c, dx, dy, grow) { const s = k * grow; g.save(); g.translate(px + k / 2, py + k / 2); if (!dx && !dy) put(g, 'k_pill' + ryb(c), 0, 0, s * 1.06); else { if (dx < 0) g.scale(-1, 1); else if (dy) g.rotate(dy * Math.PI / 2); g.drawImage(pic('k_cap' + ryb(c)), 0, 6, 250, 244, -s / 2, -s / 2, s + 0.6, s); } g.restore(); }
-export function bottle(g, ox, oy, w, h) { behind(g, 0.3); slab(g, 7, ox + w * 0.28, oy - 34, w * 0.44, 40); slab(g, 7, ox - 13, oy - 13, w + 26, h + 26); const p = pal(); g.fillStyle = p.edge; g.fillRect(ox - 1, oy - 1, w + 2, h + 2); g.fillRect(ox + w * 0.36, oy - 34, w * 0.28, 36); for (let y = 0; y < 12; y++) for (let x = 0; x < 8; x++) if ((x + y) % 2) { g.fillStyle = 'rgba(255,255,255,.07)'; g.fillRect(ox + x * w / 8, oy + y * h / 12, w / 8, h / 12); } }
+export function bottle(g, ox, oy, w, h) { behind(g, 0.3); if (look.theme === 'dino') return quarry.reed(g, ox, oy, w, h); slab(g, 7, ox + w * 0.28, oy - 34, w * 0.44, 40); slab(g, 7, ox - 13, oy - 13, w + 26, h + 26); const p = pal(); g.fillStyle = p.edge; g.fillRect(ox - 1, oy - 1, w + 2, h + 2); g.fillRect(ox + w * 0.36, oy - 34, w * 0.28, 36); for (let y = 0; y < 12; y++) for (let x = 0; x < 8; x++) if ((x + y) % 2) { g.fillStyle = 'rgba(255,255,255,.07)'; g.fillRect(ox + x * w / 8, oy + y * h / 12, w / 8, h / 12); } }
 const PIECE = [6, 2, 9, 4, 0, 7, 1];
 // Resolve paint stages once for the well, including its preview.
 let cargo;

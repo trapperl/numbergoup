@@ -1,11 +1,13 @@
 // A strip of shops, the distant view and the inside of the hill share one WebP.
 // Only the current stop stays in memory. Leave the original drawing in place on a miss.
+import { coast } from './dino.js';
 import { look } from './look.js';
 import { coated, glow } from './art.js';
 
 const stops = ['town', 'mesa', 'port', 'snow'];
 const colors = {
   // Zenith, foreground haze, retaining wall, pavement, painted curb
+  dino: ['#7e999f', '#c2b386', '#7d533b', '#3d392e', '#d8993b'],
   fish: ['#58e0ed', '#80caca', '#81523d', '#235065', '#38c4b6'],
   study: ['#b98186', '#e3aa93', '#712651', '#452237', '#f48a7d'],
   bit: ['#18215d', '#635c96', '#282052', '#271745', '#66ffb2'],
@@ -52,10 +54,11 @@ export function roadside(level) {
   if (typeof Image === 'undefined') return;
   const place = look.theme || stops[Math.floor((level - 1) / 3) % stops.length];
   if (!colors[place]) return;
-  if (current?.place !== place) current = { place, colors: colors[place] };
+  const sheet = place === 'dino' && look.museum ? 'dino_museum' : place;
+  if (current?.sheet !== sheet) current = { place, sheet, colors: colors[place] };
   const step = place === 'mini' ? Math.round(20 * (coated('wheels') - .04) / .96) : 20;
   if (current.step !== step) {
-    const color = step === 0 || ready(current.color ??= load(place));
+    const color = step === 0 || ready(current.color ??= load(sheet));
     const gray = step === 20 || ready(current.gray ??= load('mini0'));
     if (!color || !gray) return current.image ? current : null;
     if (step === 0 || step === 20) {
@@ -83,10 +86,16 @@ export function street(g, view, W, H, k, cam, level) {
   g.fillRect(-10, -10, W + 20, H + 20);
   const h = H * .62, sun = view.place === 'port' ? .24 : .76;
   const start = [0, 12, 34][(level - 1) % 3];
+  if (view.place === 'dino') {
+    const wash = g.createLinearGradient(0, 0, 0, h);
+    wash.addColorStop(0, sky); wash.addColorStop(1, '#ffe0a8');
+    g.fillStyle = wash; g.fillRect(-10, -10, W + 20, h + 20);
+    g.save(); g.translate(0, 40); coast(g, W, h, x, look.seconds); g.restore();
+  }
   strip(g, image, 0, 408, 1152, 480, W * sun - x * .09 - h * 407 / 480, -y * .4, h * 2.4, h, W);
   g.fillStyle = haze;
   g.fillRect(-10, base - scale * 2, W + 20, H);
-  strip(g, image, 0, 0, 1920, 400, W / 2 - x * .51 - (24 + start) * scale, base - scale * 10, scale * 48, scale * 10, W);
+  strip(g, image, 0, 0, 1920, 400, W / 2 - x * .51 - ((view.place === 'dino' ? 20 : 24) + start) * scale, base - scale * 10, scale * 48, scale * 10, W);
   const fog = g.createLinearGradient(0, base - scale * 3, 0, base);
   fog.addColorStop(0, haze + '00'); fog.addColorStop(1, haze);
   g.fillStyle = fog;

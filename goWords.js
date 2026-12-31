@@ -3,6 +3,15 @@ import { look } from './look.js';
 import { gigs } from './levels.js';
 
 const boards = {
+  dino: {
+    round: 'herd', teams: ['chalk', 'slate'], meter: 'tracks', full: 'stampede',
+    hint: 'tap a crossing to place a pale trike. surround the dark ones',
+    goal: 'pen in N slate trikes', win: 'limestone wins', lose: 'slate wins',
+    take: ['penned in', 'one for the herd', 'good cut', 'in the pen'], drop: ['tight turn', 'that horn counts', 'out of room'],
+    won: ['the whole herd fits through a nine-foot gate in single file', 'we’re counting heads this year instead of horns'],
+    lost: ['leave a little room for the frill', 'you can turn a trike around in three moves if the fence is low enough'],
+    names: 'salt lick|split rail|low pass|the ford|switchback|three horns|high bank|fern bed|cattle guard|the last crossing',
+  },
   plain: {
     round: 'game', teams: ['shell', 'slate'], meter: 'sweep', full: 'clean sweep',
     hint: 'tap a crossing to play white. box in black to score',

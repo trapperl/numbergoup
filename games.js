@@ -94,6 +94,7 @@ export function makeGames(api) {
       api.streak++;
       api.record('beat', api.streak);
       flash = 1;
+      if (look.n && look.theme === 'dino') api.sound.logHit?.(hit.step);
       api.sound.lead(hit.step, hit.at, grade === 'perfect');
       if (solo) { api.say('solo'); api.sound.fanfare(); }
       api.win(P() * (grade === 'perfect' ? 6 : 3) * pays('b_loud') * (solo ? 8 : 1) * api.mult(), p.x, p.y - p.r, solo || grade === 'perfect');
@@ -118,7 +119,7 @@ export function makeGames(api) {
   };
 
   // ---- catch: numbers fall, the button is the basket ----
-  let drops, px, wait, W = 360, H = 400, bump;
+  let drops, px, wait, W = 360, H = 400, bump, caught;
   let PW = 92, grip = null, dry = 0;      // dry: how many have come down since you got here, or since the lost ball did
   const fall = {
     hint: 'drag to catch. dodge the minuses',
@@ -139,6 +140,7 @@ export function makeGames(api) {
         d.y += speed * dt;
         if (d.n && pull && d.y > H * 0.35) d.x += Math.sign(px - d.x) * Math.min(Math.abs(px - d.x), pull * dt);
         if (was < line && d.y >= line - 10 && Math.abs(d.x - px) < PW / 2 + 14) {
+          if (look.theme === 'dino') caught = d.ball ? null : d;
           if (!d.n && own('g_shred') && rnd() < 0.5) { bump = 1; api.sound.slash(); api.say('shredded'); api.win(P() * 10 * pays('g_big') * api.mult(), d.x, line - 20); return false; }
           if (!d.n) { api.tally?.('ouch'); api.streak = 0; api.sound.thud(); api.say('ouch. number still go up'); return false; }
           api.streak++; bump = 1;
@@ -165,7 +167,7 @@ export function makeGames(api) {
     turn(dx) { px = Math.max(PW / 2, Math.min(W - PW / 2, px + dx * 44)); },
     draw(g) {
       const ball = drops.find(d => d.ball), own_ = () => { if (!ball) return; g.save(); g.translate(ball.x, ball.y); if (look.n && want('pinball')) put(g, 'pb_ball', 0, 0, 56); else { g.fillStyle = '#c9ced8'; g.beginPath(); g.arc(0, 0, 23, 0, 7); g.fill(); g.strokeStyle = '#000'; g.lineWidth = 2; g.stroke(); } g.restore(); g.save(); if (look.n) { g.font = `${look.weight} 27px ${look.font}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 5; g.lineJoin = 'round'; g.strokeStyle = '#17171d'; g.strokeText(ball.n, ball.x, ball.y + 1); g.fillStyle = '#fff'; g.fillText(ball.n, ball.x, ball.y + 1); } else digit(g, ball.n, ball.x, ball.y, 26, '#000'); g.restore(); };
-      if (look.n) { LOUD.fall(g, W, H, drops.filter(d => !d.ball), Math.max(PW / 2, Math.min(W - PW / 2, px)), bump, PW, api.streak, api.s.best.catch || 0); return own_(); }
+      if (look.n) { LOUD.fall(g, W, H, drops.filter(d => !d.ball), Math.max(PW / 2, Math.min(W - PW / 2, px)), bump, PW, api.streak, api.s.best.catch || 0, caught, own('g_mag')); return own_(); }
       const line = H - 54 - lift(H);
       if (look.plain) {
         g.fillStyle = '#646464';

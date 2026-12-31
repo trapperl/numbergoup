@@ -1,14 +1,16 @@
 // The pinball machines that are each a different machine. pinball.js has the coin slot; this is what is under the glass.
 // A table is 100 wide and 150 tall. Nothing before drawMachine touches the page. tools/blender/tables.py builds the pictures, and the places have to match.
+import { mud, drawBath } from './dinoBath.js';
 import { PART } from './machineart.js';
 import { want, pics, glow, stickers } from './art.js';
-import { face as type } from './look.js';
+import { face as type, look } from './look.js';
 import { head } from './you.js';
 const TAU = Math.PI * 2, G = 92, R = 2.7, FAST = 215, STEP = 1 / 480, MID = 46, TH = 150, REST = 0.5, UP = -0.52, SWING = 17;
 
 const bend = (a, b, c) => Array.from({ length: 13 }, (_, i) => { const u = i / 12, v = 1 - u; return [0, 1].map(j => a[j] * v * v + 2 * b[j] * u * v + c[j] * u * u); });       // a corner a ball can follow
 // say: [the big thing happened, extra balls, one is lost, that was the last one]
 export const MACHINES = {
+  dino: mud,
   mini: {
     name: 'WET PAINT', order: true, lanes: 'DIP', at: [[30, 21], [52, 20], [78, 47]],
     say: ["whole town's painted. now where do we put it", 'mind the wet ones', 'check the carpet', 'we can still use that bit for gravel'],
@@ -364,21 +366,23 @@ export function makeMachine(kind, tell = () => {}, r = Math.random, o = {}) {
 }
 
 // ---- what you see ----
-const RGB = { mini: '255,220,126', bit: '255,205,117', biz: '255,255,170', art: '255,232,170', old: '255,220,140', synth: '255,80,220', fish: '190,245,255', study: '255,214,140', drift: '255,160,70', rave: '255,90,200' }, HOT = { mini: '#ffcb55', bit: '#ffcd75', biz: '#ffff00', art: '#d8352a', old: '#ffb52e', synth: '#5ff4ff', fish: '#ffd23f', study: '#ffcf6b', drift: '#ffb52e', rave: '#7dff3a' }, CHIP = ['#b13e53', '#ef7d57', '#ffcd75'];
-export const ready = kind => !!PART[kind] && [`pin_${kind}`, `pin_${kind}_s`].map(n => want(n)).every(Boolean);
+const RGB = { dino: '255,188,74', mini: '255,220,126', bit: '255,205,117', biz: '255,255,170', art: '255,232,170', old: '255,220,140', synth: '255,80,220', fish: '190,245,255', study: '255,214,140', drift: '255,160,70', rave: '255,90,200' }, HOT = { dino: '#ffce57', mini: '#ffcb55', bit: '#ffcd75', biz: '#ffff00', art: '#d8352a', old: '#ffb52e', synth: '#5ff4ff', fish: '#ffd23f', study: '#ffcf6b', drift: '#ffb52e', rave: '#7dff3a' }, CHIP = ['#b13e53', '#ef7d57', '#ffcd75'];
+const tableArt = kind => kind === 'dino' && look.museum ? 'pin_dino_museum' : 'pin_' + kind;
+export const ready = kind => !!PART[kind] && [tableArt(kind), tableArt(kind) + '_s'].map(n => want(n)).every(Boolean);
 const HEART = ['.xx.xx.', 'xxxxxxx', 'xxxxxxx', '.xxxxx.', '..xxx..', '...x...'];
 // v: k is how many pixels a table unit is, and x, y where the table's corner goes. line: what the display at the bottom says when it has something to say.
 export function drawMachine(g, m, v) {
-  const { kind } = m, { x: ox, y: oy, k, now } = v, S = pics[`pin_${kind}_s`], hot = HOT[kind], blink = Math.sin(now / 130) > 0;
+  const { kind } = m, { x: ox, y: oy, k, now } = v, S = pics[tableArt(kind) + '_s'], hot = HOT[kind], blink = Math.sin(now / 130) > 0;
   const part = (n, x, y, a = 1, only = 0) => { const [sx, sy, w, h, dx, dy] = PART[kind][n], q = only ? Math.min(h, only * 10) : h; if (a < 1) g.globalAlpha = a; g.drawImage(S, sx, sy, w, q, x + dx, y + dy, w / 10, q / 10); g.globalAlpha = 1; };
   const flash = (n, x, y, a) => { if (a <= 0) return; g.globalCompositeOperation = 'lighter'; part(n, x, y, Math.min(0.75, a)); g.globalCompositeOperation = 'source-over'; };
   const words = (t, x, y, z, c, edge) => { g.font = type(z); g.textAlign = 'center'; g.textBaseline = 'middle'; if (edge) { g.lineJoin = 'round'; g.lineWidth = z * 0.22; g.strokeStyle = edge; g.strokeText(t, x, y); } g.fillStyle = c; g.fillText(t, x, y); };
   const lamp = (x, y, r, a = 1) => { g.globalCompositeOperation = kind === 'art' ? 'source-over' : 'lighter'; glow(g, x, y, r, RGB[kind], a); g.globalCompositeOperation = 'source-over'; };
-  g.save(); g.translate(ox, oy); g.scale(k, k); g.drawImage(pics[`pin_${kind}`], -0.5, -1, 102, 152);
+  g.save(); g.translate(ox, oy); g.scale(k, k); g.drawImage(pics[tableArt(kind)], -0.5, -1, 102, 152);
   for (const l of m.lanes) if (l.on || m.quick && blink) { if (kind === 'art') { g.fillStyle = '#1d1d1f'; g.beginPath(); g.arc(l.x, l.y, 2.7, 0, TAU); g.fill(); words(l.c, l.x, l.y + 0.2, 3.6, '#fff'); } else { lamp(l.x, l.y, 9, 0.8); words(l.c, l.x, l.y + 0.2, 4.6, '#fff', '#0008'); } }
   for (const e of [0, 1]) { const x = e ? 84.5 : 7.5, on = m.kick[e] && !m.tilt; g.fillStyle = on ? hot : 'rgba(0,0,0,.35)'; if (on && kind !== 'art') lamp(x, 131, 6, 0.4); if (on && kind === 'mini') g.fillStyle = hot; g.beginPath(); g.moveTo(x, 125); g.lineTo(x + 2.4, 130); g.lineTo(x - 2.4, 130); g.fill(); g.fillRect(x - 0.9, 130, 1.8, 5); }
   const tall = [], stand = (y, f) => tall.push([y, f]), paid = y => { for (let i = 2; i <= 5; i++) if (m.bonus >= i) { lamp(34 + (i - 2) * 8, y, 6.5, 0.9); words('×' + i, 34 + (i - 2) * 8, y + 0.2, 2.9, '#fff', '#0006'); } };
   ({
+    dino() { drawBath(g, m, now, part, lamp, words, stand, paid); },
     mini() {
       paid(121);
       const q = m.brush, h = m.rack, pulse = 0.5 + 0.5 * Math.sin(now / 180);
@@ -502,16 +506,16 @@ export function drawMachine(g, m, v) {
   for (const p of m.bumps) stand(p.y + 3, () => { const s = 1 + p.hit * 0.1; g.save(); g.translate(p.x + p.dx, p.y + p.dy); g.scale(s, s); part(p.name, 0, 0); flash(p.name, 0, 0, p.hit); g.restore(); if (p.hit) lamp(p.x, p.y, 16, p.hit * 0.7); });
   for (const s of m.slings) if (s.hit > 0.05) { const f = x => s.e < 0 ? x : MID * 2 - x; g.strokeStyle = kind === 'art' ? '#e0405c' : '#fff'; g.lineWidth = 0.9; g.beginPath(); g.moveTo(f(18.6), 98); g.quadraticCurveTo(f(23.5 + s.hit * 3), 108 - s.hit, f(27.4), 118); g.stroke(); lamp(f(22), 109, 11, s.hit * 0.8); }
   m.fl.forEach((f, i) => stand(f.y + 1, () => { const e = f.e ? -1 : 1, n = f.long / PART_LONG[kind][f.pic]; g.save(); g.translate(f.x, f.y); g.scale(e, 1); g.rotate(f.a); g.scale(n, 1); if (m.tilt) g.globalAlpha = 0.6; part(f.pic, 0, 0); g.restore(); }));
-  const balls = up => m.balls.forEach((b, i) => { if (!!b.ride !== up || b.held) return; const z = b.z || 0, f = () => { if (!up) { g.fillStyle = 'rgba(0,0,0,.38)'; g.beginPath(); g.ellipse(b.x + 0.9, b.y + 1.3, R, R * 0.85, 0, 0, TAU); g.fill(); } if (i && want('pinball')) { const q = R * 2.3; g.drawImage(pics.pb_ball, b.x - q / 2, b.y - q / 2 - 0.5 - z * 0.51, q, q); return; } g.save(); g.translate(b.x, b.y - 0.5 - z * 0.51); g.rotate(Math.sin(b.spin) * 0.5); head(g, 0, 0, R * 1.04, m.tilt ? 'sad' : ''); if (!i) stickers(g, R); g.restore(); }; up ? f() : stand(b.y, f); });
+  const balls = up => m.balls.forEach((b, i) => { if (!!b.ride !== up || b.held) return; const z = b.z || 0, f = () => { if (!up) { g.fillStyle = 'rgba(0,0,0,.38)'; g.beginPath(); g.ellipse(b.x + 0.9, b.y + 1.3, R, R * 0.85, 0, 0, TAU); g.fill(); } if (i && kind === 'dino') return part('pearl', b.x, b.y - z*.51); if (i && want('pinball')) { const q = R * 2.3; g.drawImage(pics.pb_ball, b.x - q / 2, b.y - q / 2 - 0.5 - z * 0.51, q, q); return; } g.save(); g.translate(b.x, b.y - 0.5 - z * 0.51); g.rotate(Math.sin(b.spin) * 0.5); head(g, 0, 0, R * 1.04, m.tilt ? 'sad' : ''); if (!i) stickers(g, R); g.restore(); }; up ? f() : stand(b.y, f); });
   balls(false); tall.sort((a, b) => a[0] - b[0]); for (const [, f] of tall) f(); balls(true); v.over?.(); if (kind === 'biz') part('tube', 46, 55);
   if (m.bits) for (const p of m.bits) { g.globalAlpha = 1 - p.t / 0.6; g.fillStyle = CHIP[p.c]; g.fillRect(p.x - 0.8, p.y - 0.8, 1.6, 1.6); g.globalAlpha = 1; }
   for (const p of v.pops) { g.globalAlpha = (1 - p.t) * 0.9; g.strokeStyle = hot; g.lineWidth = 1.3 * (1 - p.t); g.beginPath(); g.arc(p.x, p.y, (p.r || 6) + 1 + p.t * 8, 0, TAU); g.stroke(); g.globalAlpha = 1; }
   if (m.waiting()) { g.fillStyle = 'rgba(0,0,0,.5)'; g.fillRect(90.9, 104, 3.2, 30); g.fillStyle = hot; g.fillRect(90.9, 134 - 30 * m.pull, 3.2, 30 * m.pull); }
   // the display
-  g.save(); g.beginPath(); g.rect(22.4, 145.4, 47.2, 5); g.clip(); const c = { mini: '#ffdf81', bit: '#73eff7', biz: '#7dff7a', art: '#ffb52e', old: '#ffb52e', synth: '#ff6fe0', fish: '#8ff0ff', study: '#ffcf6b', drift: '#ff8a3a', rave: '#7dff3a' }[kind], z = 3.4; g.font = `400 ${z * 1.35}px "VT323", monospace`; g.textBaseline = 'middle'; g.fillStyle = c; g.shadowColor = c; g.shadowBlur = 4 * Math.min(2, devicePixelRatio || 1);
+  g.save(); g.beginPath(); g.rect(22.4, 145.4, 47.2, 5); g.clip(); const c = { dino: '#fff3af', mini: '#ffdf81', bit: '#73eff7', biz: '#7dff7a', art: '#ffb52e', old: '#ffb52e', synth: '#ff6fe0', fish: '#8ff0ff', study: '#ffcf6b', drift: '#ff8a3a', rave: '#7dff3a' }[kind], z = 3.4; g.font = `400 ${z * 1.35}px "VT323", monospace`; g.textBaseline = 'middle'; g.fillStyle = c; g.shadowColor = c; g.shadowBlur = 4 * Math.min(2, devicePixelRatio || 1);
   const t = m.tilt ? 'TILT' : v.line; if (t) { const w = g.measureText(t).width; g.textAlign = 'left'; g.fillText(t, w > 46 ? 23 - Math.max(0, Math.min(w - 45, (now - v.since) / 1000 * 14 - 8)) : 46 - w / 2, 148); } else if (kind === 'old') {      // little wheels with numbers on
     g.shadowBlur = 0; const s = String(m.score).padStart(6, '0'); [...s].forEach((d, i) => { const x = 23.2 + i * 3.7; g.fillStyle = '#f7ecd2'; g.fillRect(x, 145.8, 3.4, 4.3); g.fillStyle = 'rgba(0,0,0,.22)'; g.fillRect(x, 145.8, 3.4, 0.8); g.fillRect(x, 149.4, 3.4, 0.7); words(d, x + 1.7, 148.1, 3.4, '#1d1a16'); }); g.font = `400 ${z * 1.25}px "VT323", monospace`; g.fillStyle = c; g.textAlign = 'right'; g.fillText((m.bonus > 1 ? `×${m.bonus} ` : '') + (m.left === 1 ? 'last ball' : `${m.left} balls`), 68.8, 148);
   } else { g.textAlign = 'left'; g.fillText(m.score.toLocaleString('en-US'), 23.4, 148); g.textAlign = 'right'; g.fillText((m.bonus > 1 ? `×${m.bonus}  ` : '') + (m.left === 1 ? 'last ball' : `${m.left} balls`), 68.8, 148); }
   g.restore(); g.restore();
 }
-const PART_LONG = { mini: { fl: 14.7, fr: 14.7 }, bit: { fl: 14.7 }, biz: { fl: 14.7, fr: 14.7 }, art: { fl: 19, fr: 10.5 }, old: { fl: 14.7 }, synth: { fl: 14.7, fr: 14.7 }, fish: { fl: 14.7 }, study: { fl: 14.7, fr: 14.7 }, drift: { fl: 14.7 }, rave: { fl: 14.7, fr: 14.7 } }, NEON = ['#ff2fb3', '#22e3ff', '#ffe600', '#7dff3a'];
+const PART_LONG = { dino: { fl: 14.7 }, mini: { fl: 14.7, fr: 14.7 }, bit: { fl: 14.7 }, biz: { fl: 14.7, fr: 14.7 }, art: { fl: 19, fr: 10.5 }, old: { fl: 14.7 }, synth: { fl: 14.7, fr: 14.7 }, fish: { fl: 14.7 }, study: { fl: 14.7, fr: 14.7 }, drift: { fl: 14.7 }, rave: { fl: 14.7, fr: 14.7 } }, NEON = ['#ff2fb3', '#22e3ff', '#ffe600', '#7dff3a'];

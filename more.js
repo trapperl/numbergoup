@@ -3,7 +3,7 @@
 import { worth, owned, extra } from './core.js';
 import { block, digit } from './games.js';
 import { mix, inkOn, look, ACCENT, plainInk } from './look.js';
-import { hat } from './wear.js';
+import { hat, inSkull, worn } from './wear.js';
 import * as LOUD from './skins.js';
 
 const TAU = Math.PI * 2, rnd = Math.random;
@@ -118,7 +118,16 @@ export function makeMore(api) {
     draw(g) {
       if (look.n) {
         LOUD.flapWorld(g, W, H, gates, GW, far);
-        g.save(); g.translate(FX(), y * H); g.rotate(Math.max(-0.4, Math.min(1.2, vy * 0.8))); LOUD.bird(g, R(), wing); hat(g, 0, 0, R() * 1.02); g.restore();
+        g.save(); g.translate(FX(), y * H); g.rotate(Math.max(-0.4, Math.min(1.2, vy * 0.8)));
+        const dino = look.theme === 'dino';
+        if (!inSkull(g, 'flap', 0, 0, R() * (dino ? 3.38 : 2.75), () => LOUD.bird(g, R(), wing))) {
+          if (dino) hat(g, R() * .61, -R() * .135, R() * .29);
+          else hat(g, 0, 0, R() * 1.02);
+        }
+        g.restore();
+        if (look.theme === 'dino' && safe > 1.25) {
+          g.strokeStyle = '#fff1ca'; g.lineWidth = 3; g.beginPath(); g.arc(FX(), y * H, R() * (2.9-safe), 0, TAU); g.stroke();
+        }
         if (score) LOUD.flapScore(g, score, W / 2, 58, 50); else if (!live && !rest) LOUD.flapScore(g, 'tap', W / 2, H * 0.28, 36);
         return;
       }
@@ -139,13 +148,14 @@ export function makeMore(api) {
       }
       const r = R(), x = FX(), py = y * H;
       g.save(); g.translate(x, py); g.rotate(Math.max(-0.4, Math.min(0.9, vy * 0.7)));
-      g.fillStyle = '#fff'; g.beginPath(); g.moveTo(0, -r * 0.7); g.lineTo(-r * 1.9, -r * 0.9 + wing * r * 1.8); g.lineTo(-r * 0.3, r * 0.6); g.fill();     // a wing, technically
-      g.beginPath(); g.arc(0, 0, r, 0, TAU); g.fill();
-      if (look.plain) {
-        g.beginPath(); g.moveTo(r * .8, -r * .16); g.lineTo(r * 1.36, r * .08); g.lineTo(r * .8, r * .26); g.fill();
-        g.fillStyle = '#111'; g.beginPath(); g.arc(r * .44, -r * .24, r * .15, 0, TAU); g.fill();
-      }
-      hat(g, 0, 0, r);
+      if (!inSkull(g, look.plain && 'side', 0, r * .12, r * 3.42, () => {
+        g.fillStyle = '#fff'; g.beginPath(); g.moveTo(0, -r * 0.7); g.lineTo(-r * 1.9, -r * 0.9 + wing * r * 1.8); g.lineTo(-r * 0.3, r * 0.6); g.fill();     // a wing, technically
+        g.beginPath(); g.arc(0, 0, r, 0, TAU); g.fill();
+        if (look.plain) {
+          g.beginPath(); g.moveTo(r * .8, -r * .16); g.lineTo(r * 1.36, r * .08); g.lineTo(r * .8, r * .26); g.fill();
+          g.fillStyle = '#111'; g.beginPath(); g.arc(r * .44, -r * .24, r * .15, 0, TAU); g.fill();
+        }
+      })) hat(g, 0, 0, r);
       g.restore();
       if (score) digit(g, score, W / 2, 54, 46, look.plain ? '#fff' : 'rgba(255,255,255,.6)');
       else if (!live && !rest) digit(g, 'tap', W / 2, H * 0.28, 30, '#fff');
@@ -214,7 +224,18 @@ export function makeMore(api) {
         const a = cellAt(m.from), b = cellAt(m.to), e = 1 - (1 - slideT) ** 2;
         tile(m.v, a.x + (b.x - a.x) * e, a.y + (b.y - a.y) * e, a.k);
       } else board().forEach((v, i) => { if (v) { const c = cellAt(i); tile(v, c.x, c.y, c.k, !look.n ? 1 : i === fresh ? 0.2 + 0.8 * popT : joined.includes(i) ? 1 + Math.sin(popT * Math.PI) * 0.16 : 1); } });
-      { const i = board().indexOf(Math.max(...board())), c = cellAt(i); if (board()[i] > 4) hat(g, c.x + c.k * 0.2, c.y + c.k * 0.3, c.k * 0.19, -0.22); }      // the biggest one has earned it. on the corner, clear of its number and the one above
+      const i = board().indexOf(Math.max(...board())), c = cellAt(i);
+      if (board()[i] > 4) {
+        // The skull has a chin strap. Keep it above the type, even during a pop.
+        if (worn.hat !== 'rex') hat(g, c.x + c.k * .2, c.y + c.k * .3, c.k * .19, -.22);
+        else {
+          // Follow the upper or left tile so its partner can't slide under the jaw.
+          const from = slideT < 1 && moves.reduce((a, m) => m.to === i && (!a || m.from < a.from) ? m : a, null);
+          const a = from ? cellAt(from.from) : c, t = (1 - slideT) ** 2;
+          const tall = look.scale > 1.2;
+          hat(g, c.x + (a.x - c.x) * t + c.k * .15, c.y + (a.y - c.y) * t + c.k * (tall ? .03 : .115), c.k * (tall ? .08 : .096), -.16);
+        }
+      }
     },
   };
   function cellAt(i) {
@@ -303,6 +324,10 @@ export function makeMore(api) {
         }
         if (phase === 'clear' && hits.has(i)) { const q = Math.min(1, clock / 0.2); r *= look.n ? 1 + q * 0.25 - q * q * 1.25 : 1 - q; if (look.n) LOUD.sweet(g, n, x, y, r); if (look.n) return LOUD.pop(g, n, x, y, c.k, q); }
         if (hint && hint.includes(i)) r *= 1 + Math.sin(performance.now() / 120) * 0.09;
+        if (look.n && look.theme === 'dino' && n === 1 && i === grid.indexOf(1)) {
+          LOUD.sweet(g, n, x, y, r, i === pick);
+          return hat(g, x, y - r * (i === pick ? .94 : .68), r * .255);
+        }
         if (look.n) return LOUD.sweet(g, n, x, y, r, i === pick);
         if (look.plain) {
           // Keep each family distinct even when the numbers are too small to read.

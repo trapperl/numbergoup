@@ -21,6 +21,9 @@ export const WEAR = [
   ...make('hat', [
     ['party', 'party hat', 'RSVP count: 1', 10000, 0],
     ['cone', 'traffic cone', 'found it like this', 80000, 0],
+    ['shell', 'half an eggshell', "size depends on which end you came out of", 240000, 0],
+    ['roost', 'sleeping pterosaur', "you can take it off when the toes let go", 740000, 1],
+    ['rex', 'T. rex skull', "the chin strap has its own teeth", 1650000, 1],
     ['chef', 'chef hat', 'now it can cook', 900000, 1],
     ['bucket', 'fishing hat', "dad's. he wants it back", 3000000, 1],
     ['cowboy', 'cowboy hat', 'yee. haw sold separately', 7000000, 1],
@@ -45,6 +48,7 @@ export const WEAR = [
   ...make('body', [
     ['b_rock', 'a rock', 'he was like this when we found him', 30000, 0],
     ['b_toast', 'toast', 'butter side out', 150000, 0],
+    ['b_frill', 'horned button', "measure the doorway at the widest part", 520000, 1],
     ['b_egg', 'egg', "don't hug him too hard", 600000, 1],
     ['b_cart', 'cartridge', "doesn't work until you blow on it", 900000, 1],
     ['b_mug', 'mug with headphones', "he can't hear you. he's got the podcast on", 1500000, 1],
@@ -107,6 +111,7 @@ export const WEAR = [
   ...make('pet', [
     ['p_rock', 'pet rock', 'trained to stay', 30000, 0],
     ['p_snail', 'snail', 'ships very slowly', 500000, 1],
+    ['p_rail', 'feathered runner', "picks the sesame seeds off a bun at full speed", 590000, 1],
     ['p_duck', 'duck', 'follows you. asks no questions', 6000000, 1],
     ['p_bagworm', 'bagworm', 'he made the coat himself, out of your hedge', 9000000, 1],
     ['p_killdeer', 'killdeer', "the wing's fine. she does that", 30000000, 2],
@@ -133,12 +138,14 @@ export const WEAR = [
     ['s_soft', 'soft keys', 'for tapping in a library', 100000, 0],
     ['s_vroom', 'vroom', 'rev it in neutral', 30000000, 2],
     ['s_horn', 'air horn', 'we are sorry', 200000000, 2],
+    ['s_dino', 'wood and stone', "two sticks, a hollow log and a good flat rock", 350000, 0],
     ['s_mini', 'paint pots', "the rinse cup's the one without a handle", 300000, 0],
     ['s_none', 'premium silence', 'no sound at all, in high quality', 3000000000, 3],
   ]),
   ...make('music', [
     ['m_lofi', 'beats to go up to', 'taped in a dorm room', 40000, 0],
     ['m_chip', 'insert coin', 'eight bits. you own all of them', 350000, 0],
+    ['m_dino', 'low water', "you can hear the drums from the far bank", 700000, 1],
     ['m_lift', 'the elevator', 'please hold. your number is important', 4000000, 1],
     ['m_porch', 'nothing biting', "two chords and a cooler", 40000000, 1],
     ['m_night', 'neon, at night', 'the one from beat, off the leash', 30000000, 1],
@@ -176,6 +183,7 @@ export const WEAR = [
   ]),
   ...make('skin', [
     ['k_bit', '8-bit', 'retro by popular demand', 400000, 1],
+    ['k_dino', 'dinosaurs', 'extinct everywhere else', 600000, 1],
     ['k_study', 'study hall', 'you could be studying', 1000000, 1],
     ['k_biz', 'business software', 'from across the room, this is work', 3000000, 1],
     ['k_synth', 'synthwave', 'every game is from 1985 now', 20000000, 2],
@@ -209,6 +217,7 @@ export const prizes = n => WEAR.filter(i => i.prize === n);
 // A whole look at once: what is in it, and what you have already is taken off the price.
 export const BUNDLES = [
   ['bit', '8-bit', 'like it is 1987 again', ['k_bit', 'm_chip', 's_bit', 'pixel', 'px', 'oneup', 'b_cart']],
+  ['dino', 'dinosaurs', "includes the top half of the egg", ['k_dino', 'm_dino', 's_dino', 'b_frill', 'p_rail', 'shell']],
   ['study', 'study hall', 'beats to not study to', ['k_study', 'm_lofi', 's_soft', 'leaves', 'p_cat', 'b_mug']],
   ['biz', 'business software', 'synergy, included', ['k_biz', 'm_lift', 's_office', 'ledger', 'memo', 'trial', 'p_clip', 'b_memo']],
   ['synth', 'synthwave', 'the sun never finishes setting', ['k_synth', 'm_night', 's_synth', 'neon', 'tri', 'record', 'b_sunset']],
@@ -221,7 +230,8 @@ export const BUNDLES = [
 // The good version of a thing you already have: rendered properly, for three times the price. You can go back to the other one.
 // Some only come one way.
 for (const i of WEAR) if (/^x_(p_(pretty|bagworm|killdeer|kiwi|hermit|cuckoo)|mortarboard|souwester|porkpie|mousetrap|deerstalker|sardines|cloche|shako|fascinator|sallet|chaperon|lawn|gibus)$/.test(i.id)) i.only = true;
-export const HD = WEAR.filter(i => !i.prize && !i.only && (i.slot === 'hat' || i.slot === 'pet')).map(i => ({ id: 'hd_' + i.id, hd: i.id, name: i.name + ', hd', desc: 'more detail per pixel', base: i.base * 3, layer: 0, once: true })).concat({ id: 'hd_you', hd: 'you', name: 'you, hd', desc: 'the same you. shinier', base: 5000000, layer: 0, once: true });
+export const HD = WEAR.filter(i => !i.prize && !i.only && (i.slot === 'hat' || i.slot === 'pet')).map(i => ({ id: 'hd_' + i.id, hd: i.id, name: i.name + ', hd', desc: 'more detail per pixel', base: i.base * 3, layer: 0, once: true })).concat({ id: 'hd_you', hd: 'you', name: 'you, hd', desc: 'the same you. shinier', base: 5000000, layer: 0, once: true },
+  { id: 'hd_x_k_dino', hd: 'x_k_dino', name: 'dinosaurs, museum', desc: 'each scale is cataloged', base: 1800000, layer: 0, once: true });
 // Dips: any hat you own, dunked in something. Each hat is dipped by itself, and every one can go back to how it came.
 export const DIPS = [
   ['polka', 'polka dots', 2], ['tartan', 'tartan', 3], ['ice', 'ice', 5], ['air', 'air', 6], ['earth', 'earth', 8], ['water', 'water', 10], ['fire', 'fire', 15], ['gold', 'solid gold', 50],
@@ -262,7 +272,20 @@ const HAT_AT = k => Math.sqrt(1 - (0.6 * k) ** 2) * 0.93 + 0.62 * k;       // ho
 export function hat(g, x, y, r, a = 0, k = 1, pull = true) {
   const n = worn.hat && model('hat');
   if (!n || !(r > 0) || !want(n)) return;
-  g.save(); g.translate(x, y); g.rotate(a); { const at = -HAT_AT(k) * r, size = 2.7 * k * r; if (worn.hat === 'hole' && pull) bend(g, 0, at - size * 0.1, size * 0.33, size * 0.95); put(g, n, 0, at, size); } g.restore();
+  g.save(); g.translate(x, y); g.rotate(a);
+  if (worn.hat === 'rex') { put(g, n, 0, -0.41 * r, 3.4 * r); g.restore(); return; }
+  { const at = -HAT_AT(k) * r, size = 2.7 * k * r; if (worn.hat === 'hole' && pull) bend(g, 0, at - size * 0.1, size * 0.33, size * 0.95); put(g, n, 0, at, size); } g.restore();
+}
+import { profile } from './rex.js';
+export const inSkull = (g, ...args) => profile(g, worn, ...args);
+
+// Keep the old perch points for the other hats. The skull follows the camera.
+export function herdHat(g, x, y, r, big = false, draw = () => {}, step = 0) {
+  const size = r / (big ? .142 : .086);
+  if (inSkull(g, big ? step ? 'beast1' : 'beast' : 'ghoul',
+    x - size * (big ? .167 : .17), y + size * (big ? .211 : .246), size, draw)) return;
+  const down = worn.hat === 'roost' ? 0.21 : worn.hat === 'shell' ? 0.12 : 0;
+  hat(g, x, y + r * down, r);
 }
 // Where hats go on the button, in shares of its width: x, y, radius of the head. A cookie has eighteen heads.
 const CHUNKS = [[260, 84, 33], [445, 101, 29], [112, 171, 37], [355, 179, 32], [186, 221, 37], [260, 246, 36], [483, 215, 40], [395, 270, 33], [89, 314, 28], [319, 324, 26], [542, 336, 39], [445, 360, 35], [201, 388, 38], [266, 416, 36], [135, 464, 40], [349, 467, 37], [470, 485, 43], [285, 538, 37]].map(c => c.map(v => v / 640));
@@ -273,6 +296,12 @@ const THEMED = { study: [[0.38, 0.38], [0.62, 0.38], [0.38, 0.62], [0.62, 0.62]]
   art: [[-0.62, 0.02], [-0.42, 0.48], [0.08, 0.66], [0.55, 0.42], [0.7, -0.04], [-0.42, -0.48], [0.02, 0.08]].map(([x, y]) => [0.5 + x / 2.16, 0.5 - y / 2.16, 0.075]) };
 function spots(base) {                    // x, y, width, lean
   const heads = HEADS[base]; if (!worn.hat) return [];
+  if (worn.hat === 'rex') {
+    const targets = base === 'cookie' && look.theme ? THEMED[look.theme] : heads;
+    if (targets) return targets.map(([x, y, r]) => [x, y - 0.41 * r, 3.4 * r, 0]);
+    const r = base === 'face' ? 0.5 : 0.44;
+    return [[0.5, 0.5 - 0.41 * r, 3.4 * r, 0]];
+  }
   if (base === 'face') return [[0.5, 0.5 - HAT_AT(0.9) * 0.5, 1.215, 0]];
   const many = base === 'cookie' && THEMED[look.theme]; if (many) return many.map(([x, y, r], i) => [x, y - r * 1.05, r * 3.5, (i * 47) % 25 - 12]);
   if (base === 'cookie' && (look.theme || worn.hat === 'hole')) return [[0.5, 0.5 - HAT_AT(0.8) * 0.46, 1.0, 0]];       // a bobber, a coin or a smile has one head

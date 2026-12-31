@@ -1,5 +1,7 @@
 // Mine: a thumb stick that is wherever your thumb is. Digits are ore, worth more the deeper they are.
 // Drilling uses battery; when it runs out you are back on the grass. Rows above the grass are negative.
+import * as quarry from './quarry.js';
+import { streak } from './dino.js';
 import { worth, owned, cards, tiny } from './core.js';
 import { digit } from './games.js';
 import { tone, scene, mix, look as style, ACCENT, plainInk, WARNING } from './look.js';
@@ -98,13 +100,14 @@ export function makeMine(api) {
     if (owed) return owed;
     const way = finger?.way; return way && can(way) && finger.t > AGAIN ? way : null;
   }
+  const fossil = () => style.n && style.theme === 'dino';
   const crumbs = (cc, rr, color, n = 7) => {
-    for (let i = 0; i < n; i++) bits.push({ x: (cc + 0.5) * K(), y: rr + 0.5, vx: (rnd() - 0.5) * 260, vy: -3 - rnd() * 4, t: 0, color });
+    for (let i = 0; i < (fossil() ? 3 : n); i++) bits.push({ x: (cc + 0.5) * K(), y: rr + 0.5, vx: (rnd() - 0.5) * 260, vy: -3 - rnd() * 4, t: 0, color });
     if (bits.length > 90) bits.splice(0, bits.length - 90);
   };
   // Takes what is in a square. `loose` things came along by scoop, dynamite or lightning, and only their numbers count.
   const take = (cc, rr, loose) => {
-    const cell = cellAt(cc, rr), x = (cc + 0.5) * K(), y = (rr - cam + 0.5) * K();
+    const cell = cellAt(cc, rr), x = (cc + 0.5) * K(), y = (rr - cam + 0.5 - (fossil() ? 1 : 0)) * K();
     if (cell.k === 'air') return cell;
     if (loose && cell.k === 'minus') return cell;
     clear(cc, rr);
@@ -170,7 +173,9 @@ export function makeMine(api) {
         const high = r < -1, far = high ? up(r) : Math.max(0, r);
         api.say(`${far} ${high ? 'up' : 'down'}${far > (high ? priorUp : prior) ? '. your best' : ''}. battery empty`, 3000);
         api.sound.thud(); api.streak = 0;
-        return this.enter();
+        this.enter();
+        if (fossil()) for (const off of [-1, 0, 1]) crumbs(c + off * .38, r, '#daa56b');
+        return;
       }
       if (finger) finger.t += dt;
       const to = want(), free = !step && !think; think = false;
@@ -202,19 +207,20 @@ export function makeMine(api) {
     },
     turn(dx, dy) { if (r === -1) go(dx, dx ? 0 : dy < 0 && own('up') ? -1 : 1); else if (r < 0) go(dx, dx ? 0 : -1); else go(dx, Math.max(0, dy)); },
     draw(g) {
+      const dino = fossil();
       const k = K(), top = Math.floor(cam), Y = row => (row - cam) * k;
       for (let row = top; row <= cam + H / k + 1; row++) {
         if (row < 0) {
           const h = up(row);
-          g.fillStyle = own('up') ? backdrop(h) : scene('#7ec0ff'); g.fillRect(0, Y(row) - 1, W, k + 2);
-          if (own('up')) for (let col = 0; col < WIDE; col++) { const cell = cellAt(col, row); if (cell.k !== 'air') drawSky(g, cell, col * k, Y(row), k, col, h, performance.now() / 150); }
+          g.fillStyle = dino ? h >= CLOUD ? '#253a34' : h >= 15 ? '#586c70' : '#96ada4' : own('up') ? backdrop(h) : scene('#7ec0ff'); g.fillRect(0, Y(row) - 1, W, k + 2);
+          if (own('up')) for (let col = 0; col < WIDE; col++) { const cell = cellAt(col, row); if (cell.k !== 'air' && !(dino && quarry.canopy(g, cell, col*k, Y(row), k, performance.now()/190))) drawSky(g, cell, col * k, Y(row), k, col, h, performance.now() / 150); }
           else if (style.n) LOUD.sky(g, W, Y(row), k, row);
           if (own('moon') && h === MOON - 1) { g.fillStyle = tone('#e33b3b'); g.fillRect(k * 1.3, Y(row) + k * 0.2, k * 0.5, k * 0.32); g.fillStyle = '#fff'; g.fillRect(k * 1.24, Y(row) + k * 0.2, 2, k * 0.8); }
-          if (row === -1) yard(g, Y(row), k);
+          if (row === -1) { if (dino) quarry.surface(g, W, Y(row), k); yard(g, Y(row), k); }
           continue;
         }
         const look = ground(row);
-        g.fillStyle = mix(look.dug, 6); g.fillRect(0, Y(row) - 1, W, k + 2);
+        g.fillStyle = dino ? '#242625' : mix(look.dug, 6); g.fillRect(0, Y(row) - 1, W, k + 2);
         const solid = (a, b) => b >= 0 && a >= 0 && a < WIDE && cellAt(a, b).k !== 'air';
         for (let col = 0; col < WIDE; col++) {
           const cell = cellAt(col, row), x = col * k, y = Y(row);
@@ -228,6 +234,7 @@ export function makeMine(api) {
             for (const a of [0.25, 0.5, 0.75]) { g.moveTo(x + k * a, y + 1); g.lineTo(x + 1, y + k * a); g.moveTo(x + k - 1, y + k * a); g.lineTo(x + k * a, y + k - 1); }
             g.stroke();
           }
+          if (dino && (cell.k === 'battery' || cell.k === 'minus')) { quarry.power(g, x, y, k, cell.k === 'battery' || own('plus')); continue; }
           if (cell.k === 'minus') { g.fillStyle = own('plus') ? plainInk('#5ff07f') : plainInk('#ff3b3b', WARNING); g.fillRect(x + k * 0.22, y + k * 0.42, k * 0.56, k * 0.16); if (own('plus')) g.fillRect(x + k * 0.42, y + k * 0.22, k * 0.16, k * 0.56); }
           if (cell.k === 'battery') {
             g.strokeStyle = plainInk('#5ff07f'); g.lineWidth = 2; g.strokeRect(x + k * 0.33, y + k * 0.25, k * 0.34, k * 0.54);
@@ -236,6 +243,7 @@ export function makeMine(api) {
         }
         if (row === 0) { if (style.n) LOUD.turf(g, W, Y(0), k); else { g.fillStyle = tone('#5fae3a'); g.fillRect(0, Y(0) - 2, W, 3); } }
       }
+      if (dino && Y(0) > 40) streak(g, W * .49, 31, style.seconds);
       for (const b of bits) { g.globalAlpha = 1 - b.t; g.fillStyle = b.color; g.fillRect(b.x - 4, Y(b.y) - 4, 8, 8); }
       g.globalAlpha = 1;
 
@@ -244,6 +252,10 @@ export function makeMine(api) {
       const p = spot(), R = k * 0.38, tip = 1.6 + own('drill') * 0.11, shake = step && step.k !== 'air' ? Math.sin(spin * 3) * 1.5 : 0;
       if (style.n && r >= 0) LOUD.dark(g, W, H, p.x, Y(p.y) + k / 2, k, p.y);
       g.save(); g.translate(p.x + shake, Y(p.y) + k / 2);
+      if (dino) {
+        const angle = finger?.way ? Math.atan2(finger.way[1], finger.way[0]) : face;
+        quarry.fieldGear(g, R, angle, tip, spin, own);
+      } else {
       for (let i = own('bag'); i > 0; i--) {                       // the bags, and the bags they are in
         const s = R * (0.42 + i * 0.09), x = -Math.cos(face) * R * (0.9 + i * 0.32), y = -Math.sin(face) * R * (0.9 + i * 0.32) + (face % Math.PI ? 0 : R - s);
         g.fillStyle = mix('#8a5a2b', 90 + i * 14); g.strokeStyle = '#000'; g.lineWidth = 1.5; g.beginPath(); g.arc(x, y, s, 0, TAU); g.fill(); g.stroke();
@@ -258,6 +270,7 @@ export function makeMine(api) {
       g.fillStyle = '#fff'; g.beginPath(); g.arc(0, 0, R, 0, TAU); g.fill();
       }
       if (own('hat')) { g.fillStyle = plainInk('#ffd400', '#aaa'); g.strokeStyle = '#000'; g.lineWidth = 1.5; g.beginPath(); g.arc(0, -R * 0.45, R * 0.72, Math.PI, 0); g.closePath(); g.fill(); g.stroke(); g.fillRect(-R, -R * 0.5, R * 2, R * 0.17); }
+      }
       if (style.n || you.body) noggin(g, 0, -R * 0.62, R * 0.66); else { front(g, 0, 0, R * 0.9); hat(g, 0, own('hat') ? -R * 0.3 : 0, R); }             // over the hard hat, if there is one. safety first
       g.restore();
 
@@ -270,9 +283,12 @@ export function makeMine(api) {
       }
 
       const left = Math.max(0, battery / full()), bw = Math.min(150, W * 0.3 * (1 + 0.1 * own('battery')));
+      if (dino) quarry.charge(g, W, bw, left, spare);
+      else {
       g.fillStyle = '#000'; g.fillRect(8, 8, bw + 4, 16); g.fillRect(W - 84, 6, 74, 32);
       g.fillStyle = left > 0.3 ? '#fff' : plainInk('#ff3b3b', WARNING); g.fillRect(12, 12, Math.max(0, (bw - 4) * left), 8);
       if (spare) { g.fillStyle = '#000'; g.fillRect(bw + 16, 8, 16, 16); g.fillStyle = plainInk('#5ff07f'); g.fillRect(bw + 20, 12, 8, 8); }
+      }
       digit(g, r > 0 ? '−' + r : r < -1 ? '+' + up(r) : 0, W - 47, 23, 20, '#fff');
       const cn = api.s.coin;
       if (cn.n > 0 || cards(api.s)) {                      // the coins, and what they are doing

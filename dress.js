@@ -1,4 +1,5 @@
 // What the drawer wears: the colors of the game it is under, or of the skin you have on. No DOM in here.
+import { fieldColors } from './dino.js';
 import { SKIN, THEME, inkOn } from './look.js';
 // [sheet, ink, card, button]. The mine has a look of its own, in the stylesheet.
 export const COLORS = {
@@ -8,7 +9,7 @@ export const COLORS = {
   park: ['#e9edf4', '#232a38', '#ffffff', '#ffc21a'], go: ['#eed3a3', '#3b2116', '#fff5de', '#9f381c'], match: ['#ffe3f6', '#5a0f4a', '#ffffff', '#7be04a'],
   pinball: ['#1c1450', '#ffffff', '#33248a', '#ffd23f'], wheels: ['#fdf6dc', '#3a2d1c', '#ffffff', '#5fd0ff'],
 };
-export const WORN = { fish: ['#0f4a63', '#ffffff', '#17607d', '#ffd23f'], bit: ['#29366f', '#ffffff', '#1a1c2c', '#ffcd75'], study: ['#3a2738', '#ffe9cf', '#553a48', '#ffc67a'], biz: ['#c3c3c3', '#000000', '#ffffff', '#000080'], synth: ['#180636', '#ffffff', '#2f0e5e', '#ff5fd8'], mini: ['#1f3a33', '#fff3d8', '#2f5a4d', '#ffcb55'], drift: ['#141418', '#ffffff', '#27272f', '#ff2a1f'], rave: ['#1a0a2e', '#ffffff', '#3b1570', '#ffe600'], art: ['#f4f2ee', '#1b1b1b', '#ffffff', '#1b1b1b'] };
+export const WORN = { dino: [fieldColors.sheet, fieldColors.ink, fieldColors.card, fieldColors.button], fish: ['#0f4a63', '#ffffff', '#17607d', '#ffd23f'], bit: ['#29366f', '#ffffff', '#1a1c2c', '#ffcd75'], study: ['#3a2738', '#ffe9cf', '#553a48', '#ffc67a'], biz: ['#c3c3c3', '#000000', '#ffffff', '#000080'], synth: ['#180636', '#ffffff', '#2f0e5e', '#ff5fd8'], mini: ['#1f3a33', '#fff3d8', '#2f5a4d', '#ffcb55'], drift: ['#141418', '#ffffff', '#27272f', '#ff2a1f'], rave: ['#1a0a2e', '#ffffff', '#3b1570', '#ffe600'], art: ['#f4f2ee', '#1b1b1b', '#ffffff', '#1b1b1b'] };
 // null: the plain black one.
 export function dressOf(tab, loud, theme) {
   const c = WORN[theme] || (loud && COLORS[tab]); if (!c) return null; const k = WORN[theme] ? THEME[theme] : SKIN[tab], [sheet, ink, card, btn] = c;

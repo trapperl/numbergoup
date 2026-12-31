@@ -11,6 +11,7 @@ export function courses() {
 // What is written on the side. A new piece always has the whole word on it, sized to fit. Whatever is missing after that, you cut off.
 const DARK = '#171126', PALE = '#fff4d0';
 const WORDS = {
+  dino: { list: ['EGG', 'NEST', 'MUD', 'FERN', 'ROCK', 'ROOST'], font: 'bold', face: '"DejaVu Sans", sans-serif', size: 17, ink: n => [DARK, PALE, DARK, DARK, PALE, PALE][n] },
   biz: { list: ['INBOX', 'FILE COPY', 'Q3', 'REVISED', 'FINAL', 'FINAL 2'], font: 'bold', face: 'monospace', size: 13, ink: () => DARK, card: '#fbf8ee' },
   study: { list: ['ALGEBRA', 'SLEEP', 'VOLUME III', 'CAT CARE', 'PREFACE', 'DUE FRIDAY'], font: 'bold', face: 'Georgia, "DejaVu Serif", serif', size: 15, ink: n => [PALE, PALE, DARK, DARK, DARK, PALE][n] },
   drift: { list: ['GRIP', 'V8', 'TURBO', 'PIT', 'SLICK', 'RACE'], font: 'bold', face: '"Russo One", Arial, sans-serif', size: 17, ink: n => INKS[n] },
@@ -18,15 +19,21 @@ const WORDS = {
 const INKS = ['#ff4b47', '#4077dc', '#ff902a', '#47edfb', '#ffdc39', '#b166ff'];
 export function write(g, w, h, i, full, offset) {
   const k = WORDS[look.theme]; if (!k || !i) return;
-  const n = (i - 1) % 6, word = k.list[n], room = full - (look.theme === 'study' ? 26 : 16);
-  g.font = `${k.font} ${k.size}px ${k.face}`; const wide = g.measureText(word).width + (k.card ? 26 : 0), z = Math.min(1, room / wide); if (z < 0.42) return;      // too small to read
-  g.save(); g.beginPath(); g.rect(0, 0, w, h); g.clip(); g.translate(full / 2 - offset, h * 0.53); g.scale(z, z);
+  const n = (i - 1) % 6, word = k.list[n], room = full - (look.theme === 'dino' ? 4 : look.theme === 'study' ? 26 : 16);
+  g.font = `${k.font} ${k.size}px ${k.face}`; const wide = g.measureText(word).width + (k.card ? 26 : 0), z = Math.min(1, room / wide); if (z < (look.theme === 'dino' ? .08 : .42)) return;      // too small to read
+  g.save(); g.beginPath(); g.rect(0, 0, w, h); g.clip(); g.translate(full / 2 - offset, h * 0.53); g.scale(z, look.theme === 'dino' ? Math.max(.68, z) : z);
   if (k.card) { g.fillStyle = k.card; g.fillRect(-wide / 2, -10, wide, 20); }
   g.fillStyle = k.ink(n); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(word, 0, 1); g.restore();
 }
 
 export function course(g, im, x, y, w, h, i, alpha, shade, depth, offset = 0, cut = false, full = w) {
   if (w <= 0) return;
+  if (look.theme === 'dino') {
+    depth = Math.max(.01, Math.min(depth, g.canvas.clientWidth - x - w));
+    if (!i) for (const e of [-1, 1]) {
+      g.fillStyle = '#59351e'; g.beginPath(); g.ellipse(x+w/2+e*(w/2-13), y+h+4, 47, 10, e*.18, 0, Math.PI*2); g.fill();
+    }
+  }
   const row = i ? ((i - 1) % 6 + 1) * 128 : 0;
   g.save();
   g.globalAlpha = alpha;
@@ -58,6 +65,14 @@ export function course(g, im, x, y, w, h, i, alpha, shade, depth, offset = 0, cu
 
 export function passing(g, im, w, h, now, cam) {
   g.save();
+  if (look.theme === 'dino') {
+    const size = h * .86;
+    g.globalAlpha = .75;
+    g.translate(Math.min(0, w * .21 - size * .18), h + cam - size * .96);
+    g.rotate(Math.PI / 2);
+    g.drawImage(im, 0, 896, 768, 256, 0, -size * .30, size, size * .30);
+    g.restore(); return;
+  }
   for (let i = 0; i < 4; i++) {
     const y = ((i * 0.25 + 0.11) * (h + 120) + cam * 0.72) % (h + 120) - 60;
     const size = Math.min(w * 0.22, i % 3 ? 72 : 102);

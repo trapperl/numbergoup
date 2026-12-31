@@ -26,7 +26,7 @@ export function frame(g, im, name, i, x, y, size, pose = poses[name]) {
 }
 
 // Travel per stride, in picture widths. Floating pets undulate at their own pace.
-const stride = { pony: 2.35 / 2.6, pretty: 2.45 / 2.834, lion: 1.45 / 2.6, ring: 1.85 / 2.6,
+const stride = { rail: 2.19 / 3.6, pony: 2.35 / 2.6, pretty: 2.45 / 2.834, lion: 1.45 / 2.6, ring: 1.85 / 2.6,
   toast: 1.85 / 2.6, mat: 1.8 / 2.6, trike: 0.3 * Math.PI * 1.14 / 2.6, fuzz: Math.PI * 2 / 2.6,
   cat: 1.6 / 2.3, mini: 1.8 / 2.3,
   bagworm: 0.46 / 2.6, killdeer: 1.91 / 2.6, kiwi: 1.68 / 2.6, hermit: 0.71 / 2.6 };
