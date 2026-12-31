@@ -4,7 +4,7 @@ import { makePet, tip } from './pets.js';
 import { makeFeed, pickNext } from './feed.js';
 import { dressOf, settle } from './dress.js';
 import { drawScreens, drawVideo } from './screens.js';
-import { makePass, ready } from './pass.js';
+import { makePass } from './pass.js';
 import { makeLoot, drop, crates } from './loot.js';
 import { makeJunk, turnUp, unseen } from './junk.js';
 import * as Shelf from './shelf.js';
@@ -1001,7 +1001,7 @@ function refresh() {
   $('mute').hidden = C.definition(s) < 0.1;
   $('mute').textContent = s.mute ? 'sound off' : s.noMusic && mixtape().length ? 'no music' : 'sound on';
   $('panic').hidden = !C.owned(s, 'panic'); document.body.classList.toggle('panics', !$('panic').hidden);
-  showCrew(); if (!$('time').hidden) tellTime();
+  showCrew(); if (!$('time').hidden) tellTime(); if (!$('pass').hidden) pass.draw();
   $('next').hidden = !C.owned(s, 'feed');
   $('doc').hidden = !C.owned(s, 'doctor');
   $('doc').dataset.state = s.doctor;
@@ -1029,8 +1029,8 @@ function refresh() {
       b.hidden = id === 'shelf' ? !Shelf.won(s).length : id === 'prestige' ? !s.again && C.depth(s) < 2 : !have && C.opensAt(C.item(id)) > s.total;
       b.classList.toggle('locked', !have); b.classList.toggle('can', can); b.classList.toggle('mine', have);
       if (have && !b.hidden && b.dataset.done !== art && paintApp(b.querySelector('canvas'), id, worn.skin, +b.dataset.n, !loud, sheet)) b.dataset.done = art;
-      const n = have && !b.hidden ? id === 'prestige' ? +C.canPrestige(s) : id === 'pass' ? ready(s.pass) : id === 'crates' ? crates(s.loot) : id === 'junk' ? unseen(s.junk) : id === 'shelf' ? Shelf.unseen(s) : id === 'inbox' ? s.inbox.n : id === 'ai' ? s.ai.news : tool ? 0 : nagging(id) : 0, badge = b.querySelector('em'); badge.hidden = !n; if (id === 'inbox') { if (n && badge.textContent !== every(n)) { put(badge, every(n)); swell(b, n); } } else put(badge, String(n));
-      put(b.lastChild, id === 'prestige' ? `${name}\n${C.canPrestige(s) ? 'now' : C.short(C.prestigeAt(s))}` : !have ? `${name}\n${can ? 'buy now' : C.short(C.cost(s, id))}` : id === 'hand' && !(s.ai.on && 'hand' in s.ai.names) ? { right: 'right hand', mirror: 'left hand', left: 'real left hand' }[s.hand] : id === 'pass' && ready(s.pass) ? `pass\n${ready(s.pass)} to claim` : SWITCH[id] ? `${name} ${SWITCH[id].state()}` : name);
+      const n = have && !b.hidden ? id === 'prestige' ? +C.canPrestige(s) : id === 'crates' ? crates(s.loot) : id === 'junk' ? unseen(s.junk) : id === 'shelf' ? Shelf.unseen(s) : id === 'inbox' ? s.inbox.n : id === 'ai' ? s.ai.news : tool ? 0 : nagging(id) : 0, badge = b.querySelector('em'); badge.hidden = !n; if (id === 'inbox') { if (n && badge.textContent !== every(n)) { put(badge, every(n)); swell(b, n); } } else put(badge, String(n));
+      put(b.lastChild, id === 'prestige' ? `${name}\n${C.canPrestige(s) ? 'now' : C.short(C.prestigeAt(s))}` : !have ? `${name}\n${can ? 'buy now' : C.short(C.cost(s, id))}` : id === 'hand' && !(s.ai.on && 'hand' in s.ai.names) ? { right: 'right hand', mirror: 'left hand', left: 'real left hand' }[s.hand] : SWITCH[id] ? `${name} ${SWITCH[id].state()}` : name);
     }
   }
   if ($('shop').hidden) return;
@@ -1227,7 +1227,7 @@ function beat(now) {
   market(dt); s.rest += dt;
   if (C.owned(s, 'clans')) for (const b of clanTime(s.clan, dt)) if (s.mode === 'clans') { say(`${KIND[b.k].name} is ready`); sound.coin(); }
   C.earn(s, C.idleRate(s) * dt, 'auto');
-  if (!open) { if (!bit) s.time[s.mode] = (s.time[s.mode] || 0) + dt; if (C.owned(s, 'pass')) s.pass.xp += dt; if (C.owned(s, 'crates')) { const fell = drop(s, dt); if (fell) { say(fell, 4000); sound.thud(); refresh(); } } if (C.owned(s, 'inbox') && arrive(s, dt)) refresh(); if (C.owned(s, 'ai')) { const did = AI.tick(s, dt); if (did) { say(`Uppity: ${did}`, 6000); refresh(); } } if (C.owned(s, 'junk')) { const got = turnUp(s, dt); if (got) { say(got, 4000); sound.pop(); refresh(); } } }
+  if (!open) { if (!bit) s.time[s.mode] = (s.time[s.mode] || 0) + dt; if (C.owned(s, 'crates')) { const fell = drop(s, dt); if (fell) { say(fell, 4000); sound.thud(); refresh(); } } if (C.owned(s, 'inbox') && arrive(s, dt)) refresh(); if (C.owned(s, 'ai')) { const did = AI.tick(s, dt); if (did) { say(`Uppity: ${did}`, 6000); refresh(); } } if (C.owned(s, 'junk')) { const got = turnUp(s, dt); if (got) { say(got, 4000); sound.pop(); refresh(); } } }
   if (!open) dress();
   jolt = Math.max(0, jolt - dt * 3);
   if (s.made > madeSeen) {

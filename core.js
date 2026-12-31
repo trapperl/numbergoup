@@ -12,6 +12,7 @@ import { newTaught, loadTaught } from './guide.js';
 import { fresh as newInbox, load as loadInbox } from './inbox.js';
 import { fresh as newAi, load as loadAi } from './ai.js';
 import { newClan, loadClan, clanTime } from './clan.js';
+import { loadPass } from './pass.js';
 
 export const GAMES = ['tap', 'beat', 'catch', 'mine', 'flap', 'stack', 'slice', 'pins', 'pinball', 'merge', 'wheels', 'clans', 'hole', 'bridge', 'pills', 'blocks', 'snake', 'go', 'fling', 'park', 'match'];
 
@@ -25,8 +26,8 @@ export const ITEMS = [
   { id: 'mine', layer: 2, name: 'a shovel', desc: 'number go up, you go down', base: 560000, once: true, game: true },
   { id: 'side', layer: 2, name: 'second screen', desc: 'something to watch while you play', base: 900000, from: 7600000, once: true },
   { id: 'screens', layer: 3, name: 'another screen', desc: 'a third screen for busy people', base: 20000000, from: 12000000, grow: 6, max: 6, needs: 'side', each: ['a third screen for busy people', 'a fourth. smaller', 'screen five reacts to the other screens', 'a sixth. it might hit the corner', 'a seventh. bring glasses', 'an eighth. it is this game', 'that is as small as they come'] },
-  { id: 'pass', layer: 4, name: 'battle pass', desc: '100 levels of nothing', base: 120000000, from: 400000000, once: true, late: true, gag: true },
-  { id: 'gold', layer: 4, name: 'premium pass', desc: 'the same nothing, in gold', base: 3000000000, once: true, late: true, gag: true, needs: 'pass' },
+  { id: 'pass', layer: 4, name: 'battle pass', desc: 'hurry, season one is almost over', base: 120000000, from: 400000000, once: true, late: true, gag: true },
+  { id: 'gold', layer: 4, name: 'premium pass', desc: 'the same screen, in gold', base: 3000000000, once: true, late: true, gag: true, needs: 'pass' },
   { id: 'crates', layer: 3, name: 'loot crates', desc: 'they fall out while you play. keys sold separately', base: 2000000, from: 14000000, once: true, late: true, gag: true },
   { id: 'junk', layer: 3, name: 'junk drawer', desc: 'collect junk as you play', base: 600000, from: 5600000, once: true, late: true, gag: true },
   { id: 'inbox', layer: 2, name: 'an inbox', desc: 'comes with spam', base: 300000, from: 3400000, once: true, late: true, gag: true },
@@ -103,7 +104,7 @@ export const fresh = () => ({
   clan: newClan(), loot: newLoot(), junk: newJunk(), shelf: newShelf(), slip: newSlip(), ball: { out: false, n: 0 }, taught: newTaught(), inbox: newInbox(), ai: newAi(), vol: { music: 8, sound: 5, v: 2 },      // volumes go from 0 to 11. Sounds sit under the music
   coin: { n: 0, x: 1, heat: 0, off: false },      // numbercoin: how many, how it is doing, and the cards that mine it
   paint: {},                                      // seconds played in each game with the painting club's skin on. Kept for good
-  pass: { season: 1, xp: 0, got: [], n: 0 },      // the battle pass: playing seconds, levels claimed, and how much nothing you have
+  pass: { at: 0, looks: 0 },      // the battle pass: when you first looked, and how many times since
   from: {}, time: {}, hist: [],     // for the statement: points by source, seconds by game, [seconds played, total]
 });
 
@@ -147,7 +148,7 @@ export function load(raw) {
   if (o.arrow && typeof o.arrow === 'object') { const { on, x, y, at } = o.arrow; if (typeof on === 'string' && on.length < 80) s.arrow = { on }; else if (typeof at === 'string' && [x, y].every(v => v >= 0 && v <= 1)) s.arrow = { x, y, at }; }
   if (o.deal && WEAR.some(i => i.id === o.deal.id) && num(o.deal.until)) s.deal = { id: o.deal.id, until: num(o.deal.until) };
   s.clan = loadClan(o.clan);
-  if (o.pass) { s.pass.season = Math.max(1, Math.floor(num(o.pass.season))); s.pass.xp = num(o.pass.xp); s.pass.n = Math.floor(num(o.pass.n)); if (Array.isArray(o.pass.got)) s.pass.got = [...new Set(o.pass.got.filter(n => Number.isInteger(n) && n > 0 && n <= 100))]; }
+  s.pass = loadPass(o.pass);
   s.coin.n = num(o.coin?.n); s.coin.heat = Math.min(1, num(o.coin?.heat)); s.coin.off = o.coin?.off === true;
   if (num(o.coin?.x)) s.coin.x = Math.max(COIN.low, Math.min(COIN.high, o.coin.x));
   if (num(o.best?.sky)) s.best.sky = num(o.best.sky);
