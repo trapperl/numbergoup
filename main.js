@@ -187,7 +187,8 @@ const openHome = on => { if (on) { showVolume(); $('carrier').textContent = carr
 const nagging = id => C.todo(s, id).length;
 // The shop is a drawer. What shows above it goes on: the button, anything the doctor is playing, the feed. Your own runs wait for you.
 const live = () => !$('shop').hidden && !$('shop').classList.contains('full') && !!(feed.on || s.mode === 'tap' || always()) && ['home', 'report', 'calc', 'time', 'pass', 'loot', 'junk', 'shelf', 'inbox', 'ai', 'still', 'you', 'beyond'].every(id => $(id).hidden);
-const paused = () => !$('shop').hidden || !$('home').hidden || !$('report').hidden || !$('calc').hidden || !$('time').hidden || !$('pass').hidden || !$('loot').hidden || !$('junk').hidden || !$('shelf').hidden || !$('inbox').hidden || !$('ai').hidden || !$('still').hidden || !$('you').hidden || !$('beyond').hidden;
+const paused = () => !$('shop').hidden || !$('home').hidden || covered();
+const covered = () => !$('report').hidden || !$('calc').hidden || !$('time').hidden || !$('pass').hidden || !$('loot').hidden || !$('junk').hidden || !$('shelf').hidden || !$('inbox').hidden || !$('ai').hidden || !$('still').hidden || !$('you').hidden || !$('beyond').hidden;
 $('apps').onclick = () => { sound.wake(); openHome($('home').hidden); $('apps').blur(); };
 // The red number goes to what it is counting. It is small, so near it will do.
 const onNumber = (e, b) => { const n = b?.querySelector('em'); if (!n || n.hidden || !e.detail) return false; const q = n.getBoundingClientRect(); return Math.abs(e.clientX - q.x - q.width / 2) < 22 && Math.abs(e.clientY - q.y - q.height / 2) < 22; };
@@ -370,7 +371,11 @@ $('stamp').textContent = onCase();
 let told = new Set(), offer = '';
 function remind() {
   const now = C.offers(s).filter(id => !feed.on || !C.item(id).tree);
-  if (!$('shop').hidden) told = new Set(now);
+  if (!$('shop').hidden) {
+    const keepBeat = tab && !s.taught.game && !told.has('beat');
+    told = new Set(now);
+    if (keepBeat) told.delete('beat');   // the button tab never showed them the first game
+  }
   for (const id of told) if (!now.includes(id)) told.delete(id);
   const news = now.filter(id => !told.has(id));                  // a new game first, then what makes the next one come sooner, then the rest
   offer = news.findLast(id => C.item(id).game) || C.bargain(s) || news.at(-1) || '';
@@ -485,6 +490,8 @@ $('close').onclick = () => leaveShop();
 let tall = false, pull = null;
 function lip(full) { tall = full; $('shop').classList.toggle('full', full); $('shop').style.translate = ''; }
 const grab = $('grab');
+// Touch release moves the sheet before the browser sends a click to the row now under the finger.
+grab.addEventListener('touchstart', e => e.preventDefault(), { passive: false });
 grab.onpointerdown = e => { e.preventDefault(); grab.setPointerCapture(e.pointerId); pull = { y: e.clientY, dy: 0 }; sound.wake(); };
 grab.onpointermove = e => { if (!pull) return; pull.dy = e.clientY - pull.y; $('shop').style.translate = `0 ${Math.max(tall ? 0 : -60, pull.dy)}px`; };
 grab.onpointerup = () => { if (!pull) return; const to = settle(tall, pull.dy); pull = null; $('shop').style.translate = ''; sound.click(0.2); if (to === 'shut') leaveShop(); else lip(to === 'full'); };
@@ -553,7 +560,7 @@ function purchase(id, quick) {
   if (it.look) { openShop(false); if (it.look !== 'side' && it.look !== s.mode) go(it.look); return; }      // straight there, to see what it does
   if (id === 'screens') { openShop(false); if (s.sideOff) showSide(true); say(['now there are three', 'four screens. sports bar mode', 'five. he is enjoying it', 'six. watch the corner', 'seven screens. squint a bit', 'eight. that one is this game'][C.owned(s, id) - 1], 4000); return; }
   if (id === 'side') { openShop(false); say('now you can watch two things at once', 4000); }
-  if (C.GAMES.includes(id)) { openShop(false); go(id); if (C.isOpen(s, 'c_' + id) && !C.owned(s, 'c_' + id)) say('graphics sold separately', 4000); }
+  if (C.GAMES.includes(id)) { openShop(false); go(id); if ((!games[id].hint || s.seen[id]) && C.isOpen(s, 'c_' + id) && !C.owned(s, 'c_' + id)) say('graphics sold separately', 4000); }
 }
 // ---- numbercoin ----
 const ticks = []; let tickIn = 0;
@@ -690,7 +697,7 @@ const paintRails = () => { for (const r of RAILS) slide(r); for (const r of RAIL
 const drift = document.createElement('i'); drift.id = 'drift'; drift.hidden = true; drift.innerHTML = '<i class="lens"></i><img src="data:," alt="">'; $('home').parentNode.append(drift);
 function roam(dt) {
   const on = worn.pet === 'hole' && $('beyond').hidden; if (drift.hidden === on) { drift.hidden = !on; if (on) { drift.lastChild.src = 'art/pet_hole.webp'; lenses(drift); } } if (!on) return;
-  const box = drift.parentNode; pet.step(calm ? dt / 3 : dt, box.clientWidth, box.clientHeight); drift.style.transform = `translate(${pet.x.toFixed(1)}px, ${pet.y.toFixed(1)}px)`;
+  const box = drift.parentNode; pet.step(calm ? dt / 3 : dt, box.clientWidth, box.clientHeight); pet.disk(drift); drift.style.transform = `translate(${pet.x.toFixed(1)}px, ${pet.y.toFixed(1)}px)`;
 }
 function paintFaces(root) { for (const c of root.querySelectorAll('canvas[data-face]')) { const g = c.getContext('2d'), r = c.width / 2; g.clearRect(0, 0, r * 2, r * 2); g.fillStyle = '#8b8f98'; g.beginPath(); g.arc(r, r, r, 0, 7); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc(r, r, r * 0.88, 0, 7); g.fill(); front(g, r, r, r * 0.84, '', c.dataset.face === 'now' ? undefined : c.dataset.face === 'photo' && !you.photo ? '' : c.dataset.face); } }
 const paintBodies = root => { for (const c of root.querySelectorAll('canvas[data-body]')) { const g = c.getContext('2d'); g.clearRect(0, 0, c.width, c.height); drawYou(g, c.width / 2, c.height * 0.985, c.width * 0.96, '', 0, c.dataset.body); } };
@@ -699,7 +706,7 @@ const paintGoods = root => { paintFaces(root); paintBodies(root); for (const c o
 function frameYou(now) {                               // everything that shows you outside of a game
   you.number = C.short(s.total);
   if (!$('you').hidden) { yours(yo('.big'), shot ? '' : now < cheer ? 'win' : ''); paintRails(); }
-  else if (!$('home').hidden) { const l = $('stand').firstChild; l.hidden = you.body !== 'hole' && worn.hat !== 'hole'; l.classList.toggle('up', you.body !== 'hole'); if (!l.hidden) lenses($('stand')); } if (!$('home').hidden && $('you').hidden) yours($('stand').lastChild, now % 9000 < 900 ? 'win' : '', 0.92);
+  else if (!$('home').hidden) { const l = $('stand').firstChild; l.hidden = you.body !== 'hole' && worn.hat !== 'hole'; l.classList.toggle('up', you.body !== 'hole'); if (!l.hidden) lenses($('stand')); } if (!$('home').hidden && $('you').hidden) yours($('stand').lastChild, !calm && now % 9000 < 900 ? 'win' : '', 0.92);
   else if (!$('shop').hidden && tab === 'looks') { paintFaces($('shop')); paintBodies($('shop')); const c = $('items').querySelector('[data-photo] canvas'), g = c.getContext('2d'); g.clearRect(0, 0, 168, 168); if (you.photo) { g.fillStyle = '#fff'; g.beginPath(); g.arc(84, 84, 84, 0, 7); g.fill(); front(g, 84, 84, 76, '', 'photo'); } else { g.fillStyle = '#fff'; g.beginPath(); g.arc(84, 84, 84, 0, 7); g.fill(); g.fillStyle = '#9aa0ab'; g.beginPath(); g.arc(84, 68, 28, 0, 7); g.fill(); g.beginPath(); g.arc(84, 152, 50, 3.5, 5.93); g.fill(); } }
   if (!$('loot').hidden) paintGoods($('loot'));
   if (feed.on.startsWith('channel')) paintGoods($('bit'));           // their pictures may still be on the way
@@ -795,7 +802,7 @@ function showWardrobe() {
 
 // The hand that shows a new player round. If they'd never have bought the first game, the button falls out of the way and there it is.
 const guide = makeGuide({ state: () => s, say, calm, save: () => save(), sound,
-  view: () => { const shop = !$('shop').hidden, home = !$('home').hidden; return { offer: $('now').hidden ? '' : offer, can: $('open').classList.contains('can'), shop, home, zero: shop && s.zeros > 0 && !Object.keys(s.cuts).length, mode: feed.on ? 'feed' : s.mode, busy: !shop && !home && paused() || shop && home || picked || !!asked }; },
+  view: () => { const shop = !$('shop').hidden, home = !$('home').hidden; return { offer: $('now').hidden ? '' : offer, can: $('open').classList.contains('can'), shop, home, zero: shop && s.zeros > 0 && !Object.keys(s.cuts).length, mode: feed.on ? 'feed' : s.mode, busy: covered() || shop && home || picked || !!asked }; },
   give() {
     const there = () => { if (s.mode !== 'tap' || feed.on || paused()) return; s.own.beat = 1; save(); go('beat'); sound.fanfare(); say('here, have a game. tap when the ring lands', 9000); refresh(); };
     sound.thud(); if (calm) return there(); pad.animate([{ transform: 'none' }, { transform: 'translateY(-24px)', offset: 0.25 }, { transform: `translateY(${innerHeight}px) rotate(50deg)` }], { duration: 700, easing: 'ease-in' }).onfinish = there;
@@ -1266,7 +1273,7 @@ function back() {
   if (!got || away < 20) return;           // paid either way, but only worth mentioning after a while
   welcome = performance.now() + 2500;               // let them watch the number climb
   showPerks(); perkPays('sleep', 6000); sound.coin();
-  say(`insomnia: +${C.fmt(got)} in ${clock(Math.min(away, C.AWAY_CAP))} away`, 7000);
+  say(`insomnia: +${C.fmt(got)} ${away > C.AWAY_CAP ? `for the first ${C.AWAY_CAP / 3600} hours away` : `in ${clock(away)} away`}`, 7000);
 }
 // Coming back to a page that was left open while you played on another: carry on from there.
 function catchUp() {

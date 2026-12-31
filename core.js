@@ -505,11 +505,11 @@ export function perks(s) {
   const rate = autoRate(s), pct = +(luckyChance(s) * 100).toFixed(1), out = [];
   const add = (id, value, text) => { if (owned(s, id)) out.push({ id, value, text }); };
   add('finger', tiny(power(s)), `heavier finger: every tap is worth ${fmt(power(s))}`);
-  add('auto', `${tiny(rate)}/s`, `tapping itself: +${rate < 100 ? +rate.toFixed(1) : fmt(rate)} a second`);
+  add('auto', `${tiny(rate)}/s`, `tapping itself: +${rate < 100 ? +rate.toFixed(1) : fmt(rate)} a second${owned(s, 'sleep') ? '' : ' while open'}`);
   add('luck', pct + '%', `good luck: ${pct}% of hits pay ×${luckyPays(s)}`);
   add('double', '×' + tiny(2 ** owned(s, 'double')), `twice as much: everything counts ×${fmt(2 ** owned(s, 'double'))}`);
   add('streak', '×' + (3 + owned(s, 'streak')), `longer streaks: up to ×${3 + owned(s, 'streak')}, was ×3`);
-  const all = idleRate(s); add('sleep', `${tiny(all * 3600)}/h`, all ? `insomnia: +${fmt(all * 3600)} an hour while away` : 'insomnia: needs “it taps itself” to work');
+  const all = idleRate(s); add('sleep', `${tiny(all * 3600)}/h`, all ? `insomnia: +${fmt(all * 3600)} an hour away, up to ${AWAY_CAP / 3600} hours` : 'insomnia: needs “it taps itself” to work');
   return out;
 }
 

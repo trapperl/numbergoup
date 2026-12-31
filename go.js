@@ -99,7 +99,7 @@ export function makeGo(api) {
     if (!b.at[i]) { api.sound.click(0.15); api.say(i === b.ko ? 'can\'t take it right back. house rules' : 'no gaps there. it would fall off the stage', 2500); }
   }
   const game = {
-    hint: 'surround them. no gaps, no gig',
+    hint: 'tap a crossing. surround a rival to score',
     get busy() { return over > 0; },
     enter() { if (!level) level = (api.s.best.go || 0) + 1; if (!b) build(); },
     down(x, y) { mine(nearest(x, y)); },

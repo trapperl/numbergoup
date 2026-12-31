@@ -57,6 +57,8 @@ export function makeGuide(io) {
     } else hand.style.opacity = '';
     hand.style.transform = `translate(${hx - 24}px, ${hy - 59}px)`;
     const shop = (on === 'inside' || on === 'zero') && $('#shop').getBoundingClientRect(), y = shop ? Math.max(shop.y - 8, 40) : top - 66, w = box.offsetWidth;
+    // In the full drawer there's no room above the shop. Keep just the pointing hand.
+    box.style.visibility = shop && shop.y < box.offsetHeight + 8 ? 'hidden' : '';
     box.style.transform = `translate(${Math.max(8, Math.min(W - w - 8, mid - w / 2))}px, ${y - box.offsetHeight}px)`;
   }
   return {

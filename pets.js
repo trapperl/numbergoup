@@ -1,4 +1,5 @@
 // Pets. They follow your finger, more or less, and go and sit in the corner when nothing is happening.
+import { sheet, frame, petFrame, reduced } from './motion.js';
 import { want, put } from './art.js';
 import { hat, worn, model } from './wear.js';
 
@@ -32,25 +33,49 @@ export function makePet() {
   // Where your finger is.
   p.call = (x, y) => { p.met = true; p.tx = x; p.ty = y; p.still = 0; };
   p.step = (dt, w, h) => {
+    if (!w || !h) return;      // the first paint can come before the stage has a size
     const k = PET[worn.pet]; if (!k) { p.kind = ''; return; }
     const home = [k.size * 0.55, h - k.size * 0.45 - 26];
     if (k.roam) { if (p.kind !== worn.pet) { p.kind = worn.pet; p.walk = 0; } p.walk += dt; const a = p.walk, m = k.size * 0.4; p.x = w / 2 - (w / 2 - m) * Math.cos(a * 0.19) * (0.86 + 0.14 * Math.cos(a * 0.53)); p.y = h / 2 + (h / 2 - m) * Math.sin(a * 0.27 + 0.9) * (0.86 + 0.14 * Math.sin(a * 0.41)); return; }
-    if (p.kind !== worn.pet) { p.kind = worn.pet; p.still = 9; p.met = false; } if (!p.met) [p.x, p.y] = home;      // waits at home until you do something, however the screen is still settling
-    p.still += dt; if ((p.mood -= dt) < 0) p.mood = 6 + Math.random() * 8;
+    if (p.kind !== worn.pet) { p.kind = worn.pet; p.still = 9; p.met = false; p.distance = p.rest = p.walk = 0; p.loops = 10 + Math.floor(Math.random() * 10); } if (!p.met) [p.x, p.y] = home;      // waits at home until you do something, however the screen is still settling
+    p.still += dt; p.rest += dt; if ((p.mood -= dt) < 0) p.mood = 6 + Math.random() * 8;
     let [x, y] = home; const away = k.shy && p.mood > 4;            // a cat comes when it feels like it
     if (p.still < 2.5) { const side = p.tx > p.x ? -1 : 1; if (away) { x = p.tx > w / 2 ? home[0] : w - home[0]; y = home[1]; } else { x = p.tx + side * 58; y = p.ty + 34; } }
     if (!k.speed) { p.y = home[1]; p.x = home[0]; if (p.still < 2.5) p.face = p.tx > p.x ? 1 : -1; p.moving = false; return; }
     x = Math.max(home[0], Math.min(w - home[0], x)); y = Math.max(k.size * 0.6, Math.min(home[1], y));
     const dx = x - p.x, dy = y - p.y, d = Math.hypot(dx, dy); p.moving = d > 5;
-    if (p.moving) { const s = Math.min(d, k.speed * dt * Math.min(1, d / 26 + 0.25)); p.x += dx / d * s; p.y += dy / d * s; if (Math.abs(dx) > 3) p.face = Math.sign(dx); p.walk += dt; }
+    if (p.moving) { const s = Math.min(d, k.speed * dt * Math.min(1, d / 26 + 0.25)); p.x += dx / d * s; p.y += dy / d * s; if (Math.abs(dx) > 3) p.face = Math.sign(dx); p.walk += dt; p.distance += s; p.rest = 0; }
     p.x = Math.min(p.x, w - home[0]); p.y = Math.min(p.y, home[1]);
   };
   p.draw = (g, now) => {
-    const k = PET[p.kind], n = PET[p.kind]?.hurt && p.still < 1.6 && !p.moving && want('pet_killdeer_broken') ? 'pet_killdeer_broken' : model('pet'), at = n.endsWith('broken') ? k.hurt : k?.hat; if (!k || k.roam || !want(n)) return;
-    const up = k.float ? Math.sin(now / 420) * 5 : p.moving && k.hop ? Math.abs(Math.sin(p.walk * 11)) * k.hop : 0, squash = p.kind === 'snail' && p.moving ? 1 + Math.sin(p.walk * 5) * 0.06 : 1 + Math.sin(now / 700) * 0.012, s = k.size;
+    const k = PET[p.kind]; if (!k || k.roam || p.kind !== worn.pet) return;
+    const hurt = k.hurt && p.still < 1.6 && !p.moving && want('pet_killdeer_broken'), n = hurt ? 'pet_killdeer_broken' : model('pet'), at = hurt ? k.hurt : k.hat, ready = want(n);
+    const key = (worn.hd?.pet ? 'hd_' : '') + 'pet_' + p.kind, im = sheet('pet', key), calm = reduced();
+    if (!im && !ready) return;
+    const up = calm || im ? 0 : k.float ? Math.sin(now / 420) * 5 : p.moving && k.hop ? Math.abs(Math.sin(p.walk * 11)) * k.hop : 0, squash = calm || im ? 1 : p.kind === 'snail' && p.moving ? 1 + Math.sin(p.walk * 5) * 0.06 : 1 + Math.sin(now / 700) * 0.012, s = k.size;
     g.save(); if (!k.float) { g.fillStyle = 'rgba(0,0,0,.25)'; g.beginPath(); g.ellipse(p.x, p.y + s * 0.4, s * 0.34, s * 0.08, 0, 0, 7); g.fill(); }
-    g.translate(p.x, p.y - up); g.scale((k.plain ? 1 : p.face) * squash, 2 - squash); if (k.float) g.globalAlpha = 0.86; if (k.flop) g.rotate(p.moving ? Math.sin(p.walk * 22) * 0.16 : now % 5200 < 700 ? Math.sin(now % 5200 / 700 * 19) * 0.1 : 0);      // flops along, and now and then on the spot
-     put(g, n, 0, 0, s); hat(g, at[0] * s, at[1] * s, at[2] * s, 0.08); g.restore();
+    g.translate(p.x, p.y - up); g.scale((k.plain ? 1 : p.face) * squash, 2 - squash); if (k.float) g.globalAlpha = 0.86; if (k.flop && !im && !calm) g.rotate(p.moving ? Math.sin(p.walk * 22) * 0.16 : now % 5200 < 700 ? Math.sin(now % 5200 / 700 * 19) * 0.1 : 0);      // flops along, and now and then on the spot
+    const [dx, dy, tilt] = im ? frame(g, im, key, petFrame(p, s), 0, 0, s) : [0, 0, 0];
+    if (!im) put(g, n, 0, 0, s);
+    hat(g, at[0] * s + dx, at[1] * s + dy, at[2] * s, 0.08 + tilt); g.restore();
+  };
+  // Keep the lens under the roaming disk. Its old image stays in place until the sheet arrives.
+  let disk, shown = -1;
+  p.disk = root => {
+    const im = sheet('pet', 'pet_hole');
+    root.lastChild.hidden = !!im;
+    if (disk) disk.hidden = !im;
+    if (!im) return;
+    if (!disk) {
+      disk = document.createElement('canvas'); disk.width = disk.height = 176;
+      disk.style.cssText = 'position:absolute;width:88px;height:88px;transform:translate(-50%,-50%)';
+      root.insertBefore(disk, root.lastChild);
+    }
+    const t = p.walk % 31.2, phase = t % 3;
+    const i = t >= 30 ? 22 + Math.floor((t - 30) * 10) : phase < 2 ? Math.floor(phase * 6) : 12 + Math.floor((phase - 2) * 10);
+    if (i === shown) return;
+    const g = disk.getContext('2d'); g.clearRect(0, 0, 176, 176);
+    frame(g, im, 'pet_hole', i, 88, 88, 176); shown = i;
   };
   return p;
 }

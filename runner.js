@@ -2,6 +2,7 @@
 // It plays itself, not always well. Tap a lane and it is yours for a few seconds, and pays triple.
 // pay(points, mine) is called for each digit picked up.
 import { tone, scene, mix, face, look } from './look.js';
+import { reduced } from './motion.js';
 import { want } from './art.js';
 import { hat } from './wear.js';
 import * as LOUD from './skins.js';
@@ -40,7 +41,7 @@ export function makeRunner(pay) {
       if (down > 0) { if ((down -= dt) <= 0) start(); return; }
       mine = Math.max(0, mine - dt);
       speed = Math.min(0.95, speed + dt * 0.008);
-      legs += dt * speed * 22;
+      if (!reduced()) legs += dt * speed * 22;
       if (!mine) autopilot();
       x += (lane - x) * Math.min(1, dt * 14);
       next -= speed * dt;

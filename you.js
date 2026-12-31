@@ -1,4 +1,5 @@
 // You. The button, after it got up and left. It has your hat on, and a face: one from the shop, or your own picture.
+import { sheet, frame, reduced } from './motion.js';
 import { want, put } from './art.js';
 import { hat, worn } from './wear.js';
 import { bend } from './gravity.js';
@@ -42,7 +43,7 @@ export function face(g, x, y, r, mood = '', kind) {
   if (!(r > 0)) return; const mine = kind === undefined; if (mine) kind = you.on && you.photo ? 'photo' : worn.face || '';
   g.save(); g.translate(x, y);
   if (kind === 'photo') { g.beginPath(); g.arc(0, 0, r, 0, TAU); g.clip(); if (mood === 'sad') g.rotate(-0.16); g.drawImage(you.photo, -r, -r, r * 2, r * 2); }
-  else { g.scale(r, r); (FACE[kind.replace(/^f_/, '')] || FACE[''])(g, mood, performance.now() / 1000); }
+  else { g.scale(r, r); (FACE[kind.replace(/^f_/, '')] || FACE[''])(g, mood, reduced() ? 1 : performance.now() / 1000); }
   g.restore(); if (mine) forehead(g, x, y, r);
 }
 function forehead(g, x, y, r) { if (!you.mark) return; g.save(); g.translate(x, y); g.scale(r, r); g.beginPath(); g.arc(0, 0, 1.02, 0, TAU); g.clip(); mark(g, you.lit); g.restore(); }
@@ -60,8 +61,23 @@ export function head(g, x, y, r, mood = '') {
 // The whole of you, standing on y. `size` is how big the picture is; you are about nine tenths of it tall.
 const UP = 0.402, WIDE = 0.222;              // how far the feet are below the middle of the picture, and the size of the front
 export function drawYou(g, x, y, size, mood = '', step = 0, body = you.body) {
-  let cy = y - size * (UP + 0.074); const pose = mood === 'win' ? 'you_win' : step && Math.floor(step * 2) % 2 ? 'you_walk' : 'you', good = you.hd ? 'hd/' + pose : '', n = good && want(good) ? good : pose, r = size * WIDE, me = body && `me_${body}${pose.slice(3)}`, up = me && want(me) ? BODY[body] * r : 0;
-  if (me && want(me)) { if (body === 'hole') { cy -= Math.sin(performance.now() / 700) * size * 0.02; if (step) bend(g, x, cy, size * 0.32, size * 0.95); } put(g, me, x, cy + size * 0.074, size); }
+  const calm = reduced();
+  if (calm) step = 0;
+  let cy = y - size * (UP + 0.074);
+  const key = body ? 'me_' + body : !you.nice ? 'quiet' : you.hd ? 'hd_you' : 'you';
+  const im = body === you.body && mood !== 'win' && sheet('body', key);
+  if (im) {
+    // The bridge passes time in 190 ms units. Each walk lasts 600 ms.
+    const i = step ? 12 + Math.floor(step * 3.8) % 12 : Math.floor(performance.now() / 180) % 12;
+    const [dx, dy, tilt] = frame(g, im, key, i, x, y - size * UP, size), r = size * WIDE;
+    g.save(); g.translate(x + dx, cy + dy); g.rotate(tilt);
+    face(g, 0, 0, r * 0.93, mood);
+    hat(g, 0, -(BODY[body] || 0) * r, r * 1.08, 0, 0.95);
+    g.restore();
+    return;
+  }
+  const pose = mood === 'win' ? 'you_win' : step && Math.floor(step * 2) % 2 ? 'you_walk' : 'you', good = you.hd ? 'hd/' + pose : '', n = good && want(good) ? good : pose, r = size * WIDE, me = body && `me_${body}${pose.slice(3)}`, up = me && want(me) ? BODY[body] * r : 0;
+  if (me && want(me)) { if (body === 'hole') { if (!calm) cy -= Math.sin(performance.now() / 700) * size * 0.02; if (step) bend(g, x, cy, size * 0.32, size * 0.95); } put(g, me, x, cy + size * 0.074, size); }
   else if (you.nice && want(n)) put(g, n, x, y - size * UP, size);
   else {
     g.save(); g.strokeStyle = '#fff'; g.lineWidth = Math.max(2, size * 0.035); g.lineCap = 'round'; g.beginPath(); const s = pose === 'you_walk' ? 0.05 : 0;

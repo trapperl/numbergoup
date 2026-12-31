@@ -111,7 +111,7 @@ export function makePills(api) {
   };
 
   const pills = {
-    hint: 'drag to move, tap to turn, swipe down',
+    hint: 'line up 4 of one color. drag, tap to turn, swipe down',
     enter() { if (!b) begin((api.s.best.pills || 0) + 1); pressed = false; },
     get busy() { return phase !== 'play'; },
     tick(dt) {

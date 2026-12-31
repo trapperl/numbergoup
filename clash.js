@@ -118,7 +118,7 @@ export function makeClash(api) {
   }
 
   const clans = {
-    hint: 'tap the pump. tap an empty square to build',
+    get hint() { return scene === 'home' ? 'tap the pump. tap an empty square to build' : scene === 'raid' && !over ? 'take down the hall for a star' : ''; },
     get busy() { return scene === 'raid' && !!sent && left < 1 && !over; },      // everyone is in: all you can do is watch
     enter() {
       go(true); buttons = [];

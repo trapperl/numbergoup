@@ -1,4 +1,5 @@
 // The loud version of every game, drawn over exactly the same shapes and rules as the quiet one.
+import { sheet, frame } from './motion.js';
 import { face, look, lift } from './look.js';
 import { want, put, pics, pic as pic_, pixels, glow } from './art.js';
 import { worn, hat, round, buttonHole } from './wear.js';
@@ -351,7 +352,15 @@ export function run(g, w, h, o) {
   for (let z = 1.4; z > -0.2; z -= GAP / 4) for (let l = 0; l < 3; l++) { strip(l - 0.38, l + 0.38, z - roll + 0.035, z - roll - 0.012, kit ? P9.edge : '#4a3226'); strip(l - 0.38, l + 0.38, z - roll + 0.035, z - roll + 0.008, kit ? P9.cell : '#8c654a'); }
   for (let l = 0; l < 3; l++) for (const s of [-0.26, 0.26]) { strip(l + s - 0.035, l + s + 0.035, 1.7, -0.25, '#3a3f4a'); strip(l + s - 0.026, l + s + 0.02, 1.7, -0.25, kit ? P9.rail[0] : '#8f99a8'); strip(l + s - 0.016, l + s + 0.004, 1.7, -0.25, '#f4f8ff'); }
   if (!kit) { const haze = g.createLinearGradient(0, sky, 0, sky + (floor - sky) * 0.34); haze.addColorStop(0, 'rgba(200,232,250,.95)'); haze.addColorStop(1, 'rgba(200,232,250,0)'); g.fillStyle = haze; g.fillRect(0, sky, w, (floor - sky) * 0.34); }
-  const runner = () => { const s = w * 0.62, f = down > 0 ? 'f' : ((Math.floor(legs / Math.PI * 2) % 4) + 4) % 4, px = X(x, 0); if (down > 0) { const t = Math.min(1, (1.3 - down) * 3); put(g, 'runf', px, floor - s * 0.24, s); for (let i = 0; i < 4; i++) { const a = down * 6 + i * TAU / 4; text(g, '★', px + Math.cos(a) * s * 0.22, floor - s * 0.42 + Math.sin(a) * s * 0.06, w * 0.08 * t, '#ffe14d', '#7a4300', 2); } } else { put(g, 'run' + f, px, floor - s * 0.31, s); hat(g, px, floor - s * 0.41, s * 0.2); } };
+  const runner = () => { const s = w * 0.62, f = down > 0 ? 'f' : ((Math.floor(legs / Math.PI * 2) % 4) + 4) % 4, px = X(x, 0); if (down > 0) { const t = Math.min(1, (1.3 - down) * 3); put(g, 'runf', px, floor - s * 0.24, s); for (let i = 0; i < 4; i++) { const a = down * 6 + i * TAU / 4; text(g, '★', px + Math.cos(a) * s * 0.22, floor - s * 0.42 + Math.sin(a) * s * 0.06, w * 0.08 * t, '#ffe14d', '#7a4300', 2); } } else {
+      const im = !look.theme && sheet('runner', 'run'), y = floor - s * 0.31;
+      if (im) {
+        const i = Math.floor(legs * 8 / TAU) % 8;
+        const [dx, dy, tilt] = frame(g, im, 'run', i, px, y, s);
+        hat(g, px + dx, y - s * 0.1 + dy, s * 0.2, tilt);
+      } else { put(g, 'run' + f, px, y, s); hat(g, px, y - s * 0.1, s * 0.2); }
+    }
+  };
   // Gantries over the line, one every other row, with their wires.
   const gantry = (z0, z1) => { for (let i = 3; i >= 0; i--) { const z = i * GAP * 2 + ((o.far || 0) % 4 >= 2 ? GAP : 0) + flow - GAP; if (z > z0 || z <= z1 || z < -0.05 || z > 1.6) continue; const u = w * 0.31 * k(z), y = Y(z), a = X(-0.8, z), b = X(2.8, z), t = y - u * 2.55; for (const p of [a, b]) { rect(g, '#39424f', p - u * 0.05, t, u * 0.1, y - t); rect(g, '#77828f', p - u * 0.05, t, u * 0.035, y - t); } rect(g, '#39424f', a, t, b - a, u * 0.13); rect(g, '#8a95a3', a, t, b - a, u * 0.04); for (let l = 0; l < 3; l++) { const x = X(l, z); rect(g, '#20262f', x - u * 0.09, t + u * 0.13, u * 0.18, u * 0.32); g.fillStyle = l === Math.round(x) ? '#3cff7a' : hash(i, l) > 0.5 ? '#3cff7a' : '#ff4b3e'; g.beginPath(); g.arc(x, t + u * 0.29, u * 0.06, 0, TAU); g.fill(); } } };
   let drawn = false, from = 9;
