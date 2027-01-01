@@ -13,7 +13,7 @@ export function unpack(text) {
 export const about = ({ s, made }) => `${C.short(s.total)}${s.again ? `, ${s.again} prestige${s.again > 1 ? 's' : ''}` : ''}${made ? `, from ${new Date(made).toLocaleDateString([], { month: 'long', day: 'numeric' })}` : ''}`;
 
 const BEFORE = SIGN + '-before', BIG = 8e6;
-// `use` puts a save and a picture in place and starts the game again with them.
+// Restart only after the save and picture are both in place.
 export function makeCopies(el, { state, face, use, sound, phone, saved }) {
   el.innerHTML = `<div class="copyrow"><button data-save>save a copy</button><button data-open>open a copy</button></div><p role="status"></p><div class="copyrow" hidden><button data-yes>use it</button><button data-no>never mind</button></div><button data-undo hidden></button><input type="file" accept="application/json,.json" hidden>`;
   const $ = q => el.querySelector(q), say = t => { $('p').textContent = t; }; let got = null;
@@ -21,9 +21,24 @@ export function makeCopies(el, { state, face, use, sound, phone, saved }) {
   const kept = () => { try { return unpack(localStorage.getItem(BEFORE)); } catch { return null; } };
   const calm = () => { got = null; ask(false); const k = kept(); if (k) $('[data-undo]').textContent = `go back to the one before: ${C.short(k.s.total)}`; };
   function put(it) {
-    const now = pack(state(), face(), Date.now());
-    try { localStorage.setItem(BEFORE, now); } catch { return say("there's no room to keep the one you have, so nothing was changed"); }        // never throw one away without a way back
-    use(it);
+    const oldFace = face(), now = Date.now(), photo = SIGN + '-face';
+    let before;
+    try {
+      before = localStorage.getItem(BEFORE);
+      localStorage.setItem(BEFORE, pack(state(), oldFace, now));
+    } catch { return say("there's no room to keep the one you have, so nothing was changed"); }
+    const picture = data => data ? localStorage.setItem(photo, data) : localStorage.removeItem(photo);
+    try {
+      picture(it.face);
+      it.s.last = now;
+      localStorage.setItem(SIGN, JSON.stringify(it.s));
+    } catch {
+      // The safety copy fit but the replacement didn't. Keep the previous undo, too.
+      picture(oldFace);
+      if (before === null) localStorage.removeItem(BEFORE); else localStorage.setItem(BEFORE, before);
+      return say("there's no room for that copy. nothing was changed");
+    }
+    use();
   }
   window.copied = ok => { if (ok) saved?.(); say(ok ? "saved. put it somewhere you'll remember" : "it wasn't saved"); };
   $('[data-save]').onclick = () => {

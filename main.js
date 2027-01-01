@@ -17,7 +17,7 @@ import { makeGames } from './games.js';
 import { makeEvents } from './events.js';
 import { makeWander } from './wander.js';
 import { makeArrow } from './arrow.js';
-import { makeGuide } from './guide.js';
+import { makeGuide, visiblePrice } from './guide.js';
 import { makeGoat } from './goat.js';
 import { makeRunner } from './runner.js';
 import { ICONS } from './home.js';
@@ -42,9 +42,18 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let s;
 try { s = C.load(localStorage.getItem(KEY)); } catch { s = C.fresh(); }
 // Two of these open at once must not write over each other: the one you touched last has the save, and the other stands still until you come back to it.
-let stale = false;
+let stale = false, unsaved = false;
 addEventListener('storage', e => { if (e.key === KEY && e.newValue) stale = true; });
-const save = () => { if (stale) return; s.last = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(s)); } catch { /* private mode */ } phone?.note(JSON.stringify(C.note(s, look.theme || (look.n ? 'loud' : '')))); };
+const save = () => {
+  if (stale) return;
+  s.last = Date.now();
+  try { localStorage.setItem(KEY, JSON.stringify(s)); unsaved = false; }
+  catch {
+    if (!unsaved) say("can't save here. save a copy in the shop", 9000);
+    unsaved = true;
+  }
+  phone?.note(JSON.stringify(C.note(s, look.theme || (look.n ? 'loud' : ''))));
+};
 // The app has a widget. It is told the number whenever that is saved, and what you look like when you leave.
 const phone = window.phone;
 function pose() { if (phone) phone.me(...['', 'win'].map(m => { const c = document.createElement('canvas'); c.width = c.height = 288; drawYou(c.getContext('2d'), 144, 280, 280, m); return c.toDataURL(); })); }
@@ -94,10 +103,10 @@ const api = {
   },
   gift(amount, x, y, big = true, word = '', from = 'luck') {
     C.earn(s, amount, from);
-    s.seen[s.mode] = true;
+    if (s.mode !== 'bridge') s.seen[s.mode] = true;  // Bridge scores before the first touch. Steering clears its hint.
     if (word || big || C.definition(s) > 0.2) {
       const rim = look.theme === 'dino' && look.n && s.mode === 'tap' && !word && x === padBox.x;
-      floats.push({ text: word + '+' + (rim && amount > 0 && amount < 1 ? +amount.toFixed(2) : C.short(amount)), gold: !!word, tilt: (Math.random() - .5) * look.n, color: (!look.plain || feed.on) && C.noise(s) > 0.6 && !calm ? PARTY[Math.floor(Math.random() * PARTY.length)] : '#fff', x: rim ? x + (s.taps % 2 ? 1 : -1) * Math.min(x - 48, padBox.r * 1.22) : x + (Math.random() - .5) * (s.mode === 'tap' ? padBox.r * 1.8 : 40), y: rim ? y + padBox.r * .78 : y - 20, t: 0, big: big || !!word });
+      floats.push({ text: word + '+' + (amount > 0 && amount < 1 ? +amount.toFixed(2) : C.short(amount)), gold: !!word, tilt: (Math.random() - .5) * look.n, color: (!look.plain || feed.on) && C.noise(s) > 0.6 && !calm ? PARTY[Math.floor(Math.random() * PARTY.length)] : '#fff', x: rim ? x + (s.taps % 2 ? 1 : -1) * Math.min(x - 48, padBox.r * 1.22) : x + (Math.random() - .5) * (s.mode === 'tap' ? padBox.r * 1.8 : 40), y: rim ? y + padBox.r * .78 : y - 20, t: 0, big: big || !!word });
       if (floats.length > 24) floats.shift();
     }
   },
@@ -234,7 +243,7 @@ $('time').onclick = () => openTime(false);
 const sums = makeCalc(); let coats = 0;
 $('c-keys').innerHTML = KEYS.map(k => `<button data-k="${k}" class="${/[÷×−+=]/.test(k) ? 'op' : /[C±%]/.test(k) ? 'top' : ''}">${k}</button>`).join('');
 function openCalc(on) { $('calc').hidden = !on; if (on) showSum(); else $('c-close').blur(); }
-function showSum() { const t = show(sums.value); put($('c-out'), t); put($('c-line'), sums.line); $('c-out').style.fontSize = Math.min(76, 520 / Math.max(6, t.length)) + 'px'; }
+function showSum() { const t = show(sums.value); put($('c-out'), t); put($('c-line'), sums.line); $('c-out').style.fontSize = `min(var(--limit, 76px), ${520 / Math.max(6, t.length)}px)`; }
 $('c-close').onclick = () => openCalc(false);
 $('c-keys').onclick = e => {
   const k = e.target.closest('button')?.dataset.k; if (!k) return;
@@ -389,9 +398,9 @@ let told = new Set(), offer = '';
 function remind() {
   const now = C.offers(s).filter(id => !feed.on || !C.item(id).tree);
   if (!$('shop').hidden) {
-    const keepBeat = tab && !s.taught.game && !told.has('beat');
+    const keepBeat = !s.taught.game && !told.has('beat') && now.includes('beat') && !visiblePrice(rowOf('beat'));
     told = new Set(now);
-    if (keepBeat) told.delete('beat');   // the button tab never showed them the first game
+    if (keepBeat) told.delete('beat');   // even on general, the first game can be below the fold
   }
   for (const id of told) if (!now.includes(id)) told.delete(id);
   const news = now.filter(id => !told.has(id));                  // a new game first, then what makes the next one come sooner, then the rest
@@ -496,7 +505,7 @@ let whose = '';                                         // the game whose shop t
 const openShop = (on, to = mainTree()) => {
   if (on) whose = to && to !== 'looks' ? to : mainTree();
   $('shop').hidden = !on; fromHome = on && !$('home').hidden; document.body.classList.toggle('drawer', on); if (on) lip(tall);
-  if (on) setTab(to);
+  if (on) { copies.show(); setTab(to); }
   if (!$('home').hidden) openHome(false);
   if (on) { refresh(); $('close').focus({ preventScroll: true }); }
   else { if (!feed.on) { const g = games[s.mode]; g.up?.(); if (s.mode === 'beat') g.enter(); else g.back?.(); } $('open').blur(); resetErase(); putBack(); }
@@ -854,7 +863,7 @@ const guide = makeGuide({ state: () => s, say, calm, save: () => save(), sound,
     const there = () => { if (s.mode !== 'tap' || feed.on || paused()) return; s.own.beat = 1; save(); go('beat'); sound.fanfare(); say('here, have a game. tap when the ring lands', 9000); refresh(); };
     sound.thud(); if (calm) return there(); pad.animate([{ transform: 'none' }, { transform: 'translateY(-24px)', offset: 0.25 }, { transform: `translateY(${innerHeight}px) rotate(50deg)` }], { duration: 700, easing: 'ease-in' }).onfinish = there;
   } });
-let nowAt = 0, nowId = '';            // a second tap must not buy whatever comes up next, unless it is more of the same
+let nowAt = -Infinity, nowId = '';            // a second tap must not buy whatever comes up next, unless it is more of the same
 $('now').onclick = e => {
   $('now').blur();
   if (!offer || performance.now() - nowAt < (offer === nowId ? 60 : 700)) return;
@@ -925,6 +934,7 @@ function carry() {                                     // runs while dragging: m
 }
 $('shop').addEventListener('pointerdown', e => {
   const coin = e.target.closest('.coin'), from = coin?.closest('[data-id]').dataset.id;
+  if (drag) return;     // only the finger that picked up the zero can move it
   if (!coin && (!e.target.closest('#token') || s.zeros < 1)) return;
   e.preventDefault(); sound.wake();
   if (coin) coinAt = performance.now();
@@ -963,7 +973,7 @@ $('zeros').onclick = () => {
 $('tray').querySelector('p').onclick = () => $('zeros').onclick();
 // ---- a copy of the save, to keep somewhere else ----
 const copies = makeCopies($('copies'), { saved: () => Deeds.bump(s, 'copy'), state: () => s, sound, phone, face: () => { try { return localStorage.getItem('number-go-up-face') || ''; } catch { return ''; } },
-  use({ s: n, face }) { n.last = Date.now(); stale = true; if (face) localStorage.setItem('number-go-up-face', face); else forget(); localStorage.setItem(KEY, JSON.stringify(n)); location.reload(); } });      // nothing may save over it on the way out
+  use() { stale = true; location.reload(); } });      // nothing may save over it on the way out
 let armed = false, rankTimer = 0;
 const resetErase = () => { if (armed) Deeds.bump(s, 'cold'); armed = false; $('erase').textContent = 'start over from zero'; };
 $('erase').onclick = () => {
@@ -998,7 +1008,7 @@ addEventListener('pointerdown', e => { if ($('mid').contains(e.target) && !$('ho
 // With music to turn off there is a stop on the way: sound on, no music, sound off.
 $('mute').onclick = () => { if (!s.mute && playing()) { s.noMusic = true; tune(); $('mute').blur(); return refresh(); } if (s.mute) s.noMusic = false; s.mute = !s.mute; tune(); sound.setMute(s.mute); $('mute').blur(); refresh(); };
 
-const needs = i => { const [[where, far]] = Object.entries(i.at); if (where === 'total') return `${i.desc}. opens at ${C.short(far)}`; return ['fling', 'pins', 'park', 'pills', 'go', 'wheels'].includes(where) ? `clear level ${far} first` : `get ${bestText(where, far)} first`; };
+const needs = i => { const [[where, far]] = Object.entries(i.at); if (where === 'total') return `${i.desc}. opens when you've made ${C.short(far)}`; return ['fling', 'pins', 'park', 'pills', 'go', 'wheels'].includes(where) ? `clear level ${far} first` : `get ${bestText(where, far)} first`; };
 // Everyone tapping for you, under the button.
 const CREW = TREE.filter(i => i.rate);
 function showCrew() {
@@ -1127,8 +1137,10 @@ function refresh() {
     mark.textContent = mark.className = r ? C.RANKS[r - 1] : '';
     // One line each: what it does, and once you own some, what the next rank brings.
     b.classList.toggle('up', ranked?.id === id);
-    put(b.querySelector('small'), ranked?.id === id ? ranked.text : done && C.STOCK[id] ? 'that was the last one. more come in when you prestige' : item.each && open ? C.describe(s, id) : id === 'sleep' && n ? C.perks(s).find(p => p.id === id).text.replace('insomnia: ', '') : secret ? unknown.length > 1 ? `and ${unknown.length - 1} more` : '' : item.tree && (!open || !n || !item.ranks) ? open ? C.describe(s, id) : needs(item) : !open && item.needs && C.opensAt(item) <= s.total ? `${item.desc}. get the ${C.item(item.needs).name} first` : !open ? `${item.desc}. opens at ${C.short(C.opensAt(item))}` : !n || item.once ? item.desc : next ? `${next.need} more for ${next.name}: ${item.perk}` : `top rank. ${item.desc}`);
-    const price = done && C.STOCK[id] ? 'sold out' : done && item.max ? 'all of them' : flip ? switchOf(id).state() : play ? GAG[id] ? 'open' : 'play' : done ? 'bought' : (sale ? `<s>${money(C.listPrice(s, id))}</s>` : '') + money(sale ? Math.floor(C.listPrice(s, id) / 10) : C.cost(s, id));
+    const shut = !open && !secret && !done && !play && !flip;       // can't be bought yet, however much you have
+    b.classList.toggle('shut', shut);
+    put(b.querySelector('small'), (ranked?.id === id ? ranked.text : done && C.STOCK[id] ? 'that was the last one. more come in when you prestige' : item.each && open ? C.describe(s, id) : id === 'sleep' && n ? C.perks(s).find(p => p.id === id).text.replace('insomnia: ', '') : secret ? unknown.length > 1 ? `and ${unknown.length - 1} more` : '' : item.tree && (!open || !n || !item.ranks) ? open ? C.describe(s, id) : needs(item) : !open && item.needs && C.opensAt(item) <= s.total ? `${item.desc}. get the ${C.item(item.needs).name} first` : !open ? `${item.desc}. opens when you've made ${C.short(C.opensAt(item))}` : !n || item.once ? item.desc : next ? `${next.need} more for ${next.name}: ${item.perk}` : `top rank. ${item.desc}`) + (shut ? `, then it costs ${money(C.cost(s, id))}` : ''));
+    const price = shut ? 'locked' : done && C.STOCK[id] ? 'sold out' : done && item.max ? 'all of them' : flip ? switchOf(id).state() : play ? GAG[id] ? 'open' : 'play' : done ? 'bought' : (sale ? `<s>${money(C.listPrice(s, id))}</s>` : '') + money(sale ? Math.floor(C.listPrice(s, id) / 10) : C.cost(s, id));
     if (b.lastChild.innerHTML !== price) b.lastChild.innerHTML = price;
   }
 }
@@ -1163,6 +1175,8 @@ stage.addEventListener('pointerdown', e => {
   fingers.set(e.pointerId, game);
   game.down(...at(e), performance.now(), e.pointerId);
 });
+// Keep a fast swipe on the field from swallowing the next tap on a menu button.
+stage.addEventListener('touchmove', e => { if (fingers.size && e.cancelable) e.preventDefault(); }, { passive: false });
 let sprinkled = 0;
 addEventListener('pointermove', e => { if (worn.pet && !paused() && stage.contains(e.target)) pet.call(...at(e)); if (e.buttons && !paused() && worn.touch && stage.contains(e.target) && performance.now() - sprinkled > 30) { sprinkled = performance.now(); touch(...at(e), 1); } if (e.buttons && !always() && !paused() && fingers.get(e.pointerId) === games[s.mode]) games[s.mode].move?.(...at(e), performance.now(), e.pointerId); });
 function releaseFinger(id, cancel) {
@@ -1448,7 +1462,7 @@ function catchUp() {
   openShop(false); go(s.mode); drawDefinition(); save(); refresh();
 }
 for (const e of ['pointerdown', 'keydown', 'focus']) addEventListener(e, catchUp, true);
-document.addEventListener('visibilitychange', () => { if (document.hidden) { $('home').classList.add('covered'); save(); pose(); sound.hush(); sound.stopMusic(); } else { then = performance.now(); if (stale) catchUp(); back(); } });
+document.addEventListener('visibilitychange', () => { sound.setMute(document.hidden || s.mute); if (document.hidden) { $('home').classList.add('covered'); save(); pose(); sound.hush(); sound.stopMusic(); } else { then = performance.now(); if (stale) catchUp(); back(); } });
 addEventListener('pagehide', save);
 setInterval(() => { if (!document.hidden) save(); }, 3000);
 

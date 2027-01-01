@@ -126,6 +126,7 @@ export function makeGames(api) {
     enter() { drops = []; wait = 0.3; px = W / 2; bump = 0; grip = null; },
     tick(dt) {
       PW = 92 + 16 * own('g_wide'); const pull = 34 * own('g_mag');
+      px = Math.max(PW / 2, Math.min(W - PW / 2, px));    // keep catches under the basket when the field shrinks
       const level = Math.min(1, api.streak / 50), speed = H * (0.38 + 0.4 * level);
       wait -= dt; bump = Math.max(0, bump - dt * 6);
       if (wait <= 0) {

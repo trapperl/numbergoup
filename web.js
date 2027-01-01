@@ -1,6 +1,8 @@
 // Only on the web. Keeps the game on the phone so it works with no signal, and says how to put it on the home screen.
 const sits = matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches || navigator.standalone === true, apple = /iPhone|iPad|iPod/.test(navigator.userAgent) || navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1;
 if ('serviceWorker' in navigator && isSecureContext) navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready).then(r => {
+  // A quick return can reuse the installed worker without checking for a newer build.
+  if (navigator.serviceWorker.controller && !r.installing && !r.waiting) r.update().catch(() => {});
   // From the home screen it takes all the pictures too, a while after it has started. In a browser it only keeps what has been seen.
   if (sits && !navigator.connection?.saveData) setTimeout(() => r.active.postMessage('everything'), 15000);
 }).catch(() => { /* it works without */ });

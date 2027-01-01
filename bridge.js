@@ -93,7 +93,7 @@ export function makeBridge(api) {
     else if (what === 'end') { over = 2; api.sound.boom(); api.say(`wave ${m.wave}. ${LOST[Math.floor(rnd() * LOST.length)]}`, 3000); }
   }
   const fresh = () => { m = makeMarch(tell, rnd, { men: own('r_men'), gun: own('r_gun'), last: own('r_last') }); over = 0; to = 0; bits = []; shots = []; words = []; dents = Array(9).fill(0); kick = 0; };
-  const steer = x => { to = Math.max(-1.2, Math.min(1.2, x)); };
+  const steer = x => { api.s.seen.bridge = true; to = Math.max(-1.2, Math.min(1.2, x)); };
   const game = {
     hint: 'drag left for troops, right for barrels',
     get busy() { return over > 0; },

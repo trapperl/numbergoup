@@ -131,7 +131,7 @@ export function makeGo(api) {
       if (turn === THEM && (wait -= dt) <= 0) { const wit = Math.min(1, 0.15 + level * 0.07) * (owned(api.s, 'v_beer') ? 0.6 : 1), i = think(b, THEM, wit); if (i < 0) settle(THEM); else place(i, THEM); }
     },
     bot(dt) { if (over || turn !== YOU || age < 0.6 || (think_ -= dt) > 0) return; think_ = 0.7; const i = think(b, YOU, 1); if (i >= 0) place(i, YOU); },
-    draw(g) { if (b && W > 80 && H > 170) scene(g); },
+    draw(g) { if (b && W > 80 && H > 80) scene(g); },
   };
   // ---- the venue ----
   function venue(g, p) {

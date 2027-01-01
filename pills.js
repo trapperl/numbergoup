@@ -108,7 +108,9 @@ export function makePills(api) {
     cur = null; chain = 0; api.sound.click(0.25); check();
   };
   const cell = () => {
-    const k = Math.floor(Math.min((W - 28) / PW, (H - 74) / PH));
+    // A sideways swipe steps by k. Leave room for the bottle on short screens, and never step by zero.
+    const room = W >= 400 && H < 170 ? 40 : 74;
+    const k = Math.max(1, Math.floor(Math.min((W - 28) / PW, (H - room) / PH)));
     return { k, x: (W - k * PW) / 2, y: H - 14 - k * PH };
   };
 
@@ -128,7 +130,7 @@ export function makePills(api) {
     },
     down(x, y) { sx = x; sy = y; pressed = true; moved = false; },
     move(x, y) {
-      if (!pressed) return;
+      if (!pressed || phase !== 'play') return;
       const k = cell().k;
       while (Math.abs(x - sx) >= k * 0.8) { const d = Math.sign(x - sx); sx += d * k * 0.8; sy = y; moved = true; shift(d); }
       if (y - sy > 44) { moved = true; pressed = false; if (phase === 'play') fast = true; }
