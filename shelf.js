@@ -42,7 +42,7 @@ export const been = s => DOORS.slice(0, s.again);
 // Every one you have, each tier on its own.
 export const won = s => [...been(s).map(d => 'globe.' + d), ...GAMES.flatMap(g => TIERS.slice(0, tier(s, g) + 1).map((_, t) => `${g}.${t}`))];
 export const newShelf = () => ({ seen: {}, told: {}, print: null, held: 0 });
-export function loadShelf(o) { const k = newShelf(); for (const l of ['seen', 'told']) for (const id of ORDER) if (o?.[l]?.[id]) k[l][id] = 1; if (Array.isArray(o?.print) && o.print.length === 2 && o.print.every(x => x >= 0 && x <= 100)) k.print = o.print; if (o?.held > 0) k.held = Math.floor(o.held) || 0; return k; }
+export function loadShelf(o) { const k = newShelf(); for (const l of ['seen', 'told']) for (const id of ORDER) if (o?.[l]?.[id]) k[l][id] = 1; if (Array.isArray(o?.print) && o.print.length === 2 && o.print.every(x => Number.isFinite(x) && x >= 0 && x <= 100)) k.print = o.print; if (Number.isFinite(o?.held) && o.held > 0) k.held = Math.floor(o.held) || 0; return k; }
 export const unseen = s => won(s).filter(id => !s.shelf.seen[id]).length;
 const nameOf = id => { const [a, b] = id.split('.'); return a === 'globe' ? GLOBES[b][0] : CUPS[a][1]; };
 // What there is to say since the last time it was asked, or nothing.

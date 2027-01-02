@@ -1,3 +1,5 @@
+import { rain, phrase } from './runs.js';
+import { drawTables, furniture, tables, setbacks, slideFloor } from './fields.js';
 // The games. Each one is { hint, enter, tick, draw, down, move, up, turn }.
 // `api` gives them: s (state), win(amount, x, y, big), say(text), record(game, value), streak, sound, pad(), hit().
 // Each also has bot(dt, now): one moment of the doctor playing it, through the same moves a person has.
@@ -40,15 +42,20 @@ export function digit(g, text, x, y, size, color) {
 export function makeGames(api) {
   const P = () => worth(api.s), own = id => owned(api.s, id), pays = id => extra(api.s, id);
 
+  // Only the active game may finish a pad press or play a delayed note.
+  let timer;
+  const leave = () => clearTimeout(timer);
+  const later = (f, ms) => { leave(); timer = setTimeout(f, ms); };
+
   // ---- tap: the original ----
   let holding = 0;                     // 1 and up while a finger is down
   const tap = {
-    hint: '', usesPad: true,
+    leave, hint: '', usesPad: true,
     enter() { holding = 0; }, draw(g, w, h, now) { if (look.n) LOUD.tap(g, w, h, now, api.pad()); },
-    tick(dt) { if (holding && owned(api.s, 't_hold') && (holding += dt) > 1.35) { holding -= 0.125; this.poke(); setTimeout(api.release, 60); } },
-    poke() { const p = api.pad(); api.s.taps++; api.hit(); api.win(tapPays(api.s), p.x, p.y - p.r); },
+    tick(dt) { if (holding && owned(api.s, 't_hold') && (holding += dt) > 1.35) { holding -= 0.125; this.poke(); later(api.release, 60); } },
+    poke(bot = false) { const p = api.pad(); if (!bot) api.s.taps++; api.hit(); api.win(tapPays(api.s), p.x, p.y - p.r); },
     down() { this.poke(); holding = 1; }, up() { holding = 0; },
-    bot(dt) { if ((since += dt) > 0.17) { since = 0; this.poke(); setTimeout(api.release, 80); } },
+    bot(dt) { if ((since += dt) > 0.17) { since = 0; this.poke(true); later(api.release, 80); } },
   };
 
   // ---- beat: rings close on the button, tap when they land ----
@@ -60,7 +67,7 @@ export function makeGames(api) {
   ];
   let notes, step, nextAt, bar, flash, stray;
   const beat = {
-    hint: 'tap when the ring lands', usesPad: true,
+    leave, hint: 'tap when the ring lands', usesPad: true,
     enter() { const bpm = api.sound.bpm?.(); STEP = 30000 / (bpm >= 60 && bpm <= 130 ? bpm : 104); LEAD = STEP * 4; api.sound.hush(); notes = []; step = 0; flash = 0; stray = false; nextAt = performance.now() + 700; },
     tick(dt, now) {
       if (now - nextAt > 500) this.enter();     // the tab slept: start a new bar
@@ -80,7 +87,7 @@ export function makeGames(api) {
       }
       flash = Math.max(0, flash - dt * 4);
     },
-    bot(dt, now) { if (notes.length && notes[0].at - now < 9) { this.down(0, 0, now); setTimeout(api.release, 90); } },
+    bot(dt, now) { if (notes.length && notes[0].at - now < 9) { this.down(0, 0, now); later(api.release, 90); } },
     down(x, y, now) {
       api.hit();
       const p = api.pad();
@@ -119,11 +126,11 @@ export function makeGames(api) {
   };
 
   // ---- catch: numbers fall, the button is the basket ----
-  let drops, px, wait, W = 360, H = 400, bump, caught;
+  let shower, drops, px, wait, W = 360, H = 400, bump, caught;
   let PW = 92, grip = null, dry = 0;      // dry: how many have come down since you got here, or since the lost ball did
   const fall = {
-    hint: 'drag to catch. dodge the minuses',
-    enter() { drops = []; wait = 0.3; px = W / 2; bump = 0; grip = null; },
+    leave, hint: 'drag to catch. dodge the minuses',
+    enter() { shower = phrase(rain, rnd); drops = []; wait = 0.3; px = W / 2; bump = 0; grip = null; },
     tick(dt) {
       PW = 92 + 16 * own('g_wide'); const pull = 34 * own('g_mag');
       px = Math.max(PW / 2, Math.min(W - PW / 2, px));    // keep catches under the basket when the field shrinks
@@ -132,7 +139,7 @@ export function makeGames(api) {
       if (wait <= 0) {
         wait = 0.85 - 0.45 * level;
         const bad = rnd() < 0.14 + 0.14 * level;
-        drops.push({ x: 28 + rnd() * (W - 56), y: -20, n: bad ? 0 : 1 + Math.floor(rnd() * 9), spin: rnd() - 0.5 });
+        drops.push({ x: 28 + (api.streak < 6 || rnd() < .15 ? rnd() : shower()) * (W - 56), y: -20, n: bad ? 0 : 1 + Math.floor(rnd() * 9), spin: rnd() - 0.5 });
         if (api.s.ball?.out && !bad && ++dry > 7 && rnd() < 0.25) { drops.at(-1).ball = true; dry = 0; }        // the last ball you lost at pinball has to come down somewhere
       }
       const line = H - 54 - lift(H);
@@ -140,13 +147,16 @@ export function makeGames(api) {
         const was = d.y;
         d.y += speed * dt;
         if (d.n && pull && d.y > H * 0.35) d.x += Math.sign(px - d.x) * Math.min(Math.abs(px - d.x), pull * dt);
-        if (was < line && d.y >= line - 10 && Math.abs(d.x - px) < PW / 2 + 14) {
+        // The extensions catch numbers only. Even next to the runner,
+        // a minus in the middle must be avoidable at either edge.
+        const reach = d.n ? PW / 2 + 14 : Math.min(60, (W - PW) / 2 - 2);
+        if (was < line && d.y >= line - 10 && Math.abs(d.x - px) < reach) {
           if (look.theme === 'dino') caught = d.ball ? null : d;
           if (!d.n && own('g_shred') && rnd() < 0.5) { bump = 1; api.sound.slash(); api.say('shredded'); api.win(P() * 10 * pays('g_big') * api.mult(), d.x, line - 20); return false; }
           if (!d.n) { api.tally?.('ouch'); api.streak = 0; api.sound.thud(); api.say('ouch. number still go up'); return false; }
           api.streak++; bump = 1;
           api.record('catch', api.streak);
-          api.sound.note(d.n); if (d.ball) { const b = api.s.ball; b.out = false; b.n = Math.min(5, b.n + 1); api.sound.coin(); api.sound.note(4); setTimeout(() => api.sound.note(8), 110); }
+          api.sound.note(d.n); if (d.ball) { const b = api.s.ball; b.out = false; b.n = Math.min(5, b.n + 1); api.sound.coin(); api.sound.note(4); later(() => api.sound.note(8), 110); }
           api.win(P() * d.n * 2 * pays('g_big') * api.mult(), d.x, line - 20, d.n > 6);
           return false;
         }
@@ -193,9 +203,11 @@ export function makeGames(api) {
 
   // ---- stack: drop the button on the tower ----
   const BH = 32;
-  let tower, cur, cam, scraps, prior, ringAt = -1e9;    // prior: the best before this run
+  let style, shift, tower, cur, cam, scraps, prior, ringAt = -1e9;    // prior: the best before this run
   const floor = () => W * (0.56 + 0.06 * own('h_base'));
   const freshTower = () => {
+    style = api.s.best.stack >= 9 && rnd() < .6 && setbacks[Math.floor(rnd() * setbacks.length)];
+    shift = 0;
     const wide = floor(); tower = [{ x: (W - wide) / 2, w: wide, full: wide, offset: 0 }];
     cam = 0; prior = api.s.best.stack || 0; nextBlock();
   };
@@ -205,14 +217,22 @@ export function makeGames(api) {
   };
   const stack = {
     hint: 'tap to drop',
-    bot() {
+    bot(dt = 0) {
       cur.miss ??= (rnd() - 0.5) * 44;                 // steady hands, not perfect ones
-      const off = cur.x - tower.at(-1).x - cur.miss;
-      if (off * cur.v >= 0 && Math.abs(off) < Math.abs(cur.v) * 0.04 + 2) this.down();
+      // Even a slow frame can cross the entire landing window.
+      const target = Math.max(0, Math.min(W - cur.w, tower.at(-1).x + cur.miss));
+      const off = cur.x - target;
+      if (off * cur.v >= 0 && Math.abs(off) < Math.abs(cur.v) * Math.max(0.04, dt) + 2) this.down();
     },
-    fit(k) { if (!tower) return this.enter(); for (const t of [...tower, ...scraps, cur]) { t.x *= k; t.w *= k; t.full *= k; t.offset *= k; } cur.v *= k; },
+    fit(k) { if (!tower) return this.enter(); for (const t of [...tower, ...scraps, cur]) { t.x *= k; t.w *= k; t.full *= k; t.offset *= k; } cur.v *= k; shift *= k; },
     enter() { scraps = []; freshTower(); },
     tick(dt) {
+      if (shift) {
+        const roof = tower.at(-1);
+        const dx = Math.sign(shift) * Math.min(Math.abs(shift), W * .26 * dt);
+        roof.x = Math.max(0, Math.min(W - roof.w, roof.x + dx));
+        shift -= dx;
+      }
       cur.x += cur.v * dt;
       if (cur.x < 0) { cur.x = 0; cur.v = Math.abs(cur.v); }
       if (cur.x + cur.w > W) { cur.x = W - cur.w; cur.v = -Math.abs(cur.v); }
@@ -242,6 +262,7 @@ export function makeGames(api) {
         tower.push({ x: a, w: b - a, full: cur.w, offset: a - cur.x, cut: !l }); api.streak = 0;
       }
       const high = tower.length - 1;
+      shift = slideFloor(style, high, tower.at(-1).w);
       api.record('stack', high);
       api.sound.note(high % 15);
       api.win(P() * (4 + high) * pays('h_view') * (clean ? 2 : 1) * api.mult(), a + (b - a) / 2, y, clean);
@@ -285,7 +306,7 @@ export function makeGames(api) {
   };
 
   // ---- snake: the button eats ----
-  let body, dir, queue, food, clock, was, tail, cols, rows, cell, ox, oy, sx, sy;
+  let seats, body, dir, queue, food, clock, was, tail, cols, rows, cell, ox, oy, sx, sy;
   const grid = keep => {                             // `keep`: the same squares, made to fit
     if (keep) cell = Math.min(40, Math.floor(Math.min((W - 6) / cols, (H - 6) / rows)));
     else { cell = Math.max(26, Math.min(40, Math.floor(W / 11))); cols = Math.max(6, Math.floor((W - 12) / cell)); rows = Math.max(6, Math.floor((H - 12) / cell)); }
@@ -293,7 +314,7 @@ export function makeGames(api) {
   };
   const place = () => {
     do food = { x: Math.floor(rnd() * cols), y: Math.floor(rnd() * rows), n: 1 + Math.floor(rnd() * 9) };
-    while (body.some(b => b.x === food.x && b.y === food.y) && body.length < cols * rows);
+    while (seats.has(food.y * cols + food.x) || body.some(b => b.x === food.x && b.y === food.y));
   };
   const steer = (dx, dy) => {
     const from = queue.at(-1) || dir;
@@ -307,6 +328,7 @@ export function makeGames(api) {
     enter() {
       grid();
       const y = rows >> 1;
+      seats = tables(api.s.best.snake >= 9 && rnd() < .55 && furniture[Math.floor(rnd() * furniture.length)], cols, rows);
       body = [{ x: 3, y }, { x: 2, y }, { x: 1, y }];
       dir = { x: 1, y: 0 }; queue = []; clock = 0; tail = own('n_tail'); was = api.s.best.snake || 0; place();
     },
@@ -317,6 +339,11 @@ export function makeGames(api) {
       clock = 0;
       dir = queue.shift() || dir;
       const head = { x: (body[0].x + dir.x + cols) % cols, y: (body[0].y + dir.y + rows) % rows };
+      if (seats.has(head.y * cols + head.x)) {
+        api.sound.thud(); api.streak = 0;
+        api.say(body.length + ' long. hit a table');
+        return this.enter();
+      }
       const ate = Math.max(Math.abs(head.x - food.x), Math.abs(head.y - food.y)) <= (own('n_lick') ? 1 : 0);
       const long = body.length;
       if (!ate) body.pop();
@@ -334,6 +361,7 @@ export function makeGames(api) {
         api.record('snake', body.length);
         api.sound.note(food.n);
         api.win(P() * food.n * (3 + body.length * 0.5) * pays('n_pay') * api.mult(), ox + (head.x + .5) * cell, oy + head.y * cell, food.n > 6);
+        if (body.length + seats.size >= cols * rows) return this.enter();
         place();
       }
     },
@@ -349,7 +377,7 @@ export function makeGames(api) {
       if (queue.length) return;
       const id = p => p.y * cols + p.x, wall = new Set(body.slice(0, Math.min(12, body.length - 1)).map(id));   // forgets how long it is
       const from = d => ({ x: (body[0].x + d.x + cols) % cols, y: (body[0].y + d.y + rows) % rows });
-      const ways = [dir, { x: dir.y, y: dir.x }, { x: -dir.y, y: -dir.x }], seen = new Set(wall);
+      const ways = [dir, { x: dir.y, y: dir.x }, { x: -dir.y, y: -dir.x }], seen = new Set([...wall, ...seats]);
       let edge = [], pick;
       for (const d of ways) { const p = from(d); if (!seen.has(id(p))) { seen.add(id(p)); edge.push({ ...p, d }); pick ??= d; } }
       while (edge.length) {
@@ -369,10 +397,13 @@ export function makeGames(api) {
         // Leave the top row clear of the goal without changing the grid mid-run.
         const top = look.theme === 'dino' ? 0 : 28;
         const size = Math.max(1, Math.min(cell, Math.floor((H - top - 6) / rows)));
-        return LOUD.snake(g, { ox: (W - cols * size) / 2, oy: top + (H - top - rows * size) / 2, cell: size, cols, rows, body, food, dir, cap });
+        const board = { ox: (W - cols * size) / 2, oy: top + (H - top - rows * size) / 2, cell: size, cols, rows, body, food, dir, cap };
+        LOUD.snake(g, board);
+        return drawTables(g, seats, board.ox, board.oy, size, cols, true);
       }
       g.fillStyle = 'rgba(255,255,255,.16)';
       for (let i = 0; i <= cols; i++) for (let j = 0; j <= rows; j++) g.fillRect(ox + i * cell - 1, oy + j * cell - 1, 2, 2);
+      drawTables(g, seats, ox, oy, cell, cols, false);
       digit(g, food.n, ox + (food.x + .5) * cell, oy + (food.y + .55) * cell, cell * 0.95, look.plain ? '#fff' : ACCENT.snake);
       for (let i = body.length - 1; i >= 0; i--) {
         const b = body[i], pad = i ? 2 : 1, k = cell - pad * 2;

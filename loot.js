@@ -35,6 +35,7 @@ export const ALL_LOOT = THINGS.length * FINISH.length + UPS.length;
 const stop = s => /[.?!]$/.test(s) ? s : s + '.', SMALL = { camp: 1.7, car_gold1: 1.7, hat_chef: 1.6, hat_prop: 1.7, rubble: 2.6, tree1: 1.6 };
 export function read(id) {
   const [a, b] = String(id).split('/'), n = Number(b);
+  if (id !== `${a}/${n}`) return null;
   if (a === 'up' && UPS[n]) return { id, img: UPS[n][0], name: UPS[n][1], line: UPS[n][2], rarity: 4, css: 'filter:drop-shadow(0 0 7px #fff)' };
   const t = THINGS[byName(a)], f = FINISH[n]; if (!t || !f || !/^\d+$/.test(b)) return null;
   return { id, img: a, name: f[0] ? `${t[1]}, ${f[0]}` : t[1], line: f[3] ? `${stop(t[2])} ${f[3]}` : t[2], rarity: f[1], css: `${f[2]};scale:${SMALL[a] || 1}` };
@@ -50,7 +51,7 @@ const pickOf = (l, r) => l[Math.min(l.length - 1, Math.floor(r * l.length))];
 export const crates = l => Object.keys(KINDS).reduce((n, k) => n + l[k], 0);
 const round = n => { const p = 10 ** Math.max(0, Math.floor(Math.log10(n)) - 1); return Math.ceil(n / p) * p; };
 export const priceOf = (s, what) => { const k = what === 'key' ? KEY : KINDS[what]; return round(Math.max(k.least, C.wallet(s) * k.share)); };
-export function sell(s, what) { if (!C.pay(s, priceOf(s, what), what === 'key' ? 'a key' : KINDS[what].name)) return false; s.loot[what === 'key' ? 'keys' : what]++; return true; }
+export function sell(s, what, price = priceOf(s, what)) { if (!C.pay(s, price, what === 'key' ? 'a key' : KINDS[what].name)) return false; s.loot[what === 'key' ? 'keys' : what]++; return true; }
 export function roll(odds, r) { let at = r * odds.reduce((a, b) => a + b, 0); for (let i = 0; i < odds.length; i++) { if (odds[i] > 0 && (at -= odds[i]) < 0) return i; } return odds.findLastIndex(o => o > 0); }
 export function thing(rarity, r = Math.random) { if (rarity === 4) return `up/${Math.floor(r() * UPS.length)}`; const f = FINISH.map((x, i) => [x[1], i]).filter(x => x[0] === rarity); return `${pickOf(THINGS, r())[0]}/${pickOf(f, r())[1]}`; }
 const WORTH = [[30, 0.0005], [120, 0.003], [500, 0.01], [2500, 0.04], [20000, 0.2]];
@@ -95,7 +96,7 @@ export function makeLoot(el, { state, sound, calm, save, close, picOf }) {
     put($('.about h3'), k.name); put($('.about p'), k.desc); const o = $('[data-open]'), ten = Math.min(10, l[kind], l.keys);
     o.disabled = !wait && (!l[kind] || !l.keys); put(o, wait ? 'get on with it' : !l[kind] ? 'none of these left' : !l.keys ? 'locked. you need a key' : last ? 'just one more' : 'open it');
     $('[data-ten]').hidden = ten < 2; $('[data-ten]').disabled = wait; put($('[data-ten]'), `open ${ten} at once`);
-    for (const b of el.querySelectorAll('[data-buy]')) { const what = b.dataset.buy === 'key' ? 'key' : kind, p = priceOf(s, what); b.disabled = wait || C.wallet(s) < p; put(b.querySelector('span'), `${what === 'key' ? 'a key' : 'one of these'}: ${C.tiny(p)}`); }
+    for (const b of el.querySelectorAll('[data-buy]')) { const what = b.dataset.buy === 'key' ? 'key' : kind, p = priceOf(s, what); b.dataset.price = p; b.disabled = wait || C.wallet(s) < p; put(b.querySelector('span'), `${what === 'key' ? 'a key' : 'one of these'}: ${C.tiny(p)}`); }
     put($('.odds'), `odds: ${k.odds.map((x, i) => x ? `${RARITY[i]} ${x}%` : '').filter(Boolean).join(', ')}. a legendary within ${PITY - l.dry}, out of pity. prices are a share of what you have, because we looked`);
     const ids = Object.keys(l.got), key = ids.length + ':' + l.opened; put($('.shelf small'), `${ids.length} of ${ALL_LOOT.toLocaleString('en-US')}`);
     if (shown !== key) { shown = key; const all = ids.map(read).sort((a, b) => b.rarity - a.rarity), top = all.slice(0, 160); $('.got').innerHTML = top.map(i => `<button class="tile q${i.rarity}" data-id="${i.id}" aria-label="${i.name}">${pic(i)}${l.got[i.id] > 1 ? `<b>×${l.got[i.id]}</b>` : ''}</button>`).join('') + (all.length > 160 ? `<p>and ${all.length - 160} more in the garage</p>` : ''); }
@@ -133,7 +134,7 @@ export function makeLoot(el, { state, sound, calm, save, close, picOf }) {
     if (d.kind) { kind = d.kind; last = null; sound.click(0.2); rest(); }
     else if ('open' in d) { if (busy) return busy.hurry(); const got = unbox(s, kind); if (got) { save(); start(got); } return; }
     else if ('ten' in d) return ten();
-    else if (d.buy) { if (sell(s, d.buy === 'key' ? 'key' : kind)) { sound.buySound(); save(); chat(d.buy === 'key' ? 'one key. the ring is yours to keep' : 'a sealed one. it rattles'); } }
+    else if (d.buy) { if (sell(s, d.buy === 'key' ? 'key' : kind, +d.price)) { sound.buySound(); save(); chat(d.buy === 'key' ? 'one key. the ring is yours to keep' : 'a sealed one. it rattles'); } }
     else if (d.id) { const i = read(d.id); put($('.note'), `${stop(i.name)} ${i.line}`); sound.click(0.2); }
     draw();
   };

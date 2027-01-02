@@ -1,3 +1,4 @@
+import { parking, shafts, forts, roads, openings } from './encore.js';
 // In save order. The makers read one entry at a time and own all mutable state.
 // A letter marks the left or top cell. Upper case takes three spaces.
 // r, v, l, u point right, down, left, up. # is a cone.
@@ -42,6 +43,7 @@ export const lots = [
   ['gridlock', 'r-vr-vv u.|u.|| |r-|r-v r-vr-v| u.|u.|v |r-|r-| r-r-r-v uuvuuv| ||||||.'],
   ['last bus', '..uvu.. ..|||.. r-r-r-v r-r-r-| l-L--l- uul-l-v ||l-l-| ..uvu.. ..|||..'],
   ['closing time', 'R--r-vv uL--v|| |ur-|.v U|u.vv| |u|#||V ||r-r-| vR--v.| |l-.|l- l-l-L--'],
+  ...parking,
 ];
 
 // Caves are six units across. Each bin lists its left and right walls,
@@ -105,6 +107,7 @@ export const caves = [
   ['night shift', '21304', [right(gold, 22, 1.95, lava, 10, 3.55, rock, 4, 5.15), left(water, 32, 2.1)], { ...guard, ground: [[0, 2.8, 3.1, 5.4], [3.1, 5.4, 3.1, 6], ...pen.slice(2)], pins: [[3.1, 5.5, 3.1, 7.65]] }],
   ['the deep end', '2301', [bin(.45, 1.75, -1, gold, 16, 2.25), bin(4.25, 5.55, 1, gold, 16, 2.25), middle(water, 28, 2.8)], { walls: [[0, 3, 2, 4.75], [6, 3, 4, 4.75], [2, 4.75, 2, 5.85], [4, 4.75, 4, 5.85]], pins: [[4.6, 5.85, 1.9, 5.85]], fill: [[lava, 2.2, 4.85, 1.6, 15]] }],
   ['closing costs', '423015', [left(gold, 14, 2.45), right(gold, 14, 1.45, water, 20, 2.9, lava, 8, 4.05, rock, 4, 5.55)], { ...guard, ground: [[0, 3.15, 2.4, 4.5], ...pen.slice(1)], pins: [gate] }],
+  ...shafts({ bin, left, right, middle, gold, rock, lava, water, basin, plug, drain, valve, ramp, guard, gate, pen }),
 ];
 
 export function cave(index) {
@@ -176,6 +179,7 @@ export const towers = [
   ['the overpass', [post(5, 0, iron, 2.9), post(8.9, 0, iron, 2.9), deck(6.95, 2.9, 4.4), ...room(6.95, 3.26, glass), ...pair(6.95), pig(6.95, 5.06)]],
   ['the showroom', [crate(5.1), crate(6.35), crate(7.6), crate(8.85), ...[5.1, 6.35, 7.6, 8.85].map(x => pig(x, .8))]],
   ['bank holiday', [...room(5.85, 0, glass, iron), ...room(8.25, 0, wood, iron), deck(7.05, 1.8, 4.3, glass), ...room(7.05, 2.16, wood), ...pair(7.05, 3.96)]],
+  ...forts({ pig, post, deck, room, pile, pair, pier, glass, wood, iron }),
 ];
 
 // Wheels. Numbers are clear stretches. Each named section starts where
@@ -203,6 +207,7 @@ export const routes = [
   ['stairwell', '6 s9/2 h4/.55 h4/.55 8 s9/2 h4/.55 h4/.55 9 j4 10 s9/2 h4/.55 h4/.55 12 saw 18'],
   ['detour', '7 b14 6 j4.75 16 h12/2.2 14 ball 18 c6 s16/3 10 j3.75 13'],
   ['road test', '10 rake 14 s14/3 5 j4 12 weight/4 18 ball 20 spring 6 saw 18 j4.75 14'],
+  ...roads,
 ];
 
 // Go openings. x is yours, o is theirs. Leave the two soundcheck
@@ -218,4 +223,5 @@ export const gigs = [
   ['the stairs', '....... ...x... ..x.o.. ..ox... .ox.... .x..... .......'],
   ['sound booth', '....... ..ooo.. ..o.o.. ..ooo.. ..xxx.. ....... .......'],
   ['front row', '...o... ...x... ..xoo.. ox...xo ..oox.. ...x... ...o...'],
+  ...openings,
 ];

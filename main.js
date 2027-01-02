@@ -39,15 +39,20 @@ const $ = id => document.getElementById(id);
 const KEY = 'number-go-up';
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-let s;
-try { s = C.load(localStorage.getItem(KEY)); } catch { s = C.fresh(); }
+let s, stored;
+try { stored = localStorage.getItem(KEY); s = C.load(stored); } catch { s = C.fresh(); }
 // Two of these open at once must not write over each other: the one you touched last has the save, and the other stands still until you come back to it.
 let stale = false, unsaved = false;
-addEventListener('storage', e => { if (e.key === KEY && e.newValue) stale = true; });
+addEventListener('storage', e => { if (e.key === KEY && e.newValue && e.newValue !== stored) stale = true; });
 const save = () => {
   if (stale) return;
   s.last = Date.now();
-  try { localStorage.setItem(KEY, JSON.stringify(s)); unsaved = false; }
+  try {
+    // A pagehide can beat the storage event from a second tab.
+    if (stored !== undefined && localStorage.getItem(KEY) !== stored) { stale = true; return; }
+    const raw = JSON.stringify(s);
+    localStorage.setItem(KEY, raw); stored = raw; unsaved = false;
+  }
   catch {
     if (!unsaved) say("can't save here. save a copy in the shop", 9000);
     unsaved = true;
@@ -162,6 +167,7 @@ const DOCTOR_SAYS = { on: 'on: the doctor always plays', idle: 'idle: the doctor
 function turnDoctor() {
   s.doctor = C.DOCTOR[(C.DOCTOR.indexOf(s.doctor) + 1) % C.DOCTOR.length];
   if (s.doctor === 'off') takeOver();
+  if (s.doctor === 'on' && s.mode !== 'tap') cancelInputs();
   touched = performance.now(); save(); refresh();
   say(DOCTOR_SAYS[s.doctor], 3000);
 }
@@ -277,7 +283,7 @@ const feed = makeFeed($('bit'), {
   sound, say, calm, next: () => next(), loud: () => louds.length > 0,
   // The shopping channel sells what the cosmetics shop does, for the same money. It says otherwise.
   stock: () => { const l = C.unworn(s), near = l.filter(i => C.cost(s, i.id) < C.wallet(s) * 5); return (near.length > 2 ? near : l).map(i => i.id); },
-  goods(id) { const i = C.item(id), cost = C.cost(s, id), { was, off } = lie(cost, i.rare); return { name: i.name, desc: i.desc, pic: picOf(i), kind: KINDS[i.slot] || 'nothing', price: C.short(cost), was: C.short(was), off, can: C.canBuy(s, id), short: C.short(Math.max(0, cost - C.wallet(s))) }; },
+  goods(id) { const i = C.item(id), cost = C.cost(s, id), { was, off } = lie(cost, i.rare); return { name: i.name, desc: i.desc, pic: picOf(i), kind: KINDS[i.slot] || 'nothing', price: C.short(cost), was: C.short(was), off, owned: !!C.owned(s, id), can: C.canBuy(s, id), short: C.short(Math.max(0, cost - C.wallet(s))) }; },
   buy(id) { const i = C.item(id), had = C.owned(s, id); fashion(id); if (C.owned(s, id) > had) Deeds.bump(s, 'tv'); return C.owned(s, id) > had ? (i.slot ? 'sold. it\'s on you now' : 'receipt for nothing') : ''; },
   sample: box => paintGoods(box),
   video(g, w, h, i, t) { const skin = look.skin; setLook(louds.length ? 'side' : ''); drawVideo(g, w, h, i, t); setLook(skin); },
@@ -293,7 +299,7 @@ function next() {
   do id = turn(); while (id.startsWith('channel') && !C.looked(s));          // nothing in there could be bought yet
   recent.push(id); if (recent.length > 30) recent.shift(); s.fed++; feedBot = 0; swiped = performance.now(); message = '';
   if (C.GAMES.includes(id)) go(id);
-  else { if (!feed.on) { games[s.mode].up?.(); sound.hush(); } his = false; api.streak = 0; floats = []; events.moved('feed'); feed.show(id, s.fed); document.body.classList.add('bit'); dress(); }
+  else { if (!feed.on) { cancelInputs(); sound.hush(); } his = false; api.streak = 0; floats = []; events.moved('feed'); feed.show(id, s.fed); document.body.classList.add('bit'); dress(); }
   if (s.fed === 1) say('swipe up on the score or tap the arrows', 5000);
   if (!calm) { $('mid').classList.add('slide'); const a = stage.animate([{ transform: 'translateY(100%)' }, {}], { duration: 260, easing: 'cubic-bezier(.2,.8,.3,1)' }); a.onfinish = a.oncancel = () => $('mid').classList.remove('slide'); }
   sound.slash(); save(); refresh();
@@ -304,7 +310,7 @@ $('bit').addEventListener('pointerdown', e => { e.stopPropagation(); sound.wake(
   addEventListener('pointerup', e => { if (!from) return; const dx = e.clientX - from[0], dy = e.clientY - from[1]; from = null; if (C.owned(s, 'feed') && !paused() && dy < -35 && Math.abs(dy) > Math.abs(dx)) { s.rest = 0; next(); } }); addEventListener('pointercancel', () => { from = null; }); }
 const visits = [];               // the last few games you went to, and when
 function go(mode) {
-  fingers.clear(); pad.classList.remove('down');
+  cancelInputs();
   visits.push([mode, performance.now()]); if (visits.length > 5) visits.shift(); if (visits.length === 5 && visits[4][1] - visits[0][1] < 60000 && new Set(visits.map(v => v[0])).size === 5 && !feed.on) Deeds.bump(s, 'five');
   if (feed.on) { feed.hide(); document.body.classList.remove('bit'); }
   s.mode = mode; his = false; runs = {}; sound.hush(); tune(); if (THEME[worn.skin]?.px) fitStage();
@@ -479,7 +485,7 @@ function setTable(k) {
   sound.click(0.3); save(); refresh();
 }
 function showTables() {
-  const on = C.loud(s).includes('pinball') || s.quiet && C.owned(s, 'c_pinball') > 0, has = C.owned(s, 'c_pinball') > 0;
+  const on = C.loud(s).includes('pinball') || s.quiet && !s.plain.pinball && C.owned(s, 'c_pinball') > 0, has = C.owned(s, 'c_pinball') > 0;
   put($('tables-say'), on ? 'every skin has its own. picking one changes the skin on every game' : has ? 'your pinball graphics are off. turn them on and these come back' : 'every skin has its own. you need pinball graphics to see them');
   for (const b of $('tables').children) { const k = b.dataset.table, id = 'x_k_' + k, own = k === 'old' || C.owned(s, id) > 0, now = !s.quiet && (s.wear.skin || 'old') === k; b.disabled = !on || !own && !C.canBuy(s, id); b.classList.toggle('on', on && now); b.setAttribute('aria-pressed', on && now); put(b.querySelector('.price'), on && now ? 'playing' : own ? 'play this one' : C.short(C.cost(s, id))); }
 }
@@ -505,7 +511,7 @@ let whose = '';                                         // the game whose shop t
 const openShop = (on, to = mainTree()) => {
   if (on) whose = to && to !== 'looks' ? to : mainTree();
   $('shop').hidden = !on; fromHome = on && !$('home').hidden; document.body.classList.toggle('drawer', on); if (on) lip(tall);
-  if (on) { copies.show(); setTab(to); }
+  if (on) { if (!live()) cancelInputs(); copies.show(); setTab(to); }
   if (!$('home').hidden) openHome(false);
   if (on) { refresh(); $('close').focus({ preventScroll: true }); }
   else { if (!feed.on) { const g = games[s.mode]; g.up?.(); if (s.mode === 'beat') g.enter(); else g.back?.(); } $('open').blur(); resetErase(); putBack(); }
@@ -558,6 +564,7 @@ $('items').onclick = e => {
 function purchase(id, quick) {
   const had = C.rank(s, id), could = C.canCut(s, id);
   if (!C.buy(s, id)) return;
+  if (C.item(id).look && s.quiet) bright();
   putBack(); if (could) nag(); else goat.hide();
   sound.wake(); save(); refresh();
   guide.bought(id); const now = C.rank(s, id);
@@ -624,7 +631,7 @@ const baseOf = mode => mode && mode !== 'tap' ? '' : s.faceOn ? 'face' : !s.quie
 const fill = (el, html) => { if (el.dataset.is !== html) { el.dataset.is = html; el.innerHTML = html; } };
 let wearing = '', trying = {};                        // trying: what is on in front of the mirror and not paid for
 function wearIt() {
-  const on = { ...s.wear, ...trying }, now = JSON.stringify([on, s.mode, louds.includes('tap'), louds.length > 0, s.photo, s.faceOn, s.low, s.dip, s.own.hd_you, s.own[museum.id], s.quiet]);
+  const on = { ...s.wear, ...trying }, now = JSON.stringify([on, s.mode, song(), s.noMusic, louds.includes('tap'), louds.length > 0, s.photo, s.faceOn, s.low, s.dip, s.own.hd_you, s.own[museum.id], s.quiet]);
   if (now === wearing) return;
   wearing = now; numFor = 0;
   for (const [slot] of SLOTS) worn[slot] = s.quiet && LOUD_SLOTS.includes(slot) ? '' : on[slot] || '';
@@ -646,11 +653,21 @@ function wearIt() {
   $('badge').hidden = !worn.badge; $('badge').className = 'badge b-' + worn.badge; put($('badge'), BADGE[worn.badge] || '');
   fill(pad.querySelector('.hats'), s.mode === 'tap' ? hatsOn(baseOf('tap')) : ''); if (worn.hat === 'hole') lenses(pad);      // the other games draw it
 }
+// A stored choice can be hidden by plain mode, a photo or the current music setting.
+// Selecting it again should reveal it instead of toggling it off.
+const hiddenChoice = i => s.quiet && LOUD_SLOTS.includes(i.slot) || i.slot === 'face' && s.photo ||
+  i.slot === 'button' && s.faceOn || i.slot === 'music' && (s.noMusic || song() !== i.kind);
+const hiddenPart = b => b.parts.some(id => hiddenChoice(C.item(id)));
 function wholeLook(b) {
   sound.wake();
-  if (s.quiet && C.bundleOn(s, b)) { bright(); sound.click(0.3); }
-  else if (C.wearBundle(s, b)) sound.click(0.3); else if (C.buyBundle(s, b)) { sound.fanfare(); navigator.vibrate?.(40); } else return;
-  if (C.bundleOn(s, b)) { s.noMusic = false; if (s.quiet) bright(); }
+  if ((C.bundleOn(s, b) && hiddenPart(b)) || C.wearBundle(s, b)) sound.click(0.3);
+  else if (C.buyBundle(s, b)) { sound.fanfare(); navigator.vibrate?.(40); } else return;
+  if (C.bundleOn(s, b)) {
+    s.noMusic = false;
+    if (inBeat()) s.beatSong = s.wear.music;
+    if (b.parts.some(id => C.item(id).slot === 'button')) s.faceOn = false;
+    if (s.quiet) bright();
+  } else if (inBeat() && b.parts.includes('x_m_' + s.beatSong)) s.beatSong = '';
   save(); refresh();
 }
 let boxed = null, painted = 0;                     // what the last mystery box had in it
@@ -790,16 +807,15 @@ let offered = 0;
 function refuse(b) { sound.wake(); sound.click(0.3); put(b.querySelector('small'), 'nothing in here costs real money. nothing ever will'); put(b.querySelector('.price'), REFUSED[offered++ % REFUSED.length]); }
 function fashion(id) {
   sound.wake();
-  const i = C.item(id);
-  if (i.slot === 'music') s.noMusic = false;
-  if (s.quiet && LOUD_SLOTS.includes(i.slot) && C.owned(s, id) && s.wear[i.slot] === i.kind) { bright(); sound.click(0.3); save(); return refresh(); }      // it was on all along, under the plain
-  if (i.slot === 'face' && s.photo) { s.photo = false; if (s.wear.face === i.kind) delete s.wear.face; }
-  if (i.slot && C.wear(s, id)) sound.click(0.3);
-  else if (id === 'x_box') { const got = C.openBox(s, Math.random()); if (!got) return; boxed = { id: got, until: performance.now() + 7000 }; sound.fanfare(); navigator.vibrate?.(40); }
+  let i = C.item(id);
+  if (i.slot && ((s.wear[i.slot] === i.kind && hiddenChoice(i)) || C.wear(s, id))) sound.click(0.3);
+  else if (id === 'x_box') { const got = C.openBox(s, Math.random()); if (!got) return; i = C.item(got); boxed = { id: got, until: performance.now() + 7000 }; sound.fanfare(); navigator.vibrate?.(40); }
   else if (C.buy(s, id)) sound.buySound();
   else return;
+  if (i.slot === 'face') s.photo = false;
+  if (i.slot === 'button') s.faceOn = false;
   if (s.quiet && LOUD_SLOTS.includes(i.slot)) bright();
-  if (i.slot === 'music' && inBeat()) s.beatSong = s.wear.music === i.kind ? i.kind : '';
+  if (i.slot === 'music') { s.noMusic = false; if (inBeat()) s.beatSong = s.wear.music === i.kind ? i.kind : ''; }
   save(); if (i.slot === 'hat') steady(id, refresh); else refresh(); if (i.slot === 'sound') { sound.thud(); setTimeout(() => sound.coin(), 260); }
   if (!calm) for (const el of [$('fit').querySelector('.mini'), $('items').querySelector(`.cards [data-x=${id}] .pic`)]) el?.animate([{ transform: 'scale(1.18)' }, {}], { duration: 260, easing: 'ease-out' });
 }
@@ -818,7 +834,7 @@ function showWardrobe() {
     fill(deal.querySelector('.price'), gone ? 'sold to you' : `<s>${C.short(d.base * 9)}</s>${C.short(C.cost(s, d.id))}`);
   }
   for (const b of BUNDLES) {
-    const el = $('bundles').querySelector(`[data-b=${b.id}]`), left = C.missing(s, b).length, on = C.bundleOn(s, b) && !s.quiet;
+    const el = $('bundles').querySelector(`[data-b=${b.id}]`), left = C.missing(s, b).length, on = C.bundleOn(s, b) && !hiddenPart(b);
     el.disabled = left > 0 && !C.canBundle(s, b); el.classList.toggle('on', on); el.setAttribute('aria-pressed', on);
     for (const i of el.querySelectorAll('[data-part]')) i.classList.toggle('have', C.owned(s, i.dataset.part) > 0);
     fill(el.querySelector('.price'), on ? 'wearing' : !left ? 'put it all on' : `<s>${C.short(C.bundleList(s, b))}</s> ${C.short(C.bundleCost(s, b))}`);
@@ -831,7 +847,7 @@ function showWardrobe() {
     $('items').querySelector(`.cards [data-x=x_${r.dataset.of}] .more`).hidden = open || !C.owned(s, 'x_' + r.dataset.of);
   }
   for (const c of cards) {
-    const i = C.item(c.dataset.x), own = C.owned(s, i.id), on = i.slot && s.wear[i.slot] === i.kind && !(s.quiet && LOUD_SLOTS.includes(i.slot)), out = C.soldOut(s, i.id), box = i.id === 'x_box';
+    const i = C.item(c.dataset.x), own = C.owned(s, i.id), on = i.slot && s.wear[i.slot] === i.kind && !hiddenChoice(i), out = C.soldOut(s, i.id), box = i.id === 'x_box';
     c.hidden = !!i.prize && !own; c.classList.toggle('own', !!i.slot && !!own); c.classList.toggle('on', !!on);
     if (i.slot) c.setAttribute('aria-pressed', !!on);
     c.disabled = i.slot && own ? false : !C.canBuy(s, i.id);
@@ -860,7 +876,7 @@ function showWardrobe() {
 const guide = makeGuide({ state: () => s, say, calm, save: () => save(), sound,
   view: () => { const shop = !$('shop').hidden, home = !$('home').hidden; return { offer: $('now').hidden ? '' : offer, can: $('open').classList.contains('can'), shop, home, zero: shop && s.zeros > 0 && !Object.keys(s.cuts).length, mode: feed.on ? 'feed' : s.mode, busy: covered() || shop && home || picked || !!asked }; },
   give() {
-    const there = () => { if (s.mode !== 'tap' || feed.on || paused()) return; s.own.beat = 1; save(); go('beat'); sound.fanfare(); say('here, have a game. tap when the ring lands', 9000); refresh(); };
+    const there = () => { if (s.mode !== 'tap' || feed.on || paused()) return; C.liftZero(s, 'beat'); s.own.beat = 1; save(); go('beat'); sound.fanfare(); say('here, have a game. tap when the ring lands', 9000); refresh(); };
     sound.thud(); if (calm) return there(); pad.animate([{ transform: 'none' }, { transform: 'translateY(-24px)', offset: 0.25 }, { transform: `translateY(${innerHeight}px) rotate(50deg)` }], { duration: 700, easing: 'ease-in' }).onfinish = there;
   } });
 let nowAt = -Infinity, nowId = '';            // a second tap must not buy whatever comes up next, unless it is more of the same
@@ -955,8 +971,8 @@ for (const kind of ['pointerup', 'pointercancel']) addEventListener(kind, e => {
   const d = drag; drag = null; ghost?.remove(); ghost = null;
   if (d.from) coinAt = performance.now();
   if (kind === 'pointercancel') { if (d.moved && d.from) C.cutPrice(s, d.from); putBack(); }     // interrupted: as it was
-  else if (d.moved) { if (over) place(over); else { if (d.from) Deeds.bump(s, 'lift'); putBack(); save(); } }                        // let go anywhere else: back in the tray
-  else if (d.from) { C.liftZero(s, d.from); Deeds.bump(s, 'lift'); askBox.remove(); asked = ''; picked = true; refresh(); }
+  else if (d.moved) { over = aim(e.clientX, e.clientY - (d.touch ? 36 : 0)); if (over) place(over); else { if (d.from) Deeds.bump(s, 'lift'); putBack(); save(); } }                        // let go anywhere else: back in the tray
+  else if (d.from) { C.liftZero(s, d.from); Deeds.bump(s, 'lift'); save(); askBox.remove(); asked = ''; picked = true; refresh(); }
   else if (picked || asked) putBack();
   else { picked = true; refresh(); if (!d.from) missed(); }
 });
@@ -989,7 +1005,7 @@ const beyond = makeDoor($('beyond'), { state: () => s, sound, calm, close: () =>
   say(`you're ${/^[aeiou]/.test(C.titleAt(s.again)) ? 'an' : 'a'} ${C.titleAt(s.again)} now${got.length ? '. look in cosmetics' : ''}`, 8000);
   for (let i = 0; i < 9; i++) floats.push({ text: '★', gold: true, big: true, x: w * (0.1 + 0.1 * i), y: h * (0.55 + 0.1 * Math.sin(i * 2)), t: -0.1 * i });
 } });
-function openDoor(on) { if (!on) Deeds.bump(s, 'door'); $('beyond').hidden = !on; if (on) { beyond.show(); save(); $('beyond').querySelector('[data-close]').focus({ preventScroll: true }); } else document.activeElement?.blur?.(); remind(); refresh(); }
+function openDoor(on) { if (!on) { beyond.stop(); Deeds.bump(s, 'door'); } $('beyond').hidden = !on; if (on) { beyond.show(); save(); $('beyond').querySelector('[data-close]').focus({ preventScroll: true }); } else document.activeElement?.blur?.(); remind(); refresh(); }
 // ---- enough ----
 function showEnough() {
   const b = $('enough'), can = C.hasEnough(s); b.hidden = !!tab; if (tab) return;
@@ -1078,12 +1094,19 @@ function refresh() {
       const tool = TOOLS.includes(id), have = id === 'tap' || id === 'hand' || id === 'prestige' || id === 'shelf' || C.owned(s, id) > 0, name = have ? AI.nameOf(s, id, id === 'side' ? 'screen' : id === 'ai' ? 'uppity' : id === 'shelf' ? 'trophies' : id) : id === 'side' ? 'screen' : id;
       b.style.order = sort ? name.toLowerCase().charCodeAt(1) : '';
       const can = !have && C.canBuy(s, id), loud = have && (tool && id !== 'side' ? step() > 1 : louds.includes(id)), art = (loud ? 'x' : 'o') + worn.skin + sheet + (worn.skin === 'mini' ? Math.round(coated(id) * 8) : '');
-      b.hidden = id === 'shelf' ? !Shelf.won(s).length && !(s.taught.done && Deeds.count(s) > 2) : id === 'prestige' ? !s.again && C.depth(s) < 2 : !have && C.opensAt(C.item(id)) > s.total;
+      b.hidden = id === 'shelf' ? !Shelf.won(s).length && !((s.taught.done || s.taught.icon) && Deeds.count(s) > 2) : id === 'prestige' ? !s.again && C.depth(s) < 2 : !have && C.opensAt(C.item(id)) > s.total;
       b.classList.toggle('locked', !have); b.classList.toggle('can', can); b.classList.toggle('mine', have);
       if (have && !b.hidden && b.dataset.done !== art && paintApp(b.querySelector('canvas'), id, worn.skin, +b.dataset.n, !loud, sheet)) b.dataset.done = art;
       const n = have && !b.hidden ? id === 'prestige' ? +C.canPrestige(s) : id === 'crates' ? crates(s.loot) : id === 'junk' ? unseen(s.junk) : id === 'shelf' ? Shelf.unseen(s) + Deeds.fresh(s) : id === 'inbox' ? s.inbox.n : id === 'ai' ? s.ai.news : tool ? 0 : nagging(id) : 0, badge = b.querySelector('em'); badge.hidden = !n; if (id === 'inbox') { if (n && badge.textContent !== every(n)) { put(badge, every(n)); swell(b, n); } } else put(badge, String(n));
       put(b.lastChild, id === 'prestige' ? `${name}\n${C.canPrestige(s) ? 'now' : C.short(C.prestigeAt(s))}` : !have ? `${name}\n${can ? 'buy now' : C.short(C.cost(s, id))}` : id === 'hand' && !(s.ai.on && 'hand' in s.ai.names) ? { right: 'right hand', mirror: 'left hand', left: 'real left hand' }[s.hand] : SWITCH[id] ? `${name} ${SWITCH[id].state()}` : name);
     }
+  }
+  if (!$('beyond').hidden) beyond.tick();
+  if (!$('loot').hidden) loot.draw();
+  if (!$('junk').hidden) junk.draw();
+  if (!$('you').hidden && !shot) {
+    for (const r of RAILS) if (!r.el.hidden && trying[r.slot]) label(r);
+    if (!yo('[data-youhd]').hidden && !C.owned(s, 'hd_you')) yo('[data-youhd]').disabled = !C.canBuy(s, 'hd_you');
   }
   if ($('shop').hidden) return;
   const first = $('tabs').firstElementChild, fresh = C.offers(s).map(id => tabOf(C.item(id)));
@@ -1091,7 +1114,7 @@ function refresh() {
   $('tabs').hidden = !many; $('shop').querySelector('h2').hidden = many;
   for (const b of $('tabs').children) { const to = b.dataset.tab; b.hidden = to === 'looks' ? !C.looked(s) : to ? !whose : !general(); b.classList.toggle('new', to !== tab && fresh.includes(to)); b.setAttribute('aria-pressed', b.dataset.tab === tab); }
   $('erase').hidden = !!tab; if (tab) $('slip').hidden = true; else slip.draw();
-  $('copies').hidden = general() ? !!tab : tab !== 'tap'; showEnough(); if (!$('beyond').hidden) beyond.tick();
+  $('copies').hidden = general() ? !!tab : tab !== 'tap'; showEnough();
   $('shop').classList.toggle('dressed', !!tab && louds.includes(tab) && !worn.skin);
   const wears = dressOf(tab, louds.includes(tab), worn.skin), key = wears ? JSON.stringify(wears) : ''; $('shop').classList.toggle('painted', !!wears);
   if ($('shop').dataset.key !== key) { $('shop').dataset.key = key; for (const k of ['--sheet', '--sink', '--card', '--buy', '--on-buy', '--face', '--heavy', '--size']) if (wears) $('shop').style.setProperty(k, wears[k]); else $('shop').style.removeProperty(k); }
@@ -1133,7 +1156,7 @@ function refresh() {
     b.style.setProperty('--next', RANK_COLOR[Math.min(r, 4)]);
     put(b.querySelector('b'), secret ? '???' : item.name);
     b.classList.toggle('closed', !open);
-    put(b.querySelector('em'), item.max ? `${n} of ${item.max}` : item.game && !secret && !item.name.includes(id) ? id : n && !item.once ? `${C.fmt(n)} bought` : '');
+    put(b.querySelector('em'), item.max ? `${n} of ${Math.max(n, item.max)}` : item.game && !secret && !item.name.includes(id) ? id : n && !item.once ? `${C.fmt(n)} bought` : '');
     mark.textContent = mark.className = r ? C.RANKS[r - 1] : '';
     // One line each: what it does, and once you own some, what the next rank brings.
     b.classList.toggle('up', ranked?.id === id);
@@ -1188,6 +1211,13 @@ function releaseFinger(id, cancel) {
   if (cancel && game.cancel) game.cancel(id);
   else game.up?.(id);
 }
+// A page or focus change can swallow the eventual up event.
+function cancelInputs() {
+  for (const id of fingers.keys()) releaseFinger(id, true);
+  games[s.mode].leave?.();
+  pad.classList.remove('down');
+}
+addEventListener('blur', cancelInputs);
 for (const t of ['pointerup', 'pointercancel']) addEventListener(t, e => {
   releaseFinger(e.pointerId, t === 'pointercancel' || paused());
   sound.wake();
@@ -1246,7 +1276,7 @@ addEventListener('keydown', e => {
   if (ARROWS[e.key] || e.key === ' ' || e.key === 'Enter') s.rest = 0;
   if (sideOn() && /^[ad]$/i.test(e.key)) { runner.steer(runner.lane + ((e.key.toLowerCase() === 'a') !== mirrored() ? -1 : 1)); return; }
   if (always() && s.mode !== 'tap') { if (ARROWS[e.key] || e.key === ' ') { e.preventDefault(); handsOff(); } return; }
-  if ((ARROWS[e.key] || e.key === ' ') && takeOver()) { e.preventDefault(); return; }
+  if ((ARROWS[e.key] || e.key === ' ' || e.key === 'Enter' && (e.target === document.body || e.target === pad)) && takeOver()) { e.preventDefault(); return; }
   if (ARROWS[e.key]) { const [dx, dy] = ARROWS[e.key]; games[s.mode].turn?.(mirrored() ? -dx : dx, dy); e.preventDefault(); return; }
   if (e.key !== ' ' && e.key !== 'Enter') return;
   if (e.target !== document.body && e.target !== pad) return;
@@ -1254,9 +1284,10 @@ addEventListener('keydown', e => {
   if (games[s.mode].fire) { if (!e.repeat) { sound.wake(); games[s.mode].fire(); } return; }
   if (e.repeat || !['tap', 'beat', 'stack', 'flap'].includes(s.mode)) return;
   sound.wake();
+  if (games[s.mode].usesPad) fingers.set(e.key, games[s.mode]);
   games[s.mode].down(padBox.x, padBox.y - padBox.r, performance.now());
 });
-addEventListener('keyup', () => { pad.classList.remove('down'); if (s.mode === 'tap') games.tap.up(); });
+addEventListener('keyup', e => releaseFinger(e.key, false));
 
 // ---- size ----
 function fitStage() {
@@ -1329,6 +1360,7 @@ let then = performance.now(), slow = 0, tipIn = 6;                  // tipIn: un
 let faults = 0, faultAt = 0; const told_of = new Set();
 function frame(now) {
   requestAnimationFrame(frame);
+  if (stale) return;
   try { beat(now); } catch (e) { mend(e, now); }
 }
 function mend(e, now) {
@@ -1440,7 +1472,7 @@ let newDeeds = [];
 function deeds(dt, open) {
   const c = s.deeds.n, add = k => { c[k] = (c[k] || 0) + dt; };
   if (['rock', 'snail'].includes(worn.pet) && !open) add(worn.pet); if (s.quiet && !open) add('quiet'); if (mirrored() && !open) add('mirror'); if (!$('still').hidden) add('still');
-  newDeeds.push(...Deeds.earned(s)); if (!newDeeds.length || open || !s.taught.done || performance.now() < messageUntil) return;
+  newDeeds.push(...Deeds.earned(s)); if (!newDeeds.length || open || !(s.taught.done || s.taught.icon) || performance.now() < messageUntil) return;
   say(Deeds.tellOf(newDeeds), 6000); newDeeds = []; sound.coin(); save();
 }
 
@@ -1457,12 +1489,17 @@ function back() {
 // Coming back to a page that was left open while you played on another: carry on from there.
 function catchUp() {
   if (!stale || document.hidden) return;
-  try { s = C.load(localStorage.getItem(KEY)); } catch { /* keep what we have */ }
-  stale = false; shown = s.total; madeSeen = s.made; told.clear(); sound.setMute(s.mute); sound.setVolume(s.vol); events.reset(); wander.reset(); freshGames(); report.begin(s);
-  openShop(false); go(s.mode); drawDefinition(); save(); refresh();
+  let raw;
+  try { raw = localStorage.getItem(KEY); } catch { return; }
+  // Neither an old confirmation nor an old avatar may be applied to the new save.
+  while (paused()) dismiss();
+  ghost?.remove(); drag = ghost = null; choose(''); newDeeds = []; boxed = null;
+  stored = raw; s = C.load(raw); you.photo = null; recall().then(() => refresh());
+  stale = false; then = touched = performance.now(); shown = s.total; madeSeen = s.made; told.clear(); sound.setMute(s.mute); sound.setVolume(s.vol); events.reset(); wander.reset(); freshGames(); report.begin(s);
+  openShop(false); go(s.mode); drawDefinition(); back(); save(); refresh();
 }
 for (const e of ['pointerdown', 'keydown', 'focus']) addEventListener(e, catchUp, true);
-document.addEventListener('visibilitychange', () => { sound.setMute(document.hidden || s.mute); if (document.hidden) { $('home').classList.add('covered'); save(); pose(); sound.hush(); sound.stopMusic(); } else { then = performance.now(); if (stale) catchUp(); back(); } });
+document.addEventListener('visibilitychange', () => { sound.setMute(document.hidden || s.mute); if (document.hidden) { cancelInputs(); $('home').classList.add('covered'); save(); pose(); sound.hush(); sound.stopMusic(); } else { then = performance.now(); if (stale) catchUp(); else back(); } });
 addEventListener('pagehide', save);
 setInterval(() => { if (!document.hidden) save(); }, 3000);
 

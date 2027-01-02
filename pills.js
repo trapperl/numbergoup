@@ -1,3 +1,4 @@
+import { bottles, culture } from './fields.js';
 // Pills: two-colour capsules fall into a bottle of minuses. Four of a colour in a line clears.
 import { worth, owned, extra } from './core.js';
 import { digit } from './games.js';
@@ -48,9 +49,12 @@ export function settle(b) {
   return moved;
 }
 export function germs(level) {
-  const b = Array(PW * PH).fill(null), want = Math.min(34, 3 + level * 2);
+  const b = Array(PW * PH).fill(null), want = Math.min(23, 3 + level * 2);
+  const top = level <= 3 ? 7 : 5;
+  const shape = bottles[level - 2];
+  if (shape && rnd() < .65) return culture(b, shape, Math.floor(rnd() * 3));
   for (let n = 0, tries = 0; n < want && tries < 2000; tries++) {
-    const i = PW * 5 + Math.floor(rnd() * PW * (PH - 5));
+    const i = PW * top + Math.floor(rnd() * PW * (PH - top));
     if (b[i]) continue;
     b[i] = { c: Math.floor(rnd() * 3), germ: true };
     if (fours(b).size) b[i] = null; else n++;
@@ -58,7 +62,17 @@ export function germs(level) {
   return b;
 }
 
+// A visit opens gently however far you've been, then climbs two levels at a time until it's back at your best.
+export const opener = best => Math.min(best + 1, 3);
+export const after = (level, best) => level < best ? Math.min(best, level + 2) : level + 1;
+
+// Keep the prescription's halfway checkpoint, even when half is still
+// well above the fastest bottle. Give the retry a few slower boards.
+export const retry = (level, prescription) => prescription ? Math.ceil(level / 2) : Math.min(4, Math.ceil(level / 3));
+export const pace = (rank, slow) => Math.max(0.32, 0.7 - rank * 0.035) * (1 + 0.15 * slow);
+
 export function makePills(api) {
+  let rank;
   let W = 360, H = 400;
   const told = (i, plain) => LOCAL[look.theme]?.pills[i].replace('N', level) || plain;      // what a full or a finished one is called here
   let b, cur, next, level, phase, clock, hit, chain, fast, sx, sy, pressed, moved, plan, think, second = 0, wob = 0;
@@ -81,10 +95,12 @@ export function makePills(api) {
     phase = 'play'; clock = 0; fast = false; chain = 0; plan = null; think = 0.25;
     if (!fits(cur)) over();
   };
-  const begin = n => { level = n; second = own('q_two'); b = germs(level); next = pill(); spawn(); };
+  const begin = (n, difficulty = n) => { level = n; rank = difficulty; second = own('q_two'); b = germs(rank); next = pill(); spawn(); };
   const over = () => {
     if (second) { second = 0; for (let i = 0; i < PW * 6; i++) if (b[i] && !b[i].germ) { const m = b[i].mate; if (m !== undefined && b[m]) delete b[m].mate; b[i] = null; } if (fits(cur)) { api.say('second opinion: room at the top'); api.sound.coin(); return; } }
-    api.tally?.('pill0'); api.say(told(0, `bottle full on level ${level}`)); api.sound.thud(); api.streak = 0; begin(own('q_again') ? Math.max(1, Math.ceil(level / 2)) : 1);
+    api.tally?.('pill0'); api.say(told(0, `bottle full on level ${level}`)); api.sound.thud(); api.streak = 0;
+    const back = retry(level, own('q_again'));
+    begin(back, Math.min(4, back));
   };
   const check = () => {
     hit = fours(b);
@@ -95,10 +111,10 @@ export function makePills(api) {
       api.win(P() * (10 * hit.size + 30 * sick) * chain * api.mult(), k.x + (i % PW + 1) * k.k, k.y + Math.floor(i / PW) * k.k, chain > 1 || sick > 1);
       if (chain > 1) api.say(look.theme ? `${chain} in one go` : `${chain} doses in one`);
     } else if (!left()) {
-      api.record('pills', level);
+      const on = after(level, api.s.best.pills || 0); api.record('pills', level);
       api.win(P() * 150 * level * api.mult(), W / 2, H / 2, true);
       api.say(told(1, `level ${level} cured`)); api.sound.coin();
-      begin(level + 1);
+      begin(on, Math.min(on, rank + 2));
     } else spawn();
   };
   const lock = () => {
@@ -116,12 +132,13 @@ export function makePills(api) {
 
   const pills = {
     hint: 'drag, tap to turn. line up 4 of one color',
-    enter() { if (!b) begin((api.s.best.pills || 0) + 1); pressed = false; },
+    // A bottle you left halfway is still here, and falls gently for a while.
+    enter() { if (!b) begin(opener(api.s.best.pills || 0)); rank = Math.min(rank, 4); pressed = false; },
     get busy() { return phase !== 'play'; },
     tick(dt) {
       clock += dt; wob += dt;
       if (phase === 'play') {
-        if (clock < (fast ? 0.025 : Math.max(0.18, 0.7 - level * 0.035) * (1 + 0.15 * own('q_slow')))) return;
+        if (clock < (fast ? 0.025 : pace(rank, own('q_slow')))) return;
         clock = 0;
         const p = { ...cur, y: cur.y + 1 };
         if (fits(p)) cur = p; else lock();

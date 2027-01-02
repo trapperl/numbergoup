@@ -109,13 +109,13 @@ export function makeClash(api) {
     const b = V.at(c(), sel.x, sel.y);
     if (!b) return ['pump', 'cannon', 'wall', 'camp'].map(k => { const no = V.whyNot(c(), k), price = V.newPrice(c(), k); return { kind: k, sub: tiny(price), on: !no && wallet(api.s) >= price, do: () => { if (no) { api.sound.thud(); return api.say(no); } const { x, y } = sel; buy(price, () => V.build(c(), k, x, y)); api.say(`${V.KIND[k].name}: ${V.KIND[k].does}`, 3000); if (V.at(c(), x, y)) sel = null; } }; });
     const x = { label: '×', w: 0.4, do: () => { sel = null; } };
-    if (b.t > 0) return [{ label: 'finish now', sub: api.s.zeros ? 'costs 1 zero' : 'you have no zeros', on: api.s.zeros > 0, hot: true, do: () => { if (spendZero(api.s)) b.t = 0.01; } }, x];
+    if (b.t > 0) return [{ label: 'finish now', sub: api.s.zeros ? 'costs 1 zero' : 'you have no zeros', on: api.s.zeros > 0, hot: true, do: () => { if (b.t > 0.01 && spendZero(api.s)) b.t = 0.01; } }, x];
     const no = V.whyNotUp(c(), b), price = V.upPrice(b);
     return [{ label: no || `level ${b.l + 1}`, sub: no ? '' : tiny(price), on: !no && wallet(api.s) >= price, hot: !no, do: () => { if (no) return api.sound.thud(); buy(price, () => V.upgrade(c(), b)); } }, x];
   }
   function press(x, y) {                                 // a button, if there is one there
     const b = buttons.find(b => x >= b.x && x < b.x + b.wide && y >= b.y);
-    if (b) b.do();
+    if (b) { buttons = []; b.do(); }  // the next paint supplies the new actions
     return !!b;
   }
 
@@ -157,6 +157,7 @@ export function makeClash(api) {
     down(x, y) {
       const p = plan();
       if (y >= H - PANEL - 4) { press(x, y); return; }
+      buttons = [];
       if (scene === 'raid') { if (over) return; hold = { x, y }; drops = 0.25; send(x, y); return; }
       if (scene === 'raided') {
         const [a, b] = cell(x, y), m = f.men.reduce((o, m) => { const d = Math.hypot(m.x - a, m.y - b); return d < 0.8 && (!o || d < o.d) ? { m, d } : o; }, null)?.m;
@@ -178,6 +179,7 @@ export function makeClash(api) {
     up() {
       hold = null; const l = lift; lift = null;
       if (!l || scene !== 'home') return;
+      buttons = [];
       if (l.moved) {                                     // carried somewhere else; onto another building they swap
         const [a, b] = cell(l.x, l.y).map(Math.floor);
         if (a < 0 || b < 0 || a >= V.N || b >= V.N) return;

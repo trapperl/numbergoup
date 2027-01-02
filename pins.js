@@ -1,3 +1,4 @@
+import { tour } from './ramp.js';
 import { caves, cave } from './levels.js';
 // Pins: the game from the advert, as promised. Pull them in the right order, get the gold to the man, keep everything else off him.
 import { worth, owned, extra } from './core.js';
@@ -94,6 +95,7 @@ export function makeRun(p, heard = () => {}, share = 0.6, random = rnd) {
 }
 
 export function makePins(api) {
+  const visit = tour(caves, [1, 4, 6, 8]);
   let W = 360, H = 400, level = 0, run = null, last = -1, over = 0, ad = null, picked = -1, plan = 0, since = 9, shake = 0, hiss = 0, coins = 0, clock = 0, idle = 0;
   const own = id => owned(api.s, id), share = () => 0.6 - 0.12 * own('i_low');
   const tipped = () => own('i_hint') && !ad && !over && idle > 3 && run.quiet > 0.3 ? run.p.solve.find(i => !run.pins[i].gone) : -1;
@@ -102,7 +104,9 @@ export function makePins(api) {
   function build() {
     let index = level - 1;
     if (index >= caves.length) {
-      do index = 8 + Math.floor(rnd() * (caves.length - 8)); while (index === last);
+      const end = visit.rank === 12 ? caves.length : Math.min(caves.length, 3 * visit.rank + 4);
+      index = 8 + Math.floor(rnd() * (end - 8));
+      if (index === last) index = index + 1 < end ? index + 1 : 8;
     }
     const room = cave(index);
     last = index;
@@ -115,7 +119,10 @@ export function makePins(api) {
   const game = {
     hint: 'pull the pins. gold good, lava bad',
     get busy() { return over > 0 || since < 3 || !!ad; },
-    enter() { if (!level || (!api.s.best.pins && !api.s.seen.pins)) { level = (api.s.best.pins || 0) + 1; run = null; ad = null; } if (!run) build(); },
+    enter() {
+      const best = Math.floor(api.s.best.pins || 0);
+      if (!run || (!best && !api.s.seen.pins) || best >= caves.length) { level = visit.open(best); ad = null; build(); }
+    },
     down(x, y) {
       if (ad) { if (ad.t > 1) closeAd(); return; }
       if (over || !run) return; let best = 0.6, i = -1;
@@ -132,7 +139,7 @@ export function makePins(api) {
         over = 1.7;
         if (run.end === 'win') { api.streak++; api.record('pins', level); api.win(worth(api.s) * (110 + run.got + (caves[last][2] ? 33 * (run.p.solve.length - 1) : 0)) * extra(api.s, 'i_rich') * api.mult(), W / 2, H * 0.45, true); api.sound.fanfare(); api.say(run.wet ? 'saved and rinsed' : level % 4 === 3 ? 'only 3% of people get this far' : `level ${level}. he's loaded`, 2600); }
         else { api.tally?.('pinl'); if (!own('i_double')) api.streak = 0; shake = 1; api.sound.thud(); api.say(run.why, 2600); }
-      } else if (over) { over -= dt; if (over <= 0) { if (run.end === 'win') { level++; if (level % 5 === 1) { over = 0; return advert(); } } else { const again = run.p; run = makeRun(again, heard, share()); idle = 0; over = 0; plan = 0; picked = -1; since = 9; return; } build(); } }
+      } else if (over) { over -= dt; if (over <= 0) { if (run.end === 'win') { const pause = level % 5 === 0; level = visit.won(level); if (pause) { over = 0; return advert(); } } else { const again = run.p; run = makeRun(again, heard, share()); idle = 0; over = 0; plan = 0; picked = -1; since = 9; return; } build(); } }
     },
     bot(dt) {
       if (ad) { if (ad.t > 5) closeAd(); return; } if (over || since < 1 || (run.quiet < 0.3 && since < 5)) return; const i = run.p.solve.find(i => !run.pins[i].gone); if (i === undefined) return;

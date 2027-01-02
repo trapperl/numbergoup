@@ -102,7 +102,7 @@ export const HANDS = ['right', 'mirror', 'left'];   // the middle one is a joke:
 export const DOCTOR = ['on', 'idle', 'off'];   // always plays, plays when you stop, never plays
 
 export const fresh = () => ({
-  v: 1, total: 0, spent: 0, taps: 0, surprises: 0, zeros: 0, made: 0, cuts: {}, board: null, own: {}, plain: {}, wear: {}, low: {}, dip: {}, arrow: null, photo: false, faceOn: false, quiet: false, deal: null, best: {}, seen: {}, mode: 'tap', again: 0, floor: 0, knocked: 0, rest: 0, had: 0, fed: 0, hush: false, mute: false, noMusic: false, beatSong: '', sideOff: false, hand: 'right', doctor: 'idle', last: 0,
+  v: 1, total: 0, spent: 0, taps: 0, surprises: 0, zeros: 0, made: 0, cuts: {}, board: null, binned: false, own: {}, plain: {}, wear: {}, low: {}, dip: {}, arrow: null, photo: false, faceOn: false, quiet: false, deal: null, best: {}, seen: {}, mode: 'tap', again: 0, floor: 0, knocked: 0, rest: 0, had: 0, fed: 0, hush: false, mute: false, noMusic: false, beatSong: '', sideOff: false, hand: 'right', doctor: 'idle', last: 0,
   clan: newClan(), loot: newLoot(), junk: newJunk(), shelf: newShelf(), deeds: newDeeds(), slip: newSlip(), ball: { out: false, n: 0 }, taught: newTaught(), inbox: newInbox(), ai: newAi(), vol: { music: 8, sound: 5, v: 2 },      // volumes go from 0 to 11. Sounds sit under the music
   coin: { n: 0, x: 1, heat: 0, off: false },      // numbercoin: how many, how it is doing, and the cards that mine it
   paint: {},                                      // seconds played in each game with the painting club's skin on. Kept for good
@@ -119,7 +119,11 @@ export function load(raw) {
   const num = x => (Number.isFinite(x) && x > 0 ? x : 0);
   s.total = num(o.total);
   s.spent = Math.min(num(o.spent), s.total);
-  s.again = Math.floor(num(o.again)); s.floor = Math.min(num(o.floor), s.total); s.knocked = Math.floor(num(o.knocked));
+  for (const k of ['total', 'spent']) {
+    const low = o[k + 'Low'];
+    if (Number.isFinite(low) && low && Math.abs(low) <= s[k] * Number.EPSILON) s[k + 'Low'] = low;
+  }
+  s.again = Math.min(302, Math.floor(num(o.again))); s.floor = Math.min(num(o.floor), s.total); s.knocked = Math.floor(num(o.knocked));
   s.fed = Math.floor(num(o.fed)); s.rest = num(o.rest); s.had = Math.floor(num(o.had));
   s.taps = num(o.taps);
   s.surprises = num(o.surprises);
@@ -127,18 +131,31 @@ export function load(raw) {
   s.zeros = o.zeros === undefined ? Math.max(0, digits(s.total) - 3) : Math.floor(num(o.zeros));
   s.made = Math.max(s.zeros, Math.floor(num(o.made)));
   for (const i of ALL) if (o.cuts?.[i.id] === true) s.cuts[i.id] = true;
-  if (Array.isArray(o.board) && o.board.length === 16 && o.board.every(v => v === 0 || (v >= 2 && v <= 2 ** 20 && Number.isInteger(Math.log2(v))))) s.board = o.board;
+  if (Array.isArray(o.board) && o.board.length === 16 && o.board.every(v => v === 0 || (['number', 'string'].includes(typeof v) && v >= 2 && v <= 2 ** 20 && Number.isInteger(Math.log2(v))))) {
+    s.board = o.board.map(Number);
+    s.binned = o.binned === true;
+  }
   s.last = num(o.last);
   s.junk = loadJunk(o.junk); s.shelf = loadShelf(o.shelf); s.slip = loadSlip(o.slip); s.ball = { out: o.ball?.out === true, n: Math.min(5, Math.floor(num(o.ball?.n))) }; s.inbox = loadInbox(o.inbox); s.ai = loadAi(o.ai); s.loot = loadLoot(o.loot); for (const k of ['music', 'sound']) if (Number.isFinite(o.vol?.[k])) s.vol[k] = Math.max(0, Math.min(11, Math.round(o.vol[k])));
   if (o.vol && o.vol.v !== 2 && s.vol.sound === 8) s.vol.sound = 5;      // 8 was where it used to start, and it drowned the music
-  s.mute = o.mute === true; s.noMusic = o.noMusic === true; if (typeof o.beatSong === 'string') s.beatSong = o.beatSong;
+  s.mute = o.mute === true; s.noMusic = o.noMusic === true;
   s.sideOff = o.sideOff === true; s.quiet = o.quiet === true; s.hush = o.hush === true;
   if (HANDS.includes(o.hand)) s.hand = o.hand;
   s.doctor = DOCTOR.includes(o.doctor) ? o.doctor : o.doctorOff === true ? 'off' : 'idle';   // it used to be only on or off
   for (const i of ALL) {
     const n = Math.floor(num(o.own?.[i.id]));
-    if (n) s.own[i.id] = Math.min(n, i.once ? 1 : i.max || Infinity);              // more boosts than the shop has now is fine. they were paid for
+    if (!n) continue;
+    // Keep grandfathered counts, but reject impossible exponents from damaged saves.
+    const limit = i.once ? 1 : i.oldMax || i.max || (i.grow ? Math.floor(Math.log(Number.MAX_VALUE / i.base) / Math.log(i.grow)) : Number.MAX_SAFE_INTEGER);
+    s.own[i.id] = Math.min(n, limit);
   }
+  if (WEAR.some(i => i.slot === 'music' && i.kind === o.beatSong && (i.kind === 'night' || s.own[i.id]))) s.beatSong = o.beatSong;
+  for (const id of Object.keys(s.cuts)) {
+    const i = item(id);
+    if (i.slot || i.odd) delete s.cuts[id];
+    else if (soldOut(s, id)) liftZero(s, id);
+  }
+  s.made = Math.max(s.made, s.zeros + Object.keys(s.cuts).length);
   s.taught = loadTaught(o.taught, s.own);
   for (let n = 1; n <= Math.min(s.again, 99); n++) for (const i of prizes(n)) s.own[i.id] = 1;
   if (o.plain && typeof o.plain === 'object') { for (const i of LOOKS) if (o.plain[i.look] === true) s.plain[i.look] = true; }
@@ -147,7 +164,7 @@ export function load(raw) {
   s.photo = o.photo === true; s.faceOn = o.faceOn === true;                        // your own picture instead of a face; your face on the big button too
   for (const i of HD) if (o.low?.[i.hd] === true && s.own[i.id]) s.low[i.hd] = true;
   for (const i of DIPPED) if (o.dip?.[i.hat] === i.fin && s.own[i.id]) s.dip[i.hat] = i.fin;
-  if (o.arrow && typeof o.arrow === 'object') { const { on, x, y, at } = o.arrow; if (typeof on === 'string' && on.length < 80) s.arrow = { on }; else if (typeof at === 'string' && [x, y].every(v => v >= 0 && v <= 1)) s.arrow = { x, y, at }; }
+  if (o.arrow && typeof o.arrow === 'object') { const { on, x, y, at } = o.arrow; if (typeof on === 'string' && on.length < 80) s.arrow = { on }; else if (typeof at === 'string' && [x, y].every(v => Number.isFinite(v) && v >= 0 && v <= 1)) s.arrow = { x, y, at }; }
   if (o.deal && WEAR.some(i => i.id === o.deal.id) && num(o.deal.until)) s.deal = { id: o.deal.id, until: num(o.deal.until) };
   s.clan = loadClan(o.clan);
   s.pass = loadPass(o.pass); s.deeds = loadDeeds(o.deeds);
@@ -158,6 +175,9 @@ export function load(raw) {
     if (num(o.best?.[g])) s.best[g] = num(o.best[g]);
     if (o.seen?.[g]) s.seen[g] = true;
   }
+  // The lift builds a row for every step of the shaft. Allow ample room for old records,
+  // but don't allocate an unbounded shaft from a damaged copy.
+  if (s.best.mine > 100000) s.best.mine = 100000;
   for (const k of SOURCES) if (num(o.from?.[k])) s.from[k] = num(o.from[k]);
   for (const g of GAMES) if (num(o.time?.[g])) s.time[g] = num(o.time[g]);
   for (const g of [...GAMES, 'side']) if (num(o.paint?.[g])) s.paint[g] = num(o.paint[g]);
@@ -171,11 +191,24 @@ export function load(raw) {
 
 export const owned = (s, id) => s.own[id] || 0;
 export const hasGame = (s, g) => g === 'tap' || owned(s, g) > 0;
-export const wallet = s => s.total - s.spent;
+export const wallet = s => Math.max(0, (s.total - s.spent) + ((s.totalLow || 0) - (s.spentLow || 0)));
+
+// After enough doors a whole tap can be smaller than the gap between two doubles.
+// Carry the rounding error into the next addition, including across a save.
+function add(s, key, amount) {
+  const was = s[key], low = key + 'Low', inc = amount + (s[low] || 0), next = was + inc;
+  s[key] = Math.min(Number.MAX_VALUE, next);
+  if (next >= 2 ** 52) s[low] = !Number.isFinite(next) ? 0 : was >= inc ? inc - (next - was) : was - (next - inc);
+}
 
 // ---- zeros: the second currency. `zeros` is what you hold, `made` is every one you ever got ----
 // Two ways to get one: the number grows a digit, or you reach the next goal in a game.
-export const digits = n => (n < 1 ? 1 : Math.floor(Math.log10(n)) + 1);
+export function digits(n) {
+  if (n < 1) return 1;
+  const log = Math.log10(n);
+  // log10 can round up to an integer one or more points before a new digit.
+  return Number.isInteger(log) && n < Number('1e' + log) ? log : Math.floor(log) + 1;
+}
 export function giveZeros(s, n) {
   if (n > 0) { s.zeros += n; s.made += n; }
 }
@@ -220,7 +253,7 @@ export function spendZero(s) {
 export function earn(s, n, from) {
   if (!(n > 0) || !Number.isFinite(n)) return 0;
   const before = digits(s.total);
-  s.total = Math.min(Number.MAX_VALUE, s.total + n);                    // as far up as there is
+  add(s, 'total', n);
   if (from) s.from[from] = Math.min(Number.MAX_VALUE, (s.from[from] || 0) + n);
   giveZeros(s, digits(s.total) - Math.max(3, before));   // from four digits on
   return n;
@@ -242,13 +275,13 @@ export function liftZero(s, id) {
   return true;
 }
 // The boosts that multiply everything run out. Each round the shop gets more of them in than the last time, and that, with the prestige itself, is what the number climbs by.
-export const STOCK = { finger: [10, 5], auto: [10, 5], double: [2, 1] };
+export const STOCK = { finger: [10, 5], auto: [10, 5], double: [2, 1], luck: [20, 0] };
 export const stock = (s, id) => STOCK[id] ? STOCK[id][0] + STOCK[id][1] * s.again : Infinity;
 const most = (s, i) => i.once ? 1 : i.max || stock(s, i.id);
 // Anything paid for inside a game.
 export function pay(s, price, what = '') {
   if (!(price >= 0) || wallet(s) < price) return false;
-  s.spent += price; if (what) ring(s.slip, what, price);
+  add(s, 'spent', price); if (what) ring(s.slip, what, price);
   return true;
 }
 export const soldOut = (s, id) => id === 'x_box' ? !unworn(s).length : owned(s, id) >= most(s, byId[id]);
@@ -269,7 +302,7 @@ export const canBuy = (s, id) => !soldOut(s, id) && isOpen(s, id) && wallet(s) >
 
 export function buy(s, id) {
   if (!canBuy(s, id)) return false;
-  ring(s.slip, byId[id].name, cost(s, id), !!s.cuts[id]); s.spent += cost(s, id);
+  ring(s.slip, byId[id].name, cost(s, id), !!s.cuts[id]); add(s, 'spent', cost(s, id));
   delete s.cuts[id];
   s.own[id] = owned(s, id) + 1;
   if (byId[id].slot) s.wear[byId[id].slot] = byId[id].kind;        // you put it on in the shop
@@ -315,7 +348,7 @@ function dressAs(s, b) {
 }
 export function buyBundle(s, b) {
   if (!canBundle(s, b)) return false;
-  ring(s.slip, `${b.name}, all of it`, bundleCost(s, b)); s.spent += bundleCost(s, b);
+  ring(s.slip, `${b.name}, all of it`, bundleCost(s, b)); add(s, 'spent', bundleCost(s, b));
   for (const id of b.parts) s.own[id] = 1;
   dressAs(s, b);
   return true;
@@ -401,6 +434,7 @@ export function prestige(s) {
   if (!canPrestige(s)) return false;
   for (const i of ALL) if (!keeps(i)) { delete s.own[i.id]; if (s.cuts[i.id]) { delete s.cuts[i.id]; s.zeros++; } }
   s.again++; s.floor = s.spent = s.total;
+  if (s.totalLow || s.spentLow) s.spentLow = s.totalLow || 0;
   for (const i of prizes(s.again)) s.own[i.id] = 1;
   return true;
 }
@@ -492,7 +526,7 @@ export function comeBack(s, now) {
 
 // For the widget: enough to do the sum in comeBack without the game, and what one press out there is worth.
 export const note = (s, skin) => ({ total: s.total, at: s.last, rate: owned(s, 'sleep') ? idleRate(s) : 0, cap: AWAY_CAP, tap: tapPays(s), skin, ...(skin === 'dino' ? { colors: fieldColors } : {}) });
-export function pressed(s, n) { if (!(n > 0)) return 0; s.taps += n; return earn(s, Math.floor(n * tapPays(s)), 'tap'); }
+export function pressed(s, n) { if (!Number.isSafeInteger(n) || n <= 0) return 0; s.taps += n; return earn(s, Math.floor(n * tapPays(s)), 'tap'); }
 
 // Rhythm: how good is a tap this many milliseconds from the note?
 export function judge(ms, ear = 0) {            // a better ear is less strict
@@ -508,7 +542,7 @@ export const tiny = n => n < 1e15 ? tight.format(n) : n.toExponential(0).replace
 export function perks(s) {
   const rate = autoRate(s), pct = +(luckyChance(s) * 100).toFixed(1), out = [];
   const add = (id, value, text) => { if (owned(s, id)) out.push({ id, value, text }); };
-  add('finger', tiny(power(s)), `heavier finger: every tap is worth ${fmt(power(s))}`);
+  add('finger', tiny(tapPays(s)), `heavier finger: every tap is worth ${fmt(tapPays(s))}`);
   add('auto', `${tiny(rate)}/s`, `tapping itself: +${rate < 100 ? +rate.toFixed(1) : fmt(rate)} a second${owned(s, 'sleep') ? '' : ' while open'}`);
   add('luck', pct + '%', `good luck: ${pct}% of hits pay ×${luckyPays(s)}`);
   add('double', '×' + tiny(2 ** owned(s, 'double')), `twice as much: everything counts ×${fmt(2 ** owned(s, 'double'))}`);
@@ -522,7 +556,7 @@ const NAMES = ['million', 'billion', 'trillion', 'quadrillion', 'quintillion', '
 export function parts(n) {
   n = Math.floor(n);
   if (n < 1e6) return { main: n.toLocaleString('en-US'), tail: '', unit: '' };
-  const k = Math.floor(Math.log10(n) / 3) - 2;
+  const k = Math.floor((digits(n) - 1) / 3) - 2;
   if (k >= NAMES.length) return { main: n.toExponential(3).replace('e+', 'e'), tail: '', unit: '' };
   const all = String(Math.floor(n / 10 ** (3 * k))).padStart(7, '0');      // whole part, then six decimals
   return { main: `${all.slice(0, -6)}.${all.slice(-6, -3)}`, tail: all.slice(-3), unit: NAMES[k] };

@@ -1,3 +1,4 @@
+import { titles } from './openingNames.js';
 // Display names only. The openings and progress are shared across looks.
 import { look } from './look.js';
 import { gigs } from './levels.js';
@@ -104,7 +105,7 @@ const boards = {
     names: 'castle corner|two sentries|escape spell|the cleaver|last stand|battlements|flank attack|tower stairs|the keep|siege line',
   },
 };
-for (const board of Object.values(boards)) if (typeof board.names === 'string') board.names = board.names.split('|');
+for (const [key, board] of Object.entries(boards)) if (titles[key]) board.names = (board.names + '|' + titles[key]).split('|');
 export const boardWords = () => boards[look.n && look.theme || 'plain'];
 export function goBest(n) {
   const { round, plural } = boardWords();

@@ -1,3 +1,4 @@
+import { slalom } from './runs.js';
 // The second screen: an endless three-lane run beside whatever you are playing.
 // It plays itself, not always well. Tap a lane and it is yours for a few seconds, and pays triple.
 // pay(points, mine) is called for each digit picked up.
@@ -10,15 +11,15 @@ const TAU = Math.PI * 2, rnd = Math.random;
 const GAP = 0.62;             // distance between rows; 1 is the horizon
 
 export function makeRunner(pay) {
-  let things, lane, x, next, speed, mine = 0, down = 0, pops = [], legs = 0, sees = new WeakMap(), far = 0;
+  let route, things, lane, x, next, speed, mine = 0, down = 0, pops = [], legs = 0, sees = new WeakMap(), far = 0;
 
-  function start() { things = []; lane = 1; x = 1; next = 1; speed = 0.5; sees = new WeakMap(); }
+  function start() { route = slalom(rnd); things = []; lane = 1; x = 1; next = 1; speed = 0.5; sees = new WeakMap(); }
   start();
 
   function row(z) {
-    const open = Math.floor(rnd() * 3), two = rnd() < 0.45, id = {};
+    const part = route(), open = part?.open ?? Math.floor(rnd() * 3), two = part?.two ?? (rnd() < 0.45), id = {};
     for (let l = 0; l < 3; l++) {
-      if (l === open) { if (rnd() < 0.8) things.push({ id, l, z, n: 1 + Math.floor(rnd() * 9) }); }
+      if (l === open) { if (part || rnd() < 0.8) things.push({ id, l, z, n: 1 + Math.floor(rnd() * (part ? 7 : 9)) }); }
       else if (two || l === (open + 1) % 3) things.push({ id, l, z, n: 0 });
       else if (rnd() < 0.3) things.push({ id, l, z, n: 1 + Math.floor(rnd() * 4) });
     }

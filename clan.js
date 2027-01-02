@@ -20,7 +20,7 @@ export function loadClan(o) {
   if (!o || !Array.isArray(o.b)) return c;
   const b = [];
   for (const i of o.b) {
-    if (!i || !KIND[i.k] || !Number.isInteger(i.x) || !Number.isInteger(i.y) || i.x < 0 || i.y < 0 || i.x >= N || i.y >= N) continue;
+    if (!i || typeof i.k !== 'string' || !Object.hasOwn(KIND, i.k) || !Number.isInteger(i.x) || !Number.isInteger(i.y) || i.x < 0 || i.y < 0 || i.x >= N || i.y >= N) continue;
     if (b.some(j => j.x === i.x && j.y === i.y) || (i.k === 'hall' && b.some(j => j.k === 'hall'))) continue;
     b.push({ k: i.k, x: i.x, y: i.y, l: Math.floor(num(i.l, TOP + 1)), t: num(i.t, 9999), p: num(i.p, FULL) });
   }

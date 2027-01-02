@@ -1,3 +1,4 @@
+import { tour } from './ramp.js';
 import { towers } from './levels.js';
 // Fling: pull back, let go, and something falls over. Break every gnome bank before you run out of birds.
 import { worth, owned } from './core.js';
@@ -10,8 +11,10 @@ import * as LOUD from './skins.js';
 const TAU = Math.PI * 2, rnd = Math.random, WIDE = 9.6, SLING = { x: 2.35, y: -1.75 }, BIRD = 0.42, BANK = 0.46, PULL = 1.7, SPEED = 14, FALL = 15;
 export const STUFF = { pane: { hp: 3, dense: 0.7, grey: 150 }, plank: { hp: 7.5, dense: 0.8, grey: 105 }, crate: { hp: 8, dense: 0.6, grey: 90 }, beam: { hp: 16, dense: 1.7, grey: 62 } };
 // A tower for each level: rooms side by side and on top of each other, a bank in most of them.
-export function plan(level, r = rnd) {
+export function plan(level, r = rnd, rank = level) {
   if (towers[level - 1]) return towers[level - 1][1].map(piece => ({ ...piece }));
+  // Keep two short, breakable stacks before mixing in the tall singles.
+  level = rank <= 9 ? 5 : Math.min(level, 80);
   const out = [], T = 0.36, L = 1.5, mats = level < 3 ? ['pane', 'plank'] : level < 6 ? ['pane', 'plank', 'plank'] : ['pane', 'plank', 'beam'], pick = () => mats[Math.floor(r() * mats.length)];
   const cols = level < 2 ? 1 : level < 7 || r() < 0.7 ? 2 : 1, x0 = 8.5 - (cols - 1) * 1.9; let banks = 0;
   for (let c = 0; c < cols; c++) {
@@ -33,6 +36,7 @@ export function aimAt(x, y, v) {
   return d < 0 ? null : Math.atan2(v * v - Math.sqrt(d), FALL * dx);
 }
 export function makeFling(api) {
+  const visit = tour(towers, [5, 10, 14, 29]);
   const own = id => owned(api.s, 'f_' + id);
   let used = false;                    // the one in the air has already gone off
   let W = 360, H = 400, world, level = 0, birds, bird, pull, from, bits = [], flown, over, dust = [], tries = 0, bot = null, big = 0;
@@ -40,7 +44,7 @@ export function makeFling(api) {
   const banks = () => world.list.filter(b => b.k === 'bank');
   function build() {
     world = makeWorld({ gravity: FALL, hit });
-    for (const p of plan(level)) if (p.k === 'bank') world.ball(p.x, p.y, BANK, { k: 'bank', hp: 3.2, dense: 0.7, bounce: 0.2 }); else world.box(p.x, p.y, p.w, p.h, { k: p.k, hp: STUFF[p.k].hp, dense: STUFF[p.k].dense });
+    for (const p of plan(level, rnd, visit.rank)) if (p.k === 'bank') world.ball(p.x, p.y, BANK, { k: 'bank', hp: 3.2, dense: 0.7, bounce: 0.2 }); else world.box(p.x, p.y, p.w, p.h, { k: p.k, hp: STUFF[p.k].hp, dense: STUFF[p.k].dense });
     birds = 4 + own('more'); bird = null; pull = from = null; flown = 0; over = 0; bits = []; dust = []; bot = null;
   }
   function hit(b, speed, by) {
@@ -72,7 +76,11 @@ export function makeFling(api) {
   const game = {
     hint: 'pull back and let go',
     get busy() { return !!bird || over > 0; },            // nothing for you to do yet
-    enter() { if (!level) level = (api.s.best.fling || 0) + 1; if (!world || over) build(); pull = from = null; bot = null; },
+    enter() {
+      const best = api.s.best.fling || 0;
+      if (!world || best >= towers.length) { level = visit.open(best); build(); }
+      pull = from = null; bot = null;
+    },
     down(x, y) { if (bird && !used && own('boom')) return burst(); if (over || bird || !birds) return; from = [x, y]; pull = { x: 0, y: 0 }; },
     move(x, y) {
       if (!from || !pull) return; let dx = (x - from[0]) / K(), dy = (y - from[1]) / K(); const len = Math.hypot(dx, dy), k = len > PULL ? PULL / len : 1;
@@ -95,9 +103,9 @@ export function makeFling(api) {
         if ((flown > 1.3 && slow) || flown > 5 || bird.x < -1 || bird.x > WIDE + 1) { const [x, y] = at(bird.x, bird.y); dust.push({ x, y, t: 0 }); world.drop(bird); bird = null; }
       }
       if (!over && !banks().length) {
-        over = 1.7; const left = birds; api.tally?.('spare', left, true); api.record('fling', level); api.say(left ? `level ${level}. ${left} ${left === 1 ? 'bird' : 'birds'} to spare` : `level ${level}`, 3000); api.sound.fanfare();
-        api.win(worth(api.s) * ((25 + 15 * left) * api.mult() + (towers[level - 1] ? 48 : 0)), W * 0.5, H * 0.35, true); level++;
-      } else if (!over && !bird && !birds && !world.awake) { api.tally?.('bank0'); over = 1.7; api.streak = 0; api.say(`the banks won. level ${level} again`, 3000); api.sound.thud(); }
+        over = api.s.best.fling >= towers.length ? 1.35 : 1.7; const left = birds; api.tally?.('spare', left, true); api.record('fling', level); api.say(left ? `level ${level}. ${left} ${left === 1 ? 'bird' : 'birds'} to spare` : `level ${level}`, 3000); api.sound.fanfare();
+        api.win(worth(api.s) * ((25 + 15 * left) * api.mult() + (towers[level - 1] ? 48 : 0)), W * 0.5, H * 0.35, true); level = visit.won(level);
+      } else if (!over && !bird && !birds && !world.awake) { visit.retry(); api.tally?.('bank0'); over = 1.7; api.streak = 0; api.say(`the banks won. level ${level} again`, 3000); api.sound.thud(); }
       if (over) { over -= dt; if (over <= 0) build(); }
       for (const o of bits) { o.t += dt * 0.9; o.vy += 900 * dt; o.x += o.vx * dt; o.y += o.vy * dt; o.a += o.va * dt; if (o.y > base() && o.vy > 0) { o.y = base(); o.vy *= -0.35; o.vx *= 0.6; } } bits = bits.filter(o => o.t < 1);
       for (const o of dust) o.t += dt * 2.5; dust = dust.filter(o => o.t < 1);

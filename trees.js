@@ -33,7 +33,7 @@ export const TREE = [...of('mine', [
   { id: 'm_spare', name: 'a spare battery', desc: 'half a charge more, once a run', base: 300000000, once: true, at: { mine: 100 }, part: 'down' },
 
   { id: 'm_card', name: 'a graphics card', desc: 'mines numbercoin by itself. runs hot', base: 100000000, grow: 1.8, max: 12, at: { sky: 40 }, part: 'up' },
-  { id: 'm_fan', name: 'a fan', desc: 'enough for two more cards', base: 60000000, grow: 2, max: 6, at: { sky: 40 }, part: 'up' },
+  { id: 'm_fan', name: 'a fan', desc: 'enough for two more cards', base: 60000000, grow: 2, max: 5, oldMax: 6, at: { sky: 40 }, part: 'up' },
   { id: 'm_farm', name: 'a warehouse in the desert', desc: 'your cards mine five times as much', base: 20000000000, once: true, at: { sky: 70 }, part: 'up' },
   { id: 'm_paper', name: 'a whitepaper', desc: '40 pages', said: 'page 6 is a picture of a yacht', base: 400000000, once: true, joke: true, at: { sky: 40 }, part: 'up' },
   { id: 'm_moon', name: 'to the moon', desc: 'puts a moon at the top', said: 'dig up 100 to mine it', base: 100000000000, once: true, at: { sky: 80 }, part: 'up' },

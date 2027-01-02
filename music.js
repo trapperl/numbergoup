@@ -3,6 +3,7 @@ import { lowWater } from './dinomusic.js';
 // Works on any audio context, so a track can also be rendered and looked at.
 import { makeKit, makeBand, tuneNote } from './band.js';
 import { songs } from './songs.js';
+import { newTracks } from './newtracks.js';
 const hz = m => 440 * 2 ** ((m - 69) / 12);
 
 // bpm: how fast it goes. game: the beat the rhythm game taps along to, the same or half. swing: how late every other 16th is.
@@ -137,11 +138,12 @@ export const TRACKS = {
     },
   },
   ...songs,
+  ...Object.fromEntries(['galop', 'west', 'ska', 'synth', 'boogie', 'jig'].map(id => [id, newTracks[id]])),
   cage: { bpm: 104, game: 104, silent: true },
 };
 // How a track builds when nobody is playing along: a quiet start, all of it, a breath, and round again.
 export const shape = bar => { const b = bar % 32; return b < 4 ? 0 : b < 8 ? 1 : b < 16 ? 2 : b < 18 ? 0 : b < 28 ? 2 : 1; };
-const LEVEL = { porch: 1.1, lofi: 1.35, chip: 1.05, lift: 1.1, night: 0.8, bell: 1, wub: 0.68, dnb: 1, up: 1, surf: 0.96, skate: 0.93 };
+const LEVEL = { porch: 1.1, lofi: 1.35, chip: 1.05, lift: 1.1, night: 0.8, bell: 1, wub: 0.68, dnb: 1, up: 1, surf: 0.96, skate: 0.93, jig: 1.1, boogie: 1.19, galop: 1.33, ska: 1.25, west: 1.23 };
 
 // The same shape as the band: play(eighth note, when, heat) and lead(). With `alone`, the track looks after its own heat.
 export function makeTrack(ac, dest, name) {

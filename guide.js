@@ -7,7 +7,7 @@ export const newTaught = () => ({});
 // A save from before there was a hand: whoever has bought something knows how.
 export function loadTaught(raw, own) {
   if (!raw || typeof raw !== 'object') return Object.keys(own).length ? Object.fromEntries(STEPS.map(k => [k, 1])) : {};
-  return Object.fromEntries([...STEPS, 'helped'].filter(k => raw[k]).map(k => [k, 1]));
+  return Object.fromEntries([...STEPS, 'helped', 'done'].filter(k => raw[k]).map(k => [k, 1]));
 }
 const playing = s => C.GAMES.some(g => g !== 'tap' && C.hasGame(s, g));
 // Ways of having worked it out without being told.

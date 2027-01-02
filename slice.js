@@ -1,3 +1,4 @@
+import { volley } from './runs.js';
 // Slice: fruit goes up, a finger goes through it. Three dropped or one too many bombs and the run is over.
 import { worth, owned } from './core.js';
 import { digit } from './games.js';
@@ -21,6 +22,7 @@ export function makeSlice(api) {
       const f = i === n ? null : FRUIT[Math.floor(rnd() * FRUIT.length)], r = R() * (f ? f.s : 1.05), x = W * (0.16 + rnd() * 0.68), high = H * (0.62 + rnd() * 0.26);
       things.push({ f, r, x, y: H + r + 6, vx: (W / 2 - x) * (0.15 + rnd() * 0.45) + (rnd() - 0.5) * 40, vy: -Math.sqrt(2 * G() * high), a: rnd() * TAU, va: (rnd() - 0.5) * 5, in: i * (0.07 + rnd() * 0.12) });
     }
+    if (cut >= 6 && n > 1 && rnd() < .48) volley(things.slice(-n - Number(bomb)), W, H, G(), rnd);
     wait = 1.55 - hard * 0.55 + n * 0.12;
   }
   function strike(x) {
@@ -61,7 +63,7 @@ export function makeSlice(api) {
       if (trail.length < 2) api.sound.slash();
       held = [x, y]; trail.push({ x, y, t: 0 });
       for (const o of [...things]) {
-        if (!things.includes(o)) continue;                  // a bomb took the rest with it
+        if (o.in > 0 || !things.includes(o)) continue;                  // a bomb took the rest with it
         const q = Math.max(0, Math.min(1, ((o.x - x0) * dx + (o.y - y0) * dy) / (len * len)));
         if (Math.hypot(x0 + dx * q - o.x, y0 + dy * q - o.y) < o.r * (o.f ? reach() : 0.8)) split(o, Math.atan2(dy, dx));
       }

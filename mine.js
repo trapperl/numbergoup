@@ -1,3 +1,4 @@
+import { findRoom, seam, recess } from './underground.js';
 // Mine: a thumb stick that is wherever your thumb is. Digits are ore, worth more the deeper they are.
 // Drilling uses battery; when it runs out you are back on the grass. Rows above the grass are negative.
 import * as quarry from './quarry.js';
@@ -36,9 +37,17 @@ export function makeRow(r, lamp = 0) {
 }
 const SECS = { air: 0.07, dirt: 0.14, ore: 0.17, battery: 0.14, minus: 0.2, rock: 0.5, ...SKYSECS };
 
+// For the first stretch after a lift, ease into the drain at that depth.
+// Even far below the surface, a single rock must fit on a charge.
+export function drain(row, shaft = 0) {
+  const depth = Math.min(260, row >= shaft ? Math.min(row, (row - shaft) * 5) : Math.abs(row));
+  return 1 + depth / 160 + (Math.max(0, depth - 60) / 90) ** 2;
+}
+
 export function makeMine(api) {
+  let shaft = 0;
   let W = 360, H = 400;
-  let rows, sky, c, r, step, face, battery, cam, bits, rest, prior, priorUp, spare, flash = 0, spin = 0;
+  let place, rows, sky, c, r, step, face, battery, cam, bits, rest, prior, priorUp, spare, flash = 0, spin = 0;
   // The thumb is the stick. It lands anywhere, usually low on the screen and nowhere near the drill, and that spot is the middle, which does nothing.
   // Pushed one of four ways it keeps going that way until it comes back or lets go. The middle comes along when pushed past the rim, so turning back is always
   // a short way. `owed` is one square still to do, so a flick always counts. `dir` is only for the doctor.
@@ -52,7 +61,7 @@ export function makeMine(api) {
   const up = rr => -1 - rr;                             // how far above the grass a row is
   const cellAt = (cc, rr) => {
     if (cc < 0 || cc >= WIDE) return AIR;
-    if (rr >= 0) { while (rows.length <= rr) rows.push(makeRow(rows.length, own('lamp'))); return rows[rr][cc]; }
+    if (rr >= 0) { while (rows.length <= rr) rows.push(seam(place, rows.length, own('lamp')) || makeRow(rows.length, own('lamp'))); return rows[rr][cc]; }
     if (rr === -1 || !own('up')) return AIR;
     const h = up(rr);
     while (sky.length <= h) sky.push(makeSky(sky.length, WIDE, own('moon')));
@@ -70,6 +79,7 @@ export function makeMine(api) {
     if (dx || dy) face = dx ? (dx > 0 ? 0 : Math.PI) : dy * Math.PI / 2;
     const lift = r === -1 && dy > 0 && own('lift') ? Math.floor((api.s.best.mine || 0) / 3) : 0;
     if (lift > 1) {                                       // straight down an open shaft
+      shaft = lift;
       for (let i = 0; i <= lift; i++) clear(c, i);
       step = { dx, dy: lift + 1, t: 0, secs: 0.5, k: 'air' };
       return true;
@@ -158,14 +168,15 @@ export function makeMine(api) {
     hint: 'tap to dig once or drag down to keep digging',
     enter() {
       rows = []; sky = []; c = 3; r = -1; step = null; dir = finger = owed = null; face = Math.PI / 2;
-      battery = full(); cam = r - middle() / K(); bits = []; rest = 0.4; spare = own('spare');
+      shaft = 0; battery = full(); cam = r - middle() / K(); bits = []; rest = 0.4; spare = own('spare');
       prior = api.s.best.mine || 0; priorUp = api.s.best.sky || 0;
+      place = findRoom(prior, own('lift') ? Math.floor(prior / 3) : 0, rnd);
     },
     tick(dt) {
       rest = Math.max(0, rest - dt); flash = Math.max(0, flash - dt * 4);
       if (step) {
         step.t += dt * PACE;
-        if (step.k !== 'air') { battery -= dt * PACE * (1 + Math.abs(r) / 160 + (Math.max(0, Math.abs(r) - 60) / 90) ** 2); spin += dt * 30; }
+        if (step.k !== 'air') { battery -= dt * PACE * drain(r, shaft); spin += dt * 30; }
         if (step.t >= step.secs) { arrive(); if (dir) { dir = null; think = true; } }      // the doctor looks again at every square
       }
       if (battery <= 0) {
@@ -224,7 +235,7 @@ export function makeMine(api) {
         const solid = (a, b) => b >= 0 && a >= 0 && a < WIDE && cellAt(a, b).k !== 'air';
         for (let col = 0; col < WIDE; col++) {
           const cell = cellAt(col, row), x = col * k, y = Y(row);
-          if (cell.k === 'air') { if (style.n) LOUD.dug(g, col, row, x, y, k, look, solid); continue; }
+          if (cell.k === 'air') { if (style.n) LOUD.dug(g, col, row, x, y, k, look, solid); if (place) recess(g, place, row, col, x, y, k, style.n); continue; }
           if (style.n) LOUD.dirt(g, col, row, x, y, k, look, cell.k === 'rock');
           else g.fillStyle = mix(look.face, cell.k === 'rock' ? 92 : 38), g.fillRect(x + 0.5, y + 0.5, k - 1, k - 1);
           if (cell.k === 'ore' && style.n) LOUD.ore(g, cell.n, x + k / 2, y + k * 0.5, k);

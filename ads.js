@@ -106,7 +106,8 @@ const TAPE = 'phone lines open till the bowling starts  •  also available in o
 export function makeChannel(box, io) {
   const stock = io.stock(), next = stock.length && deck(stock), most = Math.min(SHOW, stock.length), got = []; let nth = 0, over = false, id = '', left = 20, talk = 0, seen = 20000 + Math.floor(Math.random() * 40000), sold = 0;
   box.innerHTML = `<div class="show"><em>LIVE</em><u></u><div class="pic"></div><i class="burst"></i><img class="host" src="art/${HOSTS()}.webp" alt=""><q></q></div><div class="desk"><h4></h4><p></p><div class="cost"><s></s><b></b><strong></strong><span></span></div><div class="two"><button class="buy"></button><button class="nah">next</button></div></div><div class="ticker" aria-hidden="true"><span>${TAPE}${TAPE}</span></div>`;
-  const $ = q => box.querySelector(q), price = () => { const g = io.goods(id), b = $('.buy'); b.disabled = !!sold || !g.can; b.textContent = sold ? 'sold to you' : g.can ? 'buy it now' : `${g.short} short`; };
+  const $ = q => box.querySelector(q), price = () => { const g = io.goods(id), b = $('.buy'); if (!sold && $('strong').textContent !== g.price) { $('s').textContent = g.was; $('strong').textContent = g.price; }
+    b.disabled = !!sold || !g.can; b.textContent = sold || g.owned ? 'sold to you' : g.can ? 'buy it now' : `${g.short} short`; };
   const show = () => { if (nth >= most) return bye(); nth++; id = next(); sold = 0; left = 20; const g = io.goods(id); $('.pic').innerHTML = g.pic; io.sample(box); $('h4').textContent = g.name; $('.desk p').textContent = `${g.kind}. ${g.desc}`; $('s').textContent = g.was; $('.cost b').textContent = g.off; $('strong').textContent = g.price; $('.burst').textContent = BURST(); $('q').textContent = PITCH(); talk = 5; price(); if (!io.calm) $('.pic').animate?.([{ transform: 'scale(.4) rotate(-20deg)' }, { transform: 'scale(1.1)' }, {}], 380); };
   const bye = () => {
     over = true; id = ''; $('.pic').innerHTML = `<img src="art/${HOSTS()}.webp" alt="">`; $('.host').hidden = $('.cost').hidden = $('.nah').hidden = true; $('em').textContent = 'OFF AIR'; $('u').hidden = true; $('.burst').textContent = most ? 'bye now' : 'sold out';
@@ -115,7 +116,9 @@ export function makeChannel(box, io) {
     const b = $('.buy'); b.disabled = false; b.textContent = 'back to the feed';
   };
   $('.nah').onclick = () => { io.sound.click(0.3); show(); };
-  $('.buy').onclick = () => { if (over) { io.sound.click(0.3); return io.next(); } if (sold) return; const { name } = io.goods(id), said = io.buy(id); if (!said) return; got.push(name); sold = 3.5; price(); $('q').textContent = said; talk = 9; io.sound.fanfare(); };
+  $('.buy').onclick = () => { if (over) { io.sound.click(0.3); return io.next(); } if (sold) return; const { name, can, price: current } = io.goods(id);
+    if (!can || current !== $('strong').textContent) return price();
+    const said = io.buy(id); if (!said) return; got.push(name); sold = 3.5; price(); $('q').textContent = said; talk = 9; io.sound.fanfare(); };
   show();
   return { tick(dt) {
     if (over) return;

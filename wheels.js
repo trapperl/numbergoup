@@ -1,3 +1,4 @@
+import { tour } from './ramp.js';
 import { mudPit, ground } from './dinoTown.js';
 import { roadside, street, cutaway, markers } from './roadside.js';
 import { routes } from './levels.js';
@@ -24,14 +25,14 @@ export const CLAIM = { arm0: 'one arm, left', arm1: 'one arm, right', leg0: 'one
 const LIMBS = ['arm0', 'arm1', 'leg0', 'leg1'];
 
 // The ground is a list of heights. Nothing is put on a slope, and every hole can be jumped by somebody in a hurry.
-export function makeTrack(level, r = rnd) {
+export function makeTrack(number, r = rnd, rank = number) {
   const h = [], things = [], coins = [], pits = [], boost = []; let y = 0; const x = () => h.length * CELL, run = (l, f) => { const n = Math.round(l / CELL), y0 = y; for (let i = 1; i <= n; i++) h.push(y = y0 + f(i / n)); };
   const flat = l => run(l, () => 0), hill = (l, up) => run(l, t => -up * (1 - Math.cos(t * TAU)) / 2), slope = (l, d) => run(l, t => d * (1 - Math.cos(t * Math.PI)) / 2), line = (n, high) => { for (let i = 0; i < n; i++) coins.push({ x: x() + i * 1.3, up: high, n: 1 + Math.floor(r() * 9) }); };
+  const route = routes[number - 1], level = route ? number : rank;
   const KINDS = ['rake', 'spring', 'weight', 'ball', 'saw'].slice(0, Math.min(5, 1 + level)), long = 80 + Math.min(90, level * 8), put_ = k => things.push({ k, x: x(), t: 0, lead: 2.5 + r() * 7.5 }); flat(12); let last = '';
   const jump = w => {
     flat(4); const from = x(); slope(6, 1); const low = y; run(3.4, t => -1.05 * t * t); const lip = x(); boost.push([from, lip]); for (let i = 0; i < 4; i++) coins.push({ x: lip + w * (i + 0.5) / 4, up: 2.6, n: 5 + Math.floor(r() * 5), y: low - 1 }); pits.push([lip, lip + w]); h.push(y = low + 9); run(w - CELL * 2, () => 0); y = low + 0.9; h.push(y); flat(7);
   };
-  const route = routes[level - 1];
   if (route) {
     for (const token of route[1].split(' ')) {
       const [part, param] = token.split('/'), n = Number(part.slice(1));
@@ -52,11 +53,11 @@ export function makeTrack(level, r = rnd) {
   }
   const end = x() + 5; flat(26);
   const at = v => { const i = Math.max(0, Math.min(h.length - 1.001, v / CELL)), a = Math.floor(i); return h[a] + (h[a + 1] - h[a]) * (i - a); };
-  for (const o of things) o.y = at(o.x); for (const c of coins) c.y = (c.y ?? at(c.x)) - c.up; return { h, at, things, coins, pits, boost, end, level };
+  for (const o of things) o.y = at(o.x); for (const c of coins) c.y = (c.y ?? at(c.x)) - c.up; return { h, at, things, coins, pits, boost, end, level: number };
 }
 
 export function makeRun(level = 1, tell = () => {}, r = rnd, o = {}) {
-  const track = makeTrack(level, r), P = (x, y, m, rr) => ({ x, y, px: x, py: y, m, r: rr }), pts = [], sticks = [], add = p => (pts.push(p), p), tie = (a, b, k = 1, on_ = '') => { const s = { a, b, k, on: on_, l: Math.hypot(a.x - b.x, a.y - b.y) }; sticks.push(s); return s; };
+  const track = makeTrack(level, r, o.rank), P = (x, y, m, rr) => ({ x, y, px: x, py: y, m, r: rr }), pts = [], sticks = [], add = p => (pts.push(p), p), tie = (a, b, k = 1, on_ = '') => { const s = { a, b, k, on: on_, l: Math.hypot(a.x - b.x, a.y - b.y) }; sticks.push(s); return s; };
   const back = add(P(3, -WR, 1, WR)), front = add(P(3 + BASE, -WR, 1, WR)), seat = add(P(3 + BASE * 0.45, -1.15, 0.5, 0.2)), top = add(P(3 + BASE * 0.42, -2.25, 0.35, HR)); back.wheel = front.wheel = true; top.head = true;
   tie(back, front); tie(back, seat); tie(front, seat); for (const q of [back, front, seat]) tie(q, top, 1, 'ride');
   // Each arm and leg is two sticks: near end on you, far end on whatever this is.
@@ -78,7 +79,7 @@ export function makeRun(level = 1, tell = () => {}, r = rnd, o = {}) {
     const y = track.at(p.x); if (p.y + p.r < y - 0.9) return false; if (p.y > y + 0.8) { const w = p.x - p.px; p.x = p.px; p.px = p.x + w * 0.2; return true; }       // the side of a hole
     const s0 = (y - track.at(p.x - 0.12)) / 0.12, s1 = (track.at(p.x + 0.12) - y) / 0.12, s = Math.max(Math.abs(s0), Math.abs(s1)) > 3 ? (Math.abs(s0) < Math.abs(s1) ? s0 : s1) : (s0 + s1) / 2; if (Math.abs(s) > 3) return false; const l = Math.hypot(1, s), nx = s / l, ny = -1 / l, deep = (p.y - y) * -ny + p.r; if (deep <= 0) return false;
     const vx = p.x - p.px, vy = p.y - p.py, into = vx * nx + vy * ny, hard = -into / STEP; p.x += nx * deep; p.y += ny * deep; const tx = -ny, ty = nx, along = vx * tx + vy * ty, b = p.wheel ? 0.12 : 0.3;
-    let keep = p.wheel ? 1 : 0.965; if (p.wheel && m.on && !m.done) { const fast = track.boost.some(([a, b]) => p.x > a && p.x < b); if (m.gas > 0 && along / STEP < (fast ? 10.5 : 8) + (o.grip || 0) * 0.5) { p.push = fast ? 2.4 : 1; } if (m.gas < 0) keep = along > 0 ? 0.984 : 1; if (m.gas < 0 && along / STEP > -3) p.push = -0.6; } else if (p.wheel) keep = m.done ? 0.985 : 0.997;
+    let keep = p.wheel ? 1 : 0.965; if (p.wheel && m.on && !m.done) { const fast = track.boost.some(([a, b]) => p.x > a && p.x < b); if (m.gas > 0 && along / STEP < (fast ? 10.5 : 8) + (o.grip || 0) * 0.5) { p.push = fast ? 2.4 : 1; } if (m.gas < 0) keep = along > 0 ? 0.984 - (o.grip || 0) * .002 : 1; if (m.gas < 0 && along / STEP > -3) p.push = -0.6; } else if (p.wheel) keep = m.done ? 0.985 : 0.997;
     const k = (p.push || 0) * (18 + 3 * (o.grip || 0)) * STEP * STEP; p.push = 0; const nv = into < 0 ? -into * b : into, tv = along * keep + k; p.px = p.x - (nx * nv + tx * tv); p.py = p.y - (ny * nv + ty * tv); p.hard = Math.max(p.hard || 0, hard); return true;
   }
   function sub() {
@@ -122,6 +123,7 @@ export function makeRun(level = 1, tell = () => {}, r = rnd, o = {}) {
 
 const TOWN = { sky: ['#5cc4f2', '#e4f7ff'], hill: '#9fd6a0', near: '#6fbf6a', turf: '#58b948', dirt: '#9a6a3f', deep: '#7a4f2d' }, FORM = '#fdf6dc';
 export function makeWheels(api) {
+  const visit = tour(routes, [3, 5, 6]);
   let W = 360, H = 400, m = null, level = 0, held = new Map(), key = 0, keyT = 0, cam = { x: 0, y: 0 }, bits = [], paid = [], total = 0, shake = 0, form = 0, stop = 0, plan = 0, peel = 0, pinch = null;
   const own = id => owned(api.s, id), pay = () => worth(api.s) * extra(api.s, 'wh_pay') * api.mult(), K = () => Math.max(27, Math.min(46, W / 10.5, H / 10.5)), at = (x, y) => [W * 0.36 + (x - cam.x) * K(), H * 0.56 + (y - cam.y) * K()];
   const spray = (x, y, n, c) => { const [a, b] = at(x, y); for (let i = 0; i < n; i++) bits.push({ x: a, y: b, vx: (rnd() - 0.5) * 340, vy: -90 - rnd() * 260, t: 0, n: 1 + Math.floor(rnd() * 9), c, a: rnd() * 6 }); if (bits.length > 70) bits = bits.slice(-70); };
@@ -137,13 +139,17 @@ export function makeWheels(api) {
     else if (what === 'thump') { api.sound.boom(); shake = 0.8; }
     else if (what === 'done') { if (o.whole) api.tally?.('whole'); api.record('wheels', level); api.win(pay() * (routes[level - 1] ? 110 + 8 * level : 150 + 12 * Math.min(20, level)) * (o.whole ? 1.5 : 1), x, y - 40, true); api.sound.fanfare(); spray(o.x, o.y, 24, '#ffd23f'); api.say(o.whole ? RIDES[look.theme]?.[1] || RIDES[''][1] : 'finished under warranty', 3200); }
   }
-  const fresh = () => { peel = 0; pinch = null; m = makeRun(level, tell, rnd, { helmet: own('wh_hat'), grip: own('wh_grip') }); paid = []; total = 0; bits = []; cam = { x: m.seat.x + 1.5, y: m.seat.y }; stop = routes[level - 1] && m.track.things.some(o => o.k === 'ball' || o.k === 'saw') ? rnd() * 3.3 : 0; };
-  const leave = () => { if (m.done) level++; fresh(); };
+  const fresh = () => { peel = 0; pinch = null; m = makeRun(level, tell, rnd, { helmet: own('wh_hat'), grip: own('wh_grip'), rank: visit.rank }); paid = []; total = 0; bits = []; cam = { x: m.seat.x + 1.5, y: m.seat.y }; stop = routes[level - 1] && m.track.things.some(o => o.k === 'ball' || o.k === 'saw') ? rnd() * 3.3 : 0; };
+  const leave = () => { if (m.done) level = visit.won(level); else visit.retry(); fresh(); };
   const game = {
     hint: 'hold right to go, left to brake. both tilt you',
     get busy() { return !!m && m.over > 0; },
     get run() { return m; },              // for looking at from a test
-    enter() { if (!level) level = (api.s.best.wheels || 0) + 1; if (!m || m.over) fresh(); held.clear(); },
+    enter() {
+      const best = api.s.best.wheels || 0;
+      if (!m || best >= routes.length) { level = visit.open(best); fresh(); } else if (m.over) leave();
+      held.clear();
+    },
     down(x, y, now, id = 0) { if (!m.on && m.over > 1.1 && corner(x, y)) { pinch = { x, y, id }; return; } if (m.over > 1.1) return leave(); held.set(id, x < W * 0.42 ? -1 : 1); },
     move(x, y, now, id = 0) { if (pinch && pinch.id === id) peel = Math.max(0, pinch.x - x, pinch.y - y) * 1.2; },
     up(id) { if (pinch && (id === undefined || pinch.id === id)) { pinch = null; peel = 0; } if (id === undefined) held.clear(); else held.delete(id); },
@@ -160,7 +166,11 @@ export function makeWheels(api) {
     },
     // It goes, and it tries to land on its wheels. It has never once looked up.
     bot(dt) {
-      if (m.over) { if (m.over > 2.8) leave(); return; } if (m.t < stop || (plan -= dt) > 0) return; plan = 0.05; const f = m.frame(), lean = Math.atan2(f.uy, f.ux), x = m.seat.x, g = m.track, near = g.things.find(o => o.x > x - 0.5 && o.x < x + 7);
+      if (m.over) { if (m.over > 2.8) leave(); return; }
+      // Rocking in a valley can keep resetting the standstill timer forever.
+      if (m.mark !== Math.floor(m.far)) { m.mark = Math.floor(m.far); m.stalled = 0; }
+      if ((m.stalled += dt) > 12) return m.crash('quit', 2, -6);
+      if (m.t < stop || (plan -= dt) > 0) return; plan = 0.05; const f = m.frame(), lean = Math.atan2(f.uy, f.ux), x = m.seat.x, g = m.track, near = g.things.find(o => o.x > x - 0.5 && o.x < x + 7);
       if (!m.ground) { const to = Math.atan2(g.at(x + 2.4) - g.at(x + 0.6), 1.8); key = lean > to + 0.12 ? 1 : lean < to - 0.12 ? -1 : 0; }
       else if (near?.k === 'ball' && near.x > x + 2.5 && near.x < x + 5.5 && Math.abs(Math.sin(near.t * 1.9)) < 0.75) key = -1; else if (near?.k === 'saw' && near.x > x + 1.8 && near.x < x + 5 && Math.sin(near.t * 1.7) > -0.2) key = m.speed > 0.5 ? -1 : 0;
       else key = lean < -0.75 ? -1 : m.speed > 7.6 && !g.pits.some(([a]) => a > x && a < x + 14) ? 0 : 1; keyT = 0.08;

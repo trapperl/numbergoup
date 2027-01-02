@@ -1,3 +1,4 @@
+import { district, streets, curb, traffic } from './boroughs.js';
 import { ground } from './dinoTown.js';
 // The hole: it is a hole. Small things fall in, it gets bigger, so bigger things fall in.
 import { worth, owned, extra } from './core.js';
@@ -20,18 +21,25 @@ const NAMES = ['xX_hole_Xx', 'definitely_real', 'dave', 'player 4471', 'holelott
 
 export function makeTown(tell = () => {}, r = rnd, town = 1, kit = {}) {       // kit: { wide, fast, long }, from the shop
   const plots = [], list = [], add = (k, x, y, o = {}) => list.push({ k, x, y, fall: 0, a: r() * 9, ...o }), step = BLOCK + ROAD, pick = a => a[Math.floor(r() * a.length)];
+  const map = kit.plan ? streets(kit.plan, BLOCK, ROAD) : null;
   for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
-    const cx = ROAD + i * step + BLOCK / 2, cy = ROAD + j * step + BLOCK / 2, centre = (i === 1 || i === 2) && (j === 1 || j === 2), kind = centre ? 'city' : r() < 0.24 ? 'park' : r() < 0.35 ? 'shops' : 'homes';
+    const lot = map?.lots[i * N + j];
+    const cx = lot ? lot.x + lot.w/2 : ROAD + i * step + BLOCK / 2, cy = lot ? lot.y + lot.h/2 : ROAD + j * step + BLOCK / 2;
+    const centre = lot ? lot.kind === 'city' : (i === 1 || i === 2) && (j === 1 || j === 2), kind = lot ? lot.kind : centre ? 'city' : r() < 0.24 ? 'park' : r() < 0.35 ? 'shops' : 'homes';
     const first = list.length;
-    for (const a of [-1, 1]) for (const b of [-1, 1]) { const x = cx + a * 1.72, y = cy + b * 1.72; if (kind === 'city') add(r() < 0.45 ? 'tower' : 'flats', x, y); else if (kind === 'shops') add(r() < 0.6 ? 'shop' : 'flats', x, y); else if (kind === 'homes') add(r() < 0.8 ? 'house' : 'tree', x, y); else { add('tree', x - 0.7, y + (r() - 0.5), { v: r() < 0.5 ? 0 : 1 }); add('tree', x + 0.8, y + (r() - 0.5), { v: r() < 0.5 ? 0 : 1 }); add('bench', x, y + 1.2); } }
-    for (let n = 0; n < 11; n++) { const s = pick([0, 1, 2, 3]), t = (r() - 0.5) * 6.2, e = 3.22; add(pick(['man', 'man', 'man', 'cone', 'hydrant', 'man', 'bench'].slice(0, s % 2 ? 6 : 7)), cx + (s === 0 ? -e : s === 2 ? e : t), cy + (s === 1 ? -e : s === 3 ? e : t)); }
+    for (const a of [-1, 1]) for (const b of [-1, 1]) { const x = cx + a * (lot ? lot.w / 4 : 1.72), y = cy + b * (lot ? lot.h / 4 : 1.72); if (kind === 'city') add(r() < 0.45 ? 'tower' : 'flats', x, y); else if (kind === 'shops') add(r() < 0.6 ? 'shop' : 'flats', x, y); else if (kind === 'homes') add(r() < 0.8 ? 'house' : 'tree', x, y); else { add('tree', x - 0.7, y + (r() - 0.5), { v: r() < 0.5 ? 0 : 1 }); add('tree', x + 0.8, y + (r() - 0.5), { v: r() < 0.5 ? 0 : 1 }); add('bench', x, y + 1.2); } }
+    if (lot) curb(add, lot, pick, r);
+    else for (let n = 0; n < 11; n++) { const s = pick([0, 1, 2, 3]), t = (r() - 0.5) * 6.2, e = 3.22; add(pick(['man', 'man', 'man', 'cone', 'hydrant', 'man', 'bench'].slice(0, s % 2 ? 6 : 7)), cx + (s === 0 ? -e : s === 2 ? e : t), cy + (s === 1 ? -e : s === 3 ? e : t)); }
     plots.push({ first, end: list.length, city: centre, packed: kind === 'park' });
   }
-  for (let i = 0; i <= N; i++) for (const flat of [0, 1]) for (let n = 0; n < 4; n++) { const way = r() < 0.5 ? 0 : 1, line = i * step + ROAD / 2 + (way ? 0.72 : -0.72) * (flat ? 1 : -1), t = (n + r() * 0.7) * SIZE / 4, d = flat ? (way ? 0 : 2) : (way ? 1 : 3); add(r() < 0.18 ? 'bus' : 'car', flat ? t : line, flat ? line : t, { d, c: pick(PAINT) }); }
-  for (let n = 0; n < 34; n++) { const i = Math.floor(r() * (N + 1)) * step + ROAD / 2 + (r() - 0.5) * 2.4, t = r() * SIZE; add(r() < 0.6 ? 'cone' : 'man', n % 2 ? i : t, n % 2 ? t : i); }
+  if (map) traffic(add, kit.plan, map, SIZE, PAINT, pick, r);
+  else {
+    for (let i = 0; i <= N; i++) for (const flat of [0, 1]) for (let n = 0; n < 4; n++) { const way = r() < 0.5 ? 0 : 1, line = i * step + ROAD / 2 + (way ? 0.72 : -0.72) * (flat ? 1 : -1), t = (n + r() * 0.7) * SIZE / 4, d = flat ? (way ? 0 : 2) : (way ? 1 : 3); add(r() < 0.18 ? 'bus' : 'car', flat ? t : line, flat ? line : t, { d, c: pick(PAINT) }); }
+    for (let n = 0; n < 34; n++) { const i = Math.floor(r() * (N + 1)) * step + ROAD / 2 + (r() - 0.5) * 2.4, t = r() * SIZE; add(r() < 0.6 ? 'cone' : 'man', n % 2 ? i : t, n % 2 ? t : i); }
+  }
   const names = [...NAMES].sort(() => r() - 0.5), spots = [[0.1, 0.1], [0.9, 0.12], [0.88, 0.9]];
   const hole = (x, y, o) => ({ x, y, R: 0.62, vx: 0, vy: 0, n: 0, ...o }), you = hole(SIZE * 0.5, SIZE * 0.5 + 0.01, { you: true, R: 0.62 + 0.1 * (kit.wide || 0) });
-  const m = { list, blocks: decorate(list, plots), holes: [you, ...spots.map(([x, y], i) => hole(x * SIZE, y * SIZE, { name: names[i], R: 0.62 + town * 0.06 }))], you, all: list.length, gone: 0, left: Math.max(30, 75 - town * 15) + 10 * (kit.long || 0), end: '', town };
+  const m = { list, map, blocks: decorate(list, plots), holes: [you, ...spots.map(([x, y], i) => hole(x * SIZE, y * SIZE, { name: names[i], R: 0.62 + Math.min(5, town) * 0.06 }))], you, all: list.length, gone: 0, left: Math.max(30, 75 - town * 15) + 10 * (kit.long || 0), end: '', town };
   const speed = h => ((h.you ? 5.4 : 3.1) + h.R * 0.95) * (h.you ? 1 + 0.12 * (kit.fast || 0) : 1), grow = (h, v) => { h.R = Math.min(5.2, Math.sqrt(h.R * h.R + v * (h.you ? 0.0145 : 0.011))); };
   m.step = dt => {
     if (m.end) return; m.left -= dt; if (m.left <= 0) { m.end = 'time'; tell('time'); return; }
@@ -69,7 +77,7 @@ export function makeHole(api) {
       if (what === 'clear') { api.win(P() * 160 * api.mult(), W / 2, H * 0.45, true); api.sound.fanfare(); api.say('nothing left. on to the next town', 2600); }
       else if (what === 'eaten') { api.tally?.('eaten'); api.streak = 0; api.sound.boom(); api.say(`eaten by ${o.name}`, 3000); } else { api.streak = 0; api.sound.thud(); api.say(`time. ${Math.round(m.gone / m.all * 100)}% of the town is in a hole`, 3000); } }
   }
-  const fresh = on => { if (on) town++; else { town = 1; ate = 0; } m = makeTown(tell, rnd, town, { wide: own('o_wide'), fast: own('o_fast'), long: own('o_long') }); over = 0; to = null; due = 0; if (grab) steer(grab.px, grab.py); };
+  const fresh = on => { if (on) town++; else { town = 1; ate = 0; } m = makeTown(tell, rnd, town, { plan: (town > 1 || api.s.best.hole >= 30) && district(rnd), wide: own('o_wide'), fast: own('o_fast'), long: own('o_long') }); over = 0; to = null; due = 0; if (grab) steer(grab.px, grab.py); };
   const steer = (x, y) => { grab.px = x; grab.py = y; let dx = x - grab.x, dy = y - grab.y; const d = Math.hypot(dx, dy); if (d > 44) { grab.x = x - dx / d * 44; grab.y = y - dy / d * 44; } if (d < 5) { m.you.vx = m.you.vy = 0; return; } const q = Math.min(1, d / 30) / d; m.you.vx = dx * q; m.you.vy = dy * q; };
   const game = {
     hint: 'drag anywhere. small things first',
@@ -108,16 +116,17 @@ export function makeHole(api) {
       if (kit && !flat) lay('k_road', 4);
     }
     else { g.strokeStyle = '#444'; g.lineWidth = 2; g.strokeRect(X(0), Y(0), SIZE * k, SIZE * k * TILT); }
-    if (loud) { g.strokeStyle = kit ? P.line : 'rgba(255,255,255,.55)'; g.lineWidth = Math.max(1, k * 0.08); g.setLineDash([k * 0.6, k * 0.55]); g.lineDashOffset = 0; g.beginPath(); for (let i = 0; i <= N; i++) { const t = i * step + ROAD / 2; g.moveTo(X(0), Y(t)); g.lineTo(X(SIZE), Y(t)); g.moveTo(X(t), Y(0)); g.lineTo(X(t), Y(SIZE)); } g.stroke(); g.setLineDash([]); }
+    if (loud) { g.strokeStyle = kit ? P.line : 'rgba(255,255,255,.55)'; g.lineWidth = Math.max(1, k * 0.08); g.setLineDash([k * 0.6, k * 0.55]); g.lineDashOffset = 0; g.beginPath(); for (let i = 0; i <= N; i++) { const t = i * step + ROAD / 2; const y = Y(m.map?.down[i] ?? t), x = X(m.map?.across[i] ?? t); g.moveTo(X(0), y); g.lineTo(X(SIZE), y); g.moveTo(x, Y(0)); g.lineTo(x, Y(SIZE)); } g.stroke(); g.setLineDash([]); }
     for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
-      const x = ROAD + i * step, y = ROAD + j * step;
-      if (X(x + BLOCK) < -5 || X(x) > W + 5 || Y(y + BLOCK) < -5 || Y(y) > H + 5) continue;
-      if (!loud) { r(x, y, BLOCK, BLOCK, '#141414', 0.4); continue; }
-      r(x - 0.12, y - 0.05, BLOCK + 0.24, BLOCK + 0.24, kit ? P.edge : '#565d6d', 0.5);
-      r(x - 0.12, y - 0.12, BLOCK + 0.24, BLOCK + 0.2, kit ? P.kerb : '#efe6d6', 0.5);
-      const center = (i === 1 || i === 2) && (j === 1 || j === 2);
+      const lot = m.map?.lots[i * N + j];
+      const { x, y, w, h } = lot || { x: ROAD + i * step, y: ROAD + j * step, w: BLOCK, h: BLOCK };
+      if (X(x + w) < -5 || X(x) > W + 5 || Y(y + h) < -5 || Y(y) > H + 5) continue;
+      if (!loud) { r(x, y, w, h, '#141414', 0.4); continue; }
+      r(x - 0.12, y - 0.05, w + 0.24, h + 0.24, kit ? P.edge : '#565d6d', 0.5);
+      r(x - 0.12, y - 0.12, w + 0.24, h + 0.2, kit ? P.kerb : '#efe6d6', 0.5);
+      const center = lot ? lot.kind === 'city' : (i === 1 || i === 2) && (j === 1 || j === 2);
       const fill = flat ? flat[1] : sheet ? m.blocks[i * N + j] : center ? '#d9cfbd' : '#97d56b';
-      r(x + 0.62, y + 0.62, BLOCK - 1.24, BLOCK - 1.24, fill, 0.35);
+      r(x + 0.62, y + 0.62, w - 1.24, h - 1.24, fill, 0.35);
       if (kit && !flat) lay(center ? 'k_road' : 'k_floor', 3);
     }
     const now = performance.now();

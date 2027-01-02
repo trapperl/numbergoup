@@ -1,3 +1,4 @@
+import { footing, footings } from './fields.js';
 // Blocks: they fall, you make rows, the rows go away. The long one is always on its way.
 import { shelf } from './quarry.js';
 import { worth, owned, extra } from './core.js';
@@ -23,7 +24,10 @@ export function makeWell(tell = () => {}, r = rnd, kit = {}) {       // kit: { l
   };
   w.fits = p => p.at.every(([a, c]) => { const x = p.x + a, y = p.y + c; return x >= 0 && x < COLS && y < ROWS && (y < 0 || !w.b[y * COLS + x]); });
   w.level = () => 1 + Math.floor(w.lines / 10);
-  w.pace = () => Math.max(0.07, 0.75 * 0.86 ** (w.level() - 1)) * (1 + 0.15 * (kit.slow || 0));
+  // A resumed well keeps every row and its score. Ease the fall back in.
+  let resume = 0;
+  w.resume = () => { resume = w.lines; w.clock = 0; };
+  w.pace = () => Math.max(0.14, 0.75 * 0.86 ** Math.min(w.level() - 1, 1 + Math.floor((w.lines - resume) / 4))) * (1 + 0.15 * (kit.slow || 0));
   const spawn = () => {
     w.since = w.next?.k === 0 ? 0 : w.since + 1; if (w.since && w.since % 12 === 0) tell('late');
     w.cur = { ...w.next, x: Math.floor((COLS - w.next.n) / 2), y: w.next.k ? 0 : -1 }; w.next = deal(); w.clock = 0;
@@ -48,6 +52,7 @@ export function makeWell(tell = () => {}, r = rnd, kit = {}) {       // kit: { l
     if (w.clock < (low ? Math.max(0.4, w.pace()) : w.pace())) return; w.clock = 0;
     if (low) land(); else w.cur = { ...w.cur, y: w.cur.y + 1 };
   };
+  footing(w.b, kit.shape);
   w.next = deal(); spawn(); return w;
 }
 // The best place for the piece in hand: low, flat, and without holes.
@@ -74,11 +79,12 @@ export function makeBlocks(api) {
     else if (what === 'end') { over = 1.8; api.streak = 0; api.sound.thud(); shake = 0.6; api.say(w?.lines ? `${w.lines} ${w.lines === 1 ? 'row' : 'rows'}. then the long one came` : 'full', 3000); }
   }
   const middle = p => { const { k, x, y } = box(); return [x + (p.x + p.n / 2) * k, y + (p.y + p.n / 2) * k]; };
-  const fresh = () => { w = null; w = makeWell(tell, rnd, { long: owned(api.s, 'w_long'), slow: owned(api.s, 'w_slow'), trap: owned(api.s, 'w_trap') }); over = 0; plan = null; };
+  const fresh = () => { w = null; w = makeWell(tell, rnd, { long: owned(api.s, 'w_long'), slow: owned(api.s, 'w_slow'), trap: owned(api.s, 'w_trap'),
+    shape: api.s.best.blocks >= 4 && rnd() < .65 && footings[Math.floor(rnd() * footings.length)] }); over = 0; plan = null; };
   const game = {
     hint: 'drag to move, tap to turn, swipe down',
     get busy() { return over > 0 || !!w?.rows.length; },
-    enter() { if (!w || w.end) fresh(); grab = null; },
+    enter() { if (!w || w.end) fresh(); else w.resume(); grab = null; },
     down(x, y) { grab = { x, y, y0: y, t: rested, moved: false }; },
     move(x, y) {
       if (!grab || !w || over) return; const k = Math.max(16, box().k) * 0.95;

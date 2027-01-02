@@ -1,3 +1,4 @@
+import { tour } from './ramp.js';
 import { gigs } from './levels.js';
 // First capture race. The graphics and vocabulary follow the current look.
 import { worth, owned, extra } from './core.js';
@@ -62,6 +63,7 @@ function captureSound(sound) {
 const pick = l => l[Math.floor(Math.random() * l.length)];
 
 export function makeGo(api) {
+  const visit = tour(gigs, [1, 2, 3]);
   let W = 360, H = 400, level = 0, b = null, turn = YOU, wait = 0, got = 0, lost = 0, over = 0, won = false, born = [], look_ = [], gone = [], words = [], amp = 0, mosh = 0, cur = -1, think_ = 0, age = 0, last = -1, beat = 0, rings = [], passed = 0;
   const P = () => worth(api.s) * (gigs[level - 1] ? .85 : 1), need = () => NEED(level), full = 4;
   const lay = () => { const n = b.n, side = Math.max(40, Math.min(W - 40, H - 118)), k = side / (n - 0.1), x = (W - k * (n - 1)) / 2, y = 66 + (H - 118 - k * (n - 1) * 0.94) / 2 + k * 0.14; return { k, x, y, ky: k * 0.94 }; };
@@ -118,7 +120,10 @@ export function makeGo(api) {
   const game = {
     get hint() { return boardWords().hint; },
     get busy() { return over > 0; },
-    enter() { if (!level) level = (api.s.best.go || 0) + 1; if (!b) build(); },
+    enter() {
+      const best = api.s.best.go || 0;
+      if (!b || best >= gigs.length) { level = visit.open(best); build(); }
+    },
     down(x, y) { mine(nearest(x, y)); },
     turn(dx, dy) { const n = b.n; if (cur < 0) { cur = Math.floor(n * n / 2); return; } const x = Math.max(0, Math.min(n - 1, cur % n + dx)), y = Math.max(0, Math.min(n - 1, Math.floor(cur / n) + dy)); cur = y * n + x; },
     fire() { if (cur < 0) cur = Math.floor(b.n * b.n / 2); else { const c = cur; mine(cur); cur = c; } },
@@ -127,8 +132,8 @@ export function makeGo(api) {
       for (let i = 0; i < b.at.length; i++) if (b.at[i]) born[i] = Math.min(1, (born[i] || 0) + dt * 5);
       for (const q of gone) { q.t += dt; q.vy += 900 * dt; q.x += q.vx * dt; q.y += q.vy * dt; q.r += q.vx * dt * 0.02; } gone = gone.filter(q => q.t < 1.6);
       for (const o of words) o.t += dt * 0.75; words = words.filter(o => o.t < 1); for (const o of rings) o.t += dt * 2.2; rings = rings.filter(o => o.t < 1);
-      if (over) { over -= dt; if (over <= 0) { if (won) level++; build(); } return; }
-      if (turn === THEM && (wait -= dt) <= 0) { const wit = Math.min(1, 0.15 + level * 0.07) * (owned(api.s, 'v_beer') ? 0.6 : 1), i = think(b, THEM, wit); if (i < 0) settle(THEM); else place(i, THEM); }
+      if (over) { over -= dt; if (over <= 0) { if (won) level = visit.won(level); else visit.retry(); build(); } return; }
+      if (turn === THEM && (wait -= dt) <= 0) { const wit = Math.min(.9, .15 + Math.min(level, visit.rank) * .07) * (owned(api.s, 'v_beer') ? 0.6 : 1), i = think(b, THEM, wit); if (i < 0) settle(THEM); else place(i, THEM); }
     },
     bot(dt) { if (over || turn !== YOU || age < 0.6 || (think_ -= dt) > 0) return; think_ = 0.7; const i = think(b, YOU, 1); if (i >= 0) place(i, YOU); },
     draw(g) { if (b && W > 80 && H > 80) scene(g); },

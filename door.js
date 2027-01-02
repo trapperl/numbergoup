@@ -47,7 +47,7 @@ export function makeDoor(el, { state, sound, calm, close, through }) {
     if (performance.now() - sure < 600) return;                   // a double tap is not an answer
     const go = () => { going = sure = 0; el.classList.remove('going'); if (!el.hidden && C.prestige(state())) through(prizes(state().again)); };
     if (calm) return go();
-    going = 1; fell = performance.now(); el.classList.add('going'); sound.thud(); setTimeout(go, el.classList.contains('hole') ? 1750 : 900);
+    fell = performance.now(); el.classList.add('going'); sound.thud(); going = setTimeout(go, el.classList.contains('hole') ? 1750 : 900);
   };
-  return { show() { const s = state(); sure = 0; was = ''; if (C.canPrestige(s)) s.knocked = s.again + 1; draw(); }, tick: draw };
+  return { stop() { clearTimeout(going); going = sure = 0; el.classList.remove('going'); }, show() { const s = state(); sure = 0; was = ''; if (C.canPrestige(s)) s.knocked = s.again + 1; draw(); }, tick: draw };
 }

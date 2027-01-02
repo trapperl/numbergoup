@@ -52,7 +52,7 @@ const KIND = {
     box.innerHTML = `<div class="ask"><h4>we value your number</h4><p>we and our <b>${told}</b> partners would like some cookies.</p>${JARS.map((j, i) => `<button class="jar" role="switch" aria-checked="${i % 2 === 0}"><span>${j}</span><i></i></button>`).join('')}<div class="two"><button class="all">accept all</button><button class="more">accept more</button></div></div>`;
     const yes = (n, e) => { told += n; box.querySelector('b').textContent = told.toLocaleString('en-US'); for (const j of box.querySelectorAll('.jar')) j.setAttribute('aria-checked', true); io.pay(6, e); io.sound.coin(); io.say(++on > 1 ? 'you had already accepted. thank you' : 'thank you. they have all been told'); };
     box.onclick = e => { const j = e.target.closest('.jar'); if (e.target.closest('.all')) return yes(88, e); if (e.target.closest('.more')) return yes(1200, e); if (!j) return;
-      if (j.getAttribute('aria-checked') === 'true') { j.setAttribute('aria-checked', false); io.sound.click(0.2); setTimeout(() => { j.setAttribute('aria-checked', true); io.say('no'); }, 420); } else { j.setAttribute('aria-checked', true); io.pay(1, e); io.sound.click(0.3); } };
+      if (j.getAttribute('aria-checked') === 'true') { j.setAttribute('aria-checked', false); io.sound.click(0.2); setTimeout(() => { if (!j.isConnected || j.getAttribute('aria-checked') !== 'false') return; j.setAttribute('aria-checked', true); io.say('no'); }, 420); } else { j.setAttribute('aria-checked', true); io.pay(1, e); io.sound.click(0.3); } };
     return { tick() {}, bot() { (box.querySelector('.jar[aria-checked=false]') || pick([...box.querySelectorAll('.two button')])).click(); } };
   } },
   loading: { cap: 'satisfying', make(box, io) {

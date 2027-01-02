@@ -1,3 +1,4 @@
+import { tour } from './ramp.js';
 import { herd, ground } from './dinoTown.js';
 import { lots } from './levels.js';
 // Parking: everybody wants to leave and somebody is always in the way. Tap a car and it goes where it is pointing.
@@ -14,8 +15,9 @@ const PAINT = ['red', 'blue', 'gold', 'green'], FLAT = { red: '#f0322b', blue: '
 const RUDE = ['hey', 'excuse me', 'i\'m parked here', 'my good bumper', 'i have a dashcam', 'do you mind', 'it\'s a rental', 'i was here first'];
 
 // A lot is filled backwards: every car put in could drive straight out past the ones before it. So there is always a way.
-export function makeLot(level, r = rnd) {
+export function makeLot(level, r = rnd, rank = level) {
   const rows = lots[level - 1]?.[1].split(' ');
+  if (!rows) level = Math.min(rank, 12);
   const C = rows?.[0].length ?? Math.min(7, 4 + Math.floor(level / 2)), R = rows?.length ?? Math.min(9, 5 + Math.floor((level + 1) / 2)), room = new Array(C * R).fill(null), cars = [], cones = [];
   const in_ = (x, y) => x >= 0 && y >= 0 && x < C && y < R, at = (x, y) => room[y * C + x];
   const cells = c => Array.from({ length: c.len }, (_, i) => [c.x + (c.d % 2 ? 0 : i), c.y + (c.d % 2 ? i : 0)]);
@@ -45,10 +47,11 @@ export function makeLot(level, r = rnd) {
 }
 
 export function makePark(api) {
+  const visit = tour(lots, [4, 7, 8, 10]);
   let W = 360, H = 400, lot = null, level = 0, over = 0, age = 0, picked = null, words = [], think = 0, wait = 0, last = null, tow = 0;
   const P = () => worth(api.s), K = () => Math.min((W - 8) / (lot.C + 2.9), (H - 64) / (lot.R + 2.7) / TILT), at = (x, y) => [W / 2 + (x - lot.C / 2) * K(), H / 2 + 24 + (y - lot.R / 2) * K() * TILT];
   const mid = c => [c.x + (c.d % 2 ? 0.5 : c.len / 2), c.y + (c.d % 2 ? c.len / 2 : 0.5)];
-  const build = () => { lot = makeLot(level); over = 0; age = 0; picked = null; words = []; tow = owned(api.s, 'p_tow'); };
+  const build = () => { lot = makeLot(level, rnd, visit.rank); over = 0; age = 0; picked = null; words = []; tow = owned(api.s, 'p_tow'); };
   function go(c) {
     if (!c || c.out || c.bump !== undefined || over) return; let { n, by } = lot.ahead(c); wait = 0; if (by && tow) { tow = 0; by = null; api.say('towed at owner\'s expense'); }
     if (!by) { lot.leave(c); c.gone = 0; api.streak++; const [x, y] = at(...mid(c)); api.win(P() * (c.len > 2 ? 16 * (owned(api.s, 'p_bus') ? 3 : 1) : 10) * extra(api.s, 'p_pay') * api.mult(), x, y - 12); api.sound.slash(); navigator.vibrate?.(10); if (!lot.left().length) { over = 1.5; api.record('park', level); api.win(P() * (50 + lot.cars.length * 3) * api.mult(), W / 2, H * 0.45, true); api.sound.fanfare(); api.say(level % 5 ? `level ${level}. lot's empty` : 'nobody even said thank you', 2600); } }
@@ -58,7 +61,10 @@ export function makePark(api) {
   const game = {
     hint: 'tap a car to send it straight ahead',
     get busy() { return over > 0; },
-    enter() { if (!level) level = (api.s.best.park || 0) + 1; if (!lot) build(); },
+    enter() {
+      const best = api.s.best.park || 0;
+      if (!lot || best >= lots.length) { level = visit.open(best); build(); }
+    },
     down(x, y) { go(nearest(x, y)); },
     turn(dx, dy) { const list = lot.left(); if (!list.length) return; const i = list.indexOf(picked); picked = list[((i < 0 ? 0 : i + (dx + dy > 0 ? 1 : -1)) + list.length) % list.length]; },
     fire() { if (picked && !picked.out) go(picked); picked = lot.left().find(c => c !== picked) || null; },
@@ -71,7 +77,7 @@ export function makePark(api) {
         if (c.bump >= 1) c.bump = undefined;
       }
       for (const o of words) o.t += dt * 0.7; words = words.filter(o => o.t < 1);
-      if (over) { over -= dt; if (over <= 0) { level++; build(); } }
+      if (over) { over -= dt; if (over <= 0) { level = visit.won(level); build(); } }
     },
     bot(dt) { if (over || age < 0.6 || (think -= dt) > 0) return; think = 0.75; const list = lot.free(); if (list.length) go(list[Math.floor(rnd() * list.length)]); },
     draw(g) { if (lot) scene(g); },

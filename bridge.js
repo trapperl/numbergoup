@@ -1,3 +1,4 @@
+import { formation, advance } from './procession.js';
 // Bridge: the other game from the advert, played the way the advert plays it. Little gates come down the left, barrels wait
 // behind a door on the right, and a very large crowd comes down the middle. You can only stand in one place at a time.
 import { streak } from './dino.js';
@@ -16,15 +17,30 @@ export const LANE = 1.15, EDGE = 1.5, NECK = 0.8, DOOR = 3.6, FAR = 22, BACK = 4
 const GATES = 1.5, APART = 0.62, ROLL = 2.6;                // how fast gates come, how far apart, and how fast a barrel rolls
 const same = v => { let best = 1; for (let d = 1; d < 13; d++) for (let k = 1; k < 10; k++) { const n = k * (10 ** d - 1) / 9; if (Math.abs(n - v) < Math.abs(best - v)) best = n; } return best; };   // 33, 999: the only numbers an advert knows
 export function makeMarch(tell = () => {}, r = rnd, kit = {}) {       // kit: { men, gun, last }, from the shop
+  let march, beat;
   let spare = kit.last ? 12 : 0, gate = 0, red = 6, bite = 0, doors = 0;
   const m = { n: 6 + 4 * (kit.men || 0), x: 0, gun: 1 + 0.2 * (kit.gun || 0), wave: 0, things: [], end: false, clock: 0, best: 6, front: BACK, foes: 0, all: 0, boss: null, door: null, aim: 0 };
   const some = f => Math.max(1, Math.round(m.n * f));
-  function wave() { m.all = m.foes = m.wave ? m.all * (GROW + WORSE * m.wave) : 12; m.wave++; m.lump = m.all / Math.min(22, 7 + m.wave); m.owed = 0; m.boss = null; }
+  function wave() {
+    // Limit the jump between waves. Once the counts stop growing, scale
+    // the carryover too, or a full army can win forever standing still.
+    const crowd = m.wave ? m.all * Math.min(2.8, GROW + WORSE * m.wave) : 12;
+    m.all = m.foes = Math.min(1e14, crowd);
+    if (crowd > m.all) m.n = Math.max(1, Math.round(m.n * m.all / crowd));
+    m.wave++; m.lump = m.all / Math.min(22, 7 + m.wave); m.owed = 0; m.boss = null;
+    march = formation(m.wave, kit.rare); beat = 0;
+  }
   function shut() { doors++; const hp = same(m.all * 11) / 10; m.door = { hp, full: hp, hurt: 0, v: Math.max(3, same(m.all * 0.025)), gun: doors % 4 === 0 }; }
   function lose(n) { m.n = Math.max(0, m.n - n); tell('lost'); if (!m.n && spare) { m.n = spare; spare = 0; m.front = Math.max(m.front, 2.4); if (m.boss) m.boss.y = Math.max(m.boss.y, 2.4); tell('spare'); } if (!m.n) { m.end = true; tell('end'); } }
-  const gain = (n, o) => { const was = m.n; m.n = Math.max(1, n); m.best = Math.max(m.best, m.n); tell(m.n >= was ? 'more' : 'less', o); };
+  const gain = (n, o) => { const was = m.n; m.n = Math.max(1, Math.min(1e13, n)); m.best = Math.max(m.best, m.n); tell(m.n >= was ? 'more' : 'less', o); };
   // +1, +1, +1. Now and then one of them is red, with room to step around it.
   function drop(y) {
+    if (march) {
+      const pattern = march[1], mark = pattern[beat++ % pattern.length];
+      if (mark !== '.') m.things.push({ k: 'gate', op: '+', y,
+        v: mark === '-' ? -some(.22) : Number(mark) * Math.max(1, Math.round(m.all * .018)) });
+      return;
+    }
     red--; const bad = red === 0; if (red <= 0) { if (red === -1) red = 7 + Math.floor(r() * 6); if (!bad) return; }
     m.things.push(bad ? { k: 'gate', op: '+', v: -some(0.15 + r() * 0.2), y } : r() < 0.012 ? { k: 'gate', op: '×', v: 2, y } : { k: 'gate', op: '+', v: Math.max(1, Math.round(m.all * 0.018)), y });
   }
@@ -32,7 +48,7 @@ export function makeMarch(tell = () => {}, r = rnd, kit = {}) {       // kit: { 
   function step(dt) {
     if (m.end) return; m.clock += dt; m.aim = 0;
     if ((gate -= dt * GATES) <= 0) { gate += APART; drop(FAR); }
-    m.front -= dt * (0.62 + Math.min(0.3, m.wave * 0.012)); if (m.boss) { const b = m.boss; b.y -= dt * 0.55; b.x += Math.sign(m.x - b.x) * Math.min(Math.abs(m.x - b.x), dt * 0.12); b.x = Math.max(-0.3, Math.min(0.3, b.x)); b.hurt = Math.max(0, b.hurt - dt * 6); }
+    m.front -= dt * (0.62 + Math.min(0.3, m.wave * 0.012)); if (m.boss) { const b = m.boss; b.y -= dt * 0.55 * advance(b, march, m.clock - b.t); b.x += Math.sign(m.x - b.x) * Math.min(Math.abs(m.x - b.x), dt * 0.12); b.x = Math.max(-0.3, Math.min(0.3, b.x)); b.hurt = Math.max(0, b.hurt - dt * 6); }
     for (const o of m.things) { o.y -= dt * (o.k === 'gate' ? GATES : ROLL); if (o.bump) o.bump = Math.max(0, o.bump - dt * 6); }
     const d = m.door; d.hurt = Math.max(0, d.hurt - dt * 6);
     if (d.out) { if (d.out.left && (d.out.t -= dt) <= 0) { d.out.t = 0.36; d.out.left--; m.things.push({ k: d.gun && !d.out.left ? 'gun' : 'barrel', v: d.v, y: DOOR }); } if (!d.out.left && (d.out.t -= dt) < -1) shut(); }
@@ -92,12 +108,16 @@ export function makeBridge(api) {
     else if (what === 'wave') { api.record('bridge', o.w); api.win(P() * 90, W / 2, H * 0.4, true); if (steered || o.w > 1) api.say(`wave ${o.w}. ${short(m.n)} troops`, 1800); }
     else if (what === 'end') { over = 2; api.sound.boom(); api.say(`wave ${m.wave}. ${LOST[Math.floor(rnd() * LOST.length)]}`, 3000); }
   }
-  const fresh = () => { m = makeMarch(tell, rnd, { men: own('r_men'), gun: own('r_gun'), last: own('r_last') }); over = 0; to = 0; bits = []; shots = []; words = []; dents = Array(9).fill(0); kick = 0; };
+  const fresh = () => { m = makeMarch(tell, rnd, { rare: api.s.best.bridge >= 2 && rnd() < 1/48, men: own('r_men'), gun: own('r_gun'), last: own('r_last') }); over = 0; to = 0; bits = []; shots = []; words = []; dents = Array(9).fill(0); kick = 0; };
   const steer = x => { api.s.seen.bridge = true; to = Math.max(-1.2, Math.min(1.2, x)); };
   const game = {
     hint: 'drag left for troops, right for barrels',
     get busy() { return over > 0; },
-    enter() { if (!m || m.end) fresh(); grab = null; },
+    enter() {
+      if (!m || m.end) fresh();
+      else { m.front = BACK; if (m.boss) m.boss.y = BACK; }
+      grab = null;
+    },
     down(x) { grab = { x, to }; steered = true; },
     move(x) { if (!grab) { grab = { x, to }; return; } steer(grab.to + (x - grab.x) / at(0, 0)[2] * 1.3); if (Math.abs(to) === 1.2) grab = { x, to }; },
     up() { grab = null; },

@@ -170,7 +170,8 @@ export const FIRST = ['kitchen.clip', 'cables.aa', 'garage.screw', 'pockets.stic
 export const fresh = () => ({ got: {}, seen: {}, wait: 45 });
 export function load(o) {
   const j = fresh(); if (!o || typeof o !== 'object') return j;
-  for (const id of IDS) { const n = Math.floor(o.got?.[id] ?? (id === 'garage.mudflap' ? o.got?.['garage.hinge'] : 0));   // there was a hinge here once
+  for (const id of IDS) { const count = o.got?.[id] ?? (id === 'garage.mudflap' ? o.got?.['garage.hinge'] : 0);
+    const n = Number.isFinite(count) ? Math.floor(count) : 0;   // there was a hinge here once
     if (n > 0 && Number.isFinite(n)) { j.got[id] = n; if (o.seen?.[id]) j.seen[id] = 1; } }
   j.wait = Number.isFinite(o.wait) ? Math.max(0, Math.min(300, o.wait)) : 45; return j;
 }
@@ -186,7 +187,7 @@ export function find(s, r = Math.random) {
 }
 export const BAG = { share: 0.02, least: 500, holds: 3 };
 export const bagPrice = s => { const n = Math.max(BAG.least, C.wallet(s) * BAG.share), p = 10 ** Math.max(0, Math.floor(Math.log10(n)) - 1); return Math.ceil(n / p) * p; };
-export function buyBag(s, r = Math.random) { return C.pay(s, bagPrice(s), 'a bag from a yard sale') ? Array.from({ length: BAG.holds }, () => find(s, r)) : null; }
+export function buyBag(s, r = Math.random, price = bagPrice(s)) { return C.pay(s, price, 'a bag from a yard sale') ? Array.from({ length: BAG.holds }, () => find(s, r)) : null; }
 // Things turn up while you play. Says what, or nothing.
 export function turnUp(s, dt, r = Math.random) {
   const j = s.junk; if ((j.wait -= dt) > 0) return ''; j.wait = 100 + r() * 120;
@@ -261,11 +262,11 @@ export function makeJunk(el, { state, sound, calm, save, close }) {
   function draw() {
     const s = state(), j = s.junk, n = kinds(j); put($('.top b'), `${n} of ${IDS.length} things`);
     for (const b of el.querySelectorAll('[data-d]')) { const d = b.dataset.d, k = inside(j, d), u = unseen(j, d), all = DRAWERS[d].things.length; put(b.querySelector('small'), k === all ? 'full' : `${k} of ${all}`); b.classList.toggle('full', k === all); const e = b.querySelector('em'); e.hidden = !u; put(e, String(u)); }
-    const p = bagPrice(s); $('.bag').disabled = C.wallet(s) < p; put($('.bag small'), `${BAG.holds} things, no looking first. ${C.tiny(p)}`); put($('.said'), said);
+    const p = bagPrice(s); $('.bag').dataset.price = p; $('.bag').disabled = C.wallet(s) < p; put($('.bag small'), `${BAG.holds} things, no looking first. ${C.tiny(p)}`); put($('.said'), said);
   }
   el.onclick = e => {
     const b = e.target.closest('button'); if (!b) return; if ('close' in b.dataset) return close(); if ('shut' in b.dataset) return shut(); if (b.dataset.d) return pull(b.dataset.d);
-    if (b.className === 'bag') { const got = buyBag(state()); if (!got) return; const full = got.find(t => t.full); sound.buySound(); if (full) setTimeout(() => sound.fanfare(), 200); said = full ? `that's the ${DRAWERS[full.drawer].name} drawer full. +${C.short(full.pay)}` : got.every(t => !t.isNew) ? 'you had all of these. now you have more of them' : `it went in ${[...new Set(got.map(t => DRAWERS[t.drawer].name))].join(', ')}`; save(); draw(); }
+    if (b.className === 'bag') { const got = buyBag(state(), Math.random, +b.dataset.price); if (!got) return; const full = got.find(t => t.full); sound.buySound(); if (full) setTimeout(() => sound.fanfare(), 200); said = full ? `that's the ${DRAWERS[full.drawer].name} drawer full. +${C.short(full.pay)}` : got.every(t => !t.isNew) ? 'you had all of these. now you have more of them' : `it went in ${[...new Set(got.map(t => DRAWERS[t.drawer].name))].join(', ')}`; save(); draw(); }
   };
   addEventListener('resize', () => { if (at) { fit(); wake(); } });
   return { draw, shut, show() { const j = state().junk; if (!kinds(j)) { for (const id of FIRST) j.got[id] = 1; save(); } said = 'pull one open'; el.scrollTop = 0; draw(); }, stop() { at && shut(); }, bits: () => bits };

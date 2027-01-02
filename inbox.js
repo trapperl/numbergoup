@@ -163,7 +163,7 @@ export const AT = 1000;                            // and Dale has to have finis
 export const digits = n => n.toLocaleString('en-US');      // all of them. it does not say 99+
 export const fresh = () => ({ n: 1, read: 0, paid: false, wait: 60 });
 export function load(o) {
-  const b = fresh(); if (!o || typeof o !== 'object') return b; const whole = (x, d) => Number.isFinite(x) && x >= 0 ? Math.floor(x) : d;
+  const b = fresh(); if (!o || typeof o !== 'object') return b; const whole = (x, d) => Number.isFinite(x) && x >= 0 && x < Number.MAX_SAFE_INTEGER ? Math.floor(x) : d;
   b.n = Math.max(1, whole(o.n, 1)); b.read = whole(o.read, 0); b.paid = o.paid === true; b.wait = Number.isFinite(o.wait) ? Math.max(0, Math.min(200, o.wait)) : 60; return b;
 }
 export const more = (s, by = 1) => s.inbox.n += by;

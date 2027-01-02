@@ -109,7 +109,7 @@ export function help(s, r = Math.random) {
   const a = s.ai, roll = r(), apps = Object.keys(NAMES).filter(id => have(s, id) && a.names[id] !== 1), hats = WEAR.filter(i => i.slot === 'hat' && C.owned(s, i.id) && i.kind !== s.wear.hat);
   if (roll < .4 && apps.length) { const id = from(apps, r), old = nameOf(s, id, id === 'side' ? 'screen' : id); a.names[id] = id in a.names ? 1 : r() < .5 ? 0 : 1; return say(s, fresh_(RENAMED, r).replace('{old}', old).replace('{new}', NAMES[id][a.names[id]])); }
   if (roll < .5 && !a.sorted) { a.sorted = true; return say(s, from(SORTED, r)); }
-  if (roll < .62 && hats.length) { const i = from(hats, r); if (!a.put) a.hat = s.wear.hat || null; a.put = s.wear.hat = i.kind; return say(s, fresh_(HATS, r).replace('{hat}', /^(a|an|the|your|my|some|no) /i.test(i.name) ? i.name : `the ${i.name}`)); }
+  if (roll < .62 && hats.length) { const i = from(hats, r); if (!a.put || a.put !== s.wear.hat) a.hat = s.wear.hat || null; a.put = s.wear.hat = i.kind; return say(s, fresh_(HATS, r).replace('{hat}', /^(a|an|the|your|my|some|no) /i.test(i.name) ? i.name : `the ${i.name}`)); }
   if (roll < .74 && C.owned(s, 'inbox')) { s.inbox.n++; return say(s, fresh_(DALE, r)); }
   const pay = C.earn(s, Math.max(1, Math.floor(C.power(s) * 15)), 'luck'), games = C.GAMES.filter(g => have(s, g));
   return say(s, fresh_(REPORTS, r).replace('{pay}', C.short(pay)).replace('{game}', from(games, r)).replace('{taps}', C.fmt(s.taps)));

@@ -159,6 +159,12 @@ export const WEAR = [
     ['m_march', 'third place', "we've asked the band to take just one lap", 65000000, 2],
     ['m_drive', 'next exit', "we can make it to the coast on side b", 8500000, 1],
     ['m_skate', 'size nine', "leave one shoe at the rental counter", 850000000, 2],
+    ['m_ska', 'wrong bus', "the right one's been cancelled since spring", 1200000, 1],
+    ['m_synth', 'no service', 'best heard under a bridge', 55000000, 2],
+    ['m_west', 'the horse left', "the cowboy's taking a rideshare to the sunset", 20000000, 1],
+    ['m_boogie', 'cart return', 'forty feet away, so you run', 90000000, 2],
+    ['m_jig', 'two left feet', 'the shoes were on sale', 5500000, 1],
+    ['m_galop', 'one more lap', "the clarinet can't find the brakes", 300000000, 2],
     ['m_cage', 'four minutes, thirty-three', 'a cover. it is silent', 433000000, 3],
   ]),
   ...make('num', [

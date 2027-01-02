@@ -1,3 +1,4 @@
+import { flights, phrase } from './runs.js';
 // Three more games, same shape as the ones in games.js:
 // flap (one button, many gaps), merge (slide equal tiles together), match (three digits in a row).
 import { worth, owned, extra } from './core.js';
@@ -73,12 +74,12 @@ export function makeMore(api) {
   // Heads away from the middle of the bird, in flap radii.
   const perch = { dino: [.61, -.135, .29], synth: [.53, -1.02, .32], rave: [.47, -.69, .54],
     art: [.64, -.55, .42], fish: [.48, -.11, .67], mini: [.43, -.45, .61], bit: [.27, -.30, .7] };
-  let y, vy, gates, score, live, rest, wing, prior, cover = 0, safe = 0, far = 0;
+  let flight, y, vy, gates, score, live, rest, wing, prior, cover = 0, safe = 0, far = 0;
   const FX = () => W * 0.28, R = () => Math.min(20, W * 0.065), GW = 50;
   const flap = {
     hint: 'tap to flap',
     back() { if (!live) return; live = false; y = 0.45; vy = 0; gates = gates.filter(g => g.done || g.x > W * 0.6); },      // from the shop: it hovers until you tap
-    enter() { y = 0.45; vy = 0; gates = []; score = 0; live = false; rest = 0; wing = 0; cover = own('a_life'); safe = 0; prior = api.s.best.flap || 0; },
+    enter() { flight = phrase(flights, rnd); y = 0.45; vy = 0; gates = []; score = 0; live = false; rest = 0; wing = 0; cover = own('a_life'); safe = 0; prior = api.s.best.flap || 0; },
     tick(dt) {
       wing = Math.max(0, wing - dt * 5); rest = Math.max(0, rest - dt);
       if (!live) { if (!rest) y = 0.45 + Math.sin(performance.now() / 300) * 0.015; return; }
@@ -87,7 +88,7 @@ export function makeMore(api) {
       const last = gates.at(-1); far += pace * dt;
       if (!last || last.x < W - Math.max(190, W * 0.62)) {
         const gap = Math.max(0.26, 0.38 - score * 0.004);
-        gates.push({ x: W + 10, top: 0.08 + rnd() * (0.84 - gap), gap });
+        gates.push({ x: W + 10, top: 0.08 + (score < 3 || (score - 3) % 12 >= 6 ? rnd() : flight()) * (0.84 - gap), gap });
       }
       const r = R(), py = y * H, slim = r * (0.8 - 0.12 * own('a_thin')); safe = Math.max(0, safe - dt);
       let dead = py > H - r;
@@ -171,14 +172,14 @@ export function makeMore(api) {
   const TILE = ['#ffe9b8', '#ffd166', '#ffa62b', '#ff6b1a', '#ff2e4d', '#ff2ea6', '#b14dff', '#4d6bff', '#00c2ff', '#00e08a', '#d4ff00'];
   const CORNER = [0, 0, 0, 0, 1, 1, 1, 1, 5, 4, 3, 2, 6, 8, 11, 16];
   let botWait = 0, popT = 1;
-  const board = () => api.s.board, fours = () => 0.1 + 0.2 * own('j_four'); let binned = false;
+  const board = () => api.s.board, fours = () => 0.1 + 0.2 * own('j_four');
   const isStuck = () => {                             // a bin gets you out of it once a board
     if (!stuck(board())) return false;
-    if (binned || !own('j_bin')) return true;
-    binned = true; for (const i of board().map((v, i) => i).sort((a, b) => board()[a] - board()[b]).slice(0, 4)) board()[i] = 0;
+    if (api.s.binned || !own('j_bin')) return true;
+    api.s.binned = true; for (const i of board().map((v, i) => i).sort((a, b) => board()[a] - board()[b]).slice(0, 4)) board()[i] = 0;
     api.say('tossed 4 smallest tiles'); api.sound.thud(); return false;
   };
-  const newBoard = () => { api.s.board = Array(16).fill(0); binned = false; if (own('j_start')) board()[drop(board())] = 32; else drop(board()); fresh = drop(board(), fours()); moves = []; joined = []; slideT = 1; };
+  const newBoard = () => { api.s.board = Array(16).fill(0); api.s.binned = false; if (own('j_start')) board()[drop(board())] = 32; else drop(board()); fresh = drop(board(), fours()); moves = []; joined = []; slideT = 1; };
   const merge = {
     hint: 'swipe. equal tiles join up',
     bot(dt) {                                          // big tiles into a corner, keep space open
